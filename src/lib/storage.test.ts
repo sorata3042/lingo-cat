@@ -1,0 +1,142 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+import type { UserPairProgress } from '@/types/card';
+
+import { createProgress } from './srs';
+import { DEFAULT_SETTINGS, isPairKey, isUserPairProgress, LocalStorageRepository } from './storage';
+
+const T0 = new Date('2026-11-18T09:00:00.000Z');
+
+/** Minimal in-memory `localStorage`; tests run in Node, which has no `window`. */
+class MemoryStorage {
+    readonly data = new Map<string, string>();
+    getItem(key: string): string | null {
+        return this.data.get(key) ?? null;
+    }
+    setItem(key: string, value: string): void {
+        this.data.set(key, value);
+    }
+}
+
+let storage: MemoryStorage;
+let repo: LocalStorageRepository;
+
+beforeEach(() => {
+    storage = new MemoryStorage();
+    vi.stubGlobal('window', { localStorage: storage });
+    repo = new LocalStorageRepository();
+});
+
+afterEach(() => {
+    vi.unstubAllGlobals();
+});
+
+function store(key: string, value: unknown): void {
+    storage.setItem(key, JSON.stringify(value));
+}
+
+describe('isPairKey', () => {
+    it('accepts two different supported languages', () => {
+        expect(isPairKey('en->ja')).toBe(true);
+        expect(isPairKey('vi->es')).toBe(true);
+    });
+
+    it('rejects malformed, unsupported or same-language keys', () => {
+        for (const value of ['en->en', 'en->fr', 'en-ja', 'en->ja->ko', '', 42, null]) {
+            expect(isPairKey(value)).toBe(false);
+        }
+    });
+});
+
+describe('isUserPairProgress', () => {
+    const valid = createProgress('en->ja', 'hello-cat-01', T0);
+
+    it('accepts a freshly created record', () => {
+        expect(isUserPairProgress(valid)).toBe(true);
+    });
+
+    it('rejects records with bad fields', () => {
+        const broken: unknown[] = [
+            { ...valid, dueDate: 'not a date' },
+            { ...valid, intervalDays: Number.NaN },
+            { ...valid, pairKey: 'en->en' },
+            { ...valid, fsrs: { ...valid.fsrs, state: 7 } },
+            { ...valid, fsrs: { ...valid.fsrs, scheduleStatus: 'done' } },
+            { ...valid, fsrs: null },
+            [valid],
+        ];
+        for (const value of broken) expect(isUserPairProgress(value)).toBe(false);
+    });
+});
+
+describe('LocalStorageRepository', () => {
+    it('returns defaults when storage is empty', () => {
+        expect(repo.loadProgress()).toEqual({});
+        expect(repo.loadSettings()).toEqual(DEFAULT_SETTINGS);
+        expect(repo.loadActivity()).toEqual([]);
+    });
+
+    it('uses the documented unversioned keys', () => {
+        expect([...repo.keys].sort()).toEqual(['lingocat:activity', 'lingocat:progress', 'lingocat:settings']);
+    });
+
+    it('round-trips progress, settings and activity', () => {
+        const progress = { 'vi->ja:hello-cat-01': createProgress('vi->ja', 'hello-cat-01', T0) };
+        const settings = { showReading: false, sourceLang: 'vi', targetLang: 'es' } as const;
+        repo.saveProgress(progress);
+        repo.saveSettings(settings);
+        repo.saveActivity(['2026-11-17', '2026-11-18']);
+
+        const reloaded = new LocalStorageRepository();
+        expect(reloaded.loadProgress()).toEqual(progress);
+        expect(reloaded.loadSettings()).toEqual(settings);
+        expect(reloaded.loadActivity()).toEqual(['2026-11-17', '2026-11-18']);
+    });
+
+    it('drops invalid progress entries and entries stored under the wrong key', () => {
+        const good: UserPairProgress = createProgress('en->ja', 'hello-cat-01', T0);
+        store('lingocat:progress', {
+            'en->ja:hello-cat-01': good,
+            'en->ja:yes-cat-01': { ...good, cardId: 'yes-cat-01', lapses: 'many' },
+            'vi->ja:hello-cat-01': good, // key says vi->ja, record says en->ja
+        });
+        expect(repo.loadProgress()).toEqual({ 'en->ja:hello-cat-01': good });
+    });
+
+    it('falls back to defaults for corrupt JSON', () => {
+        storage.setItem('lingocat:progress', '{oops');
+        storage.setItem('lingocat:settings', 'nope');
+        expect(repo.loadProgress()).toEqual({});
+        expect(repo.loadSettings()).toEqual(DEFAULT_SETTINGS);
+    });
+
+    it('keeps valid settings fields and defaults the rest', () => {
+        store('lingocat:settings', { showReading: false, sourceLang: 'xx', targetLang: 'ko' });
+        expect(repo.loadSettings()).toEqual({ showReading: false, sourceLang: 'en', targetLang: 'ko' });
+    });
+
+    it('resets a same-language pair to the default pair', () => {
+        store('lingocat:settings', { showReading: false, sourceLang: 'ja', targetLang: 'ja' });
+        expect(repo.loadSettings()).toEqual({ ...DEFAULT_SETTINGS, showReading: false });
+    });
+
+    it('keeps only well-formed activity days', () => {
+        store('lingocat:activity', ['2026-11-18', '18/11/2026', 20261118, null]);
+        expect(repo.loadActivity()).toEqual(['2026-11-18']);
+    });
+
+    it('survives storage that throws', () => {
+        vi.stubGlobal('window', {
+            localStorage: {
+                getItem: () => {
+                    throw new Error('SecurityError');
+                },
+                setItem: () => {
+                    throw new Error('QuotaExceededError');
+                },
+            },
+        });
+        expect(() => repo.saveProgress({})).not.toThrow();
+        expect(repo.loadSettings()).toEqual(DEFAULT_SETTINGS);
+    });
+});
