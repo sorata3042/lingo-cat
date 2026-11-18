@@ -23,6 +23,11 @@ export interface ConceptCard {
     level: number; // Continuous vertical path: 1, 2, 3... (8 concepts per level)
     levelTitle: Partial<Record<LanguageCode, string>>;
     imageUrl: string;
+    /**
+     * Hand-picked TheCatAPI image id (e.g. "3dv"), shown when the local
+     * `imageUrl` file is missing. Find and bookmark ids with `npm run catapi`.
+     */
+    catImageId?: string | null;
 
     // Keyed by language code — enables ANY source -> target pair
     translations: Partial<Record<LanguageCode, LocalizedPhrase>>;

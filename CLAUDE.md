@@ -15,7 +15,7 @@ Build **LingoCat**, a fast, responsive web application inspired by Memrise's *Ca
 - **Spaced Repetition (SRS):** `ts-fsrs` persisted in `localStorage` via a clean repository abstraction (`src/lib/storage.ts`), keyed per language pair (`${sourceLang}->${targetLang}:${cardId}`).
   - Unversioned storage keys: `lingocat:progress`, `lingocat:settings` (`showReading`, `sourceLang`, `targetLang`), `lingocat:activity`. No legacy migrations and no automatic clearing of other keys.
 - **Audio:** None required (focus strictly on visual mnemonics and reading/meaning recognition).
-- **Images:** Static cat images in `/public/cats/` (or curated placeholder URLs from `cataas.com` / Unsplash) mapped via `imageUrl`.
+- **Images:** Static cat images in `/public/cats/` mapped via `imageUrl`. Missing files fall back to the concept's hand-picked, subject-matching [TheCatAPI](https://thecatapi.com) photo (`catImageId` beside the phrase in `src/data/cards.ts`), resolved to its CDN URL via `GET /v1/images/{id}` (`src/lib/catApi.ts` pure client, `src/lib/catImages.ts` cached server lookup), then to a placeholder. The app never searches TheCatAPI: photos are found and bookmarked offline with `npm run catapi` (`scripts/catapi.mts`; favourites use `sub_id` `phrase-<slug>`; needs `THECATAPI_KEY` in `.env.local`). Pin a `catImageId` for every new concept.
 - **Deployment Target:** Vercel (zero external backend services required).
 
 ---
@@ -37,6 +37,7 @@ export interface ConceptCard {
   level: number;                 // Continuous vertical path: 1, 2, 3... (8 concepts per level)
   levelTitle: Partial<Record<LanguageCode, string>>;
   imageUrl: string;
+  catImageId?: string | null;    // Hand-picked TheCatAPI image id (e.g., "3dv"), shown when the local image is missing
 
   // Keyed by language code — enables ANY source -> target pair
   translations: Partial<Record<LanguageCode, LocalizedPhrase>>;

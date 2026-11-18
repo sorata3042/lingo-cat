@@ -13,7 +13,9 @@ import type { ConceptCard } from '@/types/card';
  * duplicate and the reading quiz only uses phrases whose reading differs.
  *
  * Images: drop a photo at public/cats/<concept id>.jpg (e.g. hungry-cat-01.jpg);
- * until then the UI shows a neutral cat placeholder.
+ * until then the UI shows the concept's hand-picked TheCatAPI photo
+ * (`catImageId`, resolved in src/lib/catImages.ts), or a neutral cat
+ * placeholder. Browse and bookmark candidates with `npm run catapi`.
  */
 
 /** Every level holds this many concepts. */
@@ -43,6 +45,7 @@ const LEVEL_1 = defineLevel(
     [
         {
             slug: 'hello',
+            catImageId: '3dv', // kitten waving a paw
             translations: {
                 en: {
                     text: 'Hello',
@@ -62,6 +65,7 @@ const LEVEL_1 = defineLevel(
         },
         {
             slug: 'thank-you',
+            catImageId: '7qm', // kittens hugging
             translations: {
                 en: {
                     text: 'Thank you',
@@ -81,6 +85,7 @@ const LEVEL_1 = defineLevel(
         },
         {
             slug: 'excuse-me',
+            catImageId: 'b1o', // peeking around a door
             translations: {
                 en: {
                     text: 'Excuse me',
@@ -100,6 +105,7 @@ const LEVEL_1 = defineLevel(
         },
         {
             slug: 'yes',
+            catImageId: 'dup', // big toothy grin
             translations: {
                 en: {
                     text: 'Yes',
@@ -119,6 +125,7 @@ const LEVEL_1 = defineLevel(
         },
         {
             slug: 'no',
+            catImageId: 'ZfqxG7ZHH', // grumpy Persian
             translations: {
                 en: {
                     text: 'No',
@@ -138,6 +145,7 @@ const LEVEL_1 = defineLevel(
         },
         {
             slug: 'please',
+            catImageId: '47u', // big pleading eyes
             translations: {
                 en: {
                     text: 'Please',
@@ -157,6 +165,7 @@ const LEVEL_1 = defineLevel(
         },
         {
             slug: 'dont-understand',
+            catImageId: 'b8m', // puzzled Scottish Fold
             translations: {
                 en: {
                     text: "I don't understand",
@@ -176,6 +185,7 @@ const LEVEL_1 = defineLevel(
         },
         {
             slug: 'good-morning',
+            catImageId: 'jc', // huge yawn
             translations: {
                 en: {
                     text: 'Good morning',
@@ -211,6 +221,7 @@ const LEVEL_2 = defineLevel(
     [
         {
             slug: 'where-station',
+            catImageId: 'c1k', // lone kitten on an empty road
             translations: {
                 en: {
                     text: 'Where is the station?',
@@ -224,6 +235,7 @@ const LEVEL_2 = defineLevel(
         },
         {
             slug: 'toilet',
+            catImageId: 'dug', // next to a toilet and unrolled paper
             translations: {
                 en: {
                     text: 'Toilet',
@@ -237,6 +249,7 @@ const LEVEL_2 = defineLevel(
         },
         {
             slug: 'help',
+            catImageId: 'e5h', // panicked face
             translations: {
                 en: {
                     text: 'Help!',
@@ -250,6 +263,7 @@ const LEVEL_2 = defineLevel(
         },
         {
             slug: 'left',
+            catImageId: 'wLFWzKgkf', // looking left
             translations: {
                 en: {
                     text: 'Left',
@@ -263,6 +277,7 @@ const LEVEL_2 = defineLevel(
         },
         {
             slug: 'right',
+            catImageId: 'Y2MO5GWHO', // looking right
             translations: {
                 en: {
                     text: 'Right',
@@ -276,6 +291,7 @@ const LEVEL_2 = defineLevel(
         },
         {
             slug: 'ticket',
+            catImageId: 'd38', // sitting on a packed suitcase
             translations: {
                 en: {
                     text: 'Ticket',
@@ -289,6 +305,7 @@ const LEVEL_2 = defineLevel(
         },
         {
             slug: 'train',
+            catImageId: 'MjA1MTUwOQ', // walking along rail tracks
             translations: {
                 en: {
                     text: 'Train',
@@ -302,6 +319,7 @@ const LEVEL_2 = defineLevel(
         },
         {
             slug: 'how-much',
+            catImageId: 'b0m', // pawing at shop shelves
             translations: {
                 en: {
                     text: 'How much is it?',
@@ -331,6 +349,7 @@ const LEVEL_3 = defineLevel(
     [
         {
             slug: 'water-please',
+            catImageId: 'adk', // drinking from a tap
             translations: {
                 en: {
                     text: 'Water, please',
@@ -344,6 +363,7 @@ const LEVEL_3 = defineLevel(
         },
         {
             slug: 'coffee',
+            catImageId: 'dls', // nose in a mug
             translations: {
                 en: {
                     text: 'Coffee',
@@ -357,6 +377,7 @@ const LEVEL_3 = defineLevel(
         },
         {
             slug: 'delicious',
+            catImageId: '9pf', // licking a spoon
             translations: {
                 en: {
                     text: 'Delicious!',
@@ -370,6 +391,7 @@ const LEVEL_3 = defineLevel(
         },
         {
             slug: 'hungry',
+            catImageId: 'cqm', // waiting by food bowls
             translations: {
                 en: {
                     text: "I'm hungry",
@@ -383,6 +405,7 @@ const LEVEL_3 = defineLevel(
         },
         {
             slug: 'check-please',
+            catImageId: 'MTc4Mzc3MA', // waiter in a bow tie
             translations: {
                 en: {
                     text: 'Check, please',
@@ -400,6 +423,7 @@ const LEVEL_3 = defineLevel(
         },
         {
             slug: 'menu',
+            catImageId: 'e5p', // reading a newspaper
             translations: {
                 en: {
                     text: 'Menu',
@@ -413,6 +437,7 @@ const LEVEL_3 = defineLevel(
         },
         {
             slug: 'spicy',
+            catImageId: '86a', // screaming
             translations: {
                 en: {
                     text: 'Spicy',
@@ -426,6 +451,7 @@ const LEVEL_3 = defineLevel(
         },
         {
             slug: 'delicious-fish',
+            catImageId: 'ccb', // eyeing a counter full of fish
             translations: {
                 en: {
                     text: 'Delicious fish',

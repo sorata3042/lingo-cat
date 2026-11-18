@@ -10,7 +10,8 @@
         "test": "vitest run",
         "test:watch": "vitest",
         "format": "prettier --write .",
-        "format:check": "prettier --check ."
+        "format:check": "prettier --check .",
+        "catapi": "node scripts/catapi.mts"
     },
     "dependencies": {
         "lucide-react": "^1.74.0",

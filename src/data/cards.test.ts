@@ -51,6 +51,14 @@ describe('syllabus shape', () => {
     });
 });
 
+describe('cat photos', () => {
+    it('pins a distinct TheCatAPI image id to every concept', () => {
+        for (const c of CONCEPTS) expect(c.catImageId, c.id).toMatch(/^[A-Za-z0-9_-]+$/);
+        const ids = CONCEPTS.map((c) => c.catImageId);
+        expect(new Set(ids).size).toBe(ids.length);
+    });
+});
+
 describe('translation coverage', () => {
     it('fully populates English and Japanese', () => {
         for (const c of CONCEPTS) {
