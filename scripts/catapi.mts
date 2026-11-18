@@ -1,6 +1,9 @@
 /**
  * Local admin tool for picking LingoCat's TheCatAPI photos. Not part of the app.
  *
+ *   npm run catapi -- curate [--port 4321]
+ *       Open a local browser UI: click a candidate photo, approve it for a card.
+ *       Approving bookmarks it (sub_id "phrase-<slug>") and writes `catImageId` into cards.ts.
  *   npm run catapi -- browse [--limit 50] [--page 0] [--order ASC|DESC|RAND] [--category 3] [--breed beng]
  *       Search candidates and write a clickable gallery to .catapi/browse.html.
  *   npm run catapi -- favourite <slug> <image_id>
@@ -10,110 +13,23 @@
  *   npm run catapi -- status
  *       Compare bookmarks with the catImageIds in src/data/cards.ts.
  *
- * Then store the chosen id as `catImageId` next to the phrase in src/data/cards.ts.
- * Needs THECATAPI_KEY (read from .env.local). Note: TheCatAPI currently ignores
- * `category_ids` (images carry no categories), so --category rarely narrows anything.
+ * Topic ids for --category (and the UI's Topic dropdown): 1 hats, 2 space, 4 sunglasses,
+ * 5 boxes, 7 ties, 14 sinks, 15 clothes. Note: TheCatAPI currently ignores `category_ids`
+ * (images carry no categories), so topics don't narrow results right now.
+ *
+ * Needs THECATAPI_KEY (read from .env.local).
  */
-import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 
 import { CONCEPTS } from '../src/data/cards.ts';
-import {
-    CAT_API_BASE_URL,
-    CatApiError,
-    fetchCatImage,
-    normalizeApiKey,
-    parseCatImages,
-    type CatApiImage,
-} from '../src/lib/catApi.ts';
+import type { CatApiImage } from '../src/lib/catApi.ts';
+
+import { favourite, listFavourites, searchImages, slugOf, SUB_ID_PREFIX, subIdFor } from './catapi/core.mts';
+import { startCurateServer } from './catapi/curate.mts';
 
 const OUT_DIR = resolve('.catapi');
-const SUB_ID_PREFIX = 'phrase-';
-
-if (existsSync('.env.local')) process.loadEnvFile('.env.local');
-const apiKey = normalizeApiKey(process.env.THECATAPI_KEY);
-
-// ---------------------------------------------------------------------------
-// HTTP
-// ---------------------------------------------------------------------------
-
-function requireKey(): string {
-    if (!apiKey) throw new Error('THECATAPI_KEY is not set (add it to .env.local).');
-    return apiKey;
-}
-
-async function api(path: string, init: { method?: string; body?: unknown } = {}): Promise<unknown> {
-    const headers: Record<string, string> = { 'x-api-key': requireKey() };
-    if (init.body !== undefined) headers['content-type'] = 'application/json';
-    const response = await fetch(`${CAT_API_BASE_URL}${path}`, {
-        method: init.method ?? 'GET',
-        headers,
-        body: init.body === undefined ? undefined : JSON.stringify(init.body),
-    });
-    if (!response.ok) throw new CatApiError(response.status);
-    const text = await response.text();
-    return text ? (JSON.parse(text) as unknown) : null;
-}
-
-// ---------------------------------------------------------------------------
-// Favourites
-// ---------------------------------------------------------------------------
-
-interface Favourite {
-    id: number;
-    imageId: string;
-    subId: string;
-}
-
-function parseFavourites(body: unknown): Favourite[] {
-    if (!Array.isArray(body)) return [];
-    return body.flatMap((item: unknown): Favourite[] => {
-        if (typeof item !== 'object' || item === null) return [];
-        const { id, image_id: imageId, sub_id: subId } = item as Record<string, unknown>;
-        if (typeof id !== 'number' || typeof imageId !== 'string') return [];
-        return [{ id, imageId, subId: typeof subId === 'string' ? subId : '' }];
-    });
-}
-
-async function listFavourites(subId?: string): Promise<Favourite[]> {
-    const all: Favourite[] = [];
-    for (let page = 0; ; page++) {
-        const params = new URLSearchParams({ limit: '100', page: String(page) });
-        if (subId) params.set('sub_id', subId);
-        const batch = parseFavourites(await api(`/favourites?${params}`));
-        all.push(...batch);
-        if (batch.length < 100) return all;
-    }
-}
-
-const subIdFor = (slug: string) => `${SUB_ID_PREFIX}${slug}`;
-const slugOf = (conceptId: string) => conceptId.replace(/-cat-\d+$/, '');
-
-/** Make `imageId` the single bookmark for `slug`. */
-async function favourite(slug: string, imageId: string): Promise<void> {
-    if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug)) throw new Error(`Invalid slug "${slug}" (use kebab-case).`);
-    if (!CONCEPTS.some((c) => slugOf(c.id) === slug))
-        console.warn(`  note: "${slug}" is not a concept in cards.ts yet`);
-    if (!(await fetchCatImage({ imageId, apiKey }))) throw new Error(`TheCatAPI has no image "${imageId}".`);
-
-    const subId = subIdFor(slug);
-    const existing = await listFavourites(subId);
-    for (const fav of existing.filter((f) => f.imageId !== imageId)) {
-        await api(`/favourites/${fav.id}`, { method: 'DELETE' });
-        console.log(`  ${subId}: removed previous pick ${fav.imageId}`);
-    }
-    if (existing.some((f) => f.imageId === imageId)) {
-        console.log(`  ${subId}: ${imageId} already bookmarked`);
-        return;
-    }
-    await api('/favourites', { method: 'POST', body: { image_id: imageId, sub_id: subId } });
-    console.log(`  ${subId}: bookmarked ${imageId}`);
-}
-
-// ---------------------------------------------------------------------------
-// Commands
-// ---------------------------------------------------------------------------
 
 const escapeHtml = (s: string) =>
     s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c] ?? c);
@@ -158,21 +74,23 @@ async function browse(args: string[]): Promise<void> {
             breed: { type: 'string' },
         },
     });
-    const params = new URLSearchParams({
-        limit: values.limit,
-        page: values.page,
-        order: values.order.toUpperCase(),
-        mime_types: 'jpg,png',
+    const { params, images } = await searchImages({
+        limit: Number(values.limit),
+        page: Number(values.page),
+        order: values.order,
+        category: values.category,
+        breed: values.breed,
     });
-    if (values.category) params.set('category_ids', values.category);
-    if (values.breed) params.set('breed_ids', values.breed);
-
-    const images = parseCatImages(await api(`/images/search?${params}`));
     mkdirSync(OUT_DIR, { recursive: true });
     const file = resolve(OUT_DIR, 'browse.html');
     writeFileSync(file, galleryHtml(`TheCatAPI search: ${params}`, images));
     for (const img of images) console.log(`${img.id.padEnd(12)} ${img.width}x${img.height}  ${img.url}`);
     console.log(`\n${images.length} images. Gallery: ${file}`);
+}
+
+async function curate(args: string[]): Promise<void> {
+    const { values } = parseArgs({ args, options: { port: { type: 'string', default: '4321' } } });
+    startCurateServer(Number(values.port));
 }
 
 async function sync(): Promise<void> {
@@ -208,6 +126,7 @@ async function status(): Promise<void> {
 
 const [command, ...rest] = process.argv.slice(2);
 const commands: Record<string, () => Promise<void>> = {
+    curate: () => curate(rest),
     browse: () => browse(rest),
     favourite: () => {
         const [slug, imageId] = rest;
@@ -220,7 +139,7 @@ const commands: Record<string, () => Promise<void>> = {
 
 const run = command ? commands[command] : undefined;
 if (!run) {
-    console.log('Usage: npm run catapi -- <browse|favourite|sync|status> (see scripts/catapi.mts)');
+    console.log('Usage: npm run catapi -- <curate|browse|favourite|sync|status> (see scripts/catapi.mts)');
     process.exit(command ? 1 : 0);
 }
 run().catch((error: unknown) => {

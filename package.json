@@ -11,7 +11,7 @@
         "test:watch": "vitest",
         "format": "prettier --write .",
         "format:check": "prettier --check .",
-        "catapi": "node scripts/catapi.mts"
+        "catapi": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/catapi.mts"
     },
     "dependencies": {
         "lucide-react": "^1.74.0",

@@ -1,0 +1,580 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>LingoCat Curation</title>
+        <style>
+            :root {
+                --bg: #f8fafc;
+                --panel: #ffffff;
+                --text: #0f172a;
+                --muted: #64748b;
+                --line: #e2e8f0;
+                --accent: #2563eb;
+                --accent-soft: #dbeafe;
+                --ok: #16a34a;
+                --warn: #d97706;
+                color-scheme: light dark;
+            }
+            @media (prefers-color-scheme: dark) {
+                :root {
+                    --bg: #0b1120;
+                    --panel: #111827;
+                    --text: #e2e8f0;
+                    --muted: #94a3b8;
+                    --line: #1f2937;
+                    --accent: #60a5fa;
+                    --accent-soft: #1e3a5f;
+                    --ok: #4ade80;
+                    --warn: #fbbf24;
+                }
+            }
+            * {
+                box-sizing: border-box;
+            }
+            body {
+                margin: 0;
+                font:
+                    14px/1.4 system-ui,
+                    sans-serif;
+                background: var(--bg);
+                color: var(--text);
+            }
+            header {
+                display: flex;
+                align-items: baseline;
+                gap: 16px;
+                padding: 12px 16px;
+                border-bottom: 1px solid var(--line);
+                background: var(--panel);
+            }
+            h1 {
+                margin: 0;
+                font-size: 18px;
+            }
+            h1 span {
+                color: var(--muted);
+                font-weight: 400;
+            }
+            #status {
+                margin: 0;
+                color: var(--muted);
+            }
+            .layout {
+                display: grid;
+                grid-template-columns: 300px 1fr;
+                height: calc(100vh - 49px);
+            }
+            aside {
+                overflow-y: auto;
+                border-right: 1px solid var(--line);
+                background: var(--panel);
+            }
+            aside h3 {
+                margin: 0;
+                padding: 10px 12px 4px;
+                font-size: 12px;
+                text-transform: uppercase;
+                letter-spacing: 0.04em;
+                color: var(--muted);
+            }
+            .concept {
+                display: grid;
+                grid-template-columns: 64px 1fr auto;
+                gap: 10px;
+                align-items: center;
+                width: 100%;
+                padding: 6px 12px;
+                border: 0;
+                background: none;
+                color: inherit;
+                font: inherit;
+                text-align: left;
+                cursor: pointer;
+            }
+            .concept:hover {
+                background: var(--bg);
+            }
+            .concept[aria-current='true'] {
+                background: var(--accent-soft);
+            }
+            .concept img,
+            .concept .empty {
+                width: 64px;
+                aspect-ratio: 4 / 3;
+                object-fit: cover;
+                border-radius: 6px;
+                background: var(--line);
+            }
+            .concept small {
+                display: block;
+                color: var(--muted);
+            }
+            .badge {
+                font-size: 12px;
+                font-weight: 600;
+            }
+            .badge.ok {
+                color: var(--ok);
+            }
+            .badge.warn {
+                color: var(--warn);
+            }
+            main {
+                overflow-y: auto;
+                padding: 16px;
+            }
+            #editor {
+                position: sticky;
+                top: -16px;
+                z-index: 1;
+                margin: -16px -16px 16px;
+                padding: 16px;
+                background: var(--bg);
+                border-bottom: 1px solid var(--line);
+            }
+            #editor h2 {
+                margin: 0;
+                font-size: 22px;
+            }
+            #phrase-other {
+                margin: 2px 0 12px;
+                color: var(--muted);
+            }
+            .compare {
+                display: grid;
+                grid-template-columns: repeat(2, minmax(0, 260px));
+                gap: 16px;
+            }
+            figure {
+                margin: 0;
+            }
+            figcaption {
+                margin-bottom: 4px;
+                color: var(--muted);
+                font-size: 12px;
+            }
+            .frame {
+                display: grid;
+                place-items: center;
+                aspect-ratio: 4 / 3;
+                overflow: hidden;
+                border-radius: 12px;
+                background: var(--line);
+                color: var(--muted);
+            }
+            .frame img {
+                width: 100%;
+                height: 100%;
+                object-fit: cover;
+            }
+            form {
+                display: flex;
+                gap: 8px;
+            }
+            #approve-form {
+                margin-top: 12px;
+                max-width: 536px;
+            }
+            input {
+                flex: 1;
+                min-width: 0;
+                padding: 8px 10px;
+                border: 1px solid var(--line);
+                border-radius: 8px;
+                background: var(--panel);
+                color: inherit;
+                font: inherit;
+            }
+            button.action {
+                padding: 8px 14px;
+                border: 1px solid var(--line);
+                border-radius: 8px;
+                background: var(--panel);
+                color: inherit;
+                font: inherit;
+                cursor: pointer;
+            }
+            button.primary {
+                border-color: var(--accent);
+                background: var(--accent);
+                color: #fff;
+                font-weight: 600;
+            }
+            button:disabled {
+                opacity: 0.5;
+                cursor: default;
+            }
+            .toolbar {
+                display: flex;
+                flex-wrap: wrap;
+                align-items: center;
+                gap: 8px;
+                margin-bottom: 12px;
+            }
+            .toolbar .spacer {
+                flex: 1;
+            }
+            .topic {
+                display: flex;
+                align-items: center;
+                gap: 6px;
+                color: var(--muted);
+            }
+            select {
+                padding: 7px 8px;
+                border: 1px solid var(--line);
+                border-radius: 8px;
+                background: var(--panel);
+                color: var(--text);
+                font: inherit;
+            }
+            #topic-note {
+                color: var(--warn);
+            }
+            #grid {
+                display: grid;
+                grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+                gap: 10px;
+            }
+            .tile {
+                position: relative;
+                padding: 0;
+                overflow: hidden;
+                border: 2px solid transparent;
+                border-radius: 10px;
+                background: var(--panel);
+                color: inherit;
+                font: inherit;
+                text-align: left;
+                cursor: pointer;
+            }
+            .tile[aria-pressed='true'] {
+                border-color: var(--accent);
+            }
+            .tile img {
+                display: block;
+                width: 100%;
+                aspect-ratio: 4 / 3;
+                object-fit: cover;
+            }
+            .tile span {
+                display: block;
+                padding: 4px 8px;
+                font-size: 12px;
+                color: var(--muted);
+            }
+            .tile .used {
+                position: absolute;
+                top: 6px;
+                left: 6px;
+                padding: 2px 6px;
+                border-radius: 6px;
+                background: #000a;
+                color: #fff;
+            }
+            #message {
+                min-height: 20px;
+                margin: 8px 0 0;
+                color: var(--muted);
+            }
+            #message.error {
+                color: #dc2626;
+            }
+            @media (max-width: 760px) {
+                .layout {
+                    grid-template-columns: 1fr;
+                    height: auto;
+                }
+                aside {
+                    max-height: 40vh;
+                }
+            }
+        </style>
+    </head>
+    <body>
+        <header>
+            <h1>LingoCat <span>photo curation</span></h1>
+            <p id="status">Loading…</p>
+        </header>
+        <div class="layout">
+            <aside id="concepts" aria-label="Cards"></aside>
+            <main>
+                <section id="editor">
+                    <h2 id="phrase-en"></h2>
+                    <p id="phrase-other"></p>
+                    <div class="compare">
+                        <figure>
+                            <figcaption>Current</figcaption>
+                            <div class="frame" id="current"></div>
+                        </figure>
+                        <figure>
+                            <figcaption id="candidate-caption">Candidate (click a photo below)</figcaption>
+                            <div class="frame" id="candidate"></div>
+                        </figure>
+                    </div>
+                    <form id="approve-form">
+                        <input id="note" placeholder="Why it fits (saved as a comment in cards.ts)" maxlength="80" />
+                        <button class="action primary" id="approve" disabled>Approve</button>
+                    </form>
+                    <p id="message" role="status"></p>
+                </section>
+                <section aria-label="Candidates">
+                    <div class="toolbar">
+                        <button class="action" id="shuffle" title="Random photos">Shuffle</button>
+                        <button class="action" id="prev" title="Previous catalog page">◀</button>
+                        <span id="page"></span>
+                        <button class="action" id="next" title="Next catalog page">▶</button>
+                        <label class="topic">
+                            Topic
+                            <select id="topic">
+                                <option value="">All</option>
+                            </select>
+                        </label>
+                        <small id="topic-note" hidden>ignored by TheCatAPI right now</small>
+                        <span class="spacer"></span>
+                        <form id="id-form">
+                            <input id="image-id" placeholder="Image id" size="12" />
+                            <button class="action">Preview</button>
+                        </form>
+                    </div>
+                    <div id="grid"></div>
+                </section>
+            </main>
+        </div>
+
+        <script>
+            const TOKEN = '__CURATE_TOKEN__';
+            const $ = (id) => document.getElementById(id);
+            const state = {
+                concepts: [],
+                selected: null,
+                candidate: null,
+                order: 'RAND',
+                page: 0,
+                topic: '',
+                images: [],
+            };
+
+            async function call(path, init = {}) {
+                const res = await fetch(path, {
+                    ...init,
+                    headers: { 'x-curate-token': TOKEN, 'content-type': 'application/json' },
+                });
+                const body = await res.json();
+                if (!res.ok) throw new Error(body.error || `HTTP ${res.status}`);
+                return body;
+            }
+
+            function el(tag, props = {}, children = []) {
+                const node = Object.assign(document.createElement(tag), props);
+                node.append(...children);
+                return node;
+            }
+
+            function say(text, isError = false) {
+                $('message').textContent = text;
+                $('message').className = isError ? 'error' : '';
+            }
+
+            const current = () => state.concepts.find((c) => c.slug === state.selected);
+            const usedBy = (imageId) => state.concepts.find((c) => c.catImageId === imageId)?.slug;
+            const isSynced = (c) => c.catImageId && c.bookmarked.length === 1 && c.bookmarked[0] === c.catImageId;
+
+            function photo(url) {
+                return url ? el('img', { src: url, alt: '' }) : el('span', { textContent: 'No photo' });
+            }
+
+            function renderConcepts() {
+                const aside = $('concepts');
+                aside.replaceChildren();
+                let level = null;
+                for (const c of state.concepts) {
+                    if (c.level !== level) {
+                        level = c.level;
+                        aside.append(el('h3', { textContent: `Level ${c.level} · ${c.levelTitle}` }));
+                    }
+                    const badge = isSynced(c)
+                        ? el('span', { className: 'badge ok', textContent: '✓', title: 'Pinned and bookmarked' })
+                        : el('span', {
+                              className: 'badge warn',
+                              textContent: '!',
+                              title: c.catImageId ? 'Bookmark differs from cards.ts' : 'No photo yet',
+                          });
+                    const button = el('button', { className: 'concept', onclick: () => select(c.slug) }, [
+                        c.imageUrl ? el('img', { src: c.imageUrl, alt: '' }) : el('span', { className: 'empty' }),
+                        el('span', {}, [
+                            document.createTextNode(c.phrases.en ?? c.slug),
+                            el('small', { textContent: c.phrases.ja ?? '' }),
+                        ]),
+                        badge,
+                    ]);
+                    button.setAttribute('aria-current', String(c.slug === state.selected));
+                    aside.append(button);
+                }
+                const done = state.concepts.filter(isSynced).length;
+                $('status').textContent = `${done}/${state.concepts.length} cards pinned and bookmarked`;
+            }
+
+            function renderEditor() {
+                const c = current();
+                if (!c) return;
+                $('phrase-en').textContent = c.phrases.en ?? c.slug;
+                $('phrase-other').textContent = Object.entries(c.phrases)
+                    .filter(([lang]) => lang !== 'en')
+                    .map(([, text]) => text)
+                    .join(' · ');
+                $('current').replaceChildren(photo(c.imageUrl));
+                const cand = state.candidate;
+                $('candidate').replaceChildren(cand ? photo(cand.url) : el('span', { textContent: '—' }));
+                const owner = cand && usedBy(cand.id);
+                $('candidate-caption').textContent = cand
+                    ? `Candidate ${cand.id}${owner && owner !== c.slug ? ` (used by ${owner})` : ''}`
+                    : 'Candidate (click a photo below)';
+                $('approve').disabled = !cand || cand.id === c.catImageId;
+            }
+
+            function renderGrid() {
+                $('page').textContent = state.order === 'RAND' ? 'Random' : `Page ${state.page + 1}`;
+                $('prev').disabled = state.order === 'ASC' && state.page === 0;
+                $('grid').replaceChildren(
+                    ...state.images.map((img) => {
+                        const owner = usedBy(img.id);
+                        const tile = el('button', { className: 'tile', onclick: () => pick(img) }, [
+                            el('img', { src: img.url, alt: '', loading: 'lazy' }),
+                            el('span', { textContent: `${img.id} · ${img.width}×${img.height}` }),
+                        ]);
+                        if (owner) tile.append(el('span', { className: 'used', textContent: owner }));
+                        tile.setAttribute('aria-pressed', String(state.candidate?.id === img.id));
+                        return tile;
+                    }),
+                );
+            }
+
+            function select(slug) {
+                state.selected = slug;
+                state.candidate = null;
+                $('note').value = '';
+                say('');
+                renderConcepts();
+                renderEditor();
+                renderGrid();
+            }
+
+            function pick(img) {
+                state.candidate = img;
+                renderEditor();
+                renderGrid();
+                $('note').focus();
+            }
+
+            async function loadImages() {
+                $('grid').replaceChildren(el('p', { textContent: 'Loading photos…' }));
+                try {
+                    const query = new URLSearchParams({ order: state.order, page: state.page, limit: 30 });
+                    if (state.topic) query.set('topic', state.topic);
+                    state.images = await call(`/api/search?${query}`);
+                } catch (error) {
+                    state.images = [];
+                    say(error.message, true);
+                }
+                renderGrid();
+            }
+
+            async function approve(event) {
+                event.preventDefault();
+                const c = current();
+                const cand = state.candidate;
+                if (!c || !cand) return;
+                const owner = usedBy(cand.id);
+                if (owner && owner !== c.slug && !confirm(`${cand.id} is already used by "${owner}". Use it anyway?`)) {
+                    return;
+                }
+                $('approve').disabled = true;
+                say('Saving…');
+                try {
+                    const note = $('note').value.trim();
+                    await call('/api/approve', {
+                        method: 'POST',
+                        body: JSON.stringify({ slug: c.slug, imageId: cand.id, note }),
+                    });
+                    Object.assign(c, { catImageId: cand.id, imageUrl: cand.url, bookmarked: [cand.id] });
+                    const next = state.concepts[state.concepts.indexOf(c) + 1];
+                    if (next) select(next.slug);
+                    else (renderConcepts(), renderEditor(), renderGrid());
+                    say(`Saved "${c.phrases.en ?? c.slug}" → ${cand.id} (bookmarked and written to cards.ts)`);
+                } catch (error) {
+                    say(error.message, true);
+                    renderEditor();
+                }
+            }
+
+            async function previewId(event) {
+                event.preventDefault();
+                const id = $('image-id').value.trim();
+                if (!id) return;
+                try {
+                    pick(await call(`/api/image?id=${encodeURIComponent(id)}`));
+                    say('');
+                } catch (error) {
+                    say(error.message, true);
+                }
+            }
+
+            $('approve-form').addEventListener('submit', approve);
+            $('id-form').addEventListener('submit', previewId);
+            $('topic').onchange = (event) => {
+                state.topic = event.target.value;
+                state.page = 0;
+                loadImages();
+            };
+            $('shuffle').onclick = () => {
+                state.order = 'RAND';
+                loadImages();
+            };
+            $('prev').onclick = () => {
+                state.page = state.order === 'ASC' ? Math.max(0, state.page - 1) : 0;
+                state.order = 'ASC';
+                loadImages();
+            };
+            $('next').onclick = () => {
+                state.page = state.order === 'ASC' ? state.page + 1 : 0;
+                state.order = 'ASC';
+                loadImages();
+            };
+            document.addEventListener('keydown', (event) => {
+                if (event.target instanceof HTMLInputElement) return;
+                const i = state.concepts.indexOf(current());
+                const step = { ArrowDown: 1, ArrowUp: -1 }[event.key];
+                const next = step && state.concepts[i + step];
+                if (next) {
+                    event.preventDefault();
+                    select(next.slug);
+                }
+            });
+
+            async function loadTopics() {
+                try {
+                    const { topics, live } = await call('/api/topics');
+                    for (const t of topics) $('topic').append(el('option', { value: t.id, textContent: t.name }));
+                    $('topic-note').hidden = live;
+                } catch {
+                    $('topic').disabled = true;
+                }
+            }
+
+            (async () => {
+                loadTopics();
+                try {
+                    state.concepts = await call('/api/concepts');
+                    const first = state.concepts.find((c) => !isSynced(c)) ?? state.concepts[0];
+                    if (first) select(first.slug);
+                } catch (error) {
+                    $('status').textContent = error.message;
+                }
+                loadImages();
+            })();
+        </script>
+    </body>
+</html>

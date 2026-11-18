@@ -35,6 +35,13 @@ the result; if TheCatAPI is unreachable, cards show a placeholder. The app never
 TheCatAPI has no keyword search, so photos are chosen by eye with `scripts/catapi.mts`. It needs a free key from
 [thecatapi.com](https://thecatapi.com) in `.env.local` (git-ignored): `THECATAPI_KEY=<your key>`.
 
+The easiest way is the curation UI: `npm run catapi -- curate`, then open http://localhost:4321. Pick a card on the
+left, click a candidate photo (Shuffle for random ones, ◀ ▶ to page through the catalog, or preview an id), add an
+optional note, and **Approve**. Approving bookmarks the photo under `sub_id` `phrase-<slug>` and writes `catImageId`
+(plus the note as a comment) into `src/data/cards.ts`.
+
+The same steps are available as commands:
+
 ```bash
 npm run catapi -- browse --limit 50 --order ASC --page 0   # gallery at .catapi/browse.html (click to copy an id)
 npm run catapi -- favourite water-please adk               # bookmark under sub_id "phrase-water-please"
@@ -42,8 +49,11 @@ npm run catapi -- sync                                     # bookmark every catI
 npm run catapi -- status                                   # compare bookmarks with cards.ts
 ```
 
-Then set `catImageId` on the concept in `src/data/cards.ts`. `--category` is passed through as `category_ids`, but
-TheCatAPI currently ignores it (images carry no categories).
+Then set `catImageId` on the concept in `src/data/cards.ts`.
+
+Topics (the UI's **Topic** dropdown, or `--category <id>`) map to TheCatAPI's `category_ids`: 1 hats, 2 space,
+4 sunglasses, 5 boxes, 7 ties, 14 sinks, 15 clothes. TheCatAPI currently ignores this filter (`/v1/categories` is
+empty and images carry no categories), so results stay random; the UI says so until the API returns topics again.
 
 ## Learn More
 
