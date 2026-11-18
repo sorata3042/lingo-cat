@@ -15,8 +15,6 @@ export type LanguageCode = 'en' | 'ja' | 'es' | 'ko' | 'vi';
 export interface LocalizedPhrase {
     text: string; // Native script (e.g., "お腹が空きました" | "Tengo hambre" | "Tôi đói bụng")
     readingText?: string | null; // Script-specific reading aid ONLY (e.g., hiragana for JA). Never romaji.
-    literalBreakdown?: string; // CatSpanish-style word-for-word breakdown
-    grammarTip?: string; // Short, playful Cat Tip explaining grammar or nuance
     readingDistractors?: string[]; // Look-alike reading options for recognition quizzes
 }
 
@@ -25,7 +23,6 @@ export interface ConceptCard {
     level: number; // Continuous vertical path: 1, 2, 3... (8 concepts per level)
     levelTitle: Partial<Record<LanguageCode, string>>;
     imageUrl: string;
-    imageCaption: Partial<Record<LanguageCode, string>>;
 
     // Keyed by language code — enables ANY source -> target pair
     translations: Partial<Record<LanguageCode, LocalizedPhrase>>;

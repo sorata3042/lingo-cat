@@ -1,11 +1,11 @@
 'use client';
 
-import { ArrowLeft, ArrowRight, ChevronDown, Lightbulb, PartyPopper, Puzzle } from 'lucide-react';
-import { useId, useState } from 'react';
+import { ArrowLeft, ArrowRight, PartyPopper } from 'lucide-react';
+import { useState } from 'react';
 
 import { getLanguage } from '@/data/languages';
 import { useHotkeys } from '@/hooks/useHotkeys';
-import type { PairCard, PairLevel } from '@/lib/pair';
+import type { PairLevel } from '@/lib/pair';
 
 import { CatImage } from './CatImage';
 import { Kbd } from './Kbd';
@@ -35,7 +35,6 @@ export function LearnSession({
 }: LearnSessionProps) {
     const [index, setIndex] = useState(0);
     const [finished, setFinished] = useState(false);
-    const [tipsOpen, setTipsOpen] = useState(true);
     const cards = level.cards;
     const card = cards[index];
     const isLast = index === cards.length - 1;
@@ -58,7 +57,6 @@ export function LearnSession({
         Enter: next,
         ArrowRight: next,
         ArrowLeft: previous,
-        t: () => setTipsOpen((open) => !open),
         Escape: onExit,
     });
 
@@ -106,22 +104,9 @@ export function LearnSession({
                     key={card.id}
                     className="animate-pop-in grid gap-5 rounded-3xl bg-white p-4 shadow-sm ring-1 ring-ink/5 sm:p-6 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] md:items-start"
                 >
-                    <figure className="flex flex-col gap-2">
-                        <CatImage src={card.imageUrl} priority />
-                        {card.caption && (
-                            <figcaption
-                                lang={card.sourceLang}
-                                className="px-1 text-center text-sm italic text-ink/60 md:text-left"
-                            >
-                                {card.caption}
-                            </figcaption>
-                        )}
-                    </figure>
+                    <CatImage src={card.imageUrl} priority />
 
                     <div className="flex flex-col items-center gap-4 md:items-start">
-                        <p className="text-sm font-semibold text-ink/50">
-                            Card {index + 1} of {cards.length}
-                        </p>
                         <PhraseDisplay
                             phrase={card.target}
                             lang={card.targetLang}
@@ -134,7 +119,6 @@ export function LearnSession({
                         >
                             {card.source.text}
                         </p>
-                        <CatTipCard card={card} open={tipsOpen} onToggle={() => setTipsOpen((open) => !open)} />
                     </div>
                 </article>
             )}
@@ -160,63 +144,5 @@ export function LearnSession({
                 </nav>
             )}
         </div>
-    );
-}
-
-interface CatTipCardProps {
-    card: PairCard;
-    open: boolean;
-    onToggle: () => void;
-}
-
-/** Collapsible "Literal & Cat Tip" panel: word-for-word breakdown plus a grammar nugget. */
-function CatTipCard({ card, open, onToggle }: CatTipCardProps) {
-    const panelId = useId();
-    const { literalBreakdown, grammarTip } = card.target;
-    if (!literalBreakdown && !grammarTip) return null;
-
-    // Tips are written in English but quote target-language words, so use the target script's font.
-    const font = getLanguage(card.targetLang).fontClass;
-
-    return (
-        <section className="w-full overflow-hidden rounded-2xl bg-amber-50 ring-1 ring-amber-200/60">
-            <button
-                type="button"
-                onClick={onToggle}
-                aria-expanded={open}
-                aria-controls={panelId}
-                className="flex w-full items-center gap-2 px-3 py-2.5 text-left text-sm font-bold text-amber-800 transition hover:bg-amber-100/60 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-amber-200"
-            >
-                <Lightbulb size={18} className="shrink-0 text-amber-500" aria-hidden />
-                <span className="flex-1">Literal &amp; Cat Tip</span>
-                <Kbd>T</Kbd>
-                <ChevronDown
-                    size={18}
-                    aria-hidden
-                    className={`shrink-0 transition-transform ${open ? 'rotate-180' : ''}`}
-                />
-            </button>
-
-            {open && (
-                <dl
-                    id={panelId}
-                    className={`flex flex-col gap-3 px-3 pb-3 text-sm leading-relaxed text-ink/80 ${font}`}
-                >
-                    {literalBreakdown && (
-                        <div className="flex gap-2">
-                            <dt className="sr-only">Literally</dt>
-                            <Puzzle size={16} className="mt-0.5 shrink-0 text-amber-500" aria-hidden />
-                            <dd>{literalBreakdown}</dd>
-                        </div>
-                    )}
-                    {grammarTip && (
-                        <div className="flex gap-2 border-t border-amber-200/70 pt-3">
-                            <dt className="shrink-0 font-bold text-amber-700">Cat Tip:</dt>
-                            <dd>{grammarTip}</dd>
-                        </div>
-                    )}
-                </dl>
-            )}
-        </section>
     );
 }

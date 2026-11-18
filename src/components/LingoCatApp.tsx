@@ -219,9 +219,6 @@ export function LingoCatApp() {
                         <Kbd>F</Kbd> reading
                     </span>
                     <span>
-                        <Kbd>T</Kbd> cat tip
-                    </span>
-                    <span>
                         <Kbd>Esc</Kbd> exit
                     </span>
                 </p>

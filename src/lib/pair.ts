@@ -48,8 +48,6 @@ export interface PairCard {
     id: string;
     level: number;
     imageUrl: string;
-    /** Mnemonic caption in the learner's own language (English fallback). */
-    caption: string | null;
     sourceLang: LanguageCode;
     targetLang: LanguageCode;
     source: LocalizedPhrase;
@@ -65,7 +63,6 @@ export function resolvePairCard(concept: ConceptCard, pair: LanguagePair): PairC
         id: concept.id,
         level: concept.level,
         imageUrl: concept.imageUrl,
-        caption: localize(concept.imageCaption, pair.source),
         sourceLang: pair.source,
         targetLang: pair.target,
         source,
