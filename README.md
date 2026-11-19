@@ -73,10 +73,6 @@ left, browse photos (Shuffle, ◀ ▶ through the catalog), click one or preview
 To browse without the UI, `npm run catapi -- browse --limit 50 --order ASC --page 0` writes a gallery to
 `.catapi/browse.html` (click a photo to copy its id, then preview it by id in the curate UI).
 
-Topics (the UI's **Topic** dropdown, or `--category <id>`) map to TheCatAPI's `category_ids`: 1 hats, 2 space,
-4 sunglasses, 5 boxes, 7 ties, 14 sinks, 15 clothes. TheCatAPI currently ignores this filter (`/v1/categories` is
-empty and images carry no categories), so results stay random; the UI says so until the API returns topics again.
-
 ## Learn More
 
 To learn more about Next.js, take a look at the following resources:

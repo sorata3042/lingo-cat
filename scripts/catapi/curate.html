@@ -216,23 +216,6 @@
             .toolbar .spacer {
                 flex: 1;
             }
-            .topic {
-                display: flex;
-                align-items: center;
-                gap: 6px;
-                color: var(--muted);
-            }
-            select {
-                padding: 7px 8px;
-                border: 1px solid var(--line);
-                border-radius: 8px;
-                background: var(--panel);
-                color: var(--text);
-                font: inherit;
-            }
-            #topic-note {
-                color: var(--warn);
-            }
             #grid {
                 display: grid;
                 grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
@@ -326,13 +309,6 @@
                         <button class="action" id="prev" title="Previous page">◀</button>
                         <span id="page"></span>
                         <button class="action" id="next" title="Next page">▶</button>
-                        <label class="topic">
-                            Topic
-                            <select id="topic">
-                                <option value="">All</option>
-                            </select>
-                        </label>
-                        <small id="topic-note" hidden>ignored by TheCatAPI right now</small>
                         <span class="spacer"></span>
                         <form id="id-form">
                             <input id="image-id" placeholder="Photo id" size="12" />
@@ -353,7 +329,6 @@
                 candidate: null,
                 order: 'RAND',
                 page: 0,
-                topic: '',
                 images: [],
             };
 
@@ -480,7 +455,6 @@
             async function loadImages() {
                 $('grid').replaceChildren(el('p', { textContent: 'Loading photos…' }));
                 const query = new URLSearchParams({ page: state.page, order: state.order });
-                if (state.topic) query.set('topic', state.topic);
                 try {
                     state.images = await call(`/api/search?${query}`);
                     if (!state.images.length) say('No photos found.');
@@ -533,11 +507,6 @@
 
             $('approve-form').addEventListener('submit', approve);
             $('id-form').addEventListener('submit', previewId);
-            $('topic').onchange = (event) => {
-                state.topic = event.target.value;
-                state.page = 0;
-                loadImages();
-            };
             $('shuffle').onclick = () => {
                 state.order = 'RAND';
                 loadImages();
@@ -565,19 +534,8 @@
                 }
             });
 
-            async function loadTopics() {
-                try {
-                    const { topics, live } = await call('/api/topics');
-                    for (const t of topics) $('topic').append(el('option', { value: t.id, textContent: t.name }));
-                    $('topic-note').hidden = live;
-                } catch {
-                    $('topic').disabled = true;
-                }
-            }
-
             (async () => {
                 renderToolbar();
-                loadTopics();
                 try {
                     state.concepts = await call('/api/concepts');
                     const first = state.concepts.find((c) => !hasPhoto(c)) ?? state.concepts[0];

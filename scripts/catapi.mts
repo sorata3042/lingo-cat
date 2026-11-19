@@ -4,12 +4,8 @@
  *   npm run catapi -- curate [--port 4321]
  *       Open a local browser UI: browse TheCatAPI, click a photo, approve it for a card.
  *       Approving writes `photo` into content/levels/<level-id>.json.
- *   npm run catapi -- browse [--limit 50] [--page 0] [--order ASC|DESC|RAND] [--category 3] [--breed beng]
+ *   npm run catapi -- browse [--limit 50] [--page 0] [--order ASC|DESC|RAND] [--breed beng]
  *       Search candidates and write a clickable gallery to .catapi/browse.html.
- *
- * Topic ids for --category (and the UI's Topic dropdown): 1 hats, 2 space, 4 sunglasses,
- * 5 boxes, 7 ties, 14 sinks, 15 clothes. Note: TheCatAPI currently ignores `category_ids`
- * (images carry no categories), so topics don't narrow results right now.
  *
  * Needs THECATAPI_KEY (read from .env.local).
  */
@@ -63,7 +59,6 @@ async function browse(args: string[]): Promise<void> {
             limit: { type: 'string', default: '50' },
             page: { type: 'string', default: '0' },
             order: { type: 'string', default: 'ASC' },
-            category: { type: 'string' },
             breed: { type: 'string' },
         },
     });
@@ -71,7 +66,6 @@ async function browse(args: string[]): Promise<void> {
         limit: Number(values.limit),
         page: Number(values.page),
         order: values.order,
-        category: values.category,
         breed: values.breed,
     });
     mkdirSync(OUT_DIR, { recursive: true });

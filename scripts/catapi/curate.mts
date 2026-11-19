@@ -21,7 +21,7 @@ import type { CatApiImage } from '../../src/lib/catApi.ts';
 import type { CatPhoto } from '../../src/types/card.ts';
 
 import { setPhoto } from './levelFile.mts';
-import { apiKey, fetchTopics, lookupImage, searchImages, slugOf } from './core.mts';
+import { apiKey, lookupImage, searchImages, slugOf } from './core.mts';
 
 const PAGE_FILE = resolve('scripts/catapi/curate.html');
 const MAX_BODY = 10_000;
@@ -64,12 +64,10 @@ async function conceptViews() {
 }
 
 async function search(params: URLSearchParams): Promise<PhotoView[]> {
-    const topic = params.get('topic') ?? '';
     const { images } = await searchImages({
         limit: 30,
         page: Math.max(0, Number(params.get('page')) || 0),
         order: params.get('order') === 'RAND' ? 'RAND' : 'ASC',
-        category: /^\d+$/.test(topic) ? topic : undefined,
     });
     return images;
 }
@@ -147,8 +145,6 @@ export function startCurateServer(port: number): void {
             const params = url.searchParams;
             if (req.method === 'GET' && url.pathname === '/api/concepts') {
                 send(res, 200, await conceptViews());
-            } else if (req.method === 'GET' && url.pathname === '/api/topics') {
-                send(res, 200, await fetchTopics());
             } else if (req.method === 'GET' && url.pathname === '/api/search') {
                 send(res, 200, await search(params));
             } else if (req.method === 'GET' && url.pathname === '/api/image') {
