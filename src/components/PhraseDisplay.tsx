@@ -7,19 +7,11 @@ interface PhraseDisplayProps {
     lang: LanguageCode;
     showReading: boolean;
     size?: 'md' | 'lg';
-    /** `responsive` centers on mobile and left-aligns from the `md` breakpoint. */
-    align?: 'center' | 'left' | 'responsive';
     /** `onBlue` renders white text for use on the session band. */
     tone?: 'blue' | 'onBlue';
     /** Source-language translation shown smaller below the phrase. */
     translation?: { text: string; lang: LanguageCode };
 }
-
-const ALIGNMENTS = {
-    center: 'items-center text-center',
-    left: 'items-start text-left',
-    responsive: 'items-center text-center md:items-start md:text-left',
-} as const;
 
 /** Target-language phrase with its reading aid above it (furigana-style) when enabled. */
 export function PhraseDisplay({
@@ -27,7 +19,6 @@ export function PhraseDisplay({
     lang,
     showReading,
     size = 'lg',
-    align = 'center',
     tone = 'blue',
     translation,
 }: PhraseDisplayProps) {
@@ -36,9 +27,9 @@ export function PhraseDisplay({
     const onBlue = tone === 'onBlue';
 
     return (
-        <div className={`flex flex-col gap-1 ${ALIGNMENTS[align]}`}>
+        <div className={`flex flex-col items-center gap-1 text-center`}>
             {reading && (
-                <p lang={lang} className={`${font} text-base sm:text-lg ${onBlue ? 'text-white/90' : 'text-blue-500'}`}>
+                <p lang={lang} className={`${font} text-base sm:text-lg ${onBlue ? 'text-white/90' : 'text-blue-600'}`}>
                     {reading}
                 </p>
             )}
@@ -51,7 +42,7 @@ export function PhraseDisplay({
                 {phrase.text}
             </p>
             {translation && (
-                <p lang={translation.lang} className={`${getLanguage(translation.lang).fontClass} text-lg text-ink/60`}>
+                <p lang={translation.lang} className={`${getLanguage(translation.lang).fontClass} text-lg text-ink/70`}>
                     {translation.text}
                 </p>
             )}

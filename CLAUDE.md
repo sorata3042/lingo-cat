@@ -11,7 +11,7 @@ Build **LingoCat**, a fast, responsive web application inspired by Memrise's *Ca
 ## Tech Stack (Zero-DevOps / Fast-Ship)
 - **Framework:** Next.js 16 (App Router) with strict **TypeScript**
 - **Styling:** Tailwind CSS v4 + `lucide-react` icons (clean, playful, mobile-first card UI). **Blue** is the accent color (`blue-*` utilities); the header shows the "LingoCat" text title only (no logo badge).
-  - **CatSpanish homage:** a textured blue band (`blue-600`) at the top of every screen with square framed photos straddling its bottom edge, stacked full-width blue answer buttons, green for "Got it" and correct answers, a thin yellow-on-blue progress bar fixed at the bottom of sessions, and the Nunito font.
+  - **CatSpanish homage:** a textured blue band (`blue-600`) at the top of every screen (the Learn/quiz photo frame, or the home language-switcher card, straddles its bottom edge), stacked full-width blue answer buttons, green for the Enter/advance button ("Got it", "Take the Quiz", "Quiz again") and correct answers, a thin yellow-on-blue progress bar fixed at the bottom of sessions, and the Nunito font.
 - **Formatting:** Prettier (`.prettierrc.json`): **4-space indents**, single quotes, semicolons, trailing commas, 120-char lines. Run `npm run format` / `npm run format:check`.
 - **Spaced Repetition (SRS):** `ts-fsrs` persisted in `localStorage` via a clean repository abstraction (`src/lib/storage.ts`), keyed per language pair (`${sourceLang}->${targetLang}:${cardId}`).
   - Unversioned storage keys: `lingocat:progress`, `lingocat:settings` (`showReading`, `sourceLang`, `targetLang`), `lingocat:activity`. No legacy migrations and no automatic clearing of other keys.
@@ -77,7 +77,7 @@ Pair-specific views are resolved in `src/lib/pair.ts`: `PairCard` bundles a conc
 ### 2. Visual Mnemonic Discovery ("Learn" Mode)
 - Steps through the 8 cards in the selected level one by one.
 - Displays the humorous cat photo (no caption), target language `text` (large, crisp font), toggleable `readingText` (furigana/kana), and source language `text` (natural translation). No grammar tips or literal breakdowns.
-- Navigation: the green "Got it" button advances (the last card leads to the quiz); "Back" is a small text link; `←`/`→` also work.
+- Navigation: the green "Got it" button advances (on the last card it shows the "Level N learned!" screen with a green "Take the Quiz" (`Enter`) button and a "Back to path" link); "Back" is a small text link; `←`/`→` also work.
 - No per-card counter text ("Card 1 of 8"); progress is shown by the session header's progress bar.
 
 ### 3. Active Recall Quiz Engine ("Test" Mode)

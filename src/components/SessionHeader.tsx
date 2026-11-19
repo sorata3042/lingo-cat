@@ -44,12 +44,12 @@ export function SessionHeader({
                     overlap ? 'pb-36 sm:pb-40' : 'pb-6'
                 }`}
             >
-                <div className="mx-auto flex w-full max-w-3xl items-center gap-3">
+                <div className="mx-auto flex w-full max-w-3xl items-center gap-3 px-4 sm:px-6">
                     <button
                         type="button"
                         onClick={onExit}
                         aria-label="Back to level path (Esc)"
-                        className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-white/80 transition hover:bg-white/15 hover:text-white focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-white/40"
+                        className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-white/80 transition hover:bg-white/15 hover:text-white focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-white/80"
                     >
                         <X size={22} aria-hidden />
                     </button>
@@ -67,7 +67,9 @@ export function SessionHeader({
                         />
                     )}
                 </div>
-                {children && <div className="mx-auto flex w-full max-w-3xl flex-col items-center">{children}</div>}
+                {children && (
+                    <div className="mx-auto flex w-full max-w-3xl flex-col items-center px-4 sm:px-6">{children}</div>
+                )}
             </header>
             <div
                 data-testid="session-progress"

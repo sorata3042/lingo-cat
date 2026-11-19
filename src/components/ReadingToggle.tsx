@@ -18,8 +18,8 @@ export function ReadingToggle({ showReading, label, onToggle, tone = 'light' }: 
     const toneClasses =
         tone === 'onBlue'
             ? showReading
-                ? 'border-white bg-white text-blue-700 focus-visible:ring-white/40'
-                : 'border-white/50 bg-transparent text-white hover:bg-white/15 focus-visible:ring-white/40'
+                ? 'border-white bg-white text-blue-700 focus-visible:ring-white/80'
+                : 'border-white/50 bg-transparent text-white hover:bg-white/15 focus-visible:ring-white/80'
             : showReading
               ? 'border-blue-300 bg-blue-50 text-blue-700 focus-visible:ring-blue-200'
               : 'border-ink/15 bg-white text-ink/60 hover:text-ink focus-visible:ring-blue-200';

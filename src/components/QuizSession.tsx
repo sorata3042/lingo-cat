@@ -17,8 +17,8 @@ import { SessionHeader } from './SessionHeader';
 
 const ANSWER =
     'relative w-full rounded-md border-b-4 px-12 py-3 text-center font-semibold text-white shadow-sm transition active:translate-y-px focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-200 disabled:cursor-default';
-const ANSWER_IDLE = 'border-blue-800 bg-blue-600 hover:bg-blue-700';
-const ANSWER_CORRECT = 'border-green-800 bg-green-600';
+const ANSWER_IDLE = 'border-blue-800 bg-blue-600 enabled:hover:bg-blue-700';
+const ANSWER_CORRECT = 'border-green-900 bg-green-700';
 const ANSWER_WRONG = 'animate-wiggle border-rose-800 bg-rose-600';
 const GOT_IT =
     'inline-flex items-center gap-2 rounded-md border-b-4 border-green-800 bg-green-600 px-8 py-3 text-xl font-bold text-white transition hover:bg-green-700 active:translate-y-px focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-green-200';
@@ -222,7 +222,7 @@ export function QuizSession({
                                 aria-label={`Option ${i + 1}: ${option.text}`}
                                 className={`${ANSWER} ${state}`}
                             >
-                                <span className="absolute top-1/2 left-4 -translate-y-1/2 text-sm font-bold text-white/70">
+                                <span className="absolute top-1/2 left-4 -translate-y-1/2 text-sm font-bold text-white/90">
                                     {marker}
                                 </span>
                                 <OptionContent option={option} showReading={showReading} />
@@ -320,7 +320,7 @@ function QuestionPrompt({ question }: { question: QuizQuestion }) {
     return (
         <div
             data-testid="quiz-prompt"
-            className="relative z-10 -mt-32 flex flex-col sm:-mt-36 items-center gap-3 text-center"
+            className="relative z-10 -mt-32 flex flex-col items-center gap-3 text-center sm:-mt-36"
         >
             <CatImage
                 src={card.imageUrl}
@@ -380,7 +380,7 @@ function QuizSummary({ header, results, total, showReading, onRestart, onExit }:
                                     >
                                         {card.target.text}
                                         {reading && (
-                                            <span className="ml-2 text-sm font-normal text-blue-500">{reading}</span>
+                                            <span className="ml-2 text-sm font-normal text-blue-600">{reading}</span>
                                         )}
                                     </p>
                                     <p lang={card.sourceLang} className="truncate text-xs text-ink/60">

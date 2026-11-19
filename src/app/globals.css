@@ -9,7 +9,6 @@
 @theme inline {
     --color-background: var(--background);
     --color-foreground: var(--foreground);
-    --color-cream: #fff8f1;
     --color-ink: #2b2233;
     --font-sans: var(--font-nunito), ui-sans-serif, system-ui, sans-serif;
     --font-mono: var(--font-geist-mono), ui-monospace, monospace;

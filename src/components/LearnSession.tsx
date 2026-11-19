@@ -12,7 +12,7 @@ import { PhraseDisplay } from './PhraseDisplay';
 import { SessionHeader } from './SessionHeader';
 
 const GOT_IT =
-    'rounded-md border-b-4 border-green-800 bg-green-600 px-8 py-3 text-xl font-bold text-white transition hover:bg-green-700 active:translate-y-px focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-green-200';
+    'inline-flex items-center gap-2 rounded-md border-b-4 border-green-800 bg-green-600 px-8 py-3 text-xl font-bold text-white transition hover:bg-green-700 active:translate-y-px focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-green-200';
 const TEXT_LINK =
     'rounded-md px-3 py-2 text-sm font-semibold text-ink/60 transition hover:text-ink focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-200';
 
@@ -87,7 +87,7 @@ export function LearnSession({
                     <p className="max-w-sm text-ink/70">
                         You met {cards.length} new phrases. Lock them in with a quick quiz while they&apos;re fresh.
                     </p>
-                    <button type="button" onClick={onStartQuiz} className={`${GOT_IT} inline-flex items-center gap-2`}>
+                    <button type="button" onClick={onStartQuiz} className={GOT_IT}>
                         Take the Quiz <Kbd className="border-white/30 bg-white/20 text-white">Enter</Kbd>
                     </button>
                     <button type="button" onClick={onExit} className={TEXT_LINK}>
@@ -95,30 +95,32 @@ export function LearnSession({
                     </button>
                 </section>
             ) : (
-                <article key={card.id} className="animate-pop-in flex flex-col items-center gap-5 pb-4">
-                    <CatImage
-                        src={card.imageUrl}
-                        priority
-                        shape="square"
-                        framed
-                        sizes="(max-width: 640px) 256px, 288px"
-                        className="relative z-10 -mt-32 w-64 sm:-mt-36 sm:w-72"
-                    />
-                    <PhraseDisplay
-                        phrase={card.target}
-                        lang={card.targetLang}
-                        showReading={showReading}
-                        translation={{ text: card.source.text, lang: card.sourceLang }}
-                    />
-                    <button type="button" onClick={next} className={`${GOT_IT} inline-flex items-center gap-2`}>
+                <div className="flex flex-col items-center gap-5 pb-4">
+                    <article key={card.id} className="animate-pop-in flex flex-col items-center gap-5">
+                        <CatImage
+                            src={card.imageUrl}
+                            priority
+                            shape="square"
+                            framed
+                            sizes="(max-width: 640px) 256px, 288px"
+                            className="relative z-10 -mt-32 w-64 sm:-mt-36 sm:w-72"
+                        />
+                        <PhraseDisplay
+                            phrase={card.target}
+                            lang={card.targetLang}
+                            showReading={showReading}
+                            translation={{ text: card.source.text, lang: card.sourceLang }}
+                        />
+                    </article>
+                    <button type="button" onClick={next} className={GOT_IT}>
                         Got it <Kbd className="border-white/30 bg-white/20 text-white">Enter</Kbd>
                     </button>
                     {index > 0 && (
                         <button type="button" onClick={previous} className={TEXT_LINK}>
-                            ← Back
+                            <span aria-hidden>←</span> Back
                         </button>
                     )}
-                </article>
+                </div>
             )}
         </div>
     );

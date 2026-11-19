@@ -32,7 +32,7 @@ interface CatImageProps {
 }
 
 /**
- * Card image in a 4:3 frame. Images are decorative (the meaning is always shown
+ * Card image in a 4:3 (`wide`) or 1:1 (`square`) frame, optionally `framed` in a white photo border. Images are decorative (the meaning is always shown
  * next to them). Tries the local file, then the concept's TheCatAPI photo, then
  * a neutral placeholder.
  */
