@@ -1,9 +1,8 @@
 'use client';
 
-import { ArrowLeft, ArrowRight, PartyPopper } from 'lucide-react';
+import { PartyPopper } from 'lucide-react';
 import { useState } from 'react';
 
-import { getLanguage } from '@/data/languages';
 import { useHotkeys } from '@/hooks/useHotkeys';
 import type { PairLevel } from '@/lib/pair';
 
@@ -11,6 +10,11 @@ import { CatImage } from './CatImage';
 import { Kbd } from './Kbd';
 import { PhraseDisplay } from './PhraseDisplay';
 import { SessionHeader } from './SessionHeader';
+
+const GOT_IT =
+    'rounded-md border-b-4 border-green-800 bg-green-600 px-8 py-3 text-xl font-bold text-white transition hover:bg-green-700 active:translate-y-px focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-green-200';
+const TEXT_LINK =
+    'rounded-md px-3 py-2 text-sm font-semibold text-ink/60 transition hover:text-ink focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-200';
 
 interface LearnSessionProps {
     level: PairLevel;
@@ -61,7 +65,7 @@ export function LearnSession({
     });
 
     return (
-        <div className="flex flex-col gap-5">
+        <div className="flex flex-col">
             <SessionHeader
                 title={`Learn · ${level.title}`}
                 subtitle={`Level ${level.level}`}
@@ -71,77 +75,50 @@ export function LearnSession({
                 readingLabel={readingLabel}
                 onToggleReading={onToggleReading}
                 onExit={onExit}
+                overlap={!finished}
             />
 
             {finished ? (
-                <section className="animate-pop-in flex flex-col items-center gap-4 rounded-3xl bg-white p-8 text-center shadow-sm ring-1 ring-ink/5">
-                    <span className="inline-flex h-16 w-16 items-center justify-center rounded-full bg-blue-100 text-blue-500">
+                <section className="animate-pop-in flex flex-col items-center gap-4 pt-8 text-center">
+                    <span className="inline-flex h-16 w-16 items-center justify-center rounded-full bg-blue-100 text-blue-600">
                         <PartyPopper size={32} aria-hidden />
                     </span>
                     <h2 className="text-2xl font-extrabold text-ink">Level {level.level} learned!</h2>
                     <p className="max-w-sm text-ink/70">
                         You met {cards.length} new phrases. Lock them in with a quick quiz while they&apos;re fresh.
                     </p>
-                    <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row">
-                        <button
-                            type="button"
-                            onClick={onStartQuiz}
-                            className="inline-flex items-center justify-center gap-2 rounded-full bg-blue-500 px-6 py-3 font-semibold text-white shadow-md shadow-blue-500/30 transition hover:bg-blue-600 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-200"
-                        >
-                            Take the Quiz <Kbd className="border-white/30 bg-white/20 text-white">Enter</Kbd>
-                        </button>
-                        <button
-                            type="button"
-                            onClick={onExit}
-                            className="rounded-full px-6 py-3 font-semibold text-ink/70 transition hover:bg-ink/5 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-200"
-                        >
-                            Back to path
-                        </button>
-                    </div>
+                    <button type="button" onClick={onStartQuiz} className={`${GOT_IT} inline-flex items-center gap-2`}>
+                        Take the Quiz <Kbd className="border-white/30 bg-white/20 text-white">Enter</Kbd>
+                    </button>
+                    <button type="button" onClick={onExit} className={TEXT_LINK}>
+                        Back to path
+                    </button>
                 </section>
             ) : (
-                <article
-                    key={card.id}
-                    className="animate-pop-in grid gap-5 rounded-3xl bg-white p-4 shadow-sm ring-1 ring-ink/5 sm:p-6 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] md:items-start"
-                >
-                    <CatImage src={card.imageUrl} priority />
-
-                    <div className="flex flex-col items-center gap-4 md:items-start">
-                        <PhraseDisplay
-                            phrase={card.target}
-                            lang={card.targetLang}
-                            showReading={showReading}
-                            align="responsive"
-                        />
-                        <p
-                            lang={card.sourceLang}
-                            className={`text-center text-xl font-semibold text-ink md:text-left ${getLanguage(card.sourceLang).fontClass}`}
-                        >
-                            {card.source.text}
-                        </p>
-                    </div>
+                <article key={card.id} className="animate-pop-in flex flex-col items-center gap-5 pb-4">
+                    <CatImage
+                        src={card.imageUrl}
+                        priority
+                        shape="square"
+                        framed
+                        sizes="(max-width: 640px) 256px, 288px"
+                        className="relative z-10 -mt-20 w-64 sm:w-72"
+                    />
+                    <PhraseDisplay
+                        phrase={card.target}
+                        lang={card.targetLang}
+                        showReading={showReading}
+                        translation={{ text: card.source.text, lang: card.sourceLang }}
+                    />
+                    <button type="button" onClick={next} className={`${GOT_IT} inline-flex items-center gap-2`}>
+                        Got it <Kbd className="border-white/30 bg-white/20 text-white">Enter</Kbd>
+                    </button>
+                    {index > 0 && (
+                        <button type="button" onClick={previous} className={TEXT_LINK}>
+                            ← Back
+                        </button>
+                    )}
                 </article>
-            )}
-
-            {!finished && (
-                <nav className="flex items-center justify-between gap-3" aria-label="Card navigation">
-                    <button
-                        type="button"
-                        onClick={previous}
-                        disabled={index === 0}
-                        className="inline-flex items-center gap-2 rounded-full px-4 py-3 font-semibold text-ink/70 transition hover:bg-ink/5 disabled:opacity-30 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-200"
-                    >
-                        <ArrowLeft size={18} aria-hidden /> Back
-                    </button>
-                    <button
-                        type="button"
-                        onClick={next}
-                        className="inline-flex items-center gap-2 rounded-full bg-ink px-6 py-3 font-semibold text-white shadow-md transition hover:bg-ink/90 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-200"
-                    >
-                        {isLast ? 'Finish' : 'Next'} <ArrowRight size={18} aria-hidden />
-                        <Kbd className="border-white/20 bg-white/10 text-white/80">Enter</Kbd>
-                    </button>
-                </nav>
             )}
         </div>
     );

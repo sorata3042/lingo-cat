@@ -39,7 +39,7 @@ export function SessionHeader({
     return (
         <>
             <header
-                className={`band-texture relative left-1/2 flex w-screen -translate-x-1/2 flex-col gap-4 bg-blue-500 px-4 pt-4 text-white sm:px-6 ${
+                className={`band-texture relative left-1/2 flex w-screen -translate-x-1/2 flex-col gap-4 bg-blue-600 px-4 pt-4 text-white sm:px-6 ${
                     overlap ? 'pb-24' : 'pb-6'
                 }`}
             >
@@ -54,7 +54,7 @@ export function SessionHeader({
                     </button>
                     <div className="min-w-0 flex-1">
                         <p className="truncate text-sm font-bold text-white">{title}</p>
-                        {subtitle && <p className="truncate text-xs text-white/75">{subtitle}</p>}
+                        {subtitle && <p className="truncate text-xs text-white/90">{subtitle}</p>}
                     </div>
                     <Kbd className="mr-1">Esc</Kbd>
                     {readingLabel && (
