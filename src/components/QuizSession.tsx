@@ -1,7 +1,7 @@
 'use client';
 
-import { ArrowRight, Check, CircleCheck, CircleX, RotateCcw, Trophy, X } from 'lucide-react';
-import { useState } from 'react';
+import { Check, CircleCheck, CircleX, RotateCcw, X } from 'lucide-react';
+import { useState, type ReactNode } from 'react';
 
 import { getLanguage } from '@/data/languages';
 import { useHotkeys } from '@/hooks/useHotkeys';
@@ -14,6 +14,16 @@ import { CatImage } from './CatImage';
 import { Kbd } from './Kbd';
 import { PhraseDisplay } from './PhraseDisplay';
 import { SessionHeader } from './SessionHeader';
+
+const ANSWER =
+    'relative w-full rounded-md border-b-4 px-12 py-3 text-center font-semibold text-white shadow-sm transition active:translate-y-px focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-200 disabled:cursor-default';
+const ANSWER_IDLE = 'border-blue-800 bg-blue-600 hover:bg-blue-700';
+const ANSWER_CORRECT = 'border-green-800 bg-green-600';
+const ANSWER_WRONG = 'animate-wiggle border-rose-800 bg-rose-600';
+const GOT_IT =
+    'inline-flex items-center gap-2 rounded-md border-b-4 border-green-800 bg-green-600 px-8 py-3 text-xl font-bold text-white transition hover:bg-green-700 active:translate-y-px focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-green-200';
+const TEXT_LINK =
+    'rounded-md px-3 py-2 text-sm font-semibold text-ink/60 transition hover:text-ink focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-200';
 
 interface QuizSessionProps {
     title: string;
@@ -92,7 +102,7 @@ export function QuizSession({
         Escape: onExit,
     });
 
-    const header = (
+    const renderHeader = (children?: ReactNode, overlap = true) => (
         <SessionHeader
             title={title}
             subtitle={subtitle}
@@ -102,14 +112,17 @@ export function QuizSession({
             readingLabel={readingLabel}
             onToggleReading={onToggleReading}
             onExit={onExit}
-        />
+            overlap={overlap}
+        >
+            {children}
+        </SessionHeader>
     );
 
     if (finished || !question) {
         return (
-            <div className="flex flex-col gap-5">
-                {header}
+            <div className="flex flex-col">
                 <QuizSummary
+                    header={renderHeader}
                     results={results}
                     total={firstTryTotal}
                     showReading={showReading}
@@ -124,38 +137,82 @@ export function QuizSession({
     const isCorrect = answered && selected === question.correctIndex;
     const isImageGrid = question.mode === 'meaning';
 
+    const chips = (
+        <div className="flex flex-wrap items-center justify-center gap-2 text-xs font-bold uppercase tracking-wide">
+            <span className="rounded-full bg-white px-2.5 py-1 text-blue-700">{QUIZ_MODE_LABELS[question.mode]}</span>
+            {question.isRetry && (
+                <span className="rounded-full bg-yellow-300 px-2.5 py-1 text-blue-900">Second chance</span>
+            )}
+        </div>
+    );
+
+    const bandContent = isImageGrid ? (
+        <div className="flex flex-col items-center gap-3">
+            {chips}
+            <p className="text-sm font-semibold text-white/90">Which cat means…</p>
+            <PhraseDisplay phrase={card.target} lang={card.targetLang} showReading={showReading} tone="onBlue" />
+        </div>
+    ) : (
+        chips
+    );
+
     return (
-        <div className="flex flex-col gap-5">
-            {header}
+        <div className="flex flex-col">
+            {renderHeader(bandContent, !isImageGrid)}
 
             <section
                 key={question.key}
-                className="animate-pop-in flex flex-col gap-4 rounded-3xl bg-white p-4 shadow-sm ring-1 ring-ink/5 sm:p-6"
+                className={`animate-pop-in flex flex-col items-center gap-5 ${isImageGrid ? 'pt-6' : ''}`}
             >
-                <div className="flex flex-wrap items-center gap-2 text-xs font-semibold uppercase tracking-wide">
-                    <span className="rounded-full bg-blue-100 px-2.5 py-1 text-blue-700">
-                        {QUIZ_MODE_LABELS[question.mode]}
-                    </span>
-                    {question.isRetry && (
-                        <span className="rounded-full bg-sky-100 px-2.5 py-1 text-sky-700">Second chance</span>
-                    )}
-                </div>
-
-                <QuestionPrompt question={question} showReading={showReading} />
+                {!isImageGrid && <QuestionPrompt question={question} />}
 
                 <div
                     role="group"
                     aria-label="Answer options"
-                    className={`grid gap-2 sm:gap-3 ${isImageGrid ? 'grid-cols-2' : 'grid-cols-1 sm:grid-cols-2'}`}
+                    className={
+                        isImageGrid
+                            ? 'grid w-full max-w-md grid-cols-2 gap-4'
+                            : 'mx-auto flex w-full max-w-md flex-col gap-3'
+                    }
                 >
                     {question.options.map((option, i) => {
                         const isAnswer = i === question.correctIndex;
                         const isPicked = i === selected;
-                        let state = 'border-ink/10 bg-white hover:border-blue-300 hover:bg-blue-50';
-                        if (answered && isAnswer) state = 'border-emerald-500 bg-emerald-50';
-                        else if (answered && isPicked) state = 'animate-wiggle border-rose-400 bg-rose-50';
-                        else if (answered) state = 'border-ink/10 bg-white opacity-50';
+                        const marker =
+                            answered && isAnswer ? (
+                                <Check size={18} aria-hidden />
+                            ) : answered && isPicked ? (
+                                <X size={18} aria-hidden />
+                            ) : (
+                                i + 1
+                            );
 
+                        if (isImageGrid) {
+                            let ring = 'hover:ring-4 hover:ring-blue-300';
+                            if (answered && isAnswer) ring = 'ring-4 ring-green-500';
+                            else if (answered && isPicked) ring = 'animate-wiggle ring-4 ring-rose-500';
+                            else if (answered) ring = 'opacity-50';
+                            return (
+                                <button
+                                    key={option.key}
+                                    type="button"
+                                    onClick={() => choose(i)}
+                                    disabled={answered}
+                                    aria-label={`Option ${i + 1}: ${option.text}`}
+                                    className={`relative flex flex-col gap-2 rounded-md text-center transition active:scale-[0.99] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-300 disabled:cursor-default ${ring}`}
+                                >
+                                    <span className="absolute top-3 left-3 z-10 inline-flex h-6 w-6 items-center justify-center rounded-md bg-blue-600 text-xs font-bold text-white">
+                                        {marker}
+                                    </span>
+                                    <OptionContent option={option} showReading={showReading} />
+                                </button>
+                            );
+                        }
+
+                        let state = ANSWER_IDLE;
+                        if (answered && isAnswer) state = ANSWER_CORRECT;
+                        else if (answered && isPicked) state = ANSWER_WRONG;
+                        else if (answered) state = `${ANSWER_IDLE} opacity-50`;
                         return (
                             <button
                                 key={option.key}
@@ -163,18 +220,10 @@ export function QuizSession({
                                 onClick={() => choose(i)}
                                 disabled={answered}
                                 aria-label={`Option ${i + 1}: ${option.text}`}
-                                className={`relative flex rounded-2xl border-2 text-left transition active:scale-[0.99] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-200 disabled:cursor-default ${
-                                    isImageGrid ? 'flex-col gap-2 p-2' : 'items-center gap-3 p-3'
-                                } ${state}`}
+                                className={`${ANSWER} ${state}`}
                             >
-                                <span className="absolute top-2 right-2 z-10 inline-flex h-6 w-6 items-center justify-center rounded-md bg-white/90 text-xs font-bold text-ink/50 shadow-sm">
-                                    {answered && isAnswer ? (
-                                        <Check size={14} className="text-emerald-600" />
-                                    ) : answered && isPicked ? (
-                                        <X size={14} className="text-rose-500" />
-                                    ) : (
-                                        i + 1
-                                    )}
+                                <span className="absolute top-1/2 left-4 -translate-y-1/2 text-sm font-bold text-white/70">
+                                    {marker}
                                 </span>
                                 <OptionContent option={option} showReading={showReading} />
                             </button>
@@ -183,45 +232,21 @@ export function QuizSession({
                 </div>
 
                 {answered && (
-                    <div
-                        role="status"
-                        className={`animate-pop-in flex flex-col gap-3 rounded-2xl p-4 sm:flex-row sm:items-center ${
-                            isCorrect ? 'bg-emerald-50 ring-1 ring-emerald-200' : 'bg-rose-50 ring-1 ring-rose-200'
-                        }`}
-                    >
-                        <div className="flex flex-1 items-center gap-3">
-                            {isCorrect ? (
-                                <CircleCheck size={28} className="shrink-0 text-emerald-600" aria-hidden />
-                            ) : (
-                                <CircleX size={28} className="shrink-0 text-rose-500" aria-hidden />
-                            )}
-                            <div className="min-w-0">
-                                <p className={`font-bold ${isCorrect ? 'text-emerald-700' : 'text-rose-600'}`}>
-                                    {isCorrect ? 'Purr-fect!' : 'Not quite. Here it is:'}
-                                </p>
-                                <PhraseDisplay
-                                    phrase={card.target}
-                                    lang={card.targetLang}
-                                    showReading={showReading}
-                                    size="md"
-                                    align="left"
-                                />
-                                <p
-                                    lang={card.sourceLang}
-                                    className={`text-sm font-medium text-ink/70 ${getLanguage(card.sourceLang).fontClass}`}
-                                >
-                                    {card.source.text}
-                                </p>
-                            </div>
-                        </div>
-                        <button
-                            type="button"
-                            onClick={advance}
-                            autoFocus
-                            className="inline-flex items-center gap-2 self-end rounded-full bg-ink px-5 py-3 font-semibold text-white shadow-md transition hover:bg-ink/90 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-200 sm:self-center"
-                        >
-                            Continue <ArrowRight size={18} aria-hidden />
-                            <Kbd className="border-white/20 bg-white/10 text-white/80">Enter</Kbd>
+                    <div role="status" className="animate-pop-in flex flex-col items-center gap-4 text-center">
+                        <p className={`text-xl font-bold ${isCorrect ? 'text-green-700' : 'text-rose-600'}`}>
+                            {isCorrect ? 'Purr-fect!' : 'Not quite!'}
+                        </p>
+                        {!isCorrect && (
+                            <PhraseDisplay
+                                phrase={card.target}
+                                lang={card.targetLang}
+                                showReading={showReading}
+                                size="md"
+                                translation={{ text: card.source.text, lang: card.sourceLang }}
+                            />
+                        )}
+                        <button type="button" onClick={advance} autoFocus className={GOT_IT}>
+                            Got it <Kbd className="border-white/30 bg-white/20 text-white">Enter</Kbd>
                         </button>
                     </div>
                 )}
@@ -242,7 +267,7 @@ function OptionContent({ option, showReading }: { option: QuizOption; showReadin
     if (option.imageUrl) {
         return (
             <>
-                <CatImage src={option.imageUrl} sizes="(max-width: 640px) 45vw, 320px" />
+                <CatImage src={option.imageUrl} shape="square" framed sizes="(max-width: 640px) 45vw, 200px" />
                 <span lang={option.lang} className={`px-1 pb-1 text-sm font-semibold text-ink sm:text-base ${font}`}>
                     {option.text}
                 </span>
@@ -251,67 +276,63 @@ function OptionContent({ option, showReading }: { option: QuizOption; showReadin
     }
 
     return (
-        <span className="flex flex-col pr-8">
+        <span className="flex flex-col">
             {showReading && option.reading && (
-                <span lang={option.lang} className={`text-xs text-blue-600 sm:text-sm ${font}`}>
+                <span lang={option.lang} className={`text-xs text-white/90 sm:text-sm ${font}`}>
                     {option.reading}
                 </span>
             )}
-            <span lang={option.lang} className={`text-xl font-bold text-ink sm:text-2xl ${font}`}>
+            <span lang={option.lang} className={`text-lg font-bold sm:text-xl ${font}`}>
                 {option.text}
             </span>
         </span>
     );
 }
 
-function QuestionPrompt({ question, showReading }: { question: QuizQuestion; showReading: boolean }) {
+/** Photo (straddling the band) plus the question text for the Cat-to-Phrase and Reading Recognition modes. */
+function QuestionPrompt({ question }: { question: QuizQuestion }) {
     const { card } = question;
 
-    if (question.mode === 'reading') {
-        // The reading aid is the answer here, so it is never shown in the prompt.
-        return (
-            <div className="flex flex-col items-center gap-2 py-4 text-center">
-                <p className="text-sm font-medium text-ink/60">How do you read this?</p>
+    // The reading aid is the answer in Reading Recognition, so it is never shown in the prompt.
+    const text =
+        question.mode === 'reading' ? (
+            <>
+                <p className="text-sm font-semibold text-ink/60">How do you read this?</p>
                 <p
                     lang={card.targetLang}
-                    className={`text-5xl font-bold tracking-wide text-ink sm:text-6xl ${getLanguage(card.targetLang).fontClass}`}
+                    className={`text-4xl font-bold tracking-wide text-blue-600 sm:text-5xl ${getLanguage(card.targetLang).fontClass}`}
                 >
                     {card.target.text}
                 </p>
-            </div>
-        );
-    }
-
-    if (question.mode === 'meaning') {
-        return (
-            <div className="flex flex-col items-center gap-2 py-2 text-center">
-                <p className="text-sm font-medium text-ink/60">Which cat means…</p>
-                <PhraseDisplay phrase={card.target} lang={card.targetLang} showReading={showReading} />
-            </div>
-        );
-    }
-
-    return (
-        <div className="grid items-center gap-4 sm:grid-cols-[minmax(0,14rem)_1fr]">
-            <CatImage
-                src={card.imageUrl}
-                className="mx-auto max-w-xs sm:max-w-none"
-                sizes="(max-width: 640px) 80vw, 224px"
-            />
-            <div className="text-center sm:text-left">
-                <p className="text-sm font-medium text-ink/60">How do you say…</p>
+            </>
+        ) : (
+            <>
+                <p className="text-sm font-semibold text-ink/60">How do you say…</p>
                 <p
                     lang={card.sourceLang}
-                    className={`text-2xl font-extrabold text-ink sm:text-3xl ${getLanguage(card.sourceLang).fontClass}`}
+                    className={`text-2xl font-bold text-ink ${getLanguage(card.sourceLang).fontClass}`}
                 >
-                    “{card.source.text}”
+                    {card.source.text}
                 </p>
-            </div>
+            </>
+        );
+
+    return (
+        <div data-testid="quiz-prompt" className="relative z-10 -mt-20 flex flex-col items-center gap-3 text-center">
+            <CatImage
+                src={card.imageUrl}
+                shape="square"
+                framed
+                sizes="(max-width: 640px) 256px, 288px"
+                className="w-64 sm:w-72"
+            />
+            {text}
         </div>
     );
 }
 
 interface QuizSummaryProps {
+    header: (children?: ReactNode, overlap?: boolean) => ReactNode;
     results: CardResult[];
     total: number;
     showReading: boolean;
@@ -319,74 +340,66 @@ interface QuizSummaryProps {
     onExit: () => void;
 }
 
-function QuizSummary({ results, total, showReading, onRestart, onExit }: QuizSummaryProps) {
+function QuizSummary({ header, results, total, showReading, onRestart, onExit }: QuizSummaryProps) {
     const correct = results.filter((r) => r.correct).length;
     const perfect = total > 0 && correct === total;
     const reference = new Date(results.at(-1)?.reviewedAt ?? 0);
 
     return (
-        <section className="animate-pop-in flex flex-col gap-5 rounded-3xl bg-white p-5 shadow-sm ring-1 ring-ink/5 sm:p-8">
-            <div className="flex flex-col items-center gap-2 text-center">
-                <span className="inline-flex h-16 w-16 items-center justify-center rounded-full bg-amber-100 text-amber-500">
-                    <Trophy size={32} aria-hidden />
-                </span>
-                <h2 className="text-2xl font-extrabold text-ink">
-                    {perfect ? 'Flawless, cool cat!' : 'Quiz complete!'}
-                </h2>
-                <p className="text-ink/70">
-                    <span className="font-bold text-ink">{correct}</span> of {total} correct on the first try
-                </p>
-            </div>
+        <>
+            {header(
+                <div className="animate-pop-in flex flex-col items-center gap-1 text-center">
+                    <h2 className="text-2xl font-extrabold text-white">
+                        {perfect ? 'Flawless, cool cat!' : 'Quiz complete!'}
+                    </h2>
+                    <p className="text-white/90">
+                        <span className="font-bold text-white">{correct}</span> of {total} correct on the first try
+                    </p>
+                </div>,
+                false,
+            )}
 
-            <ul className="divide-y divide-ink/5 rounded-2xl ring-1 ring-ink/5">
-                {results.map(({ card, correct: ok, nextDue }) => {
-                    const reading = showReading ? readingAid(card.target) : null;
-                    return (
-                        <li key={card.id} className="flex items-center gap-3 px-3 py-2.5">
-                            {ok ? (
-                                <CircleCheck size={20} className="shrink-0 text-emerald-500" aria-label="Correct" />
-                            ) : (
-                                <CircleX size={20} className="shrink-0 text-rose-500" aria-label="Missed" />
-                            )}
-                            <div className="min-w-0 flex-1">
-                                <p
-                                    lang={card.targetLang}
-                                    className={`truncate font-semibold text-ink ${getLanguage(card.targetLang).fontClass}`}
-                                >
-                                    {card.target.text}
-                                    {reading && (
-                                        <span className="ml-2 text-sm font-normal text-blue-600">{reading}</span>
-                                    )}
-                                </p>
-                                <p lang={card.sourceLang} className="truncate text-xs text-ink/60">
-                                    {card.source.text}
-                                </p>
-                            </div>
-                            <span className="shrink-0 text-xs text-ink/50">
-                                Next {formatInterval(nextDue, reference)}
-                            </span>
-                        </li>
-                    );
-                })}
-            </ul>
+            <section className="animate-pop-in flex flex-col items-center gap-5 pt-6">
+                <ul className="w-full divide-y divide-ink/10">
+                    {results.map(({ card, correct: ok, nextDue }) => {
+                        const reading = showReading ? readingAid(card.target) : null;
+                        return (
+                            <li key={card.id} className="flex items-center gap-3 px-1 py-2.5">
+                                {ok ? (
+                                    <CircleCheck size={20} className="shrink-0 text-green-600" aria-label="Correct" />
+                                ) : (
+                                    <CircleX size={20} className="shrink-0 text-rose-600" aria-label="Missed" />
+                                )}
+                                <div className="min-w-0 flex-1">
+                                    <p
+                                        lang={card.targetLang}
+                                        className={`truncate font-semibold text-blue-600 ${getLanguage(card.targetLang).fontClass}`}
+                                    >
+                                        {card.target.text}
+                                        {reading && (
+                                            <span className="ml-2 text-sm font-normal text-blue-500">{reading}</span>
+                                        )}
+                                    </p>
+                                    <p lang={card.sourceLang} className="truncate text-xs text-ink/60">
+                                        {card.source.text}
+                                    </p>
+                                </div>
+                                <span className="shrink-0 text-xs text-ink/60">
+                                    Next {formatInterval(nextDue, reference)}
+                                </span>
+                            </li>
+                        );
+                    })}
+                </ul>
 
-            <div className="flex flex-col gap-2 sm:flex-row sm:justify-center">
-                <button
-                    type="button"
-                    onClick={onRestart}
-                    className="inline-flex items-center justify-center gap-2 rounded-full bg-blue-500 px-6 py-3 font-semibold text-white shadow-md shadow-blue-500/30 transition hover:bg-blue-600 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-200"
-                >
+                <button type="button" onClick={onRestart} className={GOT_IT}>
                     <RotateCcw size={18} aria-hidden /> Quiz again{' '}
                     <Kbd className="border-white/30 bg-white/20 text-white">Enter</Kbd>
                 </button>
-                <button
-                    type="button"
-                    onClick={onExit}
-                    className="rounded-full px-6 py-3 font-semibold text-ink/70 transition hover:bg-ink/5 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-200"
-                >
+                <button type="button" onClick={onExit} className={TEXT_LINK}>
                     Back to path
                 </button>
-            </div>
-        </section>
+            </section>
+        </>
     );
 }
