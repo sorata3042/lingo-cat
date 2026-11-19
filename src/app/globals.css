@@ -20,6 +20,11 @@
     --font-kr: 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', var(--font-nunito), sans-serif;
 }
 
+html {
+    /* Keep focused/scrolled-into-view content clear of the fixed bottom progress bar. */
+    scroll-padding-bottom: 5rem;
+}
+
 body {
     background: var(--background);
     color: var(--foreground);

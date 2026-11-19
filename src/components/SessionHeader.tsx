@@ -40,7 +40,7 @@ export function SessionHeader({
         <>
             <header
                 data-testid="session-band"
-                className={`band-texture relative left-1/2 flex w-screen -translate-x-1/2 flex-col gap-4 bg-blue-600 px-4 pt-4 text-white sm:px-6 ${
+                className={`band-texture relative left-1/2 flex w-screen -translate-x-1/2 flex-col gap-4 bg-blue-600 pt-4 text-white ${
                     overlap ? 'pb-36 sm:pb-40' : 'pb-6'
                 }`}
             >
