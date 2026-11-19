@@ -1,0 +1,9 @@
+# Local secrets (THECATAPI_KEY is only used by the offline curator script)
+.env*
+
+# TheCatAPI admin script output
+.catapi/
+
+# Local build and test output
+.next/
+coverage/
