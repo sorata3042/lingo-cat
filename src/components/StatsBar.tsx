@@ -18,9 +18,9 @@ interface StatProps {
 
 function Stat({ icon: Icon, label, value, suffix, tone }: StatProps) {
     return (
-        <div className="flex flex-col gap-2 rounded-2xl bg-white p-3 shadow-sm ring-1 ring-ink/5 sm:flex-row sm:items-center sm:gap-3 sm:p-4">
+        <div className="flex flex-col gap-2 rounded-md bg-white p-3 shadow-md shadow-ink/10 sm:flex-row sm:items-center sm:gap-3 sm:p-4">
             <span
-                className={`inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl sm:h-10 sm:w-10 ${tone}`}
+                className={`inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-md sm:h-10 sm:w-10 ${tone}`}
             >
                 <Icon size={20} aria-hidden />
             </span>

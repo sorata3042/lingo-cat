@@ -19,7 +19,7 @@ interface LevelPathProps {
     onQuiz: (level: PairLevel) => void;
 }
 
-const NODE_TONES = ['bg-blue-500', 'bg-amber-500', 'bg-emerald-500', 'bg-violet-500', 'bg-rose-500'];
+const NODE_TONES = ['bg-blue-400', 'bg-blue-500', 'bg-blue-600', 'bg-blue-700'];
 
 export function ComingSoonBadge() {
     return (
@@ -47,13 +47,13 @@ export function LevelPath({ items, upcoming, targetLang, onLearn, onQuiz }: Leve
                 return (
                     <li key={level.level} className="relative flex gap-4">
                         <span
-                            className={`z-10 inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-full text-lg font-extrabold text-white shadow-md ring-4 ring-cream ${tone}`}
+                            className={`z-10 inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-full text-lg font-extrabold text-white shadow-md ring-4 ring-white ${tone}`}
                             aria-hidden
                         >
                             {complete ? <Trophy size={22} /> : level.level}
                         </span>
 
-                        <article className="min-w-0 flex-1 rounded-3xl bg-white p-4 shadow-sm ring-1 ring-ink/5 sm:p-5">
+                        <article className="min-w-0 flex-1 rounded-md bg-white p-4 shadow-md shadow-ink/10 sm:p-5">
                             <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
                                 <h3 className="text-lg font-bold text-ink">
                                     <span className="sr-only">Level {level.level}: </span>
@@ -98,7 +98,7 @@ export function LevelPath({ items, upcoming, targetLang, onLearn, onQuiz }: Leve
                                 <button
                                     type="button"
                                     onClick={() => onLearn(level)}
-                                    className="inline-flex flex-1 items-center justify-center gap-2 rounded-full bg-blue-500 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-600 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-200 sm:flex-none"
+                                    className="inline-flex flex-1 items-center justify-center gap-2 rounded-md border-b-4 border-blue-800 bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-700 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-200 sm:flex-none"
                                 >
                                     <BookOpen size={16} aria-hidden />
                                     Learn ({level.cards.length})
@@ -106,7 +106,7 @@ export function LevelPath({ items, upcoming, targetLang, onLearn, onQuiz }: Leve
                                 <button
                                     type="button"
                                     onClick={() => onQuiz(level)}
-                                    className="inline-flex flex-1 items-center justify-center gap-2 rounded-full border-2 border-ink/10 bg-white px-4 py-2 text-sm font-semibold text-ink transition hover:border-blue-300 hover:bg-blue-50 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-200 sm:flex-none"
+                                    className="inline-flex flex-1 items-center justify-center gap-2 rounded-md border-2 border-blue-500 bg-white px-4 py-2 text-sm font-semibold text-blue-600 transition hover:bg-blue-50 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-200 sm:flex-none"
                                 >
                                     Quiz
                                 </button>
@@ -119,12 +119,12 @@ export function LevelPath({ items, upcoming, targetLang, onLearn, onQuiz }: Leve
             {upcoming.map((level) => (
                 <li key={level.level} className="relative flex gap-4">
                     <span
-                        className="z-10 inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-ink/15 text-lg font-extrabold text-white ring-4 ring-cream"
+                        className="z-10 inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-ink/15 text-lg font-extrabold text-white ring-4 ring-white"
                         aria-hidden
                     >
                         {level.level}
                     </span>
-                    <article className="flex min-w-0 flex-1 flex-wrap items-center justify-between gap-2 rounded-3xl border-2 border-dashed border-ink/10 p-4 sm:p-5">
+                    <article className="flex min-w-0 flex-1 flex-wrap items-center justify-between gap-2 rounded-md border-2 border-dashed border-ink/10 p-4 sm:p-5">
                         <h3 className="font-bold text-ink/50">
                             <span className="sr-only">Level {level.level}: </span>
                             {level.title}

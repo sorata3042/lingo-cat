@@ -38,7 +38,7 @@ function LanguageSelect({ label, value, onChange, optionSuffix }: LanguageSelect
                         const next = event.target.value;
                         if (isLanguageCode(next)) onChange(next);
                     }}
-                    className="w-full appearance-none truncate rounded-2xl border-2 border-ink/10 bg-white py-2.5 pr-9 pl-3 text-sm font-semibold text-ink shadow-sm transition hover:border-blue-300 focus-visible:border-blue-400 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-200 sm:text-base"
+                    className="w-full appearance-none truncate rounded-md border-2 border-ink/10 bg-white py-2.5 pr-9 pl-3 text-sm font-semibold text-ink shadow-sm transition hover:border-blue-300 focus-visible:border-blue-400 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-200 sm:text-base"
                 >
                     {LANGUAGES.map((language) => (
                         <option key={language.code} value={language.code}>
@@ -68,7 +68,7 @@ export function LanguageSwitcher({
     return (
         <section
             aria-label="Language pair"
-            className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-end gap-2 rounded-3xl bg-white p-3 shadow-sm ring-1 ring-ink/5 sm:gap-3 sm:p-4"
+            className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-end gap-2 rounded-md bg-white p-3 shadow-lg sm:gap-3 sm:p-4"
         >
             <LanguageSelect label="I speak" value={pair.source} onChange={onChangeSource} />
             <button
@@ -76,7 +76,7 @@ export function LanguageSwitcher({
                 onClick={onSwap}
                 aria-label="Swap languages"
                 title="Swap languages"
-                className="mb-0.5 inline-flex h-11 w-11 items-center justify-center rounded-full bg-blue-500 text-white shadow-md shadow-blue-500/30 transition hover:bg-blue-600 active:scale-95 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-200"
+                className="mb-0.5 inline-flex h-11 w-11 items-center justify-center rounded-md border-b-4 border-blue-800 bg-blue-600 text-white transition hover:bg-blue-700 active:scale-95 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-200"
             >
                 <ArrowLeftRight size={20} aria-hidden />
             </button>

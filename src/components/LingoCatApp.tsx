@@ -174,7 +174,7 @@ export function LingoCatApp({ concepts }: { concepts: readonly ConceptCard[] }) 
                             type="button"
                             onClick={() => startQuiz({ kind: 'review' })}
                             disabled={dueCount === 0}
-                            className="inline-flex items-center justify-center gap-2 rounded-full bg-sky-500 px-6 py-3 font-semibold text-white shadow-md shadow-sky-500/30 transition hover:bg-sky-600 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-sky-200 disabled:cursor-not-allowed disabled:bg-ink/15 disabled:shadow-none"
+                            className="inline-flex items-center justify-center gap-2 rounded-md border-b-4 border-blue-800 bg-blue-600 px-6 py-3 font-semibold text-white transition hover:bg-blue-700 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-200 disabled:cursor-not-allowed disabled:border-ink/10 disabled:bg-ink/10 disabled:text-ink/40"
                         >
                             <Sparkles size={18} aria-hidden />
                             {dueCount > 0 ? `Review All Due (${dueCount})` : 'Nothing due right now'}
@@ -271,7 +271,7 @@ function EmptyPair({
     );
 
     return (
-        <section className="animate-pop-in flex flex-col items-center gap-4 rounded-3xl border-2 border-dashed border-ink/10 bg-white/60 p-8 text-center">
+        <section className="animate-pop-in flex flex-col items-center gap-4 rounded-md border-2 border-dashed border-ink/10 bg-white/60 p-8 text-center">
             <ComingSoonBadge />
             <h2 className="text-xl font-extrabold text-ink">
                 {languageLabel(pair.source)} → {languageLabel(pair.target)}
@@ -287,7 +287,7 @@ function EmptyPair({
                             key={l.code}
                             type="button"
                             onClick={() => onPickTarget(l.code)}
-                            className="rounded-full border-2 border-ink/10 bg-white px-4 py-2 text-sm font-semibold text-ink transition hover:border-blue-300 hover:bg-blue-50 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-200"
+                            className="rounded-md border-2 border-blue-500 bg-white px-4 py-2 text-sm font-semibold text-blue-600 transition hover:border-blue-600 hover:bg-blue-50 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-200"
                         >
                             Learn{' '}
                             <span lang={l.code} className={l.fontClass}>
@@ -307,7 +307,7 @@ function Shell({ children, session = false }: { children: ReactNode; session?: b
     return (
         <main
             className={`mx-auto flex w-full max-w-3xl flex-1 flex-col gap-6 px-4 sm:px-6 ${
-                session ? 'pt-0 pb-16' : 'py-6 sm:py-10'
+                session ? 'pt-0 pb-16' : 'pt-0 pb-6 sm:pb-10'
             }`}
         >
             {children}

@@ -4,18 +4,23 @@ import { LanguageSwitcher } from './LanguageSwitcher';
 
 type AppHeaderProps = ComponentProps<typeof LanguageSwitcher>;
 
-/** LingoCat title plus the bidirectional "I speak → I'm learning" switcher. */
+/** Blue band with the LingoCat title; the language-pair switcher card straddles its bottom edge. */
 export function AppHeader(props: AppHeaderProps) {
     return (
-        <header className="flex flex-col gap-4">
-            <div>
-                <h1 className="text-2xl font-extrabold tracking-tight text-ink">
-                    Lingo<span className="text-blue-500">Cat</span>
-                </h1>
-                <p className="text-xs text-ink/60">Learn phrases the purr-fect way</p>
+        <header className="flex flex-col">
+            <div
+                data-testid="home-band"
+                className="band-texture relative left-1/2 w-screen -translate-x-1/2 bg-blue-600 px-4 pt-8 pb-16 text-white sm:px-6 sm:pt-10 sm:pb-20"
+            >
+                <div className="mx-auto w-full max-w-3xl">
+                    <h1 className="text-3xl font-extrabold tracking-tight text-white">LingoCat</h1>
+                    <p className="text-sm text-white/90">Learn phrases the purr-fect way</p>
+                </div>
             </div>
 
-            <LanguageSwitcher {...props} />
+            <div className="relative -mt-10 sm:-mt-12">
+                <LanguageSwitcher {...props} />
+            </div>
         </header>
     );
 }
