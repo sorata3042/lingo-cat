@@ -1,0 +1,46 @@
+{
+    "$schema": "../../schema/translation.schema.json",
+    "title": "ねこのあいさつと基本",
+    "phrases": {
+        "hello": {
+            "text": "こんにちは",
+            "readingText": "こんにちは",
+            "readingDistractors": ["こんにちわ", "こんいちは", "こんばんは"]
+        },
+        "thank-you": {
+            "text": "ありがとう",
+            "readingText": "ありがとう",
+            "readingDistractors": ["ありかとう", "ありがと", "あいがとう"]
+        },
+        "excuse-me": {
+            "text": "すみません",
+            "readingText": "すみません",
+            "readingDistractors": ["すまみせん", "しみません", "すみまさん"]
+        },
+        "yes": {
+            "text": "はい",
+            "readingText": "はい",
+            "readingDistractors": ["ばい", "ほい", "はえ"]
+        },
+        "no": {
+            "text": "いいえ",
+            "readingText": "いいえ",
+            "readingDistractors": ["いえい", "いいい", "いええ"]
+        },
+        "please": {
+            "text": "お願いします",
+            "readingText": "おねがいします",
+            "readingDistractors": ["おがんします", "おねかいします", "おねがいしまう"]
+        },
+        "dont-understand": {
+            "text": "分かりません",
+            "readingText": "わかりません",
+            "readingDistractors": ["ぶんかりません", "ふんかりません", "わかります"]
+        },
+        "good-morning": {
+            "text": "おはようございます",
+            "readingText": "おはようございます",
+            "readingDistractors": ["おはよございます", "おはようごさいます", "おはいようございます"]
+        }
+    }
+}

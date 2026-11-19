@@ -1,10 +1,10 @@
 /**
  * TheCatAPI client (https://thecatapi.com): resolves the hand-picked image ids
- * stored on each concept (`ConceptCard.catImageId`) to CDN URLs. Network
+ * stored on concepts (`photo: { source: 'thecatapi', id }`) to CDN URLs. Network
  * access is injected (`fetchFn`) so everything here is unit-testable.
  *
- * Finding and bookmarking photos is done offline with `npm run catapi`
- * (scripts/catapi.ts); the app itself never searches.
+ * Finding photos is done offline with `npm run catapi`
+ * (scripts/catapi.mts); the app itself never searches.
  */
 
 export const CAT_API_BASE_URL = 'https://api.thecatapi.com/v1';

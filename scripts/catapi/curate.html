@@ -306,7 +306,7 @@
                     <p id="phrase-other"></p>
                     <div class="compare">
                         <figure>
-                            <figcaption>Current</figcaption>
+                            <figcaption id="current-caption">Current</figcaption>
                             <div class="frame" id="current"></div>
                         </figure>
                         <figure>
@@ -315,7 +315,7 @@
                         </figure>
                     </div>
                     <form id="approve-form">
-                        <input id="note" placeholder="Why it fits (saved as a comment in cards.ts)" maxlength="80" />
+                        <input id="note" placeholder="Why it fits (saved as the photo's note)" maxlength="80" />
                         <button class="action primary" id="approve" disabled>Approve</button>
                     </form>
                     <p id="message" role="status"></p>
@@ -323,9 +323,9 @@
                 <section aria-label="Candidates">
                     <div class="toolbar">
                         <button class="action" id="shuffle" title="Random photos">Shuffle</button>
-                        <button class="action" id="prev" title="Previous catalog page">◀</button>
+                        <button class="action" id="prev" title="Previous page">◀</button>
                         <span id="page"></span>
-                        <button class="action" id="next" title="Next catalog page">▶</button>
+                        <button class="action" id="next" title="Next page">▶</button>
                         <label class="topic">
                             Topic
                             <select id="topic">
@@ -335,7 +335,7 @@
                         <small id="topic-note" hidden>ignored by TheCatAPI right now</small>
                         <span class="spacer"></span>
                         <form id="id-form">
-                            <input id="image-id" placeholder="Image id" size="12" />
+                            <input id="image-id" placeholder="Photo id" size="12" />
                             <button class="action">Preview</button>
                         </form>
                     </div>
@@ -378,12 +378,14 @@
                 $('message').className = isError ? 'error' : '';
             }
 
+            const key = (p) => p?.id ?? '';
             const current = () => state.concepts.find((c) => c.slug === state.selected);
-            const usedBy = (imageId) => state.concepts.find((c) => c.catImageId === imageId)?.slug;
-            const isSynced = (c) => c.catImageId && c.bookmarked.length === 1 && c.bookmarked[0] === c.catImageId;
+            const usedBy = (p) => state.concepts.find((c) => c.photo && key(c.photo) === key(p))?.slug;
+            const hasPhoto = (c) => Boolean(c.photo);
+            const describe = (p) => `TheCatAPI · ${p.id}`;
 
-            function photo(url) {
-                return url ? el('img', { src: url, alt: '' }) : el('span', { textContent: 'No photo' });
+            function photo(p) {
+                return p ? el('img', { src: p.url, alt: '' }) : el('span', { textContent: 'No photo' });
             }
 
             function renderConcepts() {
@@ -395,15 +397,15 @@
                         level = c.level;
                         aside.append(el('h3', { textContent: `Level ${c.level} · ${c.levelTitle}` }));
                     }
-                    const badge = isSynced(c)
-                        ? el('span', { className: 'badge ok', textContent: '✓', title: 'Pinned and bookmarked' })
+                    const badge = hasPhoto(c)
+                        ? el('span', { className: 'badge ok', textContent: '✓', title: 'Photo set' })
                         : el('span', {
                               className: 'badge warn',
                               textContent: '!',
-                              title: c.catImageId ? 'Bookmark differs from cards.ts' : 'No photo yet',
+                              title: 'No photo yet',
                           });
                     const button = el('button', { className: 'concept', onclick: () => select(c.slug) }, [
-                        c.imageUrl ? el('img', { src: c.imageUrl, alt: '' }) : el('span', { className: 'empty' }),
+                        c.photo ? el('img', { src: c.photo.url, alt: '' }) : el('span', { className: 'empty' }),
                         el('span', {}, [
                             document.createTextNode(c.phrases.en ?? c.slug),
                             el('small', { textContent: c.phrases.ja ?? '' }),
@@ -413,8 +415,8 @@
                     button.setAttribute('aria-current', String(c.slug === state.selected));
                     aside.append(button);
                 }
-                const done = state.concepts.filter(isSynced).length;
-                $('status').textContent = `${done}/${state.concepts.length} cards pinned and bookmarked`;
+                const done = state.concepts.filter(hasPhoto).length;
+                $('status').textContent = `${done}/${state.concepts.length} cards have a photo`;
             }
 
             function renderEditor() {
@@ -425,28 +427,34 @@
                     .filter(([lang]) => lang !== 'en')
                     .map(([, text]) => text)
                     .join(' · ');
-                $('current').replaceChildren(photo(c.imageUrl));
+                $('current').replaceChildren(photo(c.photo));
+                $('current-caption').textContent = c.photo ? `Current · ${describe(c.photo)}` : 'Current';
                 const cand = state.candidate;
-                $('candidate').replaceChildren(cand ? photo(cand.url) : el('span', { textContent: '—' }));
-                const owner = cand && usedBy(cand.id);
+                $('candidate').replaceChildren(cand ? photo(cand) : el('span', { textContent: '—' }));
+                const owner = cand && usedBy(cand);
                 $('candidate-caption').textContent = cand
-                    ? `Candidate ${cand.id}${owner && owner !== c.slug ? ` (used by ${owner})` : ''}`
+                    ? `Candidate · ${describe(cand)}${owner && owner !== c.slug ? ` (used by ${owner})` : ''}`
                     : 'Candidate (click a photo below)';
-                $('approve').disabled = !cand || cand.id === c.catImageId;
+                $('approve').disabled = !cand || key(cand) === key(c.photo);
+            }
+
+            function renderToolbar() {
+                $('page').textContent = state.order === 'RAND' ? 'Random' : `Page ${state.page + 1}`;
+                $('prev').disabled = state.page === 0 && state.order === 'ASC';
             }
 
             function renderGrid() {
-                $('page').textContent = state.order === 'RAND' ? 'Random' : `Page ${state.page + 1}`;
-                $('prev').disabled = state.order === 'ASC' && state.page === 0;
+                renderToolbar();
                 $('grid').replaceChildren(
                     ...state.images.map((img) => {
-                        const owner = usedBy(img.id);
+                        const owner = usedBy(img);
+                        const label = `${img.id} · ${img.width}×${img.height}`;
                         const tile = el('button', { className: 'tile', onclick: () => pick(img) }, [
                             el('img', { src: img.url, alt: '', loading: 'lazy' }),
-                            el('span', { textContent: `${img.id} · ${img.width}×${img.height}` }),
+                            el('span', { textContent: label }),
                         ]);
                         if (owner) tile.append(el('span', { className: 'used', textContent: owner }));
-                        tile.setAttribute('aria-pressed', String(state.candidate?.id === img.id));
+                        tile.setAttribute('aria-pressed', String(key(state.candidate) === key(img)));
                         return tile;
                     }),
                 );
@@ -471,10 +479,11 @@
 
             async function loadImages() {
                 $('grid').replaceChildren(el('p', { textContent: 'Loading photos…' }));
+                const query = new URLSearchParams({ page: state.page, order: state.order });
+                if (state.topic) query.set('topic', state.topic);
                 try {
-                    const query = new URLSearchParams({ order: state.order, page: state.page, limit: 30 });
-                    if (state.topic) query.set('topic', state.topic);
                     state.images = await call(`/api/search?${query}`);
+                    if (!state.images.length) say('No photos found.');
                 } catch (error) {
                     state.images = [];
                     say(error.message, true);
@@ -487,23 +496,23 @@
                 const c = current();
                 const cand = state.candidate;
                 if (!c || !cand) return;
-                const owner = usedBy(cand.id);
-                if (owner && owner !== c.slug && !confirm(`${cand.id} is already used by "${owner}". Use it anyway?`)) {
+                const owner = usedBy(cand);
+                if (owner && owner !== c.slug && !confirm(`That photo is already used by "${owner}". Use it anyway?`)) {
                     return;
                 }
                 $('approve').disabled = true;
                 say('Saving…');
                 try {
                     const note = $('note').value.trim();
-                    await call('/api/approve', {
+                    const saved = await call('/api/approve', {
                         method: 'POST',
-                        body: JSON.stringify({ slug: c.slug, imageId: cand.id, note }),
+                        body: JSON.stringify({ slug: c.slug, id: cand.id, note }),
                     });
-                    Object.assign(c, { catImageId: cand.id, imageUrl: cand.url, bookmarked: [cand.id] });
+                    c.photo = saved;
                     const next = state.concepts[state.concepts.indexOf(c) + 1];
                     if (next) select(next.slug);
                     else (renderConcepts(), renderEditor(), renderGrid());
-                    say(`Saved "${c.phrases.en ?? c.slug}" → ${cand.id} (bookmarked and written to cards.ts)`);
+                    say(`Saved "${c.phrases.en ?? c.slug}" → ${describe(saved)} (written to ${c.file})`);
                 } catch (error) {
                     say(error.message, true);
                     renderEditor();
@@ -515,7 +524,7 @@
                 const id = $('image-id').value.trim();
                 if (!id) return;
                 try {
-                    pick(await call(`/api/image?id=${encodeURIComponent(id)}`));
+                    pick(await call(`/api/image?${new URLSearchParams({ id })}`));
                     say('');
                 } catch (error) {
                     say(error.message, true);
@@ -534,12 +543,14 @@
                 loadImages();
             };
             $('prev').onclick = () => {
-                state.page = state.order === 'ASC' ? Math.max(0, state.page - 1) : 0;
+                if (state.order === 'RAND') state.page = 0;
+                else state.page = Math.max(0, state.page - 1);
                 state.order = 'ASC';
                 loadImages();
             };
             $('next').onclick = () => {
-                state.page = state.order === 'ASC' ? state.page + 1 : 0;
+                if (state.order === 'RAND') state.page = 0;
+                else state.page += 1;
                 state.order = 'ASC';
                 loadImages();
             };
@@ -565,10 +576,11 @@
             }
 
             (async () => {
+                renderToolbar();
                 loadTopics();
                 try {
                     state.concepts = await call('/api/concepts');
-                    const first = state.concepts.find((c) => !isSynced(c)) ?? state.concepts[0];
+                    const first = state.concepts.find((c) => !hasPhoto(c)) ?? state.concepts[0];
                     if (first) select(first.slug);
                 } catch (error) {
                     $('status').textContent = error.message;

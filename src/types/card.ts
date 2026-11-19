@@ -18,16 +18,35 @@ export interface LocalizedPhrase {
     readingDistractors?: string[]; // Look-alike reading options for recognition quizzes
 }
 
+/**
+ * A concept's hand-picked cat photo: a TheCatAPI image id (e.g. "3dv"),
+ * resolved to a CDN URL at build time. `note` is the curator's reason for the
+ * pick; the app never shows it.
+ */
+export interface CatPhoto {
+    source: 'thecatapi';
+    id: string;
+    note?: string;
+}
+
+/** One level of the path, from `content/levels.json`. */
+export interface LevelInfo {
+    id: string; // Stable kebab-case id, e.g. "greetings"
+    level: number; // 1-based position in the path
+    title: Partial<Record<LanguageCode, string>>;
+    conceptIds: string[]; // Card ids in teaching order
+}
+
 export interface ConceptCard {
     id: string; // e.g., "hungry-cat-01"
-    level: number; // Continuous vertical path: 1, 2, 3... (8 concepts per level)
+    level: number; // Continuous vertical path: 1, 2, 3... (position in content/levels.json; any number of cards)
     levelTitle: Partial<Record<LanguageCode, string>>;
     imageUrl: string;
     /**
-     * Hand-picked TheCatAPI image id (e.g. "3dv"), shown when the local
-     * `imageUrl` file is missing. Find and bookmark ids with `npm run catapi`.
+     * Hand-picked photo shown when the local `imageUrl` file is missing.
+     * Pick one with `npm run catapi -- curate`.
      */
-    catImageId?: string | null;
+    photo?: CatPhoto | null;
 
     // Keyed by language code — enables ANY source -> target pair
     translations: Partial<Record<LanguageCode, LocalizedPhrase>>;

@@ -1,0 +1,46 @@
+{
+    "$schema": "../../schema/translation.schema.json",
+    "title": "はらぺこねこカフェ",
+    "phrases": {
+        "water-please": {
+            "text": "お水をください",
+            "readingText": "おみずをください",
+            "readingDistractors": ["おすいをください", "おみすをください", "おこおりをください"]
+        },
+        "coffee": {
+            "text": "コーヒー",
+            "readingText": "コーヒー",
+            "readingDistractors": ["コーシー", "コヒー", "コーヒ"]
+        },
+        "delicious": {
+            "text": "美味しい！",
+            "readingText": "おいしい！",
+            "readingDistractors": ["びみしい！", "みあじしい！", "おいし！"]
+        },
+        "hungry": {
+            "text": "お腹が空きました",
+            "readingText": "おなかがすきました",
+            "readingDistractors": ["おはらがすきました", "おなかがあきました", "おなかがからきました"]
+        },
+        "check-please": {
+            "text": "お会計お願いします",
+            "readingText": "おかいけいおねがいします",
+            "readingDistractors": ["おあいけいおねがいします", "おかいはかおねがいします", "おかいきおねがいします"]
+        },
+        "menu": {
+            "text": "メニュー",
+            "readingText": "メニュー",
+            "readingDistractors": ["メヌー", "メニョー", "メニュ"]
+        },
+        "spicy": {
+            "text": "辛い",
+            "readingText": "からい",
+            "readingDistractors": ["つらい", "しんい", "からいい"]
+        },
+        "delicious-fish": {
+            "text": "おいしい魚",
+            "readingText": "おいしいさかな",
+            "readingDistractors": ["おいしいうお", "おいしいぎょ", "おいしいさけ"]
+        }
+    }
+}

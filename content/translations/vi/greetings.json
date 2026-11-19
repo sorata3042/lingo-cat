@@ -1,0 +1,30 @@
+{
+    "$schema": "../../schema/translation.schema.json",
+    "title": "Mèo chào hỏi & cơ bản",
+    "phrases": {
+        "hello": {
+            "text": "Xin chào"
+        },
+        "thank-you": {
+            "text": "Cảm ơn"
+        },
+        "excuse-me": {
+            "text": "Xin lỗi"
+        },
+        "yes": {
+            "text": "Vâng"
+        },
+        "no": {
+            "text": "Không"
+        },
+        "please": {
+            "text": "Làm ơn"
+        },
+        "dont-understand": {
+            "text": "Tôi không hiểu"
+        },
+        "good-morning": {
+            "text": "Chào buổi sáng"
+        }
+    }
+}

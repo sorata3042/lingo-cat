@@ -4,14 +4,16 @@ import Image from 'next/image';
 import { Cat } from 'lucide-react';
 import { createContext, useContext, useState, type ReactNode } from 'react';
 
-/** Local image path -> remote photo (TheCatAPI) to try when the local file is missing. */
-const CatImageFallbackContext = createContext<Readonly<Record<string, string>>>({});
+import type { CatImageFallbacks } from '@/lib/catImages';
+
+/** Local image path -> TheCatAPI photo URL to try when the local file is missing. */
+const CatImageFallbackContext = createContext<Readonly<CatImageFallbacks>>({});
 
 export function CatImageFallbackProvider({
     fallbacks,
     children,
 }: {
-    fallbacks: Readonly<Record<string, string>>;
+    fallbacks: Readonly<CatImageFallbacks>;
     children: ReactNode;
 }) {
     return <CatImageFallbackContext value={fallbacks}>{children}</CatImageFallbackContext>;
@@ -33,7 +35,7 @@ interface CatImageProps {
 export function CatImage({ src, className = '', sizes = '(max-width: 640px) 100vw, 480px', priority }: CatImageProps) {
     const fallback = useContext(CatImageFallbackContext)[src];
     const [failed, setFailed] = useState<readonly string[]>([]);
-    const current = [src, fallback].find((candidate) => candidate && !failed.includes(candidate));
+    const current = [src, fallback].find((url) => url && !failed.includes(url));
 
     return (
         <div className={`relative aspect-[4/3] w-full overflow-hidden rounded-2xl bg-blue-100 ${className}`}>

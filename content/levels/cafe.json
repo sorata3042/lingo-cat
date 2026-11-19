@@ -1,0 +1,78 @@
+{
+    "$schema": "../schema/level.schema.json",
+    "title": "Hungry Cat Cafe",
+    "concepts": [
+        {
+            "slug": "water-please",
+            "text": "Water, please",
+            "photo": {
+                "source": "thecatapi",
+                "id": "adk",
+                "note": "drinking from a tap"
+            }
+        },
+        {
+            "slug": "coffee",
+            "text": "Coffee",
+            "photo": {
+                "source": "thecatapi",
+                "id": "dls",
+                "note": "nose in a mug"
+            }
+        },
+        {
+            "slug": "delicious",
+            "text": "Delicious!",
+            "photo": {
+                "source": "thecatapi",
+                "id": "9pf",
+                "note": "licking a spoon"
+            }
+        },
+        {
+            "slug": "hungry",
+            "text": "I'm hungry",
+            "photo": {
+                "source": "thecatapi",
+                "id": "zJkeHza2K",
+                "note": "cat with empty plate"
+            }
+        },
+        {
+            "slug": "check-please",
+            "text": "Check, please",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTc4Mzc3MA",
+                "note": "waiter in a bow tie"
+            }
+        },
+        {
+            "slug": "menu",
+            "text": "Menu",
+            "photo": {
+                "source": "thecatapi",
+                "id": "e5p",
+                "note": "reading a newspaper"
+            }
+        },
+        {
+            "slug": "spicy",
+            "text": "Spicy",
+            "photo": {
+                "source": "thecatapi",
+                "id": "86a",
+                "note": "screaming"
+            }
+        },
+        {
+            "slug": "delicious-fish",
+            "text": "Delicious fish",
+            "photo": {
+                "source": "thecatapi",
+                "id": "ccb",
+                "note": "eyeing a counter full of fish"
+            }
+        }
+    ]
+}

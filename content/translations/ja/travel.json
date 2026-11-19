@@ -1,0 +1,46 @@
+{
+    "$schema": "../../schema/translation.schema.json",
+    "title": "迷子ねこの旅",
+    "phrases": {
+        "where-station": {
+            "text": "駅はどこですか",
+            "readingText": "えきはどこですか",
+            "readingDistractors": ["いきはどこですか", "ゆきはどこですか", "えいはどこですか"]
+        },
+        "toilet": {
+            "text": "お手洗い",
+            "readingText": "おてあらい",
+            "readingDistractors": ["おしゅあらい", "おてせんい", "おてわらい"]
+        },
+        "help": {
+            "text": "助けて！",
+            "readingText": "たすけて！",
+            "readingDistractors": ["じょけて！", "たすかって！", "たすけで！"]
+        },
+        "left": {
+            "text": "左",
+            "readingText": "ひだり",
+            "readingDistractors": ["みぎ", "ひたり", "さ"]
+        },
+        "right": {
+            "text": "右",
+            "readingText": "みぎ",
+            "readingDistractors": ["ひだり", "う", "ゆう"]
+        },
+        "ticket": {
+            "text": "切符",
+            "readingText": "きっぷ",
+            "readingDistractors": ["きりふ", "せっぷ", "きっふ"]
+        },
+        "train": {
+            "text": "電車",
+            "readingText": "でんしゃ",
+            "readingDistractors": ["てんしゃ", "でんくるま", "でんじゃ"]
+        },
+        "how-much": {
+            "text": "いくらですか",
+            "readingText": "いくらですか",
+            "readingDistractors": ["いくつですか", "いぐらですか", "いくらでしか"]
+        }
+    }
+}

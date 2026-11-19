@@ -15,7 +15,7 @@ Build **LingoCat**, a fast, responsive web application inspired by Memrise's *Ca
 - **Spaced Repetition (SRS):** `ts-fsrs` persisted in `localStorage` via a clean repository abstraction (`src/lib/storage.ts`), keyed per language pair (`${sourceLang}->${targetLang}:${cardId}`).
   - Unversioned storage keys: `lingocat:progress`, `lingocat:settings` (`showReading`, `sourceLang`, `targetLang`), `lingocat:activity`. No legacy migrations and no automatic clearing of other keys.
 - **Audio:** None required (focus strictly on visual mnemonics and reading/meaning recognition).
-- **Images:** Static cat images in `/public/cats/` mapped via `imageUrl`. Missing files fall back to the concept's hand-picked, subject-matching [TheCatAPI](https://thecatapi.com) photo (`catImageId` beside the phrase in `src/data/cards.ts`), resolved to its CDN URL via `GET /v1/images/{id}` (`src/lib/catApi.ts` pure client, `src/lib/catImages.ts` cached server lookup), then to a placeholder. The app never searches TheCatAPI: photos are found and bookmarked offline with `npm run catapi` (`scripts/catapi.mts`; `curate` opens a local browser UI to click and approve photos; favourites use `sub_id` `phrase-<slug>`; needs `THECATAPI_KEY` in `.env.local`). Pin a `catImageId` for every new concept.
+- **Images:** Static cat images in `/public/cats/` mapped via `imageUrl`. Missing files fall back to the concept's hand-picked `photo` (stored with its English entry in `content/levels/<level-id>.json`), then a placeholder. Photos come from [TheCatAPI](https://thecatapi.com) only (`{ source: 'thecatapi', id }`, resolved via `GET /v1/images/{id}` in `src/lib/catImages.ts`). The app never searches it: photos are picked offline with `npm run catapi -- curate` (`scripts/catapi.mts`; local browser UI that writes picks straight into the level files; key `THECATAPI_KEY` in `.env.local`). Pin a `photo` for every new concept.
 - **Deployment Target:** Vercel (zero external backend services required).
 
 ---
@@ -34,10 +34,12 @@ export interface LocalizedPhrase {
 
 export interface ConceptCard {
   id: string;                    // e.g., "hungry-cat-01"
-  level: number;                 // Continuous vertical path: 1, 2, 3... (8 concepts per level)
+  level: number;                 // Continuous vertical path: 1, 2, 3... (position in content/levels.json)
   levelTitle: Partial<Record<LanguageCode, string>>;
   imageUrl: string;
-  catImageId?: string | null;    // Hand-picked TheCatAPI image id (e.g., "3dv"), shown when the local image is missing
+  photo?: CatPhoto | null;      // Hand-picked photo shown when the local image is missing:
+                                 //   { source: 'thecatapi'; id }
+                                 //   (+ optional curator `note`, never shown in the app)
 
   // Keyed by language code — enables ANY source -> target pair
   translations: Partial<Record<LanguageCode, LocalizedPhrase>>;
@@ -69,7 +71,7 @@ Pair-specific views are resolved in `src/lib/pair.ts`: `PairCard` bundles a conc
 - **Dynamic Pair Filtering:** Filter levels/cards cleanly to concepts that have translations available for both `sourceLang` and `targetLang`. Levels with no cards for the pair appear at the end of the path with a `"Coming soon for this pair"` badge; a pair with no cards at all shows an empty state with the badge and suggested target languages.
 - **Daily Stats Bar:** **Due for Review** count, **Mastered Cards** count (scoped to the active language pair), and **Daily Streak**.
 - **Global Reading / Furigana Toggle (`F` shortcut):** Switch to show/hide `readingText` across the app. Labeled "Furigana" for Japanese; hidden when the target language has no reading aids.
-- **Continuous Vertical Level Path:** A single vertical progression of bite-sized **8-card levels** (no nested chapters or sub-menus). All available levels are unlocked immediately for easy exploration, showing completion progress bars and two buttons per level: **"Learn (8)"** and **"Quiz"**, plus a top **"Review All Due"** button.
+- **Continuous Vertical Level Path:** A single vertical progression of bite-sized levels of varying size (no nested chapters or sub-menus). All available levels are unlocked immediately for easy exploration, showing completion progress bars and two buttons per level: **"Learn (n)"** (the level's card count for the pair) and **"Quiz"**, plus a top **"Review All Due"** button.
 
 ### 2. Visual Mnemonic Discovery ("Learn" Mode)
 - Steps through the 8 cards in the selected level one by one.
@@ -82,13 +84,16 @@ Support 3 visual/reading recognition mini-games (no audio, handwriting, or romaj
 2. **Reading Recognition (When `readingText` exists, e.g., Japanese Kanji):** Show the target phrase without `readingText`; choose the correct reading from 4 options (using `readingDistractors`). Fallback to **Phrase-to-Meaning Match** if the target language has no `readingText`.
 3. **Phrase-to-Meaning Match:** Show the target phrase (respecting the global reading toggle); user selects the matching cat image + source language translation from 4 options.
 
-### 4. Seed Data (`src/data/cards.ts`)
-- Include **24 high-utility concepts** organized into **3 continuous levels (8 concepts each)**:
+### 4. Content (`content/`)
+- Content is JSON, not code, with **English as the required baseline**: `content/levels.json` lists level ids in path order (level number = position); `content/levels/<level-id>.json` holds the English title and concepts in teaching order (`{ slug, text, photo }`, any number per level, tests keep 4–12, slugs unique across levels); `content/translations/<lang>/<level-id>.json` (`ja`, `es`, `ko`, `vi`) holds that language's optional `title` and `phrases` keyed by slug. A missing phrase just hides the card for that language; title-only files (`"phrases": {}`) give "Coming soon" levels a translated title. JSON Schemas in `content/schema/` give editor autocomplete.
+- `src/data/content.ts` loads and validates it (pure `buildContent` + fs `loadContent`; runtime imports limited to `node:` so the catapi scripts run it with plain Node). Invalid content throws a `ContentError` naming the file, failing tests and `next build`. Every concept file must be in exactly one level.
+- `src/data/cards.ts` exports `LEVELS` and `CONCEPTS` and is **server-only**: `src/app/page.tsx` passes `concepts` to the client `LingoCatApp` as a prop. `next.config.ts` traces `content/**/*.json` for Vercel.
+- Seed syllabus: **24 high-utility concepts** in **3 levels of 8**:
   - **Level 1 (`Cat Greetings & Basics`):** Hello, Thank you, Excuse me, Yes, No, Please, I don't understand, Good morning.
   - **Level 2 (`Lost Cat Travel`):** Where is the station?, Toilet, Help!, Left, Right, Ticket, Train, How much is it?
   - **Level 3 (`Hungry Cat Cafe`):** Water please, Coffee, Delicious!, I'm hungry, Check please, Menu, Spicy, Delicious fish.
 - Fully populate **English (`en`)** and **Japanese (`ja`)** for all 24 concepts (with accurate hiragana `readingText` and `readingDistractors`), plus **Vietnamese (`vi`)** and **Spanish (`es`)** translations for Level 1 so bidirectional switching (`EN→JA`, `VI→JA`, `VI→ES`, `JA→EN`) works immediately out of the box.
-- Concept ids follow `${slug}-cat-01`; images live at `/public/cats/${id}.jpg` (a placeholder renders until the file exists).
+- Concept ids follow `${slug}-cat-01` (slug = concept file name; progress is keyed by id, so renaming a file resets its progress); images live at `/public/cats/${id}.jpg` (a placeholder renders until the file exists).
 ---
 
 ## Code Quality & Architecture Rules

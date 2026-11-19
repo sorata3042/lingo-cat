@@ -1,0 +1,47 @@
+{
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "title": "LingoCat level (English baseline)",
+    "description": "One level (content/levels/<level-id>.json): its English title and its concepts in teaching order. English is required for every concept; other languages go in content/translations/<lang>/<level-id>.json. No romaji anywhere.",
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["title", "concepts"],
+    "properties": {
+        "$schema": { "type": "string" },
+        "title": { "description": "English level title.", "type": "string", "minLength": 1 },
+        "concepts": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["slug", "text"],
+                "properties": {
+                    "slug": {
+                        "description": "Unique kebab-case id across all levels; the card id is <slug>-cat-01 (saved progress is keyed by it).",
+                        "type": "string",
+                        "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+                    },
+                    "text": { "description": "English phrase.", "type": "string", "minLength": 1 },
+                    "photo": {
+                        "description": "Hand-picked photo shown when public/cats/<slug>-cat-01.jpg is missing. Pick one with `npm run catapi -- curate`.",
+                        "$ref": "#/definitions/catApiPhoto"
+                    }
+                }
+            }
+        }
+    },
+    "definitions": {
+        "note": { "description": "Curator's note on why the photo fits. Not shown in the app.", "type": "string" },
+        "photoId": { "type": "string", "pattern": "^[A-Za-z0-9_-]+$" },
+        "catApiPhoto": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["source", "id"],
+            "properties": {
+                "source": { "const": "thecatapi" },
+                "id": { "$ref": "#/definitions/photoId" },
+                "note": { "$ref": "#/definitions/note" }
+            }
+        }
+    }
+}

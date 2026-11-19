@@ -1,0 +1,30 @@
+{
+    "$schema": "../../schema/translation.schema.json",
+    "title": "Saludos gatunos y lo básico",
+    "phrases": {
+        "hello": {
+            "text": "Hola"
+        },
+        "thank-you": {
+            "text": "Gracias"
+        },
+        "excuse-me": {
+            "text": "Disculpe"
+        },
+        "yes": {
+            "text": "Sí"
+        },
+        "no": {
+            "text": "No"
+        },
+        "please": {
+            "text": "Por favor"
+        },
+        "dont-understand": {
+            "text": "No entiendo"
+        },
+        "good-morning": {
+            "text": "Buenos días"
+        }
+    }
+}

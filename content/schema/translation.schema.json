@@ -1,0 +1,42 @@
+{
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "title": "LingoCat translation",
+    "description": "One language's phrases for one level (content/translations/<lang>/<level-id>.json). Keys are slugs from content/levels/<level-id>.json; leave a slug out until it's translated. No romaji anywhere.",
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["phrases"],
+    "properties": {
+        "$schema": { "type": "string" },
+        "title": {
+            "description": "Level title in this language (falls back to English).",
+            "type": "string",
+            "minLength": 1
+        },
+        "phrases": {
+            "description": "Phrase per concept slug.",
+            "type": "object",
+            "propertyNames": { "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$" },
+            "additionalProperties": { "$ref": "#/definitions/phrase" }
+        }
+    },
+    "definitions": {
+        "phrase": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["text"],
+            "properties": {
+                "text": { "description": "Native script.", "type": "string", "minLength": 1 },
+                "readingText": {
+                    "description": "Script-specific reading aid only (e.g. hiragana for Japanese). Never romaji.",
+                    "type": ["string", "null"]
+                },
+                "readingDistractors": {
+                    "description": "Look-alike readings for the Reading Recognition quiz.",
+                    "type": "array",
+                    "items": { "type": "string", "minLength": 1 },
+                    "uniqueItems": true
+                }
+            }
+        }
+    }
+}

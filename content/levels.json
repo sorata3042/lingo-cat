@@ -1,0 +1,4 @@
+{
+    "$schema": "./schema/levels.schema.json",
+    "levels": ["greetings", "travel", "cafe"]
+}

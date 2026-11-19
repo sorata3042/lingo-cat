@@ -1,68 +1,101 @@
 /**
  * Minimal local curation UI: `npm run catapi -- curate [--port 4321]`.
  *
- * Serves curate.html on 127.0.0.1 and a small JSON API. Approving a photo
- * bookmarks it in TheCatAPI (sub_id "phrase-<slug>") and writes `catImageId`
- * into src/data/cards.ts. The API key never reaches the browser; API calls
- * need a per-run token and a localhost Host header, so other sites can't
- * drive the server.
+ * Serves curate.html on 127.0.0.1 and a small JSON API for picking each card's
+ * photo from TheCatAPI. Approving writes `photo` into
+ * content/levels/<level-id>.json (formatted with Prettier).
+ *
+ * The API key never reaches the browser; API calls need a per-run token and a
+ * localhost Host header, so other sites can't drive the server.
  */
 import { randomBytes } from 'node:crypto';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
 import { resolve } from 'node:path';
 
-import { CONCEPTS } from '../../src/data/cards.ts';
+import * as prettier from 'prettier';
+
+import { CONCEPTS, LEVELS } from '../../src/data/cards.ts';
+import { levelFileFor, levelPath } from '../../src/data/content.ts';
 import type { CatApiImage } from '../../src/lib/catApi.ts';
+import type { CatPhoto } from '../../src/types/card.ts';
 
-import { setCatImageId } from './cardsSource.mts';
-import { favourite, fetchTopics, listFavourites, lookupImage, searchImages, slugOf, subIdFor } from './core.mts';
+import { setPhoto } from './levelFile.mts';
+import { apiKey, fetchTopics, lookupImage, searchImages, slugOf } from './core.mts';
 
-const CARDS_FILE = resolve('src/data/cards.ts');
 const PAGE_FILE = resolve('scripts/catapi/curate.html');
 const MAX_BODY = 10_000;
 
-/** Card state the UI edits; starts from cards.ts and is updated as photos are approved. */
-const pinned = new Map<string, string | null>(CONCEPTS.map((c) => [slugOf(c.id), c.catImageId ?? null]));
+/** Card state the UI edits; starts from content/ and is updated as photos are approved. */
+const pinned = new Map<string, CatPhoto | null>(CONCEPTS.map((c) => [slugOf(c.id), c.photo ?? null]));
 
-interface ConceptView {
-    slug: string;
-    level: number;
-    levelTitle: string;
-    phrases: Record<string, string>;
-    catImageId: string | null;
-    imageUrl: string | null;
-    bookmarked: string[];
+/** Concept slug -> its level id (its English file is content/levels/<level-id>.json). */
+const levelOf = new Map(LEVELS.flatMap((level) => level.conceptIds.map((id) => [slugOf(id), level.id] as const)));
+
+function levelIdFor(slug: string): string {
+    const levelId = levelOf.get(slug);
+    if (!levelId) throw new HttpError(404, `Unknown concept "${slug}"`);
+    return levelId;
 }
 
-async function conceptViews(): Promise<ConceptView[]> {
-    const favourites = await listFavourites();
+/** A photo as the UI shows it: candidates, previews and each card's current pick. */
+type PhotoView = CatApiImage;
+
+async function currentView(photo: CatPhoto | null): Promise<PhotoView | null> {
+    return photo ? lookupImage(photo.id).catch(() => null) : null;
+}
+
+async function conceptViews() {
     return Promise.all(
-        CONCEPTS.map(async (concept): Promise<ConceptView> => {
+        CONCEPTS.map(async (concept) => {
             const slug = slugOf(concept.id);
-            const catImageId = pinned.get(slug) ?? null;
-            const image = catImageId ? await lookupImage(catImageId).catch(() => null) : null;
             const phrases: Record<string, string> = {};
             for (const [lang, phrase] of Object.entries(concept.translations)) if (phrase) phrases[lang] = phrase.text;
             return {
                 slug,
+                file: levelPath(levelIdFor(slug)),
                 level: concept.level,
                 levelTitle: concept.levelTitle.en ?? `Level ${concept.level}`,
                 phrases,
-                catImageId,
-                imageUrl: image?.url ?? null,
-                bookmarked: favourites.filter((f) => f.subId === subIdFor(slug)).map((f) => f.imageId),
+                photo: await currentView(pinned.get(slug) ?? null),
             };
         }),
     );
 }
 
-async function approve(slug: string, imageId: string, note: string): Promise<void> {
+async function search(params: URLSearchParams): Promise<PhotoView[]> {
+    const topic = params.get('topic') ?? '';
+    const { images } = await searchImages({
+        limit: 30,
+        page: Math.max(0, Number(params.get('page')) || 0),
+        order: params.get('order') === 'RAND' ? 'RAND' : 'ASC',
+        category: /^\d+$/.test(topic) ? topic : undefined,
+    });
+    return images;
+}
+
+async function preview(id: string): Promise<PhotoView> {
+    const image = await lookupImage(id);
+    if (!image) throw new HttpError(404, 'TheCatAPI has no image with that id');
+    return image;
+}
+
+async function writeLevel(slug: string, photo: CatPhoto, note: string): Promise<void> {
+    const file = levelFileFor(levelIdFor(slug));
+    const edited = setPhoto(readFileSync(file, 'utf8'), slug, photo, note);
+    const options = await prettier.resolveConfig(file);
+    writeFileSync(file, await prettier.format(edited, { ...options, filepath: file }));
+}
+
+async function approve(slug: string, id: string, note: string): Promise<PhotoView> {
     if (!pinned.has(slug)) throw new HttpError(404, `Unknown concept "${slug}"`);
-    await favourite(slug, imageId);
-    writeFileSync(CARDS_FILE, setCatImageId(readFileSync(CARDS_FILE, 'utf8'), slug, imageId, note));
-    pinned.set(slug, imageId);
-    console.log(`  cards.ts: ${slug} -> ${imageId}${note ? ` (${note})` : ''}`);
+
+    const view = await preview(id);
+    const photo: CatPhoto = { source: 'thecatapi', id };
+    await writeLevel(slug, photo, note);
+    pinned.set(slug, photo);
+    console.log(`  ${levelPath(levelIdFor(slug))} ${slug}: ${id}${note ? ` (${note})` : ''}`);
+    return view;
 }
 
 // ---------------------------------------------------------------------------
@@ -111,27 +144,18 @@ export function startCurateServer(port: number): void {
             if (!url.pathname.startsWith('/api/')) throw new HttpError(404, 'Not found');
             if (req.headers['x-curate-token'] !== token) throw new HttpError(403, 'Bad token');
 
+            const params = url.searchParams;
             if (req.method === 'GET' && url.pathname === '/api/concepts') {
                 send(res, 200, await conceptViews());
             } else if (req.method === 'GET' && url.pathname === '/api/topics') {
                 send(res, 200, await fetchTopics());
             } else if (req.method === 'GET' && url.pathname === '/api/search') {
-                const topic = url.searchParams.get('topic') ?? '';
-                const { images } = await searchImages({
-                    limit: Math.min(Number(url.searchParams.get('limit')) || 30, 100),
-                    page: Number(url.searchParams.get('page')) || 0,
-                    order: url.searchParams.get('order') === 'RAND' ? 'RAND' : 'ASC',
-                    category: /^\d+$/.test(topic) ? topic : undefined,
-                });
-                send(res, 200, images);
+                send(res, 200, await search(params));
             } else if (req.method === 'GET' && url.pathname === '/api/image') {
-                const image: CatApiImage | null = await lookupImage(url.searchParams.get('id') ?? '');
-                if (!image) throw new HttpError(404, 'TheCatAPI has no image with that id');
-                send(res, 200, image);
+                send(res, 200, await preview(params.get('id') ?? ''));
             } else if (req.method === 'POST' && url.pathname === '/api/approve') {
                 const body = await readJson(req);
-                await approve(str(body.slug), str(body.imageId), str(body.note));
-                send(res, 200, { ok: true });
+                send(res, 200, await approve(str(body.slug), str(body.id), str(body.note)));
             } else {
                 throw new HttpError(404, 'Not found');
             }
@@ -153,5 +177,6 @@ export function startCurateServer(port: number): void {
     });
     server.listen(port, '127.0.0.1', () => {
         console.log(`LingoCat photo curation: http://localhost:${port}  (Ctrl+C to stop)`);
+        if (!apiKey) console.log('  THECATAPI_KEY is not set: add it to .env.local to browse photos.');
     });
 }

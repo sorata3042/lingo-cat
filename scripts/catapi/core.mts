@@ -1,10 +1,9 @@
 /**
  * Shared TheCatAPI admin helpers for scripts/catapi.mts and the curation UI:
- * authenticated requests, search, and favourites keyed by `phrase-<slug>`.
+ * authenticated search, topics and image lookups.
  */
-import { existsSync } from 'node:fs';
+import './env.mts';
 
-import { CONCEPTS } from '../../src/data/cards.ts';
 import {
     CAT_API_BASE_URL,
     CatApiError,
@@ -14,9 +13,6 @@ import {
     type CatApiImage,
 } from '../../src/lib/catApi.ts';
 
-export const SUB_ID_PREFIX = 'phrase-';
-
-if (existsSync('.env.local')) process.loadEnvFile('.env.local');
 export const apiKey = normalizeApiKey(process.env.THECATAPI_KEY);
 
 function requireKey(): string {
@@ -24,17 +20,11 @@ function requireKey(): string {
     return apiKey;
 }
 
-export async function api(path: string, init: { method?: string; body?: unknown } = {}): Promise<unknown> {
-    const headers: Record<string, string> = { 'x-api-key': requireKey() };
-    if (init.body !== undefined) headers['content-type'] = 'application/json';
-    const response = await fetch(`${CAT_API_BASE_URL}${path}`, {
-        method: init.method ?? 'GET',
-        headers,
-        body: init.body === undefined ? undefined : JSON.stringify(init.body),
-    });
+/** Authenticated `GET` against TheCatAPI. */
+export async function api(path: string): Promise<unknown> {
+    const response = await fetch(`${CAT_API_BASE_URL}${path}`, { headers: { 'x-api-key': requireKey() } });
     if (!response.ok) throw new CatApiError(response.status);
-    const text = await response.text();
-    return text ? (JSON.parse(text) as unknown) : null;
+    return response.json();
 }
 
 export interface SearchOptions {
@@ -100,57 +90,4 @@ export async function lookupImage(imageId: string): Promise<CatApiImage | null> 
     return fetchCatImage({ imageId, apiKey });
 }
 
-// ---------------------------------------------------------------------------
-// Favourites
-// ---------------------------------------------------------------------------
-
-export interface Favourite {
-    id: number;
-    imageId: string;
-    subId: string;
-}
-
-function parseFavourites(body: unknown): Favourite[] {
-    if (!Array.isArray(body)) return [];
-    return body.flatMap((item: unknown): Favourite[] => {
-        if (typeof item !== 'object' || item === null) return [];
-        const { id, image_id: imageId, sub_id: subId } = item as Record<string, unknown>;
-        if (typeof id !== 'number' || typeof imageId !== 'string') return [];
-        return [{ id, imageId, subId: typeof subId === 'string' ? subId : '' }];
-    });
-}
-
-export async function listFavourites(subId?: string): Promise<Favourite[]> {
-    const all: Favourite[] = [];
-    for (let page = 0; ; page++) {
-        const params = new URLSearchParams({ limit: '100', page: String(page) });
-        if (subId) params.set('sub_id', subId);
-        const batch = parseFavourites(await api(`/favourites?${params}`));
-        all.push(...batch);
-        if (batch.length < 100) return all;
-    }
-}
-
-export const subIdFor = (slug: string) => `${SUB_ID_PREFIX}${slug}`;
 export const slugOf = (conceptId: string) => conceptId.replace(/-cat-\d+$/, '');
-
-/** Make `imageId` the single bookmark for `slug`. */
-export async function favourite(slug: string, imageId: string): Promise<void> {
-    if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug)) throw new Error(`Invalid slug "${slug}" (use kebab-case).`);
-    if (!CONCEPTS.some((c) => slugOf(c.id) === slug))
-        console.warn(`  note: "${slug}" is not a concept in cards.ts yet`);
-    if (!(await lookupImage(imageId))) throw new Error(`TheCatAPI has no image "${imageId}".`);
-
-    const subId = subIdFor(slug);
-    const existing = await listFavourites(subId);
-    for (const fav of existing.filter((f) => f.imageId !== imageId)) {
-        await api(`/favourites/${fav.id}`, { method: 'DELETE' });
-        console.log(`  ${subId}: removed previous pick ${fav.imageId}`);
-    }
-    if (existing.some((f) => f.imageId === imageId)) {
-        console.log(`  ${subId}: ${imageId} already bookmarked`);
-        return;
-    }
-    await api('/favourites', { method: 'POST', body: { image_id: imageId, sub_id: subId } });
-    console.log(`  ${subId}: bookmarked ${imageId}`);
-}

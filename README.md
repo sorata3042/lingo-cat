@@ -23,33 +23,55 @@ You can start editing the page by modifying `app/page.tsx`. The page auto-update
 
 This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
 
+## Content (levels and cards)
+
+All learning content lives in `content/` as JSON, loaded and validated at build time by `src/data/content.ts`.
+English is the required baseline; every other language is a set of translation files that mirror the levels:
+
+```
+content/
+  levels.json                            level ids in path order: ["greetings", "travel", "cafe"]
+  levels/<level-id>.json                 English: { title, concepts: [{ slug, text, photo }, ...] }
+  translations/<lang>/<level-id>.json    one language: { title, phrases: { <slug>: { text, readingText, ... } } }
+  schema/                                JSON Schemas (VS Code autocomplete and validation)
+```
+
+- **Add a concept:** add `{ slug, text, photo }` to its level in `levels/<level-id>.json` (kebab-case slug, unique
+  across levels; the card id becomes `<slug>-cat-01`), then add its phrase to each language's
+  `translations/<lang>/<level-id>.json` as translations arrive. Until then it just isn't shown for that language.
+- **Add a language:** create `translations/<lang>/` with a file per level (`ja`, `es`, `ko` or `vi`). A file can
+  hold only a `title` and `"phrases": {}`; that level then shows "Coming soon" with a translated title.
+- **Add, reorder or resize a level:** add `levels/<level-id>.json` and list its id in `levels.json`. A level's number
+  is its position there, and it can hold any number of concepts (the tests keep it between 4 and 12).
+- **Move a concept to another level:** move its entry between level files, and its phrase between the matching
+  translation files (the loader names each one to move).
+
+Invalid content fails `npm test` and `npm run build` with the file name, e.g. a typo'd field, a slug used twice, a
+translation for a slug that isn't in that level, or a level file missing from `levels.json`. Progress is stored by
+card id (from the slug only), so moving a concept to another level keeps its progress; renaming a slug resets it.
+
 ## Cat photos (TheCatAPI)
 
-Each card shows `public/cats/<concept id>.jpg` when that file exists. Otherwise it shows a hand-picked
-[TheCatAPI](https://thecatapi.com) photo that matches the phrase: its `catImageId`, stored beside the phrase in
-`src/data/cards.ts`. At build time the app resolves each id with `GET /v1/images/{id}` (no key needed) and caches
-the result; if TheCatAPI is unreachable, cards show a placeholder. The app never searches TheCatAPI.
+Each card shows `public/cats/<concept id>.jpg` when that file exists. Otherwise it shows its hand-picked
+[TheCatAPI](https://thecatapi.com) `photo` (`{ source: 'thecatapi', id }`), stored with its English entry in
+`content/levels/<level-id>.json` and resolved at build time with `GET /v1/images/{id}` (no key needed) and cached.
+If a photo can't be resolved, the card shows a placeholder. The app never searches TheCatAPI.
 
 ### Picking photos (local admin script)
 
-TheCatAPI has no keyword search, so photos are chosen by eye with `scripts/catapi.mts`. It needs a free key from
-[thecatapi.com](https://thecatapi.com) in `.env.local` (git-ignored): `THECATAPI_KEY=<your key>`.
-
-The easiest way is the curation UI: `npm run catapi -- curate`, then open http://localhost:4321. Pick a card on the
-left, click a candidate photo (Shuffle for random ones, ◀ ▶ to page through the catalog, or preview an id), add an
-optional note, and **Approve**. Approving bookmarks the photo under `sub_id` `phrase-<slug>` and writes `catImageId`
-(plus the note as a comment) into `src/data/cards.ts`.
-
-The same steps are available as commands:
+Photos are chosen by eye with `scripts/catapi.mts`. Add your key to `.env.local` (git-ignored):
 
 ```bash
-npm run catapi -- browse --limit 50 --order ASC --page 0   # gallery at .catapi/browse.html (click to copy an id)
-npm run catapi -- favourite water-please adk               # bookmark under sub_id "phrase-water-please"
-npm run catapi -- sync                                     # bookmark every catImageId in cards.ts
-npm run catapi -- status                                   # compare bookmarks with cards.ts
+THECATAPI_KEY=<key from thecatapi.com>
 ```
 
-Then set `catImageId` on the concept in `src/data/cards.ts`.
+The easiest way is the curation UI: `npm run catapi -- curate`, then open http://localhost:4321. Pick a card on the
+left, browse photos (Shuffle, ◀ ▶ through the catalog), click one or preview one by id, add an optional note, and
+**Approve**. Approving writes `photo` (with the note as `photo.note`) into the concept's entry in
+`content/levels/<level-id>.json`, formatted with Prettier.
+
+To browse without the UI, `npm run catapi -- browse --limit 50 --order ASC --page 0` writes a gallery to
+`.catapi/browse.html` (click a photo to copy its id, then preview it by id in the curate UI).
 
 Topics (the UI's **Topic** dropdown, or `--category <id>`) map to TheCatAPI's `category_ids`: 1 hats, 2 space,
 4 sunglasses, 5 boxes, 7 ties, 14 sinks, 15 clothes. TheCatAPI currently ignores this filter (`/v1/categories` is

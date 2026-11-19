@@ -1,13 +1,18 @@
 /**
- * Seed-data integrity: guards the syllabus rules from CLAUDE.md so content
- * edits can't silently break the path, the quizzes, or the zero-romaji rule.
+ * Content integrity: guards the syllabus rules from CLAUDE.md so edits to
+ * content/ can't silently break the path, the quizzes, or the zero-romaji rule.
+ * (Structural validation lives in the loader; see content.test.ts.)
  */
 import { describe, expect, it } from 'vitest';
 
 import { readingAid } from '@/lib/pair';
 import type { LanguageCode, LocalizedPhrase } from '@/types/card';
 
-import { CARDS_PER_LEVEL, CONCEPTS } from './cards';
+import { CONCEPTS, LEVELS } from './cards';
+
+/** Bite-sized levels: small enough for one sitting, big enough to quiz. */
+const MIN_LEVEL_SIZE = 4;
+const MAX_LEVEL_SIZE = 12;
 
 /** Languages written in a non-Latin script, where any Latin letter would be romaji. */
 const NON_LATIN: readonly LanguageCode[] = ['ja', 'ko'];
@@ -27,11 +32,21 @@ function allStrings(phrase: LocalizedPhrase): string[] {
 }
 
 describe('syllabus shape', () => {
-    it('has 24 concepts in 3 levels of 8', () => {
-        expect(CONCEPTS).toHaveLength(24);
-        for (const level of [1, 2, 3]) {
-            expect(CONCEPTS.filter((c) => c.level === level)).toHaveLength(CARDS_PER_LEVEL);
+    it('numbers levels 1..n in path order, with unique ids', () => {
+        expect(LEVELS.map((l) => l.level)).toEqual(LEVELS.map((_, i) => i + 1));
+        expect(new Set(LEVELS.map((l) => l.id)).size).toBe(LEVELS.length);
+    });
+
+    it(`keeps every level between ${MIN_LEVEL_SIZE} and ${MAX_LEVEL_SIZE} concepts`, () => {
+        for (const level of LEVELS) {
+            expect(level.conceptIds.length, level.id).toBeGreaterThanOrEqual(MIN_LEVEL_SIZE);
+            expect(level.conceptIds.length, level.id).toBeLessThanOrEqual(MAX_LEVEL_SIZE);
         }
+    });
+
+    it('lists concepts in level order, matching levels.json', () => {
+        expect(CONCEPTS.map((c) => c.id)).toEqual(LEVELS.flatMap((l) => l.conceptIds));
+        for (const c of CONCEPTS) expect(LEVELS[c.level - 1].conceptIds, c.id).toContain(c.id);
     });
 
     it('uses unique `${slug}-cat-01` ids with matching image paths', () => {
@@ -43,19 +58,20 @@ describe('syllabus shape', () => {
     });
 
     it('gives every level an English title, shared by all its concepts', () => {
-        for (const level of [1, 2, 3]) {
-            const titles = new Set(CONCEPTS.filter((c) => c.level === level).map((c) => JSON.stringify(c.levelTitle)));
-            expect(titles.size).toBe(1);
-            expect(CONCEPTS.find((c) => c.level === level)?.levelTitle.en).toBeTruthy();
+        for (const level of LEVELS) {
+            expect(level.title.en, level.id).toBeTruthy();
+            for (const c of CONCEPTS.filter((concept) => concept.level === level.level)) {
+                expect(c.levelTitle, c.id).toEqual(level.title);
+            }
         }
     });
 });
 
 describe('cat photos', () => {
-    it('pins a distinct TheCatAPI image id to every concept', () => {
-        for (const c of CONCEPTS) expect(c.catImageId, c.id).toMatch(/^[A-Za-z0-9_-]+$/);
-        const ids = CONCEPTS.map((c) => c.catImageId);
-        expect(new Set(ids).size).toBe(ids.length);
+    it('pins a distinct photo to every concept', () => {
+        for (const c of CONCEPTS) expect(c.photo?.id, c.id).toMatch(/^[A-Za-z0-9_-]+$/);
+        const keys = CONCEPTS.map((c) => `${c.photo?.source}:${c.photo?.id}`);
+        expect(new Set(keys).size).toBe(keys.length);
     });
 });
 
@@ -85,8 +101,8 @@ describe('zero romaji', () => {
     });
 
     it.each(NON_LATIN)('has no Latin letters in %s level titles', (lang) => {
-        for (const c of CONCEPTS) {
-            expect(c.levelTitle[lang] ?? '', c.id).not.toMatch(LATIN);
+        for (const level of LEVELS) {
+            expect(level.title[lang] ?? '', level.id).not.toMatch(LATIN);
         }
     });
 

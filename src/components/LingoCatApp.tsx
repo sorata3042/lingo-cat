@@ -3,7 +3,6 @@
 import { Keyboard, RotateCcw, Sparkles } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 
-import { CONCEPTS } from '@/data/cards';
 import { getLanguage, LANGUAGES, languageLabel } from '@/data/languages';
 import { useHotkeys } from '@/hooks/useHotkeys';
 import { useLingoCat } from '@/hooks/useLingoCat';
@@ -19,7 +18,7 @@ import { buildQuiz, type QuizQuestion } from '@/lib/quiz';
 import { getDueCardIds, summarizeCards } from '@/lib/srs';
 import { computeStreak } from '@/lib/stats';
 import { pairFromSettings } from '@/lib/store';
-import type { LanguageCode, PairKey } from '@/types/card';
+import type { ConceptCard, LanguageCode, PairKey } from '@/types/card';
 
 import { AppHeader } from './AppHeader';
 import { Kbd } from './Kbd';
@@ -46,15 +45,15 @@ type View =
           run: number;
       };
 
-const isPairAvailable = (pair: LanguagePair) => hasPairCards(CONCEPTS, pair);
-
-export function LingoCatApp() {
+/** `concepts` comes from the server (src/data/cards.ts reads content/ from disk). */
+export function LingoCatApp({ concepts }: { concepts: readonly ConceptCard[] }) {
     const { hydrated, progress, settings, activity, now, store } = useLingoCat();
     const [view, setView] = useState<View>({ kind: 'home' });
     const [confirmReset, setConfirmReset] = useState(false);
 
+    const isPairAvailable = (candidate: LanguagePair) => hasPairCards(concepts, candidate);
     const pair = pairFromSettings(settings);
-    const syllabus = buildPairSyllabus(CONCEPTS, pair);
+    const syllabus = buildPairSyllabus(concepts, pair);
     const { pairKey, cards: pairCards } = syllabus;
     const cardIds = pairCards.map((c) => c.id);
     const clock = new Date(now);
@@ -160,7 +159,7 @@ export function LingoCatApp() {
             />
 
             {pairCards.length === 0 ? (
-                <EmptyPair pair={pair} onPickTarget={store.setTargetLang} />
+                <EmptyPair pair={pair} isPairAvailable={isPairAvailable} onPickTarget={store.setTargetLang} />
             ) : (
                 <>
                     <StatsBar
@@ -258,7 +257,15 @@ export function LingoCatApp() {
 }
 
 /** Friendly placeholder for pairs with no translated cards yet (e.g. EN→KO). */
-function EmptyPair({ pair, onPickTarget }: { pair: LanguagePair; onPickTarget: (lang: LanguageCode) => void }) {
+function EmptyPair({
+    pair,
+    isPairAvailable,
+    onPickTarget,
+}: {
+    pair: LanguagePair;
+    isPairAvailable: (pair: LanguagePair) => boolean;
+    onPickTarget: (lang: LanguageCode) => void;
+}) {
     const suggestions = LANGUAGES.filter(
         (l) => l.code !== pair.source && isPairAvailable({ source: pair.source, target: l.code }),
     );

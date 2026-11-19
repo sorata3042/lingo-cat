@@ -1,0 +1,78 @@
+{
+    "$schema": "../schema/level.schema.json",
+    "title": "Lost Cat Travel",
+    "concepts": [
+        {
+            "slug": "where-station",
+            "text": "Where is the station?",
+            "photo": {
+                "source": "thecatapi",
+                "id": "c1k",
+                "note": "lone kitten on an empty road"
+            }
+        },
+        {
+            "slug": "toilet",
+            "text": "Toilet",
+            "photo": {
+                "source": "thecatapi",
+                "id": "dug",
+                "note": "next to a toilet and unrolled paper"
+            }
+        },
+        {
+            "slug": "help",
+            "text": "Help!",
+            "photo": {
+                "source": "thecatapi",
+                "id": "e5h",
+                "note": "panicked face"
+            }
+        },
+        {
+            "slug": "left",
+            "text": "Left",
+            "photo": {
+                "source": "thecatapi",
+                "id": "wLFWzKgkf",
+                "note": "looking left"
+            }
+        },
+        {
+            "slug": "right",
+            "text": "Right",
+            "photo": {
+                "source": "thecatapi",
+                "id": "Y2MO5GWHO",
+                "note": "looking right"
+            }
+        },
+        {
+            "slug": "ticket",
+            "text": "Ticket",
+            "photo": {
+                "source": "thecatapi",
+                "id": "d38",
+                "note": "sitting on a packed suitcase"
+            }
+        },
+        {
+            "slug": "train",
+            "text": "Train",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MjA1MTUwOQ",
+                "note": "walking along rail tracks"
+            }
+        },
+        {
+            "slug": "how-much",
+            "text": "How much is it?",
+            "photo": {
+                "source": "thecatapi",
+                "id": "b0m",
+                "note": "pawing at shop shelves"
+            }
+        }
+    ]
+}

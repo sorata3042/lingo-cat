@@ -1,0 +1,78 @@
+{
+    "$schema": "../schema/level.schema.json",
+    "title": "Cat Greetings & Basics",
+    "concepts": [
+        {
+            "slug": "hello",
+            "text": "Hello",
+            "photo": {
+                "source": "thecatapi",
+                "id": "3dv",
+                "note": "kitten waving a paw"
+            }
+        },
+        {
+            "slug": "thank-you",
+            "text": "Thank you",
+            "photo": {
+                "source": "thecatapi",
+                "id": "7qm",
+                "note": "kittens hugging"
+            }
+        },
+        {
+            "slug": "excuse-me",
+            "text": "Excuse me",
+            "photo": {
+                "source": "thecatapi",
+                "id": "b1o",
+                "note": "peeking around a door"
+            }
+        },
+        {
+            "slug": "yes",
+            "text": "Yes",
+            "photo": {
+                "source": "thecatapi",
+                "id": "dup",
+                "note": "big toothy grin"
+            }
+        },
+        {
+            "slug": "no",
+            "text": "No",
+            "photo": {
+                "source": "thecatapi",
+                "id": "ZfqxG7ZHH",
+                "note": "grumpy Persian"
+            }
+        },
+        {
+            "slug": "please",
+            "text": "Please",
+            "photo": {
+                "source": "thecatapi",
+                "id": "47u",
+                "note": "big pleading eyes"
+            }
+        },
+        {
+            "slug": "dont-understand",
+            "text": "I don't understand",
+            "photo": {
+                "source": "thecatapi",
+                "id": "b8m",
+                "note": "puzzled Scottish Fold"
+            }
+        },
+        {
+            "slug": "good-morning",
+            "text": "Good morning",
+            "photo": {
+                "source": "thecatapi",
+                "id": "jc",
+                "note": "huge yawn"
+            }
+        }
+    ]
+}
