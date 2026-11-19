@@ -10,8 +10,8 @@ Build **LingoCat**, a fast, responsive web application inspired by Memrise's *Ca
 
 ## Tech Stack (Zero-DevOps / Fast-Ship)
 - **Framework:** Next.js 16 (App Router) with strict **TypeScript**
-- **Styling:** Tailwind CSS v4 + `lucide-react` icons (clean, playful, mobile-first card UI). **Blue** is the accent color (`blue-*` utilities); the header shows the "LingoCat" text title only (no logo badge). **Green** is used only for the "Got it" button.
-  - **CatSpanish homage:** a textured blue band (`blue-600`) at the top of every screen with square framed photos straddling its bottom edge, stacked full-width blue answer buttons, a green "Got it" button, a thin yellow-on-blue progress bar fixed at the bottom of sessions, and the Nunito font.
+- **Styling:** Tailwind CSS v4 + `lucide-react` icons (clean, playful, mobile-first card UI). **Blue** is the accent color (`blue-*` utilities); the header shows the "LingoCat" text title only (no logo badge).
+  - **CatSpanish homage:** a textured blue band (`blue-600`) at the top of every screen with square framed photos straddling its bottom edge, stacked full-width blue answer buttons, green for "Got it" and correct answers, a thin yellow-on-blue progress bar fixed at the bottom of sessions, and the Nunito font.
 - **Formatting:** Prettier (`.prettierrc.json`): **4-space indents**, single quotes, semicolons, trailing commas, 120-char lines. Run `npm run format` / `npm run format:check`.
 - **Spaced Repetition (SRS):** `ts-fsrs` persisted in `localStorage` via a clean repository abstraction (`src/lib/storage.ts`), keyed per language pair (`${sourceLang}->${targetLang}:${cardId}`).
   - Unversioned storage keys: `lingocat:progress`, `lingocat:settings` (`showReading`, `sourceLang`, `targetLang`), `lingocat:activity`. No legacy migrations and no automatic clearing of other keys.
