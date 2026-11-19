@@ -1,10 +1,11 @@
 import type { Metadata, Viewport } from 'next';
-import { Geist, Geist_Mono } from 'next/font/google';
+import { Geist_Mono, Nunito } from 'next/font/google';
 import './globals.css';
 
-const geistSans = Geist({
-    variable: '--font-geist-sans',
-    subsets: ['latin'],
+const nunito = Nunito({
+    variable: '--font-nunito',
+    weight: ['400', '600', '700', '800'],
+    subsets: ['latin', 'latin-ext', 'vietnamese'],
 });
 
 const geistMono = Geist_Mono({
@@ -24,7 +25,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<'/'>) {
     return (
-        <html lang="en" className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}>
+        <html lang="en" className={`${nunito.variable} ${geistMono.variable} h-full antialiased`}>
             <body className="min-h-full flex flex-col">{children}</body>
         </html>
     );
