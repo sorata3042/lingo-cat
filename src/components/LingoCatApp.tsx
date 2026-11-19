@@ -16,7 +16,6 @@ import {
 } from '@/lib/pair';
 import { buildQuiz, type QuizQuestion } from '@/lib/quiz';
 import { getDueCardIds, summarizeCards } from '@/lib/srs';
-import { computeStreak } from '@/lib/stats';
 import { pairFromSettings } from '@/lib/store';
 import type { ConceptCard, LanguageCode, PairKey } from '@/types/card';
 
@@ -47,7 +46,7 @@ type View =
 
 /** `concepts` comes from the server (src/data/cards.ts reads content/ from disk). */
 export function LingoCatApp({ concepts }: { concepts: readonly ConceptCard[] }) {
-    const { hydrated, progress, settings, activity, now, store } = useLingoCat();
+    const { hydrated, progress, settings, now, store } = useLingoCat();
     const [view, setView] = useState<View>({ kind: 'home' });
     const [confirmReset, setConfirmReset] = useState(false);
 
@@ -59,7 +58,6 @@ export function LingoCatApp({ concepts }: { concepts: readonly ConceptCard[] }) 
     const clock = new Date(now);
 
     const overall = hydrated ? summarizeCards(progress, pairKey, cardIds, clock) : null;
-    const streak = hydrated ? computeStreak(activity, clock) : null;
     const readingLabel = pairCards.some((c) => readingAid(c.target) !== null)
         ? getLanguage(pair.target).readingAidLabel
         : null;
@@ -165,7 +163,6 @@ export function LingoCatApp({ concepts }: { concepts: readonly ConceptCard[] }) 
                     <StatsBar
                         due={overall?.due ?? null}
                         mastered={overall?.mastered ?? null}
-                        streak={streak}
                         totalCards={pairCards.length}
                     />
 

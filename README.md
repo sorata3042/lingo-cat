@@ -15,9 +15,9 @@ script. There is no romaji: Japanese uses hiragana furigana as its reading aid.
 - **Quiz mode:** three recognition games: _Cat-to-Phrase_ (pick the target phrase), _Reading Recognition_ (pick the
   correct furigana, for languages with a reading aid) and _Phrase-to-Meaning_ (pick the matching cat and
   translation).
-- **Stats bar:** cards due for review, mastered cards (for the active pair) and your daily streak.
-- **Offline-first:** everything is saved in your browser's `localStorage` (`lingocat:progress`, `lingocat:settings`,
-  `lingocat:activity`). There are no accounts and no backend.
+- **Stats bar:** cards due for review and mastered cards (for the active pair).
+- **Offline-first:** everything is saved in your browser's `localStorage` (`lingocat:progress`, `lingocat:settings`).
+  There are no accounts and no backend.
 
 ### Keyboard shortcuts
 

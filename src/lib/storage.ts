@@ -39,9 +39,6 @@ export interface LingoCatRepository {
     saveProgress(progress: ProgressMap): void;
     loadSettings(): AppSettings;
     saveSettings(settings: AppSettings): void;
-    /** Local calendar days (YYYY-MM-DD) on which the learner studied. */
-    loadActivity(): string[];
-    saveActivity(days: string[]): void;
     /** Storage keys this repository owns, so other tabs' edits can be detected. */
     readonly keys: readonly string[];
 }
@@ -127,11 +124,6 @@ function parseProgress(value: unknown): ProgressMap {
     return result;
 }
 
-function parseActivity(value: unknown): string[] {
-    if (!Array.isArray(value)) return [];
-    return value.filter((d): d is string => typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d));
-}
-
 // ---------------------------------------------------------------------------
 // localStorage implementation
 // ---------------------------------------------------------------------------
@@ -139,7 +131,6 @@ function parseActivity(value: unknown): string[] {
 const KEYS = {
     progress: 'lingocat:progress',
     settings: 'lingocat:settings',
-    activity: 'lingocat:activity',
 } as const;
 
 function readJson(key: string): unknown {
@@ -177,13 +168,5 @@ export class LocalStorageRepository implements LingoCatRepository {
 
     saveSettings(settings: AppSettings): void {
         writeJson(KEYS.settings, settings);
-    }
-
-    loadActivity(): string[] {
-        return parseActivity(readJson(KEYS.activity));
-    }
-
-    saveActivity(days: string[]): void {
-        writeJson(KEYS.activity, days);
     }
 }

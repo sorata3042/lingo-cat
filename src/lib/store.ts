@@ -7,7 +7,6 @@ import type { LanguageCode, PairKey, ProgressMap, UserPairProgress } from '@/typ
 
 import { swapPair, toProgressKey, withSource, withTarget, type LanguagePair } from './pair';
 import { createProgress, reviewProgress, type Grade } from './srs';
-import { addActivityDay, localDayKey } from './stats';
 import { DEFAULT_SETTINGS, LocalStorageRepository, type AppSettings, type LingoCatRepository } from './storage';
 
 export interface LingoCatSnapshot {
@@ -15,7 +14,6 @@ export interface LingoCatSnapshot {
     hydrated: boolean;
     progress: ProgressMap;
     settings: AppSettings;
-    activity: readonly string[];
     /** Clock used for due-date math; refreshed on every change and each minute. */
     now: number;
 }
@@ -24,7 +22,6 @@ const SERVER_SNAPSHOT: LingoCatSnapshot = {
     hydrated: false,
     progress: {},
     settings: DEFAULT_SETTINGS,
-    activity: [],
     now: 0,
 };
 
@@ -73,8 +70,9 @@ export class LingoCatStore {
             progress[key] = createProgress(pairKey, id, now);
             changed = true;
         }
-        if (changed) this.repo.saveProgress(progress);
-        this.commit({ progress, activity: this.withActivity(now) }, now);
+        if (!changed) return;
+        this.repo.saveProgress(progress);
+        this.commit({ progress }, now);
     };
 
     /** Grade one answer and return the card's updated schedule for that pair. */
@@ -85,14 +83,13 @@ export class LingoCatStore {
         const updated = reviewProgress(pairKey, cardId, current.progress[key], grade, now);
         const progress = { ...current.progress, [key]: updated };
         this.repo.saveProgress(progress);
-        this.commit({ progress, activity: this.withActivity(now) }, now);
+        this.commit({ progress }, now);
         return updated;
     };
 
     resetProgress = (): void => {
         this.repo.saveProgress({});
-        this.repo.saveActivity([]);
-        this.commit({ progress: {}, activity: [] }, new Date());
+        this.commit({ progress: {} }, new Date());
     };
 
     // --- Settings actions ----------------------------------------------------
@@ -134,15 +131,8 @@ export class LingoCatStore {
             hydrated: true,
             progress: this.repo.loadProgress(),
             settings: this.repo.loadSettings(),
-            activity: this.repo.loadActivity(),
             now: Date.now(),
         };
-    }
-
-    private withActivity(now: Date): string[] {
-        const activity = addActivityDay(this.getSnapshot().activity, localDayKey(now));
-        this.repo.saveActivity(activity);
-        return activity;
     }
 
     private commit(patch: Partial<LingoCatSnapshot>, now: Date): void {

@@ -73,24 +73,21 @@ describe('LocalStorageRepository', () => {
     it('returns defaults when storage is empty', () => {
         expect(repo.loadProgress()).toEqual({});
         expect(repo.loadSettings()).toEqual(DEFAULT_SETTINGS);
-        expect(repo.loadActivity()).toEqual([]);
     });
 
     it('uses the documented unversioned keys', () => {
-        expect([...repo.keys].sort()).toEqual(['lingocat:activity', 'lingocat:progress', 'lingocat:settings']);
+        expect([...repo.keys].sort()).toEqual(['lingocat:progress', 'lingocat:settings']);
     });
 
-    it('round-trips progress, settings and activity', () => {
+    it('round-trips progress and settings', () => {
         const progress = { 'vi->ja:hello-cat-01': createProgress('vi->ja', 'hello-cat-01', T0) };
         const settings = { showReading: false, sourceLang: 'vi', targetLang: 'es' } as const;
         repo.saveProgress(progress);
         repo.saveSettings(settings);
-        repo.saveActivity(['2026-11-17', '2026-11-18']);
 
         const reloaded = new LocalStorageRepository();
         expect(reloaded.loadProgress()).toEqual(progress);
         expect(reloaded.loadSettings()).toEqual(settings);
-        expect(reloaded.loadActivity()).toEqual(['2026-11-17', '2026-11-18']);
     });
 
     it('drops invalid progress entries and entries stored under the wrong key', () => {
@@ -118,11 +115,6 @@ describe('LocalStorageRepository', () => {
     it('resets a same-language pair to the default pair', () => {
         store('lingocat:settings', { showReading: false, sourceLang: 'ja', targetLang: 'ja' });
         expect(repo.loadSettings()).toEqual({ ...DEFAULT_SETTINGS, showReading: false });
-    });
-
-    it('keeps only well-formed activity days', () => {
-        store('lingocat:activity', ['2026-11-18', '18/11/2026', 20261118, null]);
-        expect(repo.loadActivity()).toEqual(['2026-11-18']);
     });
 
     it('survives storage that throws', () => {

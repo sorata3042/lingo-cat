@@ -8,7 +8,7 @@ export interface UseLingoCat extends LingoCatSnapshot {
     store: LingoCatStore;
 }
 
-/** Subscribe to persisted progress, settings and activity. */
+/** Subscribe to persisted progress and settings. */
 export function useLingoCat(): UseLingoCat {
     const store = getLingoCatStore();
     const snapshot = useSyncExternalStore(store.subscribe, store.getSnapshot, store.getServerSnapshot);
