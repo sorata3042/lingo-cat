@@ -102,7 +102,7 @@ export function LearnSession({
                         shape="square"
                         framed
                         sizes="(max-width: 640px) 256px, 288px"
-                        className="relative z-10 -mt-20 w-64 sm:w-72"
+                        className="relative z-10 -mt-32 w-64 sm:-mt-36 sm:w-72"
                     />
                     <PhraseDisplay
                         phrase={card.target}

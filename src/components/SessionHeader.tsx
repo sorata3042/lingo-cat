@@ -18,7 +18,7 @@ interface SessionHeaderProps {
     onExit: () => void;
     /** Centered inside the band below the title row (e.g. the Phrase-to-Meaning prompt). */
     children?: ReactNode;
-    /** Leave extra bottom space in the band for a photo to straddle it (consumer pulls the photo up with -mt-20). */
+    /** Leave extra bottom space in the band for a photo to straddle it (consumer pulls the photo up with -mt-32 sm:-mt-36). */
     overlap?: boolean;
 }
 
@@ -39,8 +39,9 @@ export function SessionHeader({
     return (
         <>
             <header
+                data-testid="session-band"
                 className={`band-texture relative left-1/2 flex w-screen -translate-x-1/2 flex-col gap-4 bg-blue-600 px-4 pt-4 text-white sm:px-6 ${
-                    overlap ? 'pb-24' : 'pb-6'
+                    overlap ? 'pb-36 sm:pb-40' : 'pb-6'
                 }`}
             >
                 <div className="mx-auto flex w-full max-w-3xl items-center gap-3">

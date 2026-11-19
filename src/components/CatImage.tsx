@@ -72,5 +72,5 @@ export function CatImage({
     );
 
     if (!framed) return image;
-    return <div className={`w-full rounded-md bg-white p-2 shadow-lg shadow-ink/20 ${className}`}>{image}</div>;
+    return <div className={`rounded-md bg-white p-2 shadow-lg shadow-ink/20 ${className || 'w-full'}`}>{image}</div>;
 }

@@ -318,7 +318,10 @@ function QuestionPrompt({ question }: { question: QuizQuestion }) {
         );
 
     return (
-        <div data-testid="quiz-prompt" className="relative z-10 -mt-20 flex flex-col items-center gap-3 text-center">
+        <div
+            data-testid="quiz-prompt"
+            className="relative z-10 -mt-32 flex flex-col sm:-mt-36 items-center gap-3 text-center"
+        >
             <CatImage
                 src={card.imageUrl}
                 shape="square"
