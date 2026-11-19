@@ -101,7 +101,7 @@ export function LingoCatApp({ concepts }: { concepts: readonly ConceptCard[] }) 
     if (view.kind === 'learn') {
         const { pairKey: sessionPair, level } = view;
         return (
-            <Shell>
+            <Shell session>
                 <LearnSession
                     key={`${sessionPair}:${level.level}`}
                     level={level}
@@ -119,7 +119,7 @@ export function LingoCatApp({ concepts }: { concepts: readonly ConceptCard[] }) 
     if (view.kind === 'quiz') {
         const sessionPair = view.pairKey;
         return (
-            <Shell>
+            <Shell session>
                 <QuizSession
                     key={`${sessionPair}:${view.title}-${view.run}`}
                     title={view.title}
@@ -303,9 +303,13 @@ function EmptyPair({
     );
 }
 
-function Shell({ children }: { children: ReactNode }) {
+function Shell({ children, session = false }: { children: ReactNode; session?: boolean }) {
     return (
-        <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-6 px-4 py-6 sm:px-6 sm:py-10">
+        <main
+            className={`mx-auto flex w-full max-w-3xl flex-1 flex-col gap-6 px-4 sm:px-6 ${
+                session ? 'pt-0 pb-16' : 'py-6 sm:py-10'
+            }`}
+        >
             {children}
         </main>
     );

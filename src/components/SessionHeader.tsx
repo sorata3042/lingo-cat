@@ -1,6 +1,7 @@
 'use client';
 
 import { X } from 'lucide-react';
+import type { ReactNode } from 'react';
 
 import { Kbd } from './Kbd';
 import { ReadingToggle } from './ReadingToggle';
@@ -15,9 +16,13 @@ interface SessionHeaderProps {
     readingLabel: string | null;
     onToggleReading: () => void;
     onExit: () => void;
+    /** Centered inside the band below the title row (e.g. the Phrase-to-Meaning prompt). */
+    children?: ReactNode;
+    /** Leave extra bottom space in the band for a photo to straddle it (consumer pulls the photo up with -mt-20). */
+    overlap?: boolean;
 }
 
-/** Top bar for Learn / Quiz sessions: exit, title, progress and the reading switch. */
+/** Blue band for Learn / Quiz sessions (exit, title, reading switch) plus the fixed bottom progress bar. */
 export function SessionHeader({
     title,
     subtitle,
@@ -27,30 +32,45 @@ export function SessionHeader({
     readingLabel,
     onToggleReading,
     onExit,
+    children,
+    overlap = true,
 }: SessionHeaderProps) {
     const percent = total === 0 ? 0 : Math.round((current / total) * 100);
     return (
-        <header className="flex flex-col gap-3">
-            <div className="flex items-center gap-3">
-                <button
-                    type="button"
-                    onClick={onExit}
-                    aria-label="Back to level path (Esc)"
-                    className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-ink/60 transition hover:bg-ink/5 hover:text-ink focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-200"
-                >
-                    <X size={22} aria-hidden />
-                </button>
-                <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-semibold text-ink">{title}</p>
-                    {subtitle && <p className="truncate text-xs text-ink/60">{subtitle}</p>}
+        <>
+            <header
+                className={`band-texture relative left-1/2 flex w-screen -translate-x-1/2 flex-col gap-4 bg-blue-500 px-4 pt-4 text-white sm:px-6 ${
+                    overlap ? 'pb-24' : 'pb-6'
+                }`}
+            >
+                <div className="mx-auto flex w-full max-w-3xl items-center gap-3">
+                    <button
+                        type="button"
+                        onClick={onExit}
+                        aria-label="Back to level path (Esc)"
+                        className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-white/80 transition hover:bg-white/15 hover:text-white focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-white/40"
+                    >
+                        <X size={22} aria-hidden />
+                    </button>
+                    <div className="min-w-0 flex-1">
+                        <p className="truncate text-sm font-bold text-white">{title}</p>
+                        {subtitle && <p className="truncate text-xs text-white/75">{subtitle}</p>}
+                    </div>
+                    <Kbd className="mr-1">Esc</Kbd>
+                    {readingLabel && (
+                        <ReadingToggle
+                            showReading={showReading}
+                            label={readingLabel}
+                            onToggle={onToggleReading}
+                            tone="onBlue"
+                        />
+                    )}
                 </div>
-                <Kbd className="mr-1">Esc</Kbd>
-                {readingLabel && (
-                    <ReadingToggle showReading={showReading} label={readingLabel} onToggle={onToggleReading} />
-                )}
-            </div>
+                {children && <div className="mx-auto flex w-full max-w-3xl flex-col items-center">{children}</div>}
+            </header>
             <div
-                className="h-2.5 w-full overflow-hidden rounded-full bg-ink/10"
+                data-testid="session-progress"
+                className="fixed inset-x-0 bottom-0 z-20 h-2 bg-blue-700"
                 role="progressbar"
                 aria-valuemin={0}
                 aria-valuemax={total}
@@ -58,10 +78,10 @@ export function SessionHeader({
                 aria-label={`${current} of ${total}`}
             >
                 <div
-                    className="h-full rounded-full bg-blue-500 transition-[width] duration-300"
+                    className="h-full bg-yellow-400 transition-[width] duration-300"
                     style={{ width: `${percent}%` }}
                 />
             </div>
-        </header>
+        </>
     );
 }
