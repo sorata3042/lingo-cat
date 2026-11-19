@@ -25,6 +25,10 @@ interface CatImageProps {
     /** Responsive `sizes` hint for next/image. */
     sizes?: string;
     priority?: boolean;
+    /** Aspect ratio: 4:3 (`wide`, default) or 1:1 (`square`). */
+    shape?: 'wide' | 'square';
+    /** Wrap the image in a white photo frame with a soft shadow. */
+    framed?: boolean;
 }
 
 /**
@@ -32,13 +36,22 @@ interface CatImageProps {
  * next to them). Tries the local file, then the concept's TheCatAPI photo, then
  * a neutral placeholder.
  */
-export function CatImage({ src, className = '', sizes = '(max-width: 640px) 100vw, 480px', priority }: CatImageProps) {
+export function CatImage({
+    src,
+    className = '',
+    sizes = '(max-width: 640px) 100vw, 480px',
+    priority,
+    shape = 'wide',
+    framed = false,
+}: CatImageProps) {
     const fallback = useContext(CatImageFallbackContext)[src];
     const [failed, setFailed] = useState<readonly string[]>([]);
     const current = [src, fallback].find((url) => url && !failed.includes(url));
 
-    return (
-        <div className={`relative aspect-[4/3] w-full overflow-hidden rounded-2xl bg-blue-100 ${className}`}>
+    const aspect = shape === 'square' ? 'aspect-square' : 'aspect-[4/3]';
+    const radius = framed ? 'rounded-sm' : 'rounded-2xl';
+    const image = (
+        <div className={`relative ${aspect} w-full overflow-hidden ${radius} bg-blue-100 ${framed ? '' : className}`}>
             {current ? (
                 <Image
                     key={current}
@@ -57,4 +70,7 @@ export function CatImage({ src, className = '', sizes = '(max-width: 640px) 100v
             )}
         </div>
     );
+
+    if (!framed) return image;
+    return <div className={`w-full rounded-md bg-white p-2 shadow-lg shadow-ink/20 ${className}`}>{image}</div>;
 }
