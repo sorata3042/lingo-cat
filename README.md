@@ -1,27 +1,92 @@
-# lingo-cat
-Language learning app using SRS &amp; meme cat images
+# LingoCat
 
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+Learn phrases with funny cat photos and spaced repetition. Each card pairs a cat photo with a phrase, and
+[FSRS](https://github.com/open-spaced-repetition/ts-fsrs) decides when you see it again. Pick any language you speak
+and any language you're learning from English, 日本語, Español, 한국어 and Tiếng Việt. Phrases are always in their own
+script. There is no romaji: Japanese uses hiragana furigana as its reading aid.
 
-## Getting Started
+## Features
 
-First, run the development server:
+- **Language pair switcher:** "I speak" → "I'm learning" dropdowns with a swap button. Progress is kept separately
+  for each pair.
+- **Level path:** one vertical list of levels, all unlocked. Each level has **Learn** and **Quiz**, and a **Review
+  All Due** button at the top runs every card that is due.
+- **Learn mode:** steps through a level's cards: cat photo, target phrase, optional reading aid, translation.
+- **Quiz mode:** three recognition games: _Cat-to-Phrase_ (pick the target phrase), _Reading Recognition_ (pick the
+  correct furigana, for languages with a reading aid) and _Phrase-to-Meaning_ (pick the matching cat and
+  translation).
+- **Stats bar:** cards due for review, mastered cards (for the active pair) and your daily streak.
+- **Offline-first:** everything is saved in your browser's `localStorage` (`lingocat:progress`, `lingocat:settings`,
+  `lingocat:activity`). There are no accounts and no backend.
+
+### Keyboard shortcuts
+
+| Key       | Action                               |
+| --------- | ------------------------------------ |
+| `1` – `4` | Choose a quiz answer                 |
+| `Enter`   | Next card / continue                 |
+| `F`       | Show or hide furigana / reading aids |
+| `Esc`     | Leave the current session            |
+
+### Content status
+
+24 concepts in 3 levels of 8: _Cat Greetings & Basics_, _Lost Cat Travel_, _Hungry Cat Cafe_.
+
+| Language   | Greetings | Travel | Cafe |
+| ---------- | :-------: | :----: | :--: |
+| English    |     ✓     |   ✓    |  ✓   |
+| 日本語     |     ✓     |   ✓    |  ✓   |
+| Español    |     ✓     |   —    |  —   |
+| Tiếng Việt |     ✓     |   —    |  —   |
+| 한국어     |     —     |   —    |  —   |
+
+Cards that are missing a translation are hidden for that pair. A level with no cards for the pair is shown as
+"Coming soon".
+
+## Getting started
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Then open [http://localhost:3000](http://localhost:3000).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+| Script                 | What it does                                   |
+| ---------------------- | ---------------------------------------------- |
+| `npm run dev`          | Start the dev server                           |
+| `npm run build`        | Production build (also validates `content/`)   |
+| `npm start`            | Serve the production build                     |
+| `npm run lint`         | ESLint                                         |
+| `npm test`             | Run the Vitest suite once                      |
+| `npm run test:watch`   | Run Vitest in watch mode                       |
+| `npm run format`       | Format everything with Prettier                |
+| `npm run format:check` | Check formatting without writing               |
+| `npm run catapi -- …`  | Cat photo curation tools (see _Cat photos_)    |
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+`npm run catapi` runs TypeScript (`.mts`) directly with Node, so it needs Node 22.18 or newer.
+
+## Tech stack
+
+- [Next.js 16](https://nextjs.org) App Router with Cache Components, React 19, strict TypeScript
+- Tailwind CSS v4 and [lucide-react](https://lucide.dev) icons
+- [ts-fsrs](https://github.com/open-spaced-repetition/ts-fsrs) for scheduling
+- Vitest for unit tests, Prettier for formatting (4-space indents, single quotes)
+
+## Project structure
+
+```
+content/              syllabus as JSON (see "Content" below)
+scripts/catapi*       local cat photo curation tool (TheCatAPI)
+src/
+  app/                Next.js routes (page.tsx loads the content on the server)
+  components/         UI: LingoCatApp, LanguageSwitcher, LevelPath, LearnSession, QuizSession, …
+  data/               content loader and validation (content.ts), server-only cards.ts, languages.ts
+  hooks/              useLingoCat (app state), useHotkeys
+  lib/                pure logic: srs.ts (FSRS), quiz.ts, pair.ts, stats.ts; storage.ts and store.ts
+                      (localStorage); catApi.ts and catImages.ts (photo lookup)
+  types/card.ts       data model: ConceptCard, LocalizedPhrase, UserPairProgress, …
+```
 
 ## Content (levels and cards)
 
@@ -73,17 +138,9 @@ left, browse photos (Shuffle, ◀ ▶ through the catalog), click one or preview
 To browse without the UI, `npm run catapi -- browse --limit 50 --order ASC --page 0` writes a gallery to
 `.catapi/browse.html` (click a photo to copy its id, then preview it by id in the curate UI).
 
-## Learn More
+## Deploy
 
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+LingoCat deploys to [Vercel](https://vercel.com) as a plain Next.js app. Import the repo and keep the defaults. There
+is no backend, and production needs no environment variables: `THECATAPI_KEY` is only for local curation, and photo
+lookups by id work without a key. `next.config.ts` includes `content/**/*.json` in the deployment and allows images
+from `cdn2.thecatapi.com`.
