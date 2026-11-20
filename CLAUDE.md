@@ -14,10 +14,15 @@ Build **LingoCat**, a fast, responsive web application inspired by Memrise's *Ca
   - **CatSpanish homage:** a textured blue band (`blue-600`) at the top of every screen (the Learn/quiz photo frame, or the home language-switcher card, straddles its bottom edge), stacked full-width blue answer buttons, green for the Enter/advance button ("Got it", "Take the Quiz", "Quiz again") and correct answers, a thin yellow-on-blue progress bar fixed at the bottom of sessions, and the Nunito font.
 - **Formatting:** Prettier (`.prettierrc.json`): **4-space indents**, single quotes, semicolons, trailing commas, 120-char lines. Run `npm run format` / `npm run format:check`.
 - **Spaced Repetition (SRS):** `ts-fsrs` persisted in `localStorage` via a clean repository abstraction (`src/lib/storage.ts`), keyed per language pair (`${sourceLang}->${targetLang}:${cardId}`).
-  - Unversioned storage keys: `lingocat:progress`, `lingocat:settings` (`showReading`, `sourceLang`, `targetLang`). No legacy migrations and no automatic clearing of other keys.
+  - Unversioned storage keys: `lingocat:progress`, `lingocat:settings` (`showReading`, `sourceLang`, `targetLang`), `lingocat:sync` (sync bookkeeping: `userId`, `resetEpoch`, `resetPending`). No legacy migrations and no automatic clearing of other keys.
+- **Account Sync (optional):** Supabase (Auth + Postgres with RLS), provisioned via the Vercel Marketplace; env `NEXT_PUBLIC_SUPABASE_URL` + `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (none set → guest-only, no account UI). Sign-in with Google or email magic link (PKCE, client-side only: no API routes or server cookies, so `/` stays static). localStorage stays the source the UI reads; `src/lib/sync/syncEngine.ts` pulls/merges/pushes in the background. Progress syncs; settings stay per device.
+  - Merge rule (`src/lib/sync/merge.ts`, mirrored by SQL `merge_progress` — keep them identical): reviewed (`repetitions > 0`) beats introduced-only, then newer `lastReviewedAt`, then more `repetitions`. Cases live in `src/lib/sync/mergeRuleCases.ts`, run by `merge.test.ts` and against SQL by `npm run db:verify`.
+  - Resets use a counter, never clocks: `user_state.reset_epoch` increments on reset; a device whose last-synced epoch is older drops its local copy, and `merge_progress(entries, expected_epoch)` rejects stale pushes (SQLSTATE `LC409` → `StaleEpochError`). A reset made while signed in is persisted (`resetPending`) and sent before any other sync step.
+  - Local progress belongs to the account in `lingocat:sync` `userId`: signing in to a different account replaces local progress and never uploads it; a never-synced device adopts its guest progress into the first account. Sign-out tries `flushNow` (bounded wait) first. Failures retry with exponential backoff.
+  - Schema lives in `supabase/migrations/` (timestamped files, applied in order); update the hand-written `Database` type in `src/lib/sync/supabaseClient.ts` with any schema change, and run `npm run db:verify`.
 - **Audio:** None required (focus strictly on visual mnemonics and reading/meaning recognition).
 - **Images:** Static cat images in `/public/cats/` mapped via `imageUrl`. Missing files fall back to the concept's hand-picked `photo` (stored with its English entry in `content/levels/<level-id>.json`), then a placeholder. Photos come from [TheCatAPI](https://thecatapi.com) only (`{ source: 'thecatapi', id }`, resolved via `GET /v1/images/{id}` in `src/lib/catImages.ts`). The app never searches it: photos are picked offline with `npm run catapi -- curate` (`scripts/catapi.mts`; local browser UI that writes picks straight into the level files; key `THECATAPI_KEY` in `.env.local`). Pin a `photo` for every new concept.
-- **Deployment Target:** Vercel (zero external backend services required).
+- **Deployment Target:** Vercel. The only external backend is the optional Supabase project for account sync; the app must keep working fully without it.
 
 ---
 
@@ -101,6 +106,7 @@ Support 3 visual/reading recognition mini-games (no audio, handwriting, or romaj
 ## Code Quality & Architecture Rules
 - Keep components modular under `src/components/` (`LanguageSwitcher.tsx`, `LevelPath.tsx`, `LearnSession.tsx`, `QuizSession.tsx`).
 - Isolate all SRS scheduling logic in `src/lib/srs.ts` with pure, unit-testable functions; keep pair resolution in `src/lib/pair.ts` and quiz generation in `src/lib/quiz.ts` (also pure, with injected randomness).
+- Keep sync in `src/lib/sync/`: pure merge rules in `merge.ts`, backend access only behind the `RemoteSyncApi` interface (`remote.ts`; Supabase implementation in `supabaseRemote.ts`) and persisted bookkeeping behind `SyncMetaStore` (`syncMeta.ts`), so `syncEngine.ts` is tested with in-memory fakes.
 - Support full keyboard navigation (`1`–`4` for answers, `Enter` to advance, `F` to toggle reading aid, `Esc` to exit a session).
 - Format with Prettier (4-space indents) before committing.
 - Ensure zero TypeScript `any` types, zero romaji anywhere in the codebase, and clean, mobile-first responsive styling.

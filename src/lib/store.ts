@@ -27,6 +27,9 @@ const SERVER_SNAPSHOT: LingoCatSnapshot = {
 
 const CLOCK_TICK_MS = 60_000;
 
+/** What the learner just changed on this device (consumed by the sync engine). */
+export type LocalChange = { kind: 'progress'; entries: readonly UserPairProgress[] } | { kind: 'reset' };
+
 export function pairFromSettings(settings: AppSettings): LanguagePair {
     return { source: settings.sourceLang, target: settings.targetLang };
 }
@@ -34,6 +37,7 @@ export function pairFromSettings(settings: AppSettings): LanguagePair {
 export class LingoCatStore {
     private snapshot: LingoCatSnapshot | null = null;
     private readonly listeners = new Set<() => void>();
+    private readonly changeListeners = new Set<(change: LocalChange) => void>();
     private clockTimer: ReturnType<typeof setInterval> | null = null;
 
     constructor(private readonly repo: LingoCatRepository) {}
@@ -63,16 +67,17 @@ export class LingoCatStore {
         const now = new Date();
         const current = this.getSnapshot();
         const progress: Record<string, UserPairProgress> = { ...current.progress };
-        let changed = false;
+        const created: UserPairProgress[] = [];
         for (const id of cardIds) {
             const key = toProgressKey(pairKey, id);
             if (progress[key]) continue;
             progress[key] = createProgress(pairKey, id, now);
-            changed = true;
+            created.push(progress[key]);
         }
-        if (!changed) return;
+        if (created.length === 0) return;
         this.repo.saveProgress(progress);
         this.commit({ progress }, now);
+        this.notifyChange({ kind: 'progress', entries: created });
     };
 
     /** Grade one answer and return the card's updated schedule for that pair. */
@@ -84,12 +89,28 @@ export class LingoCatStore {
         const progress = { ...current.progress, [key]: updated };
         this.repo.saveProgress(progress);
         this.commit({ progress }, now);
+        this.notifyChange({ kind: 'progress', entries: [updated] });
         return updated;
     };
 
     resetProgress = (): void => {
         this.repo.saveProgress({});
         this.commit({ progress: {} }, new Date());
+        this.notifyChange({ kind: 'reset' });
+    };
+
+    // --- Sync hooks ------------------------------------------------------------
+
+    /** Listen for changes made on this device. Returns an unsubscribe function. */
+    onLocalChange = (listener: (change: LocalChange) => void): (() => void) => {
+        this.changeListeners.add(listener);
+        return () => this.changeListeners.delete(listener);
+    };
+
+    /** Replace progress with a merged copy from the account (not a local change). */
+    applyRemote = (progress: ProgressMap): void => {
+        this.repo.saveProgress(progress);
+        this.commit({ progress }, new Date());
     };
 
     // --- Settings actions ----------------------------------------------------
@@ -142,6 +163,10 @@ export class LingoCatStore {
 
     private emit(): void {
         for (const listener of this.listeners) listener();
+    }
+
+    private notifyChange(change: LocalChange): void {
+        for (const listener of this.changeListeners) listener(change);
     }
 
     private onStorage = (event: StorageEvent): void => {
