@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
         'out/**',
         'build/**',
         'next-env.d.ts',
+        // Local agent working files (git-ignored), not app code.
+        '.superpowers/**',
     ]),
 ]);
 
