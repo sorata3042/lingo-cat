@@ -9,9 +9,10 @@ type AppHeaderProps = ComponentProps<typeof LanguageSwitcher>;
 export function AppHeader(props: AppHeaderProps) {
     return (
         <header className="flex flex-col">
+            {/* Negative margins, not a transform: a transform would trap the account dropdown under the switcher card. */}
             <div
                 data-testid="home-band"
-                className="band-texture relative left-1/2 w-screen -translate-x-1/2 bg-blue-600 pt-8 pb-16 text-white sm:pt-10 sm:pb-20"
+                className="band-texture mx-[calc(50%-50vw)] w-screen bg-blue-600 pt-8 pb-16 text-white sm:pt-10 sm:pb-20"
             >
                 <div className="mx-auto flex w-full max-w-3xl items-start justify-between gap-4 px-4 sm:px-6">
                     <div>
