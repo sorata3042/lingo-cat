@@ -175,12 +175,19 @@ device that has never been signed in uploads its guest progress to the first acc
 ### Supabase setup
 
 1. **Provision:** `vercel integration add supabase` (free plan) connects a Supabase project to the Vercel project and
-   adds its env vars. The app uses `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`.
-2. **Schema:** run `supabase/migrations/*.sql` in the Supabase SQL editor (or with `supabase db push`), then
-   `npm run db:verify` to check the functions and policies (it runs in a transaction that is rolled back).
+   adds its env vars. The app uses only `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, so
+   remove the rest from Production and Preview (`vercel env rm <NAME> production`): the service-role/secret keys,
+   the JWT secret and the `POSTGRES_*` connection strings give full database access, and every build would see
+   them. Keep `POSTGRES_URL_NON_POOLING` in Development only, for `npm run db:verify`.
+2. **Schema:** run each file in `supabase/migrations/` in order in the Supabase SQL editor (or with
+   `supabase db push`), then `npm run db:verify` to check the functions and policies (it runs in a transaction that
+   is rolled back, and verifies the server certificate against `supabase/prod-ca-2021.crt`, Supabase's public root
+   CA). Clients can only read their rows; all writes go through `merge_progress` and `reset_progress`.
 3. **Auth URLs** (Supabase dashboard → Authentication → URL Configuration): set **Site URL** to
-   `https://lingo-cat.vercel.app` and add these **Redirect URLs**: `http://localhost:3000/**`,
-   `https://lingo-cat.vercel.app/**` and `https://*-sorata3042.vercel.app/**` (preview deployments).
+   `https://lingo-cat.vercel.app` and add only these **Redirect URLs**: `http://localhost:3000/**` and
+   `https://lingo-cat.vercel.app/**`. Don't add wildcard `*.vercel.app` patterns: anyone can create a Vercel
+   project whose domain matches one, and a matching redirect lets them finish a sign-in link sent to someone else.
+   To test sign-in on a preview, add that deployment's exact URL temporarily.
 4. **Google sign-in:** in Google Cloud Console create an OAuth client (type _Web application_) with the authorized
    redirect URI `https://<project-ref>.supabase.co/auth/v1/callback`, then paste its client ID and secret into
    Supabase → Authentication → Sign In / Providers → Google and enable it.
@@ -190,6 +197,8 @@ device that has never been signed in uploads its guest progress to the first acc
 ## Deploy
 
 LingoCat deploys to [Vercel](https://vercel.com) as a plain Next.js app. Import the repo and keep the defaults. The
-only production environment variables are the Supabase ones the Marketplace integration adds (without them the app is
-guest-only). `THECATAPI_KEY` is only for local curation, and photo lookups by id work without a key.
-`next.config.ts` includes `content/**/*.json` in the deployment and allows images from `cdn2.thecatapi.com`.
+only production environment variables are `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`
+(without them the app is guest-only; see _Supabase setup_). `THECATAPI_KEY` is only for local curation, and photo
+lookups by id work without a key. `next.config.ts` includes `content/**/*.json` in the deployment, allows images
+from `cdn2.thecatapi.com`, and sets the security headers. Its Content-Security-Policy only lets the browser connect
+to the app itself and the Supabase URL, so add any new external origin there.

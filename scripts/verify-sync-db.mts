@@ -9,6 +9,7 @@
  * behind. Test users are created in auth.users inside that transaction.
  */
 import { randomUUID } from 'node:crypto';
+import { readFileSync } from 'node:fs';
 
 import pg from 'pg';
 
@@ -20,9 +21,14 @@ if (!connection) {
     process.exit(1);
 }
 
+// Supabase's server certificates chain to its own root CA (public; committed next to
+// the migrations), not to Node's trust store, so verify against that CA explicitly.
 const url = new URL(connection);
-url.searchParams.delete('sslmode'); // Supabase's pooler certificate isn't in Node's trust store.
-const db = new pg.Client({ connectionString: url.toString(), ssl: { rejectUnauthorized: false } });
+url.searchParams.delete('sslmode'); // Would override the `ssl` option below.
+const ca = readFileSync(new URL('../supabase/prod-ca-2021.crt', import.meta.url), 'utf8');
+const db = new pg.Client({ connectionString: url.toString(), ssl: { ca, rejectUnauthorized: true } });
+
+const MAX_PROGRESS_ROWS = 20000; // Same cap as merge_progress.
 
 let failures = 0;
 function check(name: string, ok: boolean, detail = ''): void {
@@ -154,7 +160,7 @@ try {
         check('a push with the current epoch is accepted', fresh === null && (await marker('after-reset')) === 'fresh');
     });
 
-    // 6. Row-level security between users.
+    // 6. Row-level security between users, and no direct writes at all (the functions are the only write path).
     await as(bob, async () => {
         const { rows } = await db.query('select 1 from public.progress');
         check("RLS hides other users' progress", rows.length === 0);
@@ -163,14 +169,53 @@ try {
              values ($1, 'en->ja', 'intruder', '{}', 1, now())`,
             [alice],
         );
-        check(
-            'RLS blocks writing as another user',
-            /row-level security/.test(intrude?.message ?? ''),
-            intrude?.message,
-        );
+        check('writing as another user is refused', /permission denied/.test(intrude?.message ?? ''), intrude?.message);
+
+        const directWrites: [string, string, unknown[]][] = [
+            [
+                'insert own progress',
+                `insert into public.progress (user_id, pair_key, card_id, data, repetitions, last_reviewed_at)
+                 values ($1, 'en->ja', 'direct', '{}', 1, now())`,
+                [bob],
+            ],
+            ['update own progress', `update public.progress set data = '{}' where user_id = $1`, [bob]],
+            ['delete own progress', 'delete from public.progress where user_id = $1', [bob]],
+            ['update own reset epoch', 'update public.user_state set reset_epoch = 99 where user_id = $1', [bob]],
+            ['insert own state', 'insert into public.user_state (user_id) values ($1)', [bob]],
+        ];
+        for (const [name, sql, params] of directWrites) {
+            const error = await attempt(sql, params);
+            check(`direct write refused: ${name}`, /permission denied/.test(error?.message ?? ''), error?.message);
+        }
     });
 
-    // 7. Signed-out (anon) callers can't use the functions.
+    // 7. The row cap: fill bob up to the cap (as the table owner), then one more card is refused.
+    await db.query('reset role');
+    await db.query(
+        `insert into public.progress (user_id, pair_key, card_id, data, repetitions, last_reviewed_at)
+         select $1, 'en->ja', 'filler-' || g, '{}', 0, now() from generate_series(1, $2::integer) as g`,
+        [bob, MAX_PROGRESS_ROWS],
+    );
+    await as(bob, async () => {
+        const good = { repetitions: 1, lastReviewedAt: '2026-11-19T09:00:00.000Z' };
+        const over = await attempt('select public.merge_progress($1::jsonb, 0)', [
+            JSON.stringify([entry('one-too-many', good, 'x')]),
+        ]);
+        check('a push past the row cap is refused (LC413)', over?.code === 'LC413', over?.message);
+        const update = await attempt('select public.merge_progress($1::jsonb, 0)', [
+            JSON.stringify([entry('filler-1', good, 'updated')]),
+        ]);
+        check('updating an existing card at the cap still works', update === null, update?.message);
+    });
+
+    // 8. Authenticated role without a user id (no `sub` claim) is refused by the functions.
+    await db.query('reset role');
+    await db.query(`select set_config('request.jwt.claims', '{"role":"authenticated"}', true)`);
+    await db.query('set local role authenticated');
+    const noUser = await attempt(`select public.merge_progress('[]'::jsonb, 0)`);
+    check('functions refuse callers without a user id', noUser?.code === '42501', noUser?.message);
+
+    // 9. Signed-out (anon) callers can't use the functions or read the tables.
     await db.query('reset role');
     await db.query('set local role anon');
     const anonMerge = await attempt(`select public.merge_progress('[]'::jsonb, 0)`);
@@ -179,6 +224,8 @@ try {
         'anon cannot call merge_progress or reset_progress',
         /permission denied/.test(anonMerge?.message ?? '') && /permission denied/.test(anonReset?.message ?? ''),
     );
+    const anonRead = await attempt('select 1 from public.progress');
+    check('anon cannot read progress', /permission denied/.test(anonRead?.message ?? ''), anonRead?.message);
 } catch (error) {
     check('unexpected error', false, error instanceof Error ? error.message : String(error));
 } finally {
