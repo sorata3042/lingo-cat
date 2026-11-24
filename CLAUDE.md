@@ -1,10 +1,41 @@
-# CLAUDE.md — LingoCat (Visual Mnemonic Language Learning App)
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+# LingoCat (Visual Mnemonic Language Learning App)
 
 ## Project Overview
-Build **LingoCat**, a fast, responsive web application inspired by Memrise's *CatSpanish* that pairs humorous cat visuals with spaced-repetition active recall mini-games.
+**LingoCat** is a fast, responsive web application inspired by Memrise's *CatSpanish* that pairs humorous cat visuals with spaced-repetition active recall mini-games.
 
 - **Bidirectional Multi-Language Architecture:** Users can select any **Source Language ("I speak")** and **Target Language ("I'm learning")** pair (e.g., `EN → JA`, `VI → JA`, `JA → KO`, `VI → ES`) across **English (`en`)**, **Japanese (`ja`)**, **Spanish (`es`)**, **Korean (`ko`)**, and **Vietnamese (`vi`)**.
 - **Strict Rule — Zero Romaji:** Never include romaji anywhere in the schema, UI, or seed data. Only use native scripts and script-specific reading aids (such as Japanese hiragana furigana).
+- **Next.js version:** see `AGENTS.md`. This Next.js has breaking changes from older versions, so read the relevant guide in `node_modules/next/dist/docs/` before writing Next.js code. `next dev` re-adds that block to `AGENTS.md`; commit it rather than reverting it.
+
+---
+
+## Commands
+```bash
+npm run dev                  # dev server on http://localhost:3000 (guest-only unless Supabase env vars are set)
+npm run build                # production build; also validates content/ (ContentError fails the build)
+npm run lint                 # ESLint (next core-web-vitals + typescript)
+npx tsc --noEmit             # type check
+npm test                     # Vitest, once (src/**/*.test.ts and scripts/**/*.test.ts, node environment)
+npx vitest run src/lib/quiz.test.ts        # single test file
+npx vitest run -t "name of the test"       # tests matching a name
+npm run format               # Prettier write (format:check to verify)
+npm run catapi -- curate     # cat photo curation UI on http://localhost:4321 (needs THECATAPI_KEY in .env.local)
+npm run db:verify            # check sync SQL (merge_progress etc.) against the DB in a rolled-back transaction
+```
+- `catapi` and `db:verify` run `.mts` files directly with Node (needs Node ≥ 22.18), so code they import (e.g. `src/data/content.ts`) must use explicit `.ts` import extensions and only `node:` runtime imports.
+- For local sync work, pull env with `vercel env pull .env.development.local`. Don't pull into `.env.local`, which holds `THECATAPI_KEY` and would be overwritten.
+- `@/` aliases `src/` in both Next and Vitest.
+
+## Runtime Architecture (big picture)
+- **Static `/` with Cache Components** (`cacheComponents: true`): `src/app/page.tsx` is a server component that reads `CONCEPTS` (server-only, from `content/`) and the `'use cache'` photo fallbacks (`getCatImageFallbacks` in `src/lib/catImages.ts`), then renders the client `LingoCatApp`. Keep `/` static: no request-time APIs, cookies, nonces or API routes.
+- **Client state:** `src/lib/store.ts` (`LingoCatStore`) holds an in-memory snapshot of the `LingoCatRepository` (`LocalStorageRepository` in `storage.ts`), exposed through `useSyncExternalStore` in `useLingoCat`. Its server snapshot is `hydrated: false`, so prerender never touches localStorage or the clock. SRS math (`srs.ts`), pair resolution (`pair.ts`) and quiz generation (`quiz.ts`) are pure functions the store and components call.
+- **Sync wiring:** `src/lib/sync/account.ts` (`AccountStore`, via `useAccount`) owns the Supabase Auth session and creates a `SyncEngine` around the app store only when Supabase is configured. The engine sees the store only through the narrow `SyncTarget` interface: `onLocalChange` (progress entries or a reset) schedules debounced pushes, and `applyRemote` writes merged progress back into the store.
+- **Views:** `/` is the only route. `LingoCatApp` (`src/components/LingoCatApp.tsx`) switches between `home`, `learn` and `quiz` views held in `useState`, with no URL routing, so a refresh returns to home. Sessions capture their `pairKey` when they start, so a pair change mid-session (e.g. from another tab) can't mix schedules.
+- **Architecture map:** `.ai/ARCHITECTURE.md` describes what exists today: folders, data flow, DB tables, built flows and known debt. Update it when the schema, routes or user flows change.
 
 ---
 
@@ -75,7 +106,7 @@ Pair-specific views are resolved in `src/lib/pair.ts`: `PairCard` bundles a conc
 
 ## Core Features & User Flow
 
-### 1. Bidirectional Language Bar & Level Path (`src/app/page.tsx`)
+### 1. Bidirectional Language Bar & Level Path (`LingoCatApp.tsx` home view: `AppHeader`, `LanguageSwitcher`, `StatsBar`, `LevelPath`)
 - **Language Pair Switcher:** Top header with two dropdowns (`I speak: [Language]` → `I'm learning: [Language]`) and a **Swap (`⇄`)** button between them. Options show each language's **native name only** (English, 日本語, Español, 한국어, Tiếng Việt); target options with no cards for the current source get a `(soon)` suffix. Picking the same language on both sides swaps the pair.
 - **Dynamic Pair Filtering:** Filter levels/cards cleanly to concepts that have translations available for both `sourceLang` and `targetLang`. Levels with no cards for the pair appear at the end of the path with a `"Coming soon for this pair"` badge; a pair with no cards at all shows an empty state with the badge and suggested target languages.
 - **Stats Bar:** **Due for Review** count and **Mastered Cards** count (scoped to the active language pair). No daily streak.
@@ -83,7 +114,7 @@ Pair-specific views are resolved in `src/lib/pair.ts`: `PairCard` bundles a conc
 - **Continuous Vertical Level Path:** A single vertical progression of bite-sized levels of varying size (no nested chapters or sub-menus). All available levels are unlocked immediately for easy exploration, showing completion progress bars and two buttons per level: **"Learn (n)"** (the level's card count for the pair) and **"Quiz"**, plus a top **"Review All Due"** button.
 
 ### 2. Visual Mnemonic Discovery ("Learn" Mode)
-- Steps through the 8 cards in the selected level one by one.
+- Steps through the selected level's cards for the active pair one by one (levels hold 4–12 concepts).
 - Displays the humorous cat photo (no caption), target language `text` (large, crisp font), toggleable `readingText` (furigana/kana), and source language `text` (natural translation). No grammar tips or literal breakdowns.
 - Navigation: the green "Got it" button advances (on the last card it shows the "Level N learned!" screen with a green "Take the Quiz" (`Enter`) button and a "Back to path" link); "Back" is a small text link; `←`/`→` also work.
 - No per-card counter text ("Card 1 of 8"); progress is shown by the session header's progress bar.

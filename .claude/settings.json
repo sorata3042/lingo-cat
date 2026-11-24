@@ -1,0 +1,28 @@
+{
+    "permissions": {
+        "deny": ["Read(./.env)", "Read(./.env.*)", "Edit(./.env*)"]
+    },
+    "hooks": {
+        "PostToolUse": [
+            {
+                "matcher": "Edit|Write",
+                "hooks": [
+                    {
+                        "type": "command",
+                        "command": "npm run format --silent >/dev/null 2>&1 || true"
+                    }
+                ]
+            }
+        ],
+        "Stop": [
+            {
+                "hooks": [
+                    {
+                        "type": "command",
+                        "command": "powershell -NoProfile -Command \"[console]::beep(800,200)\""
+                    }
+                ]
+            }
+        ]
+    }
+}

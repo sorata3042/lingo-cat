@@ -1,0 +1,10 @@
+# Store and check out text files with LF on every OS (matches Prettier's endOfLine: "lf").
+* text=auto eol=lf
+
+# Binary assets
+*.ico binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.webp binary

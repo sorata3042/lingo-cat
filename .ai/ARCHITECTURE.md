@@ -1,0 +1,149 @@
+# LingoCat Architecture
+
+Cat-photo flashcards with FSRS spaced repetition for any pair of `en`, `ja`, `es`, `ko`, `vi`. Works offline from
+`localStorage`, with optional account sync through Supabase. Rules and conventions are in `CLAUDE.md`; this file is
+a map of what exists today (2026-11-25). Update it when the schema, routes or user flows change.
+
+## 1. Tech stack & folder structure
+
+- Next.js 16.4 App Router with `cacheComponents` and `partialPrefetching`, React 19.3, strict TypeScript. Read
+  `node_modules/next/dist/docs/` before writing Next.js code (see `AGENTS.md`).
+- Tailwind CSS v4 (Turbopack loader), `lucide-react` icons, Nunito font.
+- `ts-fsrs` for scheduling; `@supabase/supabase-js` for auth and sync; Vitest; ESLint; Prettier (4 spaces).
+- Deployed on Vercel. The only backend is the optional Supabase project.
+
+```
+content/                 syllabus as JSON: levels.json, levels/<id>.json (English), translations/<lang>/<id>.json,
+                         schema/ (JSON Schemas for editor autocomplete)
+src/app/page.tsx         the only route `/`: a static server component that passes concepts to the client app
+src/app/layout.tsx       fonts, metadata, viewport
+src/components/          LingoCatApp (view switcher), AppHeader, LanguageSwitcher, StatsBar, LevelPath,
+                         LearnSession, QuizSession, SessionHeader, PhraseDisplay, ReadingToggle, CatImage,
+                         AccountMenu, SignInDialog, Kbd
+src/data/                content.ts (load + validate), cards.ts (server-only LEVELS/CONCEPTS), languages.ts
+src/hooks/               useLingoCat, useAccount (both useSyncExternalStore), useHotkeys
+src/lib/                 pure logic: srs.ts, quiz.ts, pair.ts; storage.ts + store.ts (client state);
+                         catApi.ts + catImages.ts (TheCatAPI photo lookup, 'use cache')
+src/lib/sync/            merge.ts (pure) + mergeRuleCases.ts, syncEngine.ts, account.ts (auth + engine),
+                         remote.ts/supabaseRemote.ts, syncMeta.ts, supabaseClient.ts (hand-written Database type)
+src/types/card.ts        all shared data types
+supabase/migrations/     SQL schema, applied in timestamp order (account_sync, harden_sync_writes)
+scripts/                 catapi.mts + catapi/ (offline photo curation UI), verify-sync-db.mts (`npm run db:verify`)
+docs/superpowers/        design spec + plan for the CatSpanish look (implemented)
+.claude/                 project agents (code-reviewer, test-runner), next-story skill, format-on-edit hook
+```
+
+### Runtime data flow
+
+1. At build time, `src/data/content.ts` reads `content/` and throws a `ContentError` naming the file if it is
+   invalid. `page.tsx` passes the concepts to `LingoCatApp`, plus TheCatAPI photo URLs from
+   `getCatImageFallbacks` (`'use cache'`: `cacheLife('max')` when every lookup succeeds, `'minutes'` otherwise).
+2. On the client, `LingoCatStore` (`src/lib/store.ts`) wraps a `LingoCatRepository`
+   (`LocalStorageRepository`). The UI reads from it through `useLingoCat`. During prerender the snapshot reports
+   `hydrated: false`, so prerendering never reads storage or the clock. Once mounted, the store reloads on the
+   `storage` event (other tabs) and ticks its clock every 60 s so due counts stay current.
+3. `LingoCatApp` keeps the current view (`home`, `learn` or `quiz`) in `useState`. Sessions capture their
+   `pairKey` when they start, so a pair change from another tab can't mix schedules.
+4. When Supabase env vars are set, `AccountStore` (`src/lib/sync/account.ts`) creates a `SyncEngine`. The engine
+   sees the store only through `SyncTarget`: `onLocalChange` schedules a push 2 s later (debounced), and
+   `applyRemote` writes merged progress back. It syncs on sign-in, on page load, when the device comes back
+   online, and when the tab becomes visible if the last sync was over 15 s ago. Failures retry with exponential
+   backoff capped at 5 minutes.
+
+## 2. Core data models
+
+### Content (`src/types/card.ts`)
+- `ConceptCard`: `id` (`<slug>-cat-01`), `level`, `levelTitle`, `imageUrl` (`/cats/<id>.jpg`), `photo`
+  (`{ source: 'thecatapi', id, note? }`), and `translations: Partial<Record<LanguageCode, LocalizedPhrase>>`.
+- `LocalizedPhrase`: `text` (native script), `readingText` (hiragana only, never romaji), `readingDistractors`.
+- `LevelInfo`: `id`, `level`, `title`, `conceptIds`. Levels hold 4–12 concepts (checked in `cards.test.ts`).
+- `PairCard` (`src/lib/pair.ts`): one concept resolved to its source and target phrases for the active pair.
+  `readingAid(phrase)` returns the reading only when it differs from the text, so kana-only words have none.
+
+### Progress (client)
+- `UserPairProgress`, keyed in `ProgressMap` as `${pairKey}:${cardId}` (for example `en->ja:hello-cat-01`).
+  `fsrs: SerializedFsrsCard` drives scheduling. `dueDate`, `intervalDays`, `repetitions`, `lastReviewedAt` and
+  `lapses` are derived from it, and `easeFactor` stores FSRS difficulty.
+- A card is mastered when FSRS has it in `review` status with an interval of at least 21 days
+  (`MASTERED_INTERVAL_DAYS`).
+- `localStorage` keys: `lingocat:progress`, `lingocat:settings` (`sourceLang`, `targetLang`, `showReading`) and
+  `lingocat:sync` (`userId`, `resetEpoch`, `resetPending`).
+
+### Database (Supabase Postgres, RLS on)
+| Table               | Columns                                                                                    |
+| ------------------- | ------------------------------------------------------------------------------------------ |
+| `public.progress`   | PK (`user_id`, `pair_key`, `card_id`); `data jsonb` (the whole `UserPairProgress`), `repetitions`, `last_reviewed_at`, `updated_at` |
+| `public.user_state` | PK `user_id`; `reset_epoch int`                                                            |
+
+- `user_id` references `auth.users` with `on delete cascade`.
+- Signed-in clients may only `select` their own rows. All writes go through two `security definer` RPCs:
+  - `merge_progress(entries jsonb, expected_epoch int)` upserts entries using the same rule as `merge.ts`.
+    It raises `LC409` when the epoch is stale (`StaleEpochError` on the client) and `LC413` above 20000 rows
+    per user.
+  - `reset_progress()` deletes the user's rows and increments `reset_epoch`.
+- Merge rule: a reviewed card beats an introduced-only one, then the newer `lastReviewedAt` wins, then the one with
+  more `repetitions`. The cases live in `src/lib/sync/mergeRuleCases.ts` and are tested in both TypeScript
+  (`merge.test.ts`) and SQL (`npm run db:verify`).
+
+## 3. User flows already built
+
+All of these run on the single `/` route; `LingoCatApp` switches between the `home`, `learn` and `quiz` views.
+
+- **Pick a language pair:** "I speak" and "I'm learning" dropdowns with a swap button, in a card that straddles
+  the blue band. Targets with no cards for the source show "(soon)"; levels with no cards show "Coming soon for
+  this pair". A pair with no cards at all shows an empty state that suggests other targets.
+- **Level path:** each level has a progress bar, **Learn (n)** and **Quiz**. A **Review All Due** button sits at
+  the top, and a stats bar shows due and mastered counts for the active pair.
+- **Learn:** steps through a level's cards (photo, target phrase, optional furigana, translation). Viewing a card
+  creates its progress entry. The last card leads to "Level N learned!" with a **Take the Quiz** button.
+- **Quiz:** a level quiz or a review of all due cards. It mixes three games: Cat-to-Phrase; Reading Recognition
+  (only for cards whose reading differs from the text); and Phrase-to-Meaning. A correct answer grades the card
+  FSRS `Good` and a wrong one `Again`. Ends with "Quiz again".
+- **Reading toggle:** shows or hides furigana everywhere (`F`). Hidden when the target has no reading aids.
+- **Keyboard:** `1`–`4` answer, `Enter` advances, `←`/`→` move through Learn, `Esc` exits a session.
+- **Reset progress:** asks for confirmation first. While signed in it also clears the account through the
+  reset epoch; a reset made offline is kept as `resetPending` and sent before any other sync step.
+- **Account (optional):** sign in with Google or an emailed link (PKCE, client-only) from the header's account
+  menu. A device that has never synced adopts its guest progress into the first account. Signing in to a
+  different account replaces local progress. Sign-out waits up to 4 s for unsent changes to upload first.
+- **Photo curation (developer only):** `npm run catapi -- curate` writes picked photos into `content/levels/*.json`.
+
+## 4. Known technical debt and unfinished areas
+
+### Content
+- Korean (`ko`) has no translation files, so every pair involving Korean is empty.
+- `es` and `vi` have phrases only for Greetings. Travel and Cafe exist as title-only "Coming soon" files.
+- `public/cats/` does not exist, so every card shows its TheCatAPI fallback (or a placeholder if the lookup fails).
+
+### Product
+- Sessions are in-memory view state with no URL. A refresh loses the session, the browser Back button leaves the
+  app, and sessions can't be linked to.
+- Grading is right/wrong only. `gradeAnswer(correct, usedHint)` supports `Hard`, but no hint feature passes it.
+- Settings (pair, furigana toggle) are per device and never synced, by design.
+
+### Data model
+- `easeFactor`, `intervalDays` and `lapses` duplicate or rename FSRS state. They are kept for the schema in
+  `CLAUDE.md` and must stay consistent with `fsrs`.
+- The `Database` type in `supabaseClient.ts` is hand-written and must be updated by hand with each migration.
+- Concept ids carry a fixed `-cat-01` suffix, and renaming a slug silently resets that card's progress.
+- The 4–12 level size is enforced only by a test, not by `content.ts`, so `next build` accepts other sizes.
+
+### Agent workflow
+- The `next-story` skill and the `code-reviewer` agent work from `.ai/BOARD.md` (Stories 01–06 shipped, 07–14
+  queued). `next-story` also reads `.ai/mockups/`, which doesn't exist yet.
+- `.ai/` and `.claude/` are untracked; commit them if the workflow should be shared.
+
+### Leftovers
+- `public/` still holds unused create-next-app SVGs (`file`, `globe`, `next`, `vercel`, `window`).
+- `next.config.ts` still has the `/* config options here */` placeholder comment.
+- `docs/superpowers/plans/` has unchecked boxes even though that plan has been carried out.
+
+### Infrastructure
+- The CSP allows `'unsafe-inline'` scripts, because nonces would make `/` dynamic. `connect-src` is the main
+  protection.
+- Supabase's built-in mailer is rate-limited to a few emails per hour. Set up custom SMTP before wider use.
+- `@types/node` is `^20`, but local Node is 26 and Vercel has deprecated Node 20. There is no `engines` field.
+- Locally, Vitest 4.1 fails every suite under Node 26 with an error unrelated to the code. Use `tsc --noEmit`,
+  `npm run lint` and `npm run build` as the checks until that is fixed.
+- `.gitattributes` forces LF on checkout (matching Prettier's `endOfLine: lf`), overriding Git for Windows'
+  default `core.autocrlf=true`.
