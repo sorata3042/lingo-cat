@@ -52,25 +52,102 @@ npm install
 npm run dev
 ```
 
-Then open [http://localhost:3000](http://localhost:3000). Without Supabase env vars the app runs in guest mode (no
-**Sign in** button). To work on sync locally, pull them with `vercel env pull .env.development.local` (not
-`.env.local`, which would overwrite `THECATAPI_KEY`).
+Then open [http://localhost:3000](http://localhost:3000). Without `.env.development.local` the app runs in guest mode
+(no **Sign in** button). To work on sign-in and sync, run a local Supabase stack (see
+[Local Supabase](#local-supabase-dev-environment)); never point local dev at production.
 
-| Script                 | What it does                                   |
-| ---------------------- | ---------------------------------------------- |
-| `npm run dev`          | Start the dev server                           |
-| `npm run build`        | Production build (also validates `content/`)   |
-| `npm start`            | Serve the production build                     |
-| `npm run lint`         | ESLint                                         |
-| `npm test`             | Run the Vitest suite once                      |
-| `npm run test:watch`   | Run Vitest in watch mode                       |
-| `npm run format`       | Format everything with Prettier                |
-| `npm run format:check` | Check formatting without writing               |
-| `npm run catapi -- …`  | Cat photo curation tools (see _Cat photos_)    |
-| `npm run db:verify`    | Check the sync SQL against the database        |
+| Script                   | What it does                                                              |
+| ------------------------ | ------------------------------------------------------------------------- |
+| `npm run dev`            | Start the dev server                                                      |
+| `npm run build`          | Production build (also validates `content/`)                              |
+| `npm start`              | Serve the production build                                                |
+| `npm run lint`           | ESLint                                                                    |
+| `npm test`               | Run the Vitest suite once                                                 |
+| `npm run test:watch`     | Run Vitest in watch mode                                                  |
+| `npm run format`         | Format everything with Prettier                                           |
+| `npm run format:check`   | Check formatting without writing                                          |
+| `npm run catapi -- …`    | Cat photo curation tools (see _Cat photos_)                               |
+| `npm run db:start`       | Start the local Supabase stack (Docker) and apply `supabase/migrations/`  |
+| `npm run db:stop`        | Stop the local Supabase stack                                             |
+| `npm run db:reset`       | Wipe the local database and re-apply `supabase/migrations/` in order      |
+| `npm run db:env`         | Write `.env.development.local` from the running local stack               |
+| `npm run db:verify`      | Check the sync SQL against local Postgres (from `.env.development.local`) |
+| `npm run db:verify:prod` | Check the sync SQL against production (from `.env.prod.local`, over TLS)  |
 
-`npm run catapi` and `npm run db:verify` run TypeScript (`.mts`) directly with Node, so they need Node 22.18 or
-newer.
+`npm run catapi`, `npm run db:env` and `npm run db:verify` / `db:verify:prod` run TypeScript (`.mts`) directly with
+Node, so they need Node 22.18 or newer. Every script works the same on Windows, macOS and Linux.
+
+## Local Supabase (dev environment)
+
+Local development never touches production accounts: sign-in, sync, resets and migrations run against a local
+Supabase stack. You need Docker running (otherwise `npm run db:start` fails with the Supabase CLI's own message). The
+`supabase` CLI is a devDependency, so use the npm scripts or `npx supabase …`; no global install is needed.
+
+```bash
+npm run db:start   # start the stack and apply every file in supabase/migrations/ in order
+npm run db:env     # write .env.development.local with the local URL, publishable key and Postgres URL
+npm run dev        # sign-in and sync now go to the local stack only
+```
+
+| Service    | URL                                                       |
+| ---------- | --------------------------------------------------------- |
+| API / Auth | `http://127.0.0.1:54321`                                  |
+| Postgres   | `postgresql://postgres:postgres@127.0.0.1:54322/postgres` |
+| Mailpit    | `http://127.0.0.1:54324`                                  |
+
+- **Signing in locally:** use the email link. No real email is sent: open the Mailpit inbox at
+  `http://127.0.0.1:54324` and click the link there. Google sign-in isn't configured on the local stack, so its
+  button shows the provider error.
+- **Local database:** `supabase/config.toml` sets Postgres major version 17 to match production, and
+  `localhost:3000` as the Auth site (`localhost:3000` and `127.0.0.1:3000` are allowed redirects). `npm run db:reset` wipes the local data and re-applies the
+  migrations; `npm run db:verify` checks the sync SQL against it (no TLS for localhost). `npm run db:stop` stops the
+  stack.
+- **`db:env` and a stopped stack:** if the stack isn't running, `npm run db:env` fails and leaves an existing
+  `.env.development.local` untouched. Without that file, `npm run dev` is guest-only.
+- **`db:env` replaces the whole file:** it rewrites `.env.development.local` from scratch, so anything you added to
+  it by hand is lost. Keep other local variables in another env file.
+- **Windows: "ports are not available ... bind: An attempt was made to access a socket in a way forbidden by its
+  access permissions":** Hyper-V/WinNAT has reserved a port range covering 54320–54329. Check with
+  `netsh interface ipv4 show excludedportrange protocol=tcp`, then in an admin terminal run `net stop winnat` and
+  `net start winnat`, and rerun `npm run db:start` and `npm run db:env`. It can come back after a reboot, because
+  the reserved ranges are random.
+
+**Env files:**
+
+| File                     | Holds                                                             | Comes from                        |
+| ------------------------ | ----------------------------------------------------------------- | --------------------------------- |
+| `.env.development.local` | Local stack: `NEXT_PUBLIC_SUPABASE_*`, `POSTGRES_URL_NON_POOLING` | `npm run db:env`                  |
+| `.env.prod.local`        | Production values, read only by `npm run db:verify:prod`          | `vercel env pull .env.prod.local` |
+| `.env.local`             | `THECATAPI_KEY` only                                              | You (see _Cat photos_)            |
+
+Next.js never loads `.env.prod.local`. Don't run `vercel env pull .env.development.local`: it would point local dev
+at production again. All `.env*` files are git- and Vercel-ignored.
+
+## Release flow and CI
+
+1. Work on a feature branch and open a pull request into `dev`.
+2. `dev` deploys as a Vercel Preview at the stable branch alias, expected to be
+   `lingo-cat-git-dev-sorata3042.vercel.app` (confirm it in Vercel after the first push to `dev`). It is
+   guest-only: Preview has no Supabase env vars, so there is no **Sign in** button and no Supabase origin in the
+   CSP. (Vercel Hobby has no custom environments, so "dev" is the Preview of the `dev` branch.)
+3. Open a pull request from `dev` into `main`. Merging deploys Production at `lingo-cat.vercel.app`, with sign-in
+   and sync.
+
+**CI** (`.github/workflows/ci.yml`) runs on every pull request and on pushes to `main` and `dev`:
+
+- `check` (Node 26): `npm ci`, `npm run lint`, `npx tsc --noEmit`, `npm test`, `npm run format:check`.
+- `db`: starts a local Supabase (only Postgres and Auth) with `supabase/setup-cli`, then runs `npm run db:verify`.
+
+**Database migrations:**
+
+1. Add a timestamped file to `supabase/migrations/` (and update the `Database` type in
+   `src/lib/sync/supabaseClient.ts`).
+2. `npm run db:reset` and `npm run db:verify` locally. CI's `db` job runs the same check on the pull request.
+3. Merge.
+4. Apply it to production: run the file in the Supabase SQL editor, or
+   `npx supabase db push --remote=<prod POSTGRES_URL_NON_POOLING>`. Plain `supabase db push` (no `--remote`) only
+   updates the local stack.
+5. `vercel env pull .env.prod.local` (if you don't have it yet), then `npm run db:verify:prod`.
 
 ## Tech stack
 
@@ -84,8 +161,12 @@ newer.
 ## Project structure
 
 ```
+.github/workflows/    CI (ci.yml: lint, types, tests, formatting, sync SQL against a local Supabase)
 content/              syllabus as JSON (see "Content" below)
 scripts/catapi*       local cat photo curation tool (TheCatAPI)
+scripts/              local-env.mts (`npm run db:env`, helpers in localEnv.ts) and verify-sync-db.mts
+                      (`npm run db:verify` and `db:verify:prod`)
+supabase/config.toml  local Supabase stack (Postgres 17, Auth redirect to localhost:3000)
 supabase/migrations/  database schema for account sync (tables, RLS policies, merge functions)
 src/
   app/                Next.js routes (page.tsx loads the content on the server)
@@ -174,20 +255,37 @@ device that has never been signed in uploads its guest progress to the first acc
 
 ### Supabase setup
 
+This is the production project. For local work, use the [local stack](#local-supabase-dev-environment) instead.
+
 1. **Provision:** `vercel integration add supabase` (free plan) connects a Supabase project to the Vercel project and
-   adds its env vars. The app uses only `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, so
-   remove the rest from Production and Preview (`vercel env rm <NAME> production`): the service-role/secret keys,
-   the JWT secret and the `POSTGRES_*` connection strings give full database access, and every build would see
-   them. Keep `POSTGRES_URL_NON_POOLING` in Development only, for `npm run db:verify`.
+   adds its env vars. The env vars belong to the Marketplace store (`lingo-cat-db`), and the dashboard can't change
+   an existing connection's environments, so connect it to **Production and Development only** (not Preview, so
+   every preview, including `dev`, stays guest-only) from the CLI:
+
+    ```bash
+    vercel integration resource disconnect lingo-cat-db lingo-cat
+    vercel integration resource connect lingo-cat-db lingo-cat -e production -e development
+    ```
+
+   A (re)connect adds _every_ store variable to each connected target. Production should hold only the
+   `NEXT_PUBLIC_SUPABASE_*` vars: the service-role/secret keys, the JWT secret and the `POSTGRES_*` connection strings
+   give full database access, and every build would see them. So after connecting, run
+   `vercel env rm <NAME> production` for each other `SUPABASE_*` and `POSTGRES_*` var, and
+   `vercel env rm <NAME> development` for each of them except `POSTGRES_URL_NON_POOLING` (check with
+   `vercel env ls`). Development keeps only the `NEXT_PUBLIC_SUPABASE_*` vars and `POSTGRES_URL_NON_POOLING`, so
+   `vercel env pull .env.prod.local` feeds `npm run db:verify:prod` without writing the service-role key or JWT
+   secret to disk.
 2. **Schema:** run each file in `supabase/migrations/` in order in the Supabase SQL editor (or with
-   `supabase db push`), then `npm run db:verify` to check the functions and policies (it runs in a transaction that
-   is rolled back, and verifies the server certificate against `supabase/prod-ca-2021.crt`, Supabase's public root
-   CA). Clients can only read their rows; all writes go through `merge_progress` and `reset_progress`.
+   `npx supabase db push --remote=<prod POSTGRES_URL_NON_POOLING>`; without `--remote` it targets the local stack),
+   then `npm run db:verify:prod` to check the functions and policies (it runs in a transaction
+   that is rolled back, and verifies the server certificate against `supabase/prod-ca-2021.crt`, Supabase's public
+   root CA). Clients can only read their rows; all writes go through `merge_progress` and `reset_progress`. Later
+   schema changes follow the migration flow in [Release flow and CI](#release-flow-and-ci).
 3. **Auth URLs** (Supabase dashboard → Authentication → URL Configuration): set **Site URL** to
-   `https://lingo-cat.vercel.app` and add only these **Redirect URLs**: `http://localhost:3000/**` and
-   `https://lingo-cat.vercel.app/**`. Don't add wildcard `*.vercel.app` patterns: anyone can create a Vercel
-   project whose domain matches one, and a matching redirect lets them finish a sign-in link sent to someone else.
-   To test sign-in on a preview, add that deployment's exact URL temporarily.
+   `https://lingo-cat.vercel.app` and add only one **Redirect URL**: `https://lingo-cat.vercel.app/**`. Local
+   sign-in goes to the local stack (configured in `supabase/config.toml`), so production doesn't need
+   `http://localhost:3000/**`. Don't add wildcard `*.vercel.app` patterns: anyone can create a Vercel project whose
+   domain matches one, and a matching redirect lets them finish a sign-in link sent to someone else.
 4. **Google sign-in:** in Google Cloud Console create an OAuth client (type _Web application_) with the authorized
    redirect URI `https://<project-ref>.supabase.co/auth/v1/callback`, then paste its client ID and secret into
    Supabase → Authentication → Sign In / Providers → Google and enable it.
@@ -196,9 +294,11 @@ device that has never been signed in uploads its guest progress to the first acc
 
 ## Deploy
 
-LingoCat deploys to [Vercel](https://vercel.com) as a plain Next.js app. Import the repo and keep the defaults. The
-only production environment variables are `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`
-(without them the app is guest-only; see _Supabase setup_). `THECATAPI_KEY` is only for local curation, and photo
+LingoCat deploys to [Vercel](https://vercel.com) as a plain Next.js app. Import the repo and keep the defaults.
+`main` deploys Production (`lingo-cat.vercel.app`) and every other branch a Preview; the `dev` branch's Preview is
+the staging step of the [release flow](#release-flow-and-ci). The only production environment variables are
+`NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`. Preview has none, so previews are guest-only
+(see _Supabase setup_). `THECATAPI_KEY` is only for local curation, and photo
 lookups by id work without a key. `next.config.ts` includes `content/**/*.json` in the deployment, allows images
 from `cdn2.thecatapi.com`, and sets the security headers. Its Content-Security-Policy only lets the browser connect
 to the app itself and the Supabase URL, so add any new external origin there.

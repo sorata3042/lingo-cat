@@ -15,7 +15,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Commands
 ```bash
-npm run dev                  # dev server on http://localhost:3000 (guest-only unless Supabase env vars are set)
+npm run dev                  # dev server on http://localhost:3000 (guest-only unless .env.development.local exists)
 npm run build                # production build; also validates content/ (ContentError fails the build)
 npm run lint                 # ESLint (next core-web-vitals + typescript)
 npx tsc --noEmit             # type check
@@ -24,10 +24,20 @@ npx vitest run src/lib/quiz.test.ts        # single test file
 npx vitest run -t "name of the test"       # tests matching a name
 npm run format               # Prettier write (format:check to verify)
 npm run catapi -- curate     # cat photo curation UI on http://localhost:4321 (needs THECATAPI_KEY in .env.local)
-npm run db:verify            # check sync SQL (merge_progress etc.) against the DB in a rolled-back transaction
+npm run db:start             # local Supabase stack (Docker must be running); applies supabase/migrations in order
+npm run db:stop              # stop the local stack
+npm run db:reset             # supabase db reset: wipe the local DB and re-apply supabase/migrations in order
+npm run db:env               # write .env.development.local from the running local stack (untouched if it's down)
+npm run db:verify            # check sync SQL (merge_progress etc.) against local Postgres in a rolled-back transaction
+npm run db:verify:prod       # same against prod (.env.prod.local; verified TLS with supabase/prod-ca-2021.crt)
 ```
-- `catapi` and `db:verify` run `.mts` files directly with Node (needs Node ≥ 22.18), so code they import (e.g. `src/data/content.ts`) must use explicit `.ts` import extensions and only `node:` runtime imports.
-- For local sync work, pull env with `vercel env pull .env.development.local`. Don't pull into `.env.local`, which holds `THECATAPI_KEY` and would be overwritten.
+- `catapi`, `db:env` and `db:verify`/`db:verify:prod` run `.mts` files directly with Node (needs Node ≥ 22.18), so code they import (e.g. `src/data/content.ts`) must use explicit `.ts` import extensions and only `node:` runtime imports.
+- npm scripts must stay cross-platform (npm runs them in `cmd.exe` on Windows): no `VAR=value cmd`, `source` or `export`; load env files with `node --env-file`/`--env-file-if-exists` or inside the `.mts` script.
+- **Local sync work:** `npm run db:start` then `npm run db:env`; `npm run dev` then signs in and syncs against the local stack only (API `http://127.0.0.1:54321`, Postgres `postgresql://postgres:postgres@127.0.0.1:54322/postgres`, major version 17 like prod via `supabase/config.toml`). Sign in by magic link, opened from Mailpit `http://127.0.0.1:54324`; Google isn't configured locally (its button shows the provider error). The `supabase` CLI is a devDependency (npm scripts or `npx supabase`). Without `.env.development.local`, `npm run dev` stays guest-only.
+- **Env files:** `.env.development.local` = local stack (written by `db:env` only); `.env.prod.local` = prod values from `vercel env pull .env.prod.local`, read only by `db:verify:prod` (Next.js never loads it); `.env.local` = `THECATAPI_KEY` only. Never `vercel env pull .env.development.local`: it points local dev at prod again.
+- **Release flow:** feature branch → PR into `dev` → `dev` deploys as a guest-only Vercel Preview (expected alias `lingo-cat-git-dev-sorata3042.vercel.app`; confirm after the first `dev` push) → PR `dev` → `main` → Production `lingo-cat.vercel.app` (sign-in + sync). Vercel Hobby has no custom environments, so dev = Preview on the `dev` branch.
+- **CI** (`.github/workflows/ci.yml`, on PRs and pushes to `main`/`dev`): job `check` (Node 26: `npm ci`, lint, `tsc --noEmit`, `npm test`, `format:check`) and job `db` (local Supabase with only Postgres + Auth, then `npm run db:verify`).
+- **Migration flow:** add a timestamped file to `supabase/migrations/` → `npm run db:reset` + `npm run db:verify` locally (CI's `db` job runs the same) → merge → apply to prod (SQL editor or `npx supabase db push --remote=<prod db url>`; plain `db push` targets the local stack) → `npm run db:verify:prod`. `db:verify` refuses non-local URLs and `db:verify:prod` local ones; if `db:verify` refuses a stale prod `.env.development.local`, rerun `npm run db:env`.
 - `@/` aliases `src/` in both Next and Vitest.
 
 ## Runtime Architecture (big picture)
@@ -50,9 +60,9 @@ npm run db:verify            # check sync SQL (merge_progress etc.) against the 
   - Merge rule (`src/lib/sync/merge.ts`, mirrored by SQL `merge_progress` — keep them identical): reviewed (`repetitions > 0`) beats introduced-only, then newer `lastReviewedAt`, then more `repetitions`. Cases live in `src/lib/sync/mergeRuleCases.ts`, run by `merge.test.ts` and against SQL by `npm run db:verify`.
   - Resets use a counter, never clocks: `user_state.reset_epoch` increments on reset; a device whose last-synced epoch is older drops its local copy, and `merge_progress(entries, expected_epoch)` rejects stale pushes (SQLSTATE `LC409` → `StaleEpochError`). A reset made while signed in is persisted (`resetPending`) and sent before any other sync step.
   - Local progress belongs to the account in `lingocat:sync` `userId`: signing in to a different account replaces local progress and never uploads it; a never-synced device adopts its guest progress into the first account. Sign-out tries `flushNow` (bounded wait) first. Failures retry with exponential backoff.
-  - Schema lives in `supabase/migrations/` (timestamped files, applied in order); update the hand-written `Database` type in `src/lib/sync/supabaseClient.ts` with any schema change, and run `npm run db:verify`.
+  - Schema lives in `supabase/migrations/` (timestamped files, applied in order); update the hand-written `Database` type in `src/lib/sync/supabaseClient.ts` with any schema change, and follow the migration flow under Commands (`db:reset` + `db:verify` locally, `db:verify:prod` after applying to prod).
   - Clients may only `select` their own rows; every write goes through `merge_progress`/`reset_progress` (`security definer`, `search_path = ''`, every statement pinned to `auth.uid()`, max 20000 progress rows per user → SQLSTATE `LC413`). Never add insert/update/delete policies or grants.
-  - Vercel env vars: only `NEXT_PUBLIC_SUPABASE_URL` + `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` in Production/Preview (plus `POSTGRES_URL_NON_POOLING` in Development for `db:verify`). Never keep the service-role/secret key, JWT secret or `POSTGRES_*` there. Supabase Auth redirect URLs: exact origins only, no `*.vercel.app` wildcards.
+  - Vercel env vars (owned by the Marketplace Supabase store `lingo-cat-db`, connected with `vercel integration resource connect lingo-cat-db lingo-cat -e production -e development`; a (re)connect adds every store var to each target, so then `vercel env rm` the extras from both): Production gets only the `NEXT_PUBLIC_SUPABASE_*` vars; Preview gets none (guest-only `dev` Preview); Development keeps only those plus `POSTGRES_URL_NON_POOLING`, so `vercel env pull .env.prod.local` feeds `db:verify:prod` without pulling server secrets to disk. Never keep the service-role/secret key, JWT secret or other `POSTGRES_*` in Production/Preview. Prod Supabase Auth redirect URLs: only `https://lingo-cat.vercel.app/**` (localhost is served by the local stack's `supabase/config.toml`); exact origins only, no `*.vercel.app` wildcards.
   - Security headers (CSP etc.) live in `next.config.ts`; add any new browser-side origin to its CSP.
 - **Audio:** None required (focus strictly on visual mnemonics and reading/meaning recognition).
 - **Images:** Static cat images in `/public/cats/` mapped via `imageUrl`. Missing files fall back to the concept's hand-picked `photo` (stored with its English entry in `content/levels/<level-id>.json`), then a placeholder. Photos come from [TheCatAPI](https://thecatapi.com) only (`{ source: 'thecatapi', id }`, resolved via `GET /v1/images/{id}` in `src/lib/catImages.ts`). The app never searches it: photos are picked offline with `npm run catapi -- curate` (`scripts/catapi.mts`; local browser UI that writes picks straight into the level files; key `THECATAPI_KEY` in `.env.local`). Pin a `photo` for every new concept.

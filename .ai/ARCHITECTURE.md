@@ -10,7 +10,8 @@ a map of what exists today (2026-11-25). Update it when the schema, routes or us
   `node_modules/next/dist/docs/` before writing Next.js code (see `AGENTS.md`).
 - Tailwind CSS v4 (Turbopack loader), `lucide-react` icons, Nunito font.
 - `ts-fsrs` for scheduling; `@supabase/supabase-js` for auth and sync; Vitest; ESLint; Prettier (4 spaces).
-- Deployed on Vercel. The only backend is the optional Supabase project.
+- Deployed on Vercel. The only backend is the optional Supabase project; development uses a local Supabase stack
+  (`supabase` CLI devDependency, Docker), and GitHub Actions runs CI (see "Environments" below).
 
 ```
 content/                 syllabus as JSON: levels.json, levels/<id>.json (English), translations/<lang>/<id>.json,
@@ -29,10 +30,36 @@ src/lib/sync/            merge.ts (pure) + mergeRuleCases.ts, syncEngine.ts, acc
                          remote.ts/supabaseRemote.ts, syncMeta.ts, supabaseClient.ts (hand-written Database type)
 src/types/card.ts        all shared data types
 supabase/migrations/     SQL schema, applied in timestamp order (account_sync, harden_sync_writes)
-scripts/                 catapi.mts + catapi/ (offline photo curation UI), verify-sync-db.mts (`npm run db:verify`)
+supabase/config.toml     local Supabase stack (`npm run db:start`): Postgres 17 like prod, Auth site/redirect
+                         `http://localhost:3000` (+ `127.0.0.1:3000` redirects), Google off;
+                         prod-ca-2021.crt (prod TLS root CA)
+scripts/                 catapi.mts + catapi/ (offline photo curation UI); verify-sync-db.mts (`db:verify`,
+                         `db:verify:prod`); local-env.mts (`db:env`) + localEnv.ts (pure helpers, e.g. isLocalHost)
+.github/workflows/ci.yml CI on PRs and pushes to main/dev: `check` (lint, tsc, tests, format) and `db`
+                         (local Supabase with Postgres + Auth only, then `npm run db:verify`)
 docs/superpowers/        design spec + plan for the CatSpanish look (implemented)
-.claude/                 project agents (code-reviewer, test-runner), next-story skill, format-on-edit hook
+.claude/                 project agents (code-reviewer, test-runner), run-story skill, format-on-edit hook
 ```
+
+### Environments
+
+| Environment | Where                                                                     | Supabase                                                                             |
+| ----------- | ------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| Local       | `npm run dev` on `http://localhost:3000`                                  | Local Docker stack via `.env.development.local` (`db:env`), or guest-only without it |
+| dev         | Vercel Preview of branch `dev`: `lingo-cat-git-dev-sorata3042.vercel.app` | None: Preview has no Supabase env vars, so guest-only                                |
+| Production  | `lingo-cat.vercel.app` (branch `main`)                                    | The prod project (Vercel Marketplace store, Production target)                       |
+
+- The dev alias is the expected Vercel branch alias; confirm it after the first push to `dev`.
+- Release flow: feature branch → PR into `dev` → PR `dev` → `main`. Vercel Hobby has no custom environments, so
+  "dev" is the Preview of the `dev` branch. CI gates both PRs.
+- Migration flow: new file in `supabase/migrations/` → `npm run db:reset` + `npm run db:verify` locally (CI's
+  `db` job repeats it) → merge → apply to prod (SQL editor or `npx supabase db push --remote=<prod db url>`; without `--remote` it targets
+  the local stack) → `npm run db:verify:prod`. `db:verify` refuses non-local URLs and `db:verify:prod` (`--prod`)
+  local ones.
+- Env files: `.env.development.local` (local stack, from `db:env`), `.env.prod.local` (prod values from
+  `vercel env pull .env.prod.local`, read only by `db:verify:prod`), `.env.local` (`THECATAPI_KEY` only).
+- Local sign-in is by magic link, read in Mailpit `http://127.0.0.1:54324`; Google isn't configured locally.
+  `db:verify` uses no TLS for localhost and verified TLS (`supabase/prod-ca-2021.crt`) for every other host.
 
 ### Runtime data flow
 
@@ -157,9 +184,11 @@ All of these run on the single `/` route; `LingoCatApp` switches between the `ho
 - The 4–12 level size is enforced only by a test, not by `content.ts`, so `next build` accepts other sizes.
 
 ### Agent workflow
-- The `run-story` skill and the `code-reviewer`/`test-runner` agents work from `.ai/BOARD.md` (Stories 01–07
-  shipped, 08–14 queued). There is no `implementer` agent; `run-story` uses general-purpose agents for that role.
-- `.ai/` and `.claude/` are untracked; commit them if the workflow should be shared.
+- The `run-story` skill (it replaced `next-story`; `/run-story <n>` runs Story n, otherwise the first unchecked
+  one) and the `code-reviewer`/`test-runner` agents work from `.ai/BOARD.md` (Stories 01–07 and 15 shipped,
+  08–14 queued). There is no `implementer` agent; `run-story` uses general-purpose agents for that role.
+- `.ai/` and `.claude/` are committed (`.claude/settings.local.json` is ignored by the owner's global gitignore,
+  not the repo's).
 
 ### Leftovers
 - `public/` still holds unused create-next-app SVGs (`file`, `globe`, `next`, `vercel`, `window`).
@@ -170,6 +199,20 @@ All of these run on the single `/` route; `LingoCatApp` switches between the `ho
 - The CSP allows `'unsafe-inline'` scripts, because nonces would make `/` dynamic. `connect-src` is the main
   protection.
 - Supabase's built-in mailer is rate-limited to a few emails per hour. Set up custom SMTP before wider use.
+- Previews are guest-only only because the Marketplace Supabase store is connected to Production + Development and
+  not Preview (set with `vercel integration resource connect … -e production -e development`, not enforced in code;
+  a reconnect re-adds every store var, including server-only secrets, to Production until they are
+  `vercel env rm`'d again). Previews built before that change (e.g.
+  `feature/account-sync`) still have prod values inlined; they stay behind Vercel Authentication or get deleted.
+- The Development target still holds prod `NEXT_PUBLIC_SUPABASE_*` + `POSTGRES_URL_NON_POOLING` (the other store
+  vars are removed from it), only so
+  `vercel env pull .env.prod.local` feeds `db:verify:prod`. Pulling it into `.env.development.local` by habit
+  would point local dev at prod again.
+- Google OAuth isn't configured on the local stack; local sign-in is magic link only, so the Google flow is only
+  tested in Production.
+- Migrations reach prod by hand (SQL editor or `supabase db push --remote=…`) after merge; nothing checks that prod matches
+  `supabase/migrations/` except running `npm run db:verify:prod`.
+- Branch protection requiring the CI jobs on `main`/`dev` is optional and set in GitHub, not in the repo.
 - `@types/node` is `^20`, but local Node is 26 and Vercel has deprecated Node 20. There is no `engines` field.
 - `.gitattributes` forces LF on checkout (matching Prettier's `endOfLine: lf`), overriding Git for Windows'
   default `core.autocrlf=true`.
