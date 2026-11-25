@@ -52,9 +52,10 @@ export function AccountMenu() {
     if (!user) {
         return (
             <>
-                <button type="button" onClick={() => setDialogOpen(true)} className={BAND_BUTTON}>
+                <button type="button" onClick={() => setDialogOpen(true)} title="Sign in" className={BAND_BUTTON}>
                     <LogIn size={18} aria-hidden />
-                    Sign in
+                    {/* Icon-only on phones so the band's controls fit beside the title; still named "Sign in". */}
+                    <span className="sr-only sm:not-sr-only">Sign in</span>
                 </button>
                 <SignInDialog open={dialogOpen} onClose={() => setDialogOpen(false)} account={account} />
             </>

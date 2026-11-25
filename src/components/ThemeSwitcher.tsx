@@ -64,7 +64,7 @@ export function ThemeSwitcher() {
                         disabled={!hydrated}
                         onClick={() => store.setTheme(value)}
                         onKeyDown={(event) => onKeyDown(event, value)}
-                        className={`inline-flex h-8 w-8 items-center justify-center rounded transition focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-white/40 ${
+                        className={`inline-flex h-8 w-7 items-center sm:w-8 justify-center rounded transition focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-white/40 ${
                             checked
                                 ? 'bg-white text-blue-700 shadow-sm dark:bg-blue-950 dark:text-white'
                                 : 'text-white hover:bg-white/20'
