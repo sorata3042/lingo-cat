@@ -62,13 +62,64 @@ test.describe('theme', () => {
     const html = (page: Page) => page.locator('html');
     const DARK_CLASS = /(^|\s)dark(\s|$)/;
 
-    test('a stored Dark theme applies before hydration', async ({ page }) => {
-        await page.addInitScript(() => window.localStorage.setItem('lingocat:settings', '{"theme":"dark"}'));
-        await page.goto('/', { waitUntil: 'domcontentloaded' });
-        // Read once (no retry): ThemeSync would end in the same state, so only an immediate read covers pre-paint.
-        expect(await page.evaluate(() => document.documentElement.classList.contains('dark'))).toBe(true);
+    /**
+     * Pre-paint script only: Next's JS chunks are aborted, so the app never hydrates and ThemeSync never runs.
+     * Only the inline `THEME_INIT_SCRIPT` in `<head>` can set the theme. Stylesheets in the same folder still load.
+     * Aborted chunks only log "Failed to load resource", which the shared fixture allows.
+     */
+    async function gotoWithoutAppScripts(page: Page, storedSettings: string | null): Promise<void> {
+        let abortedScripts = 0;
+        await page.route('**/_next/static/chunks/**', (route) => {
+            if (route.request().resourceType() !== 'script') return route.fallback();
+            abortedScripts++;
+            return route.abort();
+        });
+        if (storedSettings !== null) {
+            await page.addInitScript(
+                (settings) => window.localStorage.setItem('lingocat:settings', settings),
+                storedSettings,
+            );
+        }
+        await page.goto('/');
+        expect(abortedScripts).toBeGreaterThan(0);
+        // After `load` with every app chunk aborted, the server-rendered placeholders stay: nothing hydrated.
+        await expect(page.getByRole('region', { name: 'Your stats' })).toContainText('–');
+    }
 
-        await expectHome(page);
+    async function expectPrePaintTheme(page: Page, theme: 'light' | 'dark'): Promise<void> {
+        if (theme === 'dark') await expect(html(page)).toHaveClass(DARK_CLASS);
+        else await expect(html(page)).not.toHaveClass(DARK_CLASS);
+        expect(await page.evaluate(() => document.documentElement.style.colorScheme)).toBe(theme);
+        await expect(page.locator('meta[name="theme-color"]')).toHaveCount(1);
+        await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute(
+            'content',
+            theme === 'dark' ? '#1e40af' : '#2563eb',
+        );
+    }
+
+    test('the pre-paint script applies a stored Dark theme without app JS', async ({ page }) => {
+        await page.emulateMedia({ colorScheme: 'light' });
+        await gotoWithoutAppScripts(page, '{"theme":"dark"}');
+        await expectPrePaintTheme(page, 'dark');
+        const background = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+        expect(background).toBe('rgb(15, 23, 42)'); // --canvas (dark), not white
+    });
+
+    test('the pre-paint script follows a dark OS with no stored theme, without app JS', async ({ page }) => {
+        await page.emulateMedia({ colorScheme: 'dark' });
+        await gotoWithoutAppScripts(page, null);
+        await expectPrePaintTheme(page, 'dark');
+    });
+
+    test('the pre-paint script keeps a stored Light theme on a dark OS, without app JS', async ({ page }) => {
+        await page.emulateMedia({ colorScheme: 'dark' });
+        await gotoWithoutAppScripts(page, '{"theme":"light"}');
+        await expectPrePaintTheme(page, 'light');
+    });
+
+    test('a stored Dark theme stays applied after hydration', async ({ page }) => {
+        await page.addInitScript(() => window.localStorage.setItem('lingocat:settings', '{"theme":"dark"}'));
+        await gotoHome(page);
         await expect(themeRadio(page, 'Dark')).toBeChecked();
         await expect(html(page)).toHaveClass(DARK_CLASS);
         await expect(page.locator('meta[name="theme-color"]')).toHaveCount(1);
@@ -95,8 +146,8 @@ test.describe('theme', () => {
         await page.emulateMedia({ colorScheme: 'light' });
         await themeRadio(page, 'Dark').click();
         await expect(html(page)).toHaveClass(DARK_CLASS);
-        await page.reload({ waitUntil: 'domcontentloaded' });
-        expect(await page.evaluate(() => document.documentElement.classList.contains('dark'))).toBe(true);
+        // Pre-paint on reload is covered by the "without app JS" tests above.
+        await page.reload();
         await expectHome(page);
         await expect(themeRadio(page, 'Dark')).toBeChecked();
         await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute('content', '#1e40af');
