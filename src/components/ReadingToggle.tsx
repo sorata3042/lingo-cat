@@ -21,8 +21,8 @@ export function ReadingToggle({ showReading, label, onToggle, tone = 'light' }: 
                 ? 'border-white bg-white text-blue-700 focus-visible:ring-white/80'
                 : 'border-white/50 bg-transparent text-white hover:bg-white/15 focus-visible:ring-white/80'
             : showReading
-              ? 'border-blue-300 bg-blue-50 text-blue-700 focus-visible:ring-blue-200'
-              : 'border-ink/15 bg-white text-ink/60 hover:text-ink focus-visible:ring-blue-200';
+              ? 'border-blue-300 bg-blue-50 text-blue-700 focus-visible:ring-blue-200 dark:border-blue-400/50 dark:bg-blue-950/40 dark:text-blue-300 dark:focus-visible:ring-blue-400/40'
+              : 'border-ink/15 bg-surface text-ink/60 hover:text-ink focus-visible:ring-blue-200 dark:focus-visible:ring-blue-400/40';
     return (
         <button
             type="button"

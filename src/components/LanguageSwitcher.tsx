@@ -27,7 +27,10 @@ function LanguageSelect({ label, value, onChange, optionSuffix }: LanguageSelect
     const id = useId();
     return (
         <div className="flex min-w-0 flex-col gap-1">
-            <label htmlFor={id} className="px-1 text-[11px] font-bold uppercase tracking-wider text-ink/50">
+            <label
+                htmlFor={id}
+                className="px-1 text-[11px] font-bold uppercase tracking-wider text-ink/50 dark:text-ink/70"
+            >
                 {label}
             </label>
             <div className="relative">
@@ -38,7 +41,7 @@ function LanguageSelect({ label, value, onChange, optionSuffix }: LanguageSelect
                         const next = event.target.value;
                         if (isLanguageCode(next)) onChange(next);
                     }}
-                    className="w-full appearance-none truncate rounded-md border-2 border-ink/10 bg-white py-2.5 pr-9 pl-3 text-sm font-semibold text-ink shadow-sm transition hover:border-blue-300 focus-visible:border-blue-400 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-200 sm:text-base"
+                    className="w-full appearance-none truncate rounded-md border-2 border-ink/10 bg-surface py-2.5 pr-9 pl-3 text-sm font-semibold text-ink shadow-sm transition hover:border-blue-300 focus-visible:border-blue-400 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-200 sm:text-base"
                 >
                     {LANGUAGES.map((language) => (
                         <option key={language.code} value={language.code}>
@@ -50,7 +53,7 @@ function LanguageSelect({ label, value, onChange, optionSuffix }: LanguageSelect
                 <ChevronDown
                     size={18}
                     aria-hidden
-                    className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-ink/40"
+                    className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-ink/40 dark:text-ink/60"
                 />
             </div>
         </div>
@@ -68,7 +71,7 @@ export function LanguageSwitcher({
     return (
         <section
             aria-label="Language pair"
-            className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-end gap-2 rounded-md bg-white p-3 shadow-lg sm:gap-3 sm:p-4"
+            className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-end gap-2 rounded-md bg-surface p-3 shadow-lg dark:shadow-black/40 dark:ring-1 dark:ring-white/10 sm:gap-3 sm:p-4"
         >
             <LanguageSelect label="I speak" value={pair.source} onChange={onChangeSource} />
             <button

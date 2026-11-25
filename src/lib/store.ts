@@ -8,6 +8,7 @@ import type { LanguageCode, PairKey, ProgressMap, UserPairProgress } from '@/typ
 import { swapPair, toProgressKey, withSource, withTarget, type LanguagePair } from './pair';
 import { createProgress, reviewProgress, type Grade } from './srs';
 import { DEFAULT_SETTINGS, LocalStorageRepository, type AppSettings, type LingoCatRepository } from './storage';
+import { nextTheme, type ThemeSetting } from './theme';
 
 export interface LingoCatSnapshot {
     /** False during prerender / hydration, before localStorage has been read. */
@@ -123,6 +124,16 @@ export class LingoCatStore {
 
     toggleShowReading = (): void => {
         this.updateSettings({ showReading: !this.getSnapshot().settings.showReading });
+    };
+
+    /** Per-device appearance; like all settings it is never synced (no `notifyChange`). */
+    setTheme = (theme: ThemeSetting): void => {
+        this.updateSettings({ theme });
+    };
+
+    /** System → Light → Dark → System. */
+    cycleTheme = (): void => {
+        this.setTheme(nextTheme(this.getSnapshot().settings.theme));
     };
 
     setSourceLang = (lang: LanguageCode): void => {

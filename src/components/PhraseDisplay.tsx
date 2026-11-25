@@ -29,13 +29,16 @@ export function PhraseDisplay({
     return (
         <div className={`flex flex-col items-center gap-1 text-center`}>
             {reading && (
-                <p lang={lang} className={`${font} text-base sm:text-lg ${onBlue ? 'text-white/90' : 'text-blue-600'}`}>
+                <p
+                    lang={lang}
+                    className={`${font} text-base sm:text-lg ${onBlue ? 'text-white/90' : 'text-blue-600 dark:text-blue-400'}`}
+                >
                     {reading}
                 </p>
             )}
             <p
                 lang={lang}
-                className={`${font} font-bold leading-tight tracking-wide ${onBlue ? 'text-white' : 'text-blue-600'} ${
+                className={`${font} font-bold leading-tight tracking-wide ${onBlue ? 'text-white' : 'text-blue-600 dark:text-blue-400'} ${
                     size === 'lg' ? 'text-4xl sm:text-5xl' : 'text-2xl sm:text-3xl'
                 }`}
             >

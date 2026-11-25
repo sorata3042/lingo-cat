@@ -51,7 +51,9 @@ export function CatImage({
     const aspect = shape === 'square' ? 'aspect-square' : 'aspect-[4/3]';
     const radius = framed ? 'rounded-sm' : 'rounded-2xl';
     const image = (
-        <div className={`relative ${aspect} w-full overflow-hidden ${radius} bg-blue-100 ${framed ? '' : className}`}>
+        <div
+            className={`relative ${aspect} w-full overflow-hidden ${radius} bg-blue-100 dark:bg-slate-800 ${framed ? '' : className}`}
+        >
             {current ? (
                 <Image
                     key={current}
@@ -64,13 +66,19 @@ export function CatImage({
                     onError={() => setFailed((prev) => [...prev, current])}
                 />
             ) : (
-                <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-blue-100 to-sky-200">
-                    <Cat className="h-1/3 w-1/3 text-blue-400/70" strokeWidth={1.5} aria-hidden />
+                <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-blue-100 to-sky-200 dark:from-slate-800 dark:to-blue-950">
+                    <Cat className="h-1/3 w-1/3 text-blue-400/70 dark:text-blue-300/70" strokeWidth={1.5} aria-hidden />
                 </div>
             )}
         </div>
     );
 
     if (!framed) return image;
-    return <div className={`rounded-md bg-white p-2 shadow-lg shadow-ink/20 ${className || 'w-full'}`}>{image}</div>;
+    return (
+        <div
+            className={`rounded-md bg-white p-2 shadow-lg shadow-ink/20 dark:bg-slate-700 dark:shadow-black/40 ${className || 'w-full'}`}
+        >
+            {image}
+        </div>
+    );
 }

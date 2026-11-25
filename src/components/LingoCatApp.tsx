@@ -448,7 +448,7 @@ export function LingoCatApp({ concepts }: { concepts: readonly ConceptCard[] }) 
                             type="button"
                             onClick={() => startFromHome({ view: 'review', pair })}
                             disabled={dueCount === 0}
-                            className="inline-flex items-center justify-center gap-2 rounded-md border-b-4 border-blue-800 bg-blue-600 px-6 py-3 font-semibold text-white transition hover:bg-blue-700 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-200 disabled:cursor-not-allowed disabled:border-ink/10 disabled:bg-ink/10 disabled:text-ink/40"
+                            className="inline-flex items-center justify-center gap-2 rounded-md border-b-4 border-blue-800 bg-blue-600 px-6 py-3 font-semibold text-white transition hover:bg-blue-700 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-200 disabled:cursor-not-allowed disabled:border-ink/10 disabled:bg-ink/10 disabled:text-ink/40 dark:disabled:text-ink/60"
                         >
                             <Sparkles size={18} aria-hidden />
                             {dueCount > 0 ? `Review All Due (${dueCount})` : 'Nothing due right now'}
@@ -465,7 +465,10 @@ export function LingoCatApp({ concepts }: { concepts: readonly ConceptCard[] }) 
                     </div>
 
                     <section aria-labelledby="path-heading" className="flex flex-col gap-3">
-                        <h2 id="path-heading" className="text-sm font-bold uppercase tracking-wider text-ink/50">
+                        <h2
+                            id="path-heading"
+                            className="text-sm font-bold uppercase tracking-wider text-ink/50 dark:text-ink/70"
+                        >
                             Your path
                         </h2>
                         <LevelPath
@@ -479,7 +482,7 @@ export function LingoCatApp({ concepts }: { concepts: readonly ConceptCard[] }) 
                 </>
             )}
 
-            <footer className="mt-4 flex flex-col gap-3 border-t border-ink/10 pt-5 text-xs text-ink/55 sm:flex-row sm:items-center sm:justify-between">
+            <footer className="mt-4 flex flex-col gap-3 border-t border-ink/10 pt-5 text-xs text-ink/55 dark:text-ink/70 sm:flex-row sm:items-center sm:justify-between">
                 <p className="hidden flex-wrap items-center gap-x-3 gap-y-1 sm:flex">
                     <Keyboard size={14} aria-hidden />
                     <span>
@@ -547,7 +550,7 @@ function EmptyPair({
     );
 
     return (
-        <section className="animate-pop-in flex flex-col items-center gap-4 rounded-md border-2 border-dashed border-ink/10 bg-white/60 p-8 text-center">
+        <section className="animate-pop-in flex flex-col items-center gap-4 rounded-md border-2 border-dashed border-ink/10 bg-white/60 p-8 text-center dark:bg-surface/60">
             <ComingSoonBadge />
             <h2 className="text-xl font-extrabold text-ink">
                 {languageLabel(pair.source)} → {languageLabel(pair.target)}
@@ -563,7 +566,7 @@ function EmptyPair({
                             key={l.code}
                             type="button"
                             onClick={() => onPickTarget(l.code)}
-                            className="rounded-md border-2 border-blue-500 bg-white px-4 py-2 text-sm font-semibold text-blue-600 transition hover:border-blue-600 hover:bg-blue-50 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-200"
+                            className="rounded-md border-2 border-blue-500 bg-surface px-4 py-2 text-sm font-semibold text-blue-600 transition hover:border-blue-600 hover:bg-blue-50 dark:border-blue-400 dark:text-blue-400 dark:hover:border-blue-300 dark:hover:bg-blue-950/40 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-200"
                         >
                             Learn{' '}
                             <span lang={l.code} className={l.fontClass}>

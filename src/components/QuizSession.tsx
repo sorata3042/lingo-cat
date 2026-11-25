@@ -17,14 +17,14 @@ import { PhraseDisplay } from './PhraseDisplay';
 import { SessionHeader } from './SessionHeader';
 
 const ANSWER =
-    'relative w-full rounded-md border-b-4 px-12 py-3 text-center font-semibold text-white shadow-sm transition active:translate-y-px focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-200 disabled:cursor-default';
+    'relative w-full rounded-md border-b-4 px-12 py-3 text-center font-semibold text-white shadow-sm transition active:translate-y-px focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-200 disabled:cursor-default dark:focus-visible:ring-blue-400/50';
 const ANSWER_IDLE = 'border-blue-800 bg-blue-600 enabled:hover:bg-blue-700';
 const ANSWER_CORRECT = 'border-green-900 bg-green-700';
 const ANSWER_WRONG = 'animate-wiggle border-rose-800 bg-rose-600';
 const GOT_IT =
-    'inline-flex items-center gap-2 rounded-md border-b-4 border-green-800 bg-green-600 px-8 py-3 text-xl font-bold text-white transition hover:bg-green-700 active:translate-y-px focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-green-200';
+    'inline-flex items-center gap-2 rounded-md border-b-4 border-green-800 bg-green-600 px-8 py-3 text-xl font-bold text-white transition hover:bg-green-700 active:translate-y-px focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-green-200 dark:focus-visible:ring-green-400/50';
 const TEXT_LINK =
-    'rounded-md px-3 py-2 text-sm font-semibold text-ink/60 transition hover:text-ink focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-200';
+    'rounded-md px-3 py-2 text-sm font-semibold text-ink/60 transition hover:text-ink focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-200 dark:focus-visible:ring-blue-400/40';
 
 interface QuizSessionProps {
     title: string;
@@ -249,7 +249,9 @@ export function QuizSession({
 
                 {answered && (
                     <div role="status" className="animate-pop-in flex flex-col items-center gap-4 text-center">
-                        <p className={`text-xl font-bold ${isCorrect ? 'text-green-700' : 'text-rose-600'}`}>
+                        <p
+                            className={`text-xl font-bold ${isCorrect ? 'text-green-700 dark:text-green-400' : 'text-rose-600 dark:text-rose-400'}`}
+                        >
                             {isCorrect ? 'Purr-fect!' : 'Not quite!'}
                         </p>
                         {!isCorrect && (
@@ -262,13 +264,13 @@ export function QuizSession({
                             />
                         )}
                         <button type="button" onClick={advance} autoFocus className={GOT_IT}>
-                            Got it <Kbd className="border-white/30 bg-white/20 text-white">Enter</Kbd>
+                            Got it <Kbd tone="onColor">Enter</Kbd>
                         </button>
                     </div>
                 )}
 
                 {!answered && (
-                    <p className="hidden text-center text-xs text-ink/50 sm:block">
+                    <p className="hidden text-center text-xs text-ink/50 sm:block dark:text-ink/60">
                         Press <Kbd>1</Kbd>–<Kbd>4</Kbd> to answer
                     </p>
                 )}
@@ -316,7 +318,7 @@ function QuestionPrompt({ question }: { question: QuizQuestion }) {
                 <p className="text-sm font-semibold text-ink/60">How do you read this?</p>
                 <p
                     lang={card.targetLang}
-                    className={`text-4xl font-bold tracking-wide text-blue-600 sm:text-5xl ${getLanguage(card.targetLang).fontClass}`}
+                    className={`text-4xl font-bold tracking-wide text-blue-600 sm:text-5xl dark:text-blue-400 ${getLanguage(card.targetLang).fontClass}`}
                 >
                     {card.target.text}
                 </p>
@@ -385,18 +387,28 @@ function QuizSummary({ header, results, total, showReading, onRestart, onExit }:
                         return (
                             <li key={card.id} className="flex items-center gap-3 px-1 py-2.5">
                                 {ok ? (
-                                    <CircleCheck size={20} className="shrink-0 text-green-600" aria-label="Correct" />
+                                    <CircleCheck
+                                        size={20}
+                                        className="shrink-0 text-green-600 dark:text-green-400"
+                                        aria-label="Correct"
+                                    />
                                 ) : (
-                                    <CircleX size={20} className="shrink-0 text-rose-600" aria-label="Missed" />
+                                    <CircleX
+                                        size={20}
+                                        className="shrink-0 text-rose-600 dark:text-rose-400"
+                                        aria-label="Missed"
+                                    />
                                 )}
                                 <div className="min-w-0 flex-1">
                                     <p
                                         lang={card.targetLang}
-                                        className={`truncate font-semibold text-blue-600 ${getLanguage(card.targetLang).fontClass}`}
+                                        className={`truncate font-semibold text-blue-600 dark:text-blue-400 ${getLanguage(card.targetLang).fontClass}`}
                                     >
                                         {card.target.text}
                                         {reading && (
-                                            <span className="ml-2 text-sm font-normal text-blue-600">{reading}</span>
+                                            <span className="ml-2 text-sm font-normal text-blue-600 dark:text-blue-400">
+                                                {reading}
+                                            </span>
                                         )}
                                     </p>
                                     <p lang={card.sourceLang} className="truncate text-xs text-ink/60">
@@ -412,8 +424,7 @@ function QuizSummary({ header, results, total, showReading, onRestart, onExit }:
                 </ul>
 
                 <button type="button" onClick={onRestart} className={GOT_IT}>
-                    <RotateCcw size={18} aria-hidden /> Quiz again{' '}
-                    <Kbd className="border-white/30 bg-white/20 text-white">Enter</Kbd>
+                    <RotateCcw size={18} aria-hidden /> Quiz again <Kbd tone="onColor">Enter</Kbd>
                 </button>
                 <button type="button" onClick={onExit} className={TEXT_LINK}>
                     Back to path
