@@ -126,8 +126,7 @@ at production again. All `.env*` files are git- and Vercel-ignored.
 ## Release flow and CI
 
 1. Work on a feature branch and open a pull request into `dev`.
-2. `dev` deploys as a Vercel Preview at the stable branch alias, expected to be
-   `lingo-cat-git-dev-sorata3042.vercel.app` (confirm it in Vercel after the first push to `dev`). It is
+2. `dev` deploys as a Vercel Preview at the stable branch alias `lingo-cat-git-dev-sorata3042.vercel.app`. It is
    guest-only: Preview has no Supabase env vars, so there is no **Sign in** button and no Supabase origin in the
    CSP. (Vercel Hobby has no custom environments, so "dev" is the Preview of the `dev` branch.)
 3. Open a pull request from `dev` into `main`. Merging deploys Production at `lingo-cat.vercel.app`, with sign-in

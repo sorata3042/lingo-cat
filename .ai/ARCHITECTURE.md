@@ -49,7 +49,6 @@ docs/superpowers/        design spec + plan for the CatSpanish look (implemented
 | dev         | Vercel Preview of branch `dev`: `lingo-cat-git-dev-sorata3042.vercel.app` | None: Preview has no Supabase env vars, so guest-only                                |
 | Production  | `lingo-cat.vercel.app` (branch `main`)                                    | The prod project (Vercel Marketplace store, Production target)                       |
 
-- The dev alias is the expected Vercel branch alias; confirm it after the first push to `dev`.
 - Release flow: feature branch → PR into `dev` → PR `dev` → `main`. Vercel Hobby has no custom environments, so
   "dev" is the Preview of the `dev` branch. CI gates both PRs.
 - Migration flow: new file in `supabase/migrations/` → `npm run db:reset` + `npm run db:verify` locally (CI's
@@ -188,9 +187,10 @@ All of these run on the single `/` route; `LingoCatApp` switches between the `ho
 - The 4–12 level size is enforced only by a test, not by `content.ts`, so `next build` accepts other sizes.
 
 ### Agent workflow
-- The `run-story` skill (it replaced `next-story`; `/run-story <n>` runs Story n, otherwise the first unchecked
-  one) and the `code-reviewer`/`test-runner` agents work from `.ai/BOARD.md` (Stories 01–07 and 15 shipped,
-  08–14 queued). There is no `implementer` agent; `run-story` uses general-purpose agents for that role.
+- The `run-story` skill (it replaced `next-story`; `/run-story <n>` runs Story n, otherwise the highest-priority
+  unchecked one by its `Priority` field) and the `code-reviewer`/`test-runner` agents work from `.ai/BOARD.md`
+  (Stories 01–07 and 15 shipped; 08–14 and 16–22 queued). There is no `implementer` agent; `run-story` uses
+  general-purpose agents for that role.
 - `.ai/` and `.claude/` are committed (`.claude/settings.local.json` is ignored by the repo's `.gitignore`).
 
 ### Leftovers
