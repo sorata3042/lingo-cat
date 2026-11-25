@@ -22,6 +22,7 @@ npx tsc --noEmit             # type check
 npm test                     # Vitest, once (src/**/*.test.ts and scripts/**/*.test.ts, node environment)
 npx vitest run src/lib/quiz.test.ts        # single test file
 npx vitest run -t "name of the test"       # tests matching a name
+npm run test:e2e             # Playwright E2E (tests/e2e/, desktop + mobile Chromium) against next build + next start on :3100, guest-only
 npm run format               # Prettier write (format:check to verify)
 npm run catapi -- curate     # cat photo curation UI on http://localhost:4321 (needs THECATAPI_KEY in .env.local)
 npm run db:start             # local Supabase stack (Docker must be running); applies supabase/migrations in order
@@ -36,7 +37,7 @@ npm run db:verify:prod       # same against prod (.env.prod.local; verified TLS 
 - **Local sync work:** `npm run db:start` then `npm run db:env`; `npm run dev` then signs in and syncs against the local stack only (API `http://127.0.0.1:54321`, Postgres `postgresql://postgres:postgres@127.0.0.1:54322/postgres`, major version 17 like prod via `supabase/config.toml`). Sign in by magic link, opened from Mailpit `http://127.0.0.1:54324`; Google isn't configured locally (its button shows the provider error). The `supabase` CLI is a devDependency (npm scripts or `npx supabase`). Without `.env.development.local`, `npm run dev` stays guest-only.
 - **Env files:** `.env.development.local` = local stack (written by `db:env` only); `.env.prod.local` = prod values from `vercel env pull .env.prod.local`, read only by `db:verify:prod` (Next.js never loads it); `.env.local` = `THECATAPI_KEY` only. Never `vercel env pull .env.development.local`: it points local dev at prod again.
 - **Release flow:** feature branch → PR into `dev` → `dev` deploys as a guest-only Vercel Preview (alias `lingo-cat-git-dev-sorata3042.vercel.app`) → PR `dev` → `main` → Production `lingo-cat.vercel.app` (sign-in + sync). Vercel Hobby has no custom environments, so dev = Preview on the `dev` branch.
-- **CI** (`.github/workflows/ci.yml`, on PRs and pushes to `main`/`dev`): job `check` (Node 26: `npm ci`, lint, `tsc --noEmit`, `npm test`, `format:check`) and job `db` (local Supabase with only Postgres + Auth, then `npm run db:verify`).
+- **CI** (`.github/workflows/ci.yml`, on PRs and pushes to `main`/`dev`): job `check` (Node 26: `npm ci`, lint, `tsc --noEmit`, `npm test`, `format:check`), job `db` (local Supabase with only Postgres + Auth, then `npm run db:verify`), and job `e2e` (Chromium, then `npm run test:e2e`; uploads the Playwright report on failure).
 - **Migration flow:** add a timestamped file to `supabase/migrations/` → `npm run db:reset` + `npm run db:verify` locally (CI's `db` job runs the same) → merge → apply to prod (SQL editor or `npx supabase db push --remote=<prod db url>`; plain `db push` targets the local stack) → `npm run db:verify:prod`. `db:verify` refuses non-local URLs and `db:verify:prod` local ones; if `db:verify` refuses a stale prod `.env.development.local`, rerun `npm run db:env`.
 - `@/` aliases `src/` in both Next and Vitest.
 

@@ -35,10 +35,14 @@ supabase/config.toml     local Supabase stack (`npm run db:start`): Postgres 17 
                          prod-ca-2021.crt (prod TLS root CA)
 scripts/                 catapi.mts + catapi/ (offline photo curation UI); verify-sync-db.mts (`db:verify`,
                          `db:verify:prod`); local-env.mts (`db:env`) + localEnv.ts (pure helpers, e.g. isLocalHost)
-.github/workflows/ci.yml CI on PRs and pushes to main/dev: `check` (lint, tsc, tests, format) and `db`
+tests/e2e/               Playwright specs (home, learn/quiz flow, session URL/history); fixtures.ts fails any
+                         spec on a pageerror or console error. playwright.config.ts runs them on desktop +
+                         mobile Chromium against `next build` + `next start -p 3100` (guest-only)
+.github/workflows/ci.yml CI on PRs and pushes to main/dev: `check` (lint, tsc, tests, format), `e2e` (Playwright) and `db`
                          (local Supabase with Postgres + Auth only, then `npm run db:verify`)
 docs/superpowers/        design spec + plan for the CatSpanish look (implemented)
-.claude/                 project agents (code-reviewer, test-runner), run-story skill, format-on-edit hook
+.claude/                 project agents (implementer, test-runner, code-reviewer, ui-verifier), run-story skill,
+                         format-on-edit hook
 ```
 
 ### Environments

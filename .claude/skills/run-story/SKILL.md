@@ -19,7 +19,7 @@ Arguments: `$ARGUMENTS`
 - **Anything else** (uncommitted changes, or some other branch): STOP and ask the user how to proceed.
 2. Read `CLAUDE.md`, `.ai/ARCHITECTURE.md`, `.ai/BOARD.md`, and any referenced `.ai/mockups/`.
 3. Break the target Story into 2-5 atomic Tasks written directly under that Story in `.ai/BOARD.md` as `- [ ] T1: ...`, `- [ ] T2: ...`. Every Task MUST specify:
-- **Scope:** Exact file paths, disjoint across Tasks (never assign the same file to two Tasks).
+- **Scope:** Exact file paths, disjoint across Tasks (never assign the same file to two Tasks). A Task that changes UI components or view flows on `/` also owns the matching `tests/e2e/*.spec.ts` file.
 - **Done when:** Concrete behavior/test check.
 
 ### Phase 2: Supervised Implementation
@@ -30,7 +30,7 @@ Arguments: `$ARGUMENTS`
 
 ### Phase 3: Test & Review Loop (Max 3 Iterations)
 Repeat up to **3 times**:
-1. Spawn `test-runner` and `code-reviewer` in parallel. If UI files (`src/components/`, including `LingoCatApp`) were modified and `.claude/agents/ui-verifier.md` exists, also spawn `ui-verifier` in parallel.
+1. Spawn `test-runner` and `code-reviewer` in parallel. If UI files (`src/components/`, `src/app/`, `tests/e2e/`, or `LingoCatApp`) were modified and `.claude/agents/ui-verifier.md` exists, also spawn `ui-verifier` in parallel.
 2. **If `test-runner` reports `PASS`, `code-reviewer` reports `APPROVED`, and `ui-verifier` (when spawned) reports `PASS`:** Exit the loop and proceed to Phase 4.
 3. **Otherwise:** Group the reported failures/findings by file scope, spawn `implementer` with the exact bug list to fix them, and re-run Phase 3.
 4. **Circuit Breaker:** If issues remain after 3 iterations, STOP and present the remaining blockers to the user for human review instead of burning more tokens.

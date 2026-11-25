@@ -14,6 +14,11 @@ const eslintConfig = defineConfig([
         'next-env.d.ts',
         // Local agent working files (git-ignored), not app code.
         '.superpowers/**',
+        // Playwright output (git-ignored).
+        'test-results/**',
+        'playwright-report/**',
+        'blob-report/**',
+        '.playwright-cli/**',
     ]),
 ]);
 
