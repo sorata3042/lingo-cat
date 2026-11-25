@@ -1,7 +1,7 @@
 ---
 name: code-reviewer
 description: Reviews git diff and untracked files against .ai/BOARD.md and .ai/ARCHITECTURE.md for bugs, edge cases, and security flaws.
-tools: Read, Grep, Glob, Bash(git diff:*), Bash(git status:*)
+tools: Read, Grep, Glob, Bash(git diff:*), Bash(git status:*), Bash(supabase migration list:*), Bash(npx supabase migration list:*), Bash(supabase db diff:*), Bash(npx supabase db diff:*)
 model: sonnet
 maxTurns: 10
 ---
@@ -20,7 +20,9 @@ maxTurns: 10
     - **Single-route views:** `/` stays static. View switches in `LingoCatApp` (`home`, `learn`, `quiz`) clean up
       their state, and sessions are mirrored in the URL only through `history.pushState`/`replaceState` +
       `popstate` (`useSessionHistory.ts`, `sessionUrl.ts`), never `useSearchParams` or router navigation.
-4. Ignore formatting/style handled by linters.
+4. Audit any SQL migrations, RLS policies, or Supabase client queries against `supabase/migrations/*.sql`,
+   `supabase-postgres-best-practices`, and Lingo Cat's offline `merge_progress` sync invariants.
+5. Ignore formatting/style handled by linters.
 
 Return strictly:
 
