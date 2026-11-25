@@ -46,8 +46,14 @@ function contentSecurityPolicy(): string {
         .join('; ');
 }
 
+/**
+ * Browser caching for the committed cat photos (`public/cats/<concept id>.jpg`): a week fresh, then served
+ * stale for up to 30 days while revalidating. File names are stable (not content-hashed), so no `immutable`:
+ * a re-curated photo shows up within a week.
+ */
+const CAT_PHOTO_CACHE_CONTROL = 'public, max-age=604800, stale-while-revalidate=2592000';
+
 const nextConfig: NextConfig = {
-    /* config options here */
     async headers() {
         return [
             {
@@ -59,6 +65,8 @@ const nextConfig: NextConfig = {
                     { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=()' },
                 ],
             },
+            // A different header key, so /cats/* gets this on top of the security headers above.
+            { source: '/cats/:path*', headers: [{ key: 'Cache-Control', value: CAT_PHOTO_CACHE_CONTROL }] },
         ];
     },
     cacheComponents: true,
@@ -66,8 +74,10 @@ const nextConfig: NextConfig = {
     // src/data/cards.ts reads the syllabus from content/ at runtime (e.g. when cached photos revalidate).
     outputFileTracingIncludes: { '/*': ['content/**/*.json'] },
     images: {
-        // TheCatAPI photos (see src/lib/catApi.ts) fill in for missing /public/cats files.
-        remotePatterns: [{ protocol: 'https', hostname: 'cdn2.thecatapi.com', pathname: '/images/**' }],
+        // No Next/Vercel Image Optimization anywhere, so Vercel Hobby's 5K transformations/month are never used:
+        // public/cats/ photos are pre-sized by `npm run catapi -- download`, and the rare TheCatAPI fallback
+        // loads straight from cdn2.thecatapi.com (allowed in CSP `img-src` above).
+        unoptimized: true,
     },
     turbopack: {
         rules: {

@@ -1,4 +1,4 @@
-import type { Page } from '@playwright/test';
+import type { Locator, Page, Response } from '@playwright/test';
 
 import {
     expect,
@@ -131,6 +131,83 @@ test.describe('offline', () => {
         await expect(page.getByText(/Purr-fect!|Not quite!/)).toBeVisible();
         await page.keyboard.press('Escape');
         await expectHome(page);
+    });
+});
+
+test.describe('cat photos', () => {
+    const CAT_PHOTO_SRC = /^\/cats\/[a-z0-9]+(-[a-z0-9]+)*-cat-01\.jpg$/;
+    const CAT_PHOTO_CACHE_CONTROL = 'public, max-age=604800, stale-while-revalidate=2592000';
+
+    /**
+     * Wait until a photo has actually decoded (`naturalWidth > 0`; lazy images are scrolled into view first)
+     * and check it came from this app's `/cats/` folder. Returns its path. (next/image re-assigns `img.src`
+     * after hydration to replay load errors, so the attribute can be absolute; compare the resolved URL.)
+     */
+    async function expectLoadedCatPhoto(page: Page, img: Locator): Promise<string> {
+        await img.scrollIntoViewIfNeeded();
+        await expect
+            .poll(() => img.evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth > 0), {
+                message: 'photo loaded',
+            })
+            .toBe(true);
+        const url = new URL(await img.evaluate((el: HTMLImageElement) => el.currentSrc || el.src));
+        expect(url.origin).toBe(new URL(page.url()).origin);
+        expect(`${url.pathname}${url.search}`).toMatch(CAT_PHOTO_SRC);
+        return url.pathname;
+    }
+
+    test('Learn and quiz photos are the committed /cats/ files, served as-is with cache headers', async ({ page }) => {
+        // Image Optimization and TheCatAPI must never be needed: abort and record any request to them.
+        const forbidden: string[] = [];
+        await page.route(
+            (url) => url.pathname.startsWith('/_next/image') || url.hostname === 'cdn2.thecatapi.com',
+            (route) => {
+                forbidden.push(route.request().url());
+                return route.abort();
+            },
+        );
+        const photoResponses = new Map<string, Response>();
+        page.on('response', (response) => {
+            const { pathname } = new URL(response.url());
+            if (pathname.startsWith('/cats/')) photoResponses.set(pathname, response);
+        });
+
+        await gotoHome(page);
+        await levelCard(page, LEVEL_1).getByRole('button', { name: 'Learn (8)' }).click();
+        await expect(page.getByText('Learn · Cat Greetings & Basics')).toBeVisible();
+
+        const learnPhoto = page.locator('main article img');
+        await expect(learnPhoto).toHaveCount(1);
+        const learnSrc = await expectLoadedCatPhoto(page, learnPhoto);
+        await expect.poll(() => photoResponses.has(learnSrc), { message: `response for ${learnSrc}` }).toBe(true);
+        const response = photoResponses.get(learnSrc);
+        expect(response?.status()).toBe(200);
+        const headers = (await response?.allHeaders()) ?? {};
+        expect(headers['cache-control']).toBe(CAT_PHOTO_CACHE_CONTROL);
+        expect(headers['content-type']).toBe('image/jpeg');
+        expect(headers['x-content-type-options']).toBe('nosniff');
+
+        // Quiz the level: the three mini-games rotate one per question, so a Phrase-to-Meaning
+        // question (a 2x2 grid of photo options) is always among the first three.
+        await page.keyboard.press('Escape');
+        await expectHome(page);
+        await levelCard(page, LEVEL_1).getByRole('button', { name: 'Quiz' }).click();
+        const options = page.getByRole('group', { name: 'Answer options' });
+        let photoGrids = 0;
+        for (let question = 0; question < 3; question++) {
+            await expect(sessionProgress(page)).toHaveAttribute('aria-label', new RegExp(`^${question} of \\d+$`));
+            const photos = page.locator('main img');
+            const count = await photos.count();
+            expect(count, 'quiz photos').toBeGreaterThan(0);
+            for (let i = 0; i < count; i++) await expectLoadedCatPhoto(page, photos.nth(i));
+            if ((await options.locator('img').count()) === 4) photoGrids++;
+
+            await page.getByRole('button', { name: /^Option 1:/ }).click();
+            await page.getByRole('button', { name: /^Got it/ }).click();
+        }
+        expect(photoGrids, 'Phrase-to-Meaning photo grids').toBeGreaterThan(0);
+
+        expect(forbidden, 'requests to /_next/image or TheCatAPI').toEqual([]);
     });
 });
 
