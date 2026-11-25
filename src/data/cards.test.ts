@@ -62,6 +62,7 @@ describe('syllabus shape', () => {
             expect(level.title.en, level.id).toBeTruthy();
             for (const c of CONCEPTS.filter((concept) => concept.level === level.level)) {
                 expect(c.levelTitle, c.id).toEqual(level.title);
+                expect(c.levelId, c.id).toBe(level.id);
             }
         }
     });

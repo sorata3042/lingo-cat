@@ -1,20 +1,43 @@
 'use client';
 
 import { Keyboard, RotateCcw, Sparkles } from 'lucide-react';
-import { useState, type ReactNode } from 'react';
+import { useRef, useState, type ReactNode } from 'react';
 
 import { getLanguage, LANGUAGES, languageLabel } from '@/data/languages';
 import { useHotkeys } from '@/hooks/useHotkeys';
 import { useLingoCat } from '@/hooks/useLingoCat';
 import {
+    getSessionStorage,
+    newSessionId,
+    pushSessionEntry,
+    pushSessionOverHome,
+    readHistoryEntry,
+    replaceSessionEntry,
+    replaceWithHome,
+    useSessionHistory,
+} from '@/hooks/useSessionHistory';
+import {
     buildPairSyllabus,
     hasPairCards,
     readingAid,
+    toPairKey,
     type LanguagePair,
     type PairCard,
     type PairLevel,
+    type PairSyllabus,
 } from '@/lib/pair';
 import { buildQuiz, type QuizQuestion } from '@/lib/quiz';
+import {
+    clearPersistedSession,
+    loadPersistedSession,
+    quizFirstTryTotal,
+    refreshQuizState,
+    savePersistedSession,
+    type LearnProgressState,
+    type PersistedSession,
+    type QuizProgressState,
+} from '@/lib/sessionState';
+import { parseSessionUrl, sessionUrl, type SessionRoute } from '@/lib/sessionUrl';
 import { getDueCardIds, summarizeCards } from '@/lib/srs';
 import { pairFromSettings } from '@/lib/store';
 import type { ConceptCard, LanguageCode, PairKey } from '@/types/card';
@@ -26,29 +49,193 @@ import { ComingSoonBadge, LevelPath } from './LevelPath';
 import { QuizSession } from './QuizSession';
 import { ReadingToggle } from './ReadingToggle';
 import { StatsBar } from './StatsBar';
+import { Toast } from './Toast';
 
-type QuizSource = { kind: 'level'; level: number } | { kind: 'review' };
+type PlayRoute = Exclude<SessionRoute, { view: 'home' }>;
 
-/** Sessions capture their pair so a mid-session change (e.g. from another tab) can't mix schedules. */
-type View =
-    | { kind: 'home' }
-    | { kind: 'learn'; pairKey: PairKey; level: PairLevel }
+/**
+ * Identity of a running session. Its pair comes from the session's route and is
+ * locked when the session starts, so a pair change in settings (e.g. from another
+ * tab) can't switch the session's language or mix schedules.
+ */
+interface SessionInfo {
+    id: string;
+    route: PlayRoute;
+    url: string;
+    pairKey: PairKey;
+    readingLabel: string | null;
+}
+
+type SessionView =
+    | { kind: 'learn'; session: SessionInfo; level: PairLevel; initialState?: LearnProgressState }
     | {
           kind: 'quiz';
-          pairKey: PairKey;
+          session: SessionInfo;
+          /** All cards of the session's pair, used to build retry questions. */
           pool: readonly PairCard[];
-          source: QuizSource;
           title: string;
           subtitle?: string;
           questions: QuizQuestion[];
-          run: number;
+          initialState?: QuizProgressState;
       };
+
+type View = { kind: 'home' } | SessionView;
+
+const HOME: View = { kind: 'home' };
+const REVIEW_TITLE = 'Review All Due';
+const NOTHING_DUE = 'Nothing is due for review right now, so we took you home.';
+const NOTHING_TO_PLAY = 'That lesson has nothing to play right now, so we took you home.';
+/** How long session starts are ignored while an exit's `history.back()` is pending (fallback if no popstate comes). */
+const EXIT_PENDING_MS = 1000;
+
+const dueSubtitle = (count: number) => `${count} card${count === 1 ? '' : 's'} due`;
+
+/** The reading-aid label (e.g. "Furigana") when any of the cards has one. */
+function readingLabelFor(cards: readonly PairCard[], target: LanguageCode): string | null {
+    return cards.some((c) => readingAid(c.target) !== null) ? getLanguage(target).readingAidLabel : null;
+}
+
+function sessionInfo(id: string, route: PlayRoute, syllabus: PairSyllabus): SessionInfo {
+    return {
+        id,
+        route,
+        url: sessionUrl(route),
+        pairKey: syllabus.pairKey,
+        readingLabel: readingLabelFor(syllabus.cards, route.pair.target),
+    };
+}
+
+/** A new session for `route`, or null when it has nothing to play (e.g. no cards due). */
+function createSessionView(
+    concepts: readonly ConceptCard[],
+    route: PlayRoute,
+    id: string,
+    random: () => number,
+    dueCardIds: (pairKey: PairKey, cardIds: string[]) => string[],
+): SessionView | null {
+    const syllabus = buildPairSyllabus(concepts, route.pair);
+    const session = sessionInfo(id, route, syllabus);
+
+    if (route.view === 'review') {
+        const byId = new Map(syllabus.cards.map((c) => [c.id, c]));
+        const cards = dueCardIds(
+            syllabus.pairKey,
+            syllabus.cards.map((c) => c.id),
+        )
+            .map((cardId) => byId.get(cardId))
+            .filter((c): c is PairCard => c !== undefined);
+        if (cards.length === 0) return null;
+        const questions = buildQuiz(cards, syllabus.cards, random);
+        return {
+            kind: 'quiz',
+            session,
+            pool: syllabus.cards,
+            title: REVIEW_TITLE,
+            subtitle: dueSubtitle(cards.length),
+            questions,
+        };
+    }
+
+    const level = syllabus.levels.find((l) => l.id === route.levelId);
+    if (!level || level.cards.length === 0) return null;
+    if (route.view === 'learn') return { kind: 'learn', session, level };
+    return {
+        kind: 'quiz',
+        session,
+        pool: syllabus.cards,
+        title: `Quiz · ${level.title}`,
+        subtitle: `Level ${level.level}`,
+        questions: buildQuiz(level.cards, syllabus.cards, random),
+    };
+}
+
+/** The session view for a stored session, or null when it doesn't fit `route` and the current content. */
+function restoreSessionView(
+    concepts: readonly ConceptCard[],
+    route: PlayRoute,
+    stored: PersistedSession,
+): SessionView | null {
+    const syllabus = buildPairSyllabus(concepts, route.pair);
+    const session = sessionInfo(stored.id, route, syllabus);
+
+    // A stored quiz is untrusted and may predate a content change: rebind it to the current cards.
+    const quiz = stored.kind === 'quiz' && stored.quiz ? refreshQuizState(stored.quiz, syllabus.cards) : null;
+
+    if (route.view === 'review') {
+        if (!quiz) return null;
+        return {
+            kind: 'quiz',
+            session,
+            pool: syllabus.cards,
+            title: REVIEW_TITLE,
+            subtitle: dueSubtitle(quizFirstTryTotal(quiz)),
+            questions: quiz.queue,
+            initialState: quiz,
+        };
+    }
+
+    const level = syllabus.levels.find((l) => l.id === route.levelId);
+    if (!level) return null;
+    if (route.view === 'learn') {
+        if (stored.kind !== 'learn' || !stored.learn) return null;
+        return { kind: 'learn', session, level, initialState: stored.learn };
+    }
+    if (!quiz) return null;
+    return {
+        kind: 'quiz',
+        session,
+        pool: syllabus.cards,
+        title: `Quiz · ${level.title}`,
+        subtitle: `Level ${level.level}`,
+        questions: quiz.queue,
+        initialState: quiz,
+    };
+}
+
+function persistLearn(session: SessionInfo, learn: LearnProgressState): void {
+    const { id, url, pairKey } = session;
+    savePersistedSession(getSessionStorage(), { id, url, pairKey, kind: 'learn', status: 'active', learn });
+}
+
+/** A quiz whose summary is showing is saved as done, so Back/Forward or a reload never resurrects it. */
+function persistQuiz(session: SessionInfo, quiz: QuizProgressState): void {
+    const { id, url, pairKey } = session;
+    const status = quiz.index >= quiz.queue.length ? 'done' : 'active';
+    savePersistedSession(getSessionStorage(), { id, url, pairKey, kind: 'quiz', status, quiz });
+}
+
+/** Save a just-created session (with its starting progress) so a reload before the first step restores it. */
+function persistNewSession(view: SessionView): void {
+    if (view.kind === 'learn') {
+        persistLearn(view.session, view.initialState ?? { index: 0, finished: false });
+    } else {
+        persistQuiz(
+            view.session,
+            view.initialState ?? { queue: view.questions, index: 0, selected: null, results: [] },
+        );
+    }
+}
 
 /** `concepts` comes from the server (src/data/cards.ts reads content/ from disk). */
 export function LingoCatApp({ concepts }: { concepts: readonly ConceptCard[] }) {
-    const { hydrated, progress, settings, now, store } = useLingoCat();
-    const [view, setView] = useState<View>({ kind: 'home' });
+    const app = useLingoCat();
+    const { store } = app;
+    const [view, setView] = useState<View>(HOME);
+    // False until the URL has been resolved once after hydration. Until then the app renders
+    // exactly what the prerender did (the server snapshot), so a session restored from the URL
+    // replaces that shell directly, never a Home filled with this device's data.
+    const [resolved, setResolved] = useState(false);
+    const ready = app.hydrated && resolved;
+    const { progress, settings, now } = ready ? app : store.getServerSnapshot();
+    const [toast, setToast] = useState<{ id: number; message: string } | null>(null);
     const [confirmReset, setConfirmReset] = useState(false);
+    // Id of the session on screen, updated synchronously so re-resolving the same
+    // history entry (StrictMode, rapid Back/Forward) never remounts or restarts it.
+    const shownSessionId = useRef<string | null>(null);
+    const toastCount = useRef(0);
+    // Until when session starts are ignored: an exit's `history.back()` is still pending, and a
+    // push before its popstate would be undone by it. Cleared by the popstate's resolution.
+    const exitPendingUntil = useRef(0);
 
     const isPairAvailable = (candidate: LanguagePair) => hasPairCards(concepts, candidate);
     const pair = pairFromSettings(settings);
@@ -57,79 +244,169 @@ export function LingoCatApp({ concepts }: { concepts: readonly ConceptCard[] }) 
     const cardIds = pairCards.map((c) => c.id);
     const clock = new Date(now);
 
-    const overall = hydrated ? summarizeCards(progress, pairKey, cardIds, clock) : null;
-    const readingLabel = pairCards.some((c) => readingAid(c.target) !== null)
-        ? getLanguage(pair.target).readingAidLabel
-        : null;
+    const overall = ready ? summarizeCards(progress, pairKey, cardIds, clock) : null;
+    const readingLabel = readingLabelFor(pairCards, pair.target);
 
-    // --- Navigation (randomness and the clock are only read in handlers) -----
+    // --- Navigation (randomness, the clock, history and storage are only touched in handlers/effects) ---
 
-    const startQuiz = (source: QuizSource, run = 0) => {
-        let cards: PairCard[];
-        let title: string;
-        let subtitle: string | undefined;
-        if (source.kind === 'level') {
-            const level = syllabus.levels.find((l) => l.level === source.level);
-            if (!level) return;
-            cards = level.cards;
-            title = `Quiz · ${level.title}`;
-            subtitle = `Level ${level.level}`;
-        } else {
-            const byId = new Map(pairCards.map((c) => [c.id, c]));
-            cards = getDueCardIds(store.getSnapshot().progress, pairKey, cardIds, new Date())
-                .map((id) => byId.get(id))
-                .filter((c): c is PairCard => c !== undefined);
-            title = 'Review All Due';
-            subtitle = `${cards.length} card${cards.length === 1 ? '' : 's'} due`;
-        }
-        if (cards.length === 0) {
-            setView({ kind: 'home' });
-            return;
-        }
-        const questions = buildQuiz(cards, pairCards, Math.random);
-        setView({ kind: 'quiz', pairKey, pool: pairCards, source, title, subtitle, questions, run });
+    const show = (next: View) => {
+        shownSessionId.current = next.kind === 'home' ? null : next.session.id;
+        if (next.kind !== 'home') setToast(null);
+        setView(next);
     };
 
-    const goHome = () => setView({ kind: 'home' });
+    const showHome = (message?: string) => {
+        show(HOME);
+        if (message) {
+            toastCount.current += 1;
+            setToast({ id: toastCount.current, message });
+        }
+    };
+
+    /** Leave for Home through the URL too, dropping the current entry's session. */
+    const redirectHome = (message?: string) => {
+        clearPersistedSession(getSessionStorage());
+        replaceWithHome();
+        showHome(message);
+    };
+
+    /**
+     * Start a new session for `route`: persist it, write its history entry with
+     * `writeEntry(id, url)` and show it. Returns false when there's nothing to play.
+     */
+    const startSession = (route: PlayRoute, writeEntry: (id: string, url: string) => void): boolean => {
+        const next = createSessionView(concepts, route, newSessionId(), Math.random, (key, ids) =>
+            getDueCardIds(store.getSnapshot().progress, key, ids, new Date()),
+        );
+        if (!next) return false;
+        persistNewSession(next);
+        writeEntry(next.session.id, next.session.url);
+        show(next);
+        return true;
+    };
+
+    /** Learn, Quiz and Review All Due buttons on Home: a new history entry, so Back returns Home. */
+    const startFromHome = (route: PlayRoute) => {
+        if (!ready || Date.now() < exitPendingUntil.current) return;
+        if (!startSession(route, pushSessionEntry)) {
+            showHome(route.view === 'review' ? NOTHING_DUE : NOTHING_TO_PLAY);
+        }
+    };
+
+    /** Esc, the session header's exit and "Back to path". */
+    const exitSession = (message?: string) => {
+        clearPersistedSession(getSessionStorage());
+        const { fromHome } = readHistoryEntry();
+        showHome(message);
+        // Return to the Home entry below (the popstate that follows re-resolves to Home); an
+        // unknown or older entry may have no Home entry behind it, so swap it for one.
+        if (fromHome) {
+            exitPendingUntil.current = Date.now() + EXIT_PENDING_MS;
+            window.history.back();
+        } else {
+            replaceWithHome();
+        }
+    };
+
+    /** "Take the Quiz" and "Quiz again": a new session replacing the current entry. */
+    const continueWith = (route: PlayRoute) => {
+        const { fromHome } = readHistoryEntry();
+        if (!startSession(route, (id, url) => replaceSessionEntry(id, url, fromHome))) {
+            exitSession(route.view === 'review' ? NOTHING_DUE : NOTHING_TO_PLAY);
+        }
+    };
+
+    /**
+     * Sync the view with the address bar: once after hydration and on every
+     * Back/Forward. Reads the location, history state and stored session afresh
+     * each time, so it is idempotent. It never grades: answers are only graded
+     * in QuizSession's answer handler.
+     */
+    const resolveLocation = () => {
+        setResolved(true);
+        exitPendingUntil.current = 0;
+        const parsed = parseSessionUrl(window.location.search, concepts);
+        if (!parsed.ok) {
+            redirectHome(parsed.reason);
+            return;
+        }
+        const { route } = parsed;
+        if (route.view === 'home') {
+            clearPersistedSession(getSessionStorage());
+            show(HOME);
+            return;
+        }
+
+        const { sessionId } = readHistoryEntry();
+        if (sessionId === null) {
+            // A fresh deep link (typed, bookmarked or shared): put Home under it, so Back stays on
+            // the site, and start it on top at its canonical URL.
+            if (!startSession(route, pushSessionOverHome)) {
+                redirectHome(route.view === 'review' ? NOTHING_DUE : NOTHING_TO_PLAY);
+            }
+            return;
+        }
+        if (sessionId === shownSessionId.current) return;
+
+        // Reload, or Back/Forward onto one of our entries: resume it only if it's still the active session.
+        const validCardIds = new Set(buildPairSyllabus(concepts, route.pair).cards.map((c) => c.id));
+        const stored = loadPersistedSession(getSessionStorage(), validCardIds);
+        const restored =
+            stored &&
+            stored.id === sessionId &&
+            stored.status === 'active' &&
+            stored.url === sessionUrl(route) &&
+            stored.pairKey === toPairKey(route.pair)
+                ? restoreSessionView(concepts, route, stored)
+                : null;
+        if (restored) show(restored);
+        else redirectHome(); // Finished or exited session (e.g. Forward after leaving it): no toast.
+    };
+
+    useSessionHistory(app.hydrated, resolveLocation);
 
     useHotkeys({ f: store.toggleShowReading });
 
     // --- Views ----------------------------------------------------------------
 
     if (view.kind === 'learn') {
-        const { pairKey: sessionPair, level } = view;
+        const { session, level } = view;
         return (
             <Shell session>
                 <LearnSession
-                    key={`${sessionPair}:${level.level}`}
+                    key={session.id}
                     level={level}
                     showReading={settings.showReading}
-                    readingLabel={readingLabel}
+                    readingLabel={session.readingLabel}
                     onToggleReading={store.toggleShowReading}
-                    onCardsSeen={(ids) => store.introduceCards(sessionPair, ids)}
-                    onStartQuiz={() => startQuiz({ kind: 'level', level: level.level })}
-                    onExit={goHome}
+                    onCardsSeen={(ids) => store.introduceCards(session.pairKey, ids)}
+                    onStartQuiz={() => continueWith({ view: 'quiz', levelId: level.id, pair: session.route.pair })}
+                    onExit={() => exitSession()}
+                    initialState={view.initialState}
+                    onStateChange={(state) => persistLearn(session, state)}
                 />
             </Shell>
         );
     }
 
     if (view.kind === 'quiz') {
-        const sessionPair = view.pairKey;
+        const { session } = view;
         return (
             <Shell session>
                 <QuizSession
-                    key={`${sessionPair}:${view.title}-${view.run}`}
+                    key={session.id}
                     title={view.title}
                     subtitle={view.subtitle}
                     questions={view.questions}
                     pool={view.pool}
                     showReading={settings.showReading}
-                    readingLabel={readingLabel}
+                    readingLabel={session.readingLabel}
                     onToggleReading={store.toggleShowReading}
-                    onGrade={(cardId, grade) => store.recordReview(sessionPair, cardId, grade)}
-                    onRestart={() => startQuiz(view.source, view.run + 1)}
-                    onExit={goHome}
+                    onGrade={(cardId, grade) => store.recordReview(session.pairKey, cardId, grade)}
+                    onRestart={() => continueWith(session.route)}
+                    onExit={() => exitSession()}
+                    initialState={view.initialState}
+                    onStateChange={(state) => persistQuiz(session, state)}
                 />
             </Shell>
         );
@@ -138,7 +415,7 @@ export function LingoCatApp({ concepts }: { concepts: readonly ConceptCard[] }) 
     const levelItems = syllabus.levels.map((level) => ({
         level,
         summary: summarizeCards(
-            hydrated ? progress : {},
+            progress,
             pairKey,
             level.cards.map((c) => c.id),
             clock,
@@ -169,7 +446,7 @@ export function LingoCatApp({ concepts }: { concepts: readonly ConceptCard[] }) 
                     <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                         <button
                             type="button"
-                            onClick={() => startQuiz({ kind: 'review' })}
+                            onClick={() => startFromHome({ view: 'review', pair })}
                             disabled={dueCount === 0}
                             className="inline-flex items-center justify-center gap-2 rounded-md border-b-4 border-blue-800 bg-blue-600 px-6 py-3 font-semibold text-white transition hover:bg-blue-700 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-200 disabled:cursor-not-allowed disabled:border-ink/10 disabled:bg-ink/10 disabled:text-ink/40"
                         >
@@ -195,8 +472,8 @@ export function LingoCatApp({ concepts }: { concepts: readonly ConceptCard[] }) 
                             items={levelItems}
                             upcoming={syllabus.upcoming}
                             targetLang={pair.target}
-                            onLearn={(level) => setView({ kind: 'learn', pairKey, level })}
-                            onQuiz={(level) => startQuiz({ kind: 'level', level: level.level })}
+                            onLearn={(level) => startFromHome({ view: 'learn', levelId: level.id, pair })}
+                            onQuiz={(level) => startFromHome({ view: 'quiz', levelId: level.id, pair })}
                         />
                     </section>
                 </>
@@ -249,6 +526,8 @@ export function LingoCatApp({ concepts }: { concepts: readonly ConceptCard[] }) 
                     </button>
                 )}
             </footer>
+
+            {toast && <Toast key={toast.id} message={toast.message} onDismiss={() => setToast(null)} />}
         </Shell>
     );
 }

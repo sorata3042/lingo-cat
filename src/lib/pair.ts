@@ -75,6 +75,7 @@ export function hasPairCards(concepts: readonly ConceptCard[], pair: LanguagePai
 }
 
 export interface PairLevel {
+    id: string; // Level id from content/levels.json, e.g. "cafe"
     level: number;
     title: string;
     cards: PairCard[];
@@ -82,6 +83,7 @@ export interface PairLevel {
 
 /** A syllabus level that has no translations for the active pair yet. */
 export interface UpcomingLevel {
+    id: string;
     level: number;
     title: string;
 }
@@ -102,7 +104,7 @@ export function buildPairSyllabus(concepts: readonly ConceptCard[], pair: Langua
         let entry = byLevel.get(concept.level);
         if (!entry) {
             const title = localize(concept.levelTitle, pair.source) ?? `Level ${concept.level}`;
-            entry = { level: concept.level, title, cards: [] };
+            entry = { id: concept.levelId, level: concept.level, title, cards: [] };
             byLevel.set(concept.level, entry);
         }
         const card = resolvePairCard(concept, pair);
@@ -111,7 +113,7 @@ export function buildPairSyllabus(concepts: readonly ConceptCard[], pair: Langua
 
     const ordered = [...byLevel.values()].sort((a, b) => a.level - b.level);
     const levels = ordered.filter((l) => l.cards.length > 0);
-    const upcoming = ordered.filter((l) => l.cards.length === 0).map(({ level, title }) => ({ level, title }));
+    const upcoming = ordered.filter((l) => l.cards.length === 0).map(({ id, level, title }) => ({ id, level, title }));
 
     return { pair, pairKey: toPairKey(pair), cards: levels.flatMap((l) => l.cards), levels, upcoming };
 }

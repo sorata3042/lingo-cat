@@ -5,6 +5,7 @@ import { useState } from 'react';
 
 import { useHotkeys } from '@/hooks/useHotkeys';
 import type { PairLevel } from '@/lib/pair';
+import type { LearnProgressState } from '@/lib/sessionState';
 
 import { CatImage } from './CatImage';
 import { Kbd } from './Kbd';
@@ -25,6 +26,10 @@ interface LearnSessionProps {
     onCardsSeen: (cardIds: string[]) => void;
     onStartQuiz: () => void;
     onExit: () => void;
+    /** Progress to resume from (read on mount only; remount with a new `key` to restore another session). */
+    initialState?: LearnProgressState;
+    /** Called from the navigation handlers with the new progress, so it can be persisted. */
+    onStateChange?: (state: LearnProgressState) => void;
 }
 
 /** Visual mnemonic discovery: step through the level's cards one by one. */
@@ -36,12 +41,20 @@ export function LearnSession({
     onCardsSeen,
     onStartQuiz,
     onExit,
+    initialState,
+    onStateChange,
 }: LearnSessionProps) {
-    const [index, setIndex] = useState(0);
-    const [finished, setFinished] = useState(false);
     const cards = level.cards;
+    const [index, setIndex] = useState(() => clampIndex(initialState?.index ?? 0, cards.length));
+    const [finished, setFinished] = useState(() => initialState?.finished ?? false);
     const card = cards[index];
     const isLast = index === cards.length - 1;
+
+    const update = (state: LearnProgressState) => {
+        setIndex(state.index);
+        setFinished(state.finished);
+        onStateChange?.(state);
+    };
 
     const next = () => {
         if (finished) {
@@ -49,12 +62,11 @@ export function LearnSession({
             return;
         }
         onCardsSeen([card.id]);
-        if (isLast) setFinished(true);
-        else setIndex(index + 1);
+        update(isLast ? { index, finished: true } : { index: index + 1, finished: false });
     };
 
     const previous = () => {
-        if (!finished && index > 0) setIndex(index - 1);
+        if (!finished && index > 0) update({ index: index - 1, finished: false });
     };
 
     useHotkeys({
@@ -124,4 +136,8 @@ export function LearnSession({
             )}
         </div>
     );
+}
+
+function clampIndex(index: number, cardCount: number): number {
+    return Math.max(0, Math.min(index, cardCount - 1));
 }

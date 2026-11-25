@@ -19,10 +19,11 @@ src/app/page.tsx         the only route `/`: a static server component that pass
 src/app/layout.tsx       fonts, metadata, viewport
 src/components/          LingoCatApp (view switcher), AppHeader, LanguageSwitcher, StatsBar, LevelPath,
                          LearnSession, QuizSession, SessionHeader, PhraseDisplay, ReadingToggle, CatImage,
-                         AccountMenu, SignInDialog, Kbd
+                         AccountMenu, SignInDialog, Kbd, Toast
 src/data/                content.ts (load + validate), cards.ts (server-only LEVELS/CONCEPTS), languages.ts
-src/hooks/               useLingoCat, useAccount (both useSyncExternalStore), useHotkeys
-src/lib/                 pure logic: srs.ts, quiz.ts, pair.ts; storage.ts + store.ts (client state);
+src/hooks/               useLingoCat, useAccount (both useSyncExternalStore), useHotkeys, useSessionHistory
+src/lib/                 pure logic: srs.ts, quiz.ts, pair.ts, sessionUrl.ts (URL codec), sessionState.ts
+                         (persisted session); storage.ts + store.ts (client state);
                          catApi.ts + catImages.ts (TheCatAPI photo lookup, 'use cache')
 src/lib/sync/            merge.ts (pure) + mergeRuleCases.ts, syncEngine.ts, account.ts (auth + engine),
                          remote.ts/supabaseRemote.ts, syncMeta.ts, supabaseClient.ts (hand-written Database type)
@@ -42,8 +43,9 @@ docs/superpowers/        design spec + plan for the CatSpanish look (implemented
    (`LocalStorageRepository`). The UI reads from it through `useLingoCat`. During prerender the snapshot reports
    `hydrated: false`, so prerendering never reads storage or the clock. Once mounted, the store reloads on the
    `storage` event (other tabs) and ticks its clock every 60 s so due counts stay current.
-3. `LingoCatApp` keeps the current view (`home`, `learn` or `quiz`) in `useState`. Sessions capture their
-   `pairKey` when they start, so a pair change from another tab can't mix schedules.
+3. `LingoCatApp` keeps the current view (`home`, `learn` or `quiz`) and mirrors sessions in the URL with the
+   native History API (see "Session URLs & history" below). Each session takes its pair from its URL and builds its
+   own syllabus, so a settings change from another tab can't mix schedules.
 4. When Supabase env vars are set, `AccountStore` (`src/lib/sync/account.ts`) creates a `SyncEngine`. The engine
    sees the store only through `SyncTarget`: `onLocalChange` schedules a push 2 s later (debounced), and
    `applyRemote` writes merged progress back. It syncs on sign-in, on page load, when the device comes back
@@ -55,6 +57,7 @@ docs/superpowers/        design spec + plan for the CatSpanish look (implemented
 ### Content (`src/types/card.ts`)
 - `ConceptCard`: `id` (`<slug>-cat-01`), `level`, `levelTitle`, `imageUrl` (`/cats/<id>.jpg`), `photo`
   (`{ source: 'thecatapi', id, note? }`), and `translations: Partial<Record<LanguageCode, LocalizedPhrase>>`.
+- `ConceptCard.levelId` is the level's id from `content/levels.json` (for example `cafe`), used in session URLs.
 - `LocalizedPhrase`: `text` (native script), `readingText` (hiragana only, never romaji), `readingDistractors`.
 - `LevelInfo`: `id`, `level`, `title`, `conceptIds`. Levels hold 4–12 concepts (checked in `cards.test.ts`).
 - `PairCard` (`src/lib/pair.ts`): one concept resolved to its source and target phrases for the active pair.
@@ -67,7 +70,28 @@ docs/superpowers/        design spec + plan for the CatSpanish look (implemented
 - A card is mastered when FSRS has it in `review` status with an interval of at least 21 days
   (`MASTERED_INTERVAL_DAYS`).
 - `localStorage` keys: `lingocat:progress`, `lingocat:settings` (`sourceLang`, `targetLang`, `showReading`) and
-  `lingocat:sync` (`userId`, `resetEpoch`, `resetPending`).
+  `lingocat:sync` (`userId`, `resetEpoch`, `resetPending`). `sessionStorage` key: `lingocat:session` (active
+  Learn/Quiz session, per tab).
+
+### Session URLs & history (Story 07)
+- URL forms: `/?view=learn&level=<levelId>&pair=en-ja`, `/?view=quiz&level=<levelId>&pair=en-ja`,
+  `/?view=review&pair=en-ja` (Review All Due); Home is `/`. `src/lib/sessionUrl.ts` parses and validates them
+  (`ConceptCard.levelId` and `PairLevel.id` carry level ids to the client) and returns a toast-ready reason for
+  invalid links.
+- Only native `history.pushState`/`replaceState` and `popstate` (`src/hooks/useSessionHistory.ts`), never
+  `useSearchParams` or router push, so `/` stays static. Next's patched methods add `__NA` to our entries, so its
+  popstate handler doesn't reload. The URL is resolved in a layout effect once `hydrated` is true, and again on
+  every `popstate`. Until then the app renders the prerendered Home shell (from the server snapshot).
+- Entries we create carry `{ lingocatSession: id, fromHome: true }`. Starting a session from Home pushes. A fresh
+  deep link replaces its entry with `/` and pushes the session on top, so Back always lands on Home.
+  Learn → Quiz and Quiz again replace. Card or question changes don't touch history. Exit calls `history.back()`.
+- `sessionStorage` `lingocat:session` (`src/lib/sessionState.ts`, per tab, never synced) holds the active
+  session: id, url, pairKey, kind, status (`active`/`done`) and the Learn index or the quiz queue, index,
+  selected answer and results.
+  - It is written in the same handler that grades, so a reload never re-grades.
+  - A restored quiz is re-bound to current content (`refreshQuizState`). Stale or tampered data goes Home silently.
+  - A quiz that reaches its summary is marked `done`. A `done`, missing or mismatched session on reload or
+    Forward goes Home instead of resurrecting.
 
 ### Database (Supabase Postgres, RLS on)
 | Table               | Columns                                                                                    |
@@ -88,6 +112,9 @@ docs/superpowers/        design spec + plan for the CatSpanish look (implemented
 ## 3. User flows already built
 
 All of these run on the single `/` route; `LingoCatApp` switches between the `home`, `learn` and `quiz` views.
+
+- **Session URLs:** Learn, level Quiz and Review All Due show in the address bar. Reloading resumes the same card or
+  question, Back returns Home without a page load, and bad links go Home with a toast.
 
 - **Pick a language pair:** "I speak" and "I'm learning" dropdowns with a swap button, in a card that straddles
   the blue band. Targets with no cards for the source show "(soon)"; levels with no cards show "Coming soon for
@@ -116,8 +143,9 @@ All of these run on the single `/` route; `LingoCatApp` switches between the `ho
 - `public/cats/` does not exist, so every card shows its TheCatAPI fallback (or a placeholder if the lookup fails).
 
 ### Product
-- Sessions are in-memory view state with no URL. A refresh loses the session, the browser Back button leaves the
-  app, and sessions can't be linked to.
+- Chromium may skip a history entry pushed without a user gesture, so after a fresh deep link, pressing Back
+  before touching the page can leave the site. Two tabs created by "Duplicate tab" share one session id and can each
+  grade the same card once.
 - Grading is right/wrong only. `gradeAnswer(correct, usedHint)` supports `Hard`, but no hint feature passes it.
 - Settings (pair, furigana toggle) are per device and never synced, by design.
 
@@ -129,8 +157,8 @@ All of these run on the single `/` route; `LingoCatApp` switches between the `ho
 - The 4–12 level size is enforced only by a test, not by `content.ts`, so `next build` accepts other sizes.
 
 ### Agent workflow
-- The `next-story` skill and the `code-reviewer` agent work from `.ai/BOARD.md` (Stories 01–06 shipped, 07–14
-  queued). `next-story` also reads `.ai/mockups/`, which doesn't exist yet.
+- The `run-story` skill and the `code-reviewer`/`test-runner` agents work from `.ai/BOARD.md` (Stories 01–07
+  shipped, 08–14 queued). There is no `implementer` agent; `run-story` uses general-purpose agents for that role.
 - `.ai/` and `.claude/` are untracked; commit them if the workflow should be shared.
 
 ### Leftovers
@@ -143,7 +171,5 @@ All of these run on the single `/` route; `LingoCatApp` switches between the `ho
   protection.
 - Supabase's built-in mailer is rate-limited to a few emails per hour. Set up custom SMTP before wider use.
 - `@types/node` is `^20`, but local Node is 26 and Vercel has deprecated Node 20. There is no `engines` field.
-- Locally, Vitest 4.1 fails every suite under Node 26 with an error unrelated to the code. Use `tsc --noEmit`,
-  `npm run lint` and `npm run build` as the checks until that is fixed.
 - `.gitattributes` forces LF on checkout (matching Prettier's `endOfLine: lf`), overriding Git for Windows'
   default `core.autocrlf=true`.

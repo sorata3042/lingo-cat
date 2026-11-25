@@ -34,7 +34,7 @@ npm run db:verify            # check sync SQL (merge_progress etc.) against the 
 - **Static `/` with Cache Components** (`cacheComponents: true`): `src/app/page.tsx` is a server component that reads `CONCEPTS` (server-only, from `content/`) and the `'use cache'` photo fallbacks (`getCatImageFallbacks` in `src/lib/catImages.ts`), then renders the client `LingoCatApp`. Keep `/` static: no request-time APIs, cookies, nonces or API routes.
 - **Client state:** `src/lib/store.ts` (`LingoCatStore`) holds an in-memory snapshot of the `LingoCatRepository` (`LocalStorageRepository` in `storage.ts`), exposed through `useSyncExternalStore` in `useLingoCat`. Its server snapshot is `hydrated: false`, so prerender never touches localStorage or the clock. SRS math (`srs.ts`), pair resolution (`pair.ts`) and quiz generation (`quiz.ts`) are pure functions the store and components call.
 - **Sync wiring:** `src/lib/sync/account.ts` (`AccountStore`, via `useAccount`) owns the Supabase Auth session and creates a `SyncEngine` around the app store only when Supabase is configured. The engine sees the store only through the narrow `SyncTarget` interface: `onLocalChange` (progress entries or a reset) schedules debounced pushes, and `applyRemote` writes merged progress back into the store.
-- **Views:** `/` is the only route. `LingoCatApp` (`src/components/LingoCatApp.tsx`) switches between `home`, `learn` and `quiz` views held in `useState`, with no URL routing, so a refresh returns to home. Sessions capture their `pairKey` when they start, so a pair change mid-session (e.g. from another tab) can't mix schedules.
+- **Views:** `/` is the only route. `LingoCatApp` (`src/components/LingoCatApp.tsx`) switches between `home`, `learn` and `quiz` views. Sessions are mirrored in the URL (`/?view=learn|quiz&level=<levelId>&pair=en-ja`, `/?view=review&pair=en-ja`) with native `history.pushState`/`replaceState` + `popstate` only (never `useSearchParams`/router push, so `/` stays static), read after hydration (`src/hooks/useSessionHistory.ts`, codec in `src/lib/sessionUrl.ts`). In-session progress lives in `sessionStorage` `lingocat:session` (`src/lib/sessionState.ts`), so a reload resumes the same card. Sessions capture their pair from the URL, never from settings, so a pair change mid-session (e.g. from another tab) can't mix schedules.
 - **Architecture map:** `.ai/ARCHITECTURE.md` describes what exists today: folders, data flow, DB tables, built flows and known debt. Update it when the schema, routes or user flows change.
 
 ---
@@ -75,6 +75,7 @@ export interface LocalizedPhrase {
 export interface ConceptCard {
   id: string;                    // e.g., "hungry-cat-01"
   level: number;                 // Continuous vertical path: 1, 2, 3... (position in content/levels.json)
+  levelId: string;               // Stable kebab-case level id from content/levels.json (e.g., "cafe")
   levelTitle: Partial<Record<LanguageCode, string>>;
   imageUrl: string;
   photo?: CatPhoto | null;      // Hand-picked photo shown when the local image is missing:

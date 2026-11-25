@@ -1,12 +1,13 @@
 'use client';
 
 import { Check, CircleCheck, CircleX, RotateCcw, X } from 'lucide-react';
-import { useState, type ReactNode } from 'react';
+import { useRef, useState, type ReactNode } from 'react';
 
 import { getLanguage } from '@/data/languages';
 import { useHotkeys } from '@/hooks/useHotkeys';
 import { readingAid, type PairCard } from '@/lib/pair';
 import { buildQuestion, QUIZ_MODE_LABELS, type QuizOption, type QuizQuestion } from '@/lib/quiz';
+import { quizFirstTryTotal, type QuizProgressState, type QuizResult } from '@/lib/sessionState';
 import { formatInterval, gradeAnswer, type Grade } from '@/lib/srs';
 import type { UserPairProgress } from '@/types/card';
 
@@ -37,13 +38,10 @@ interface QuizSessionProps {
     onGrade: (cardId: string, grade: Grade) => UserPairProgress;
     onRestart: () => void;
     onExit: () => void;
-}
-
-interface CardResult {
-    card: PairCard;
-    correct: boolean;
-    nextDue: string;
-    reviewedAt: string;
+    /** Progress to resume from instead of `questions` (read on mount only; remount with a new `key` to restore). */
+    initialState?: QuizProgressState;
+    /** Called synchronously from the answer and advance handlers with the new progress, so it can be persisted. */
+    onStateChange?: (state: QuizProgressState) => void;
 }
 
 /** Active-recall quiz: Cat-to-Phrase, Reading Recognition and Phrase-to-Meaning mini-games. */
@@ -58,39 +56,57 @@ export function QuizSession({
     onGrade,
     onRestart,
     onExit,
+    initialState,
+    onStateChange,
 }: QuizSessionProps) {
-    const [queue, setQueue] = useState(initialQuestions);
-    const [index, setIndex] = useState(0);
-    const [selected, setSelected] = useState<number | null>(null);
-    const [results, setResults] = useState<CardResult[]>([]);
+    const [queue, setQueue] = useState(() => initialState?.queue ?? initialQuestions);
+    const [index, setIndex] = useState(() => initialState?.index ?? 0);
+    const [selected, setSelected] = useState<number | null>(() => initialState?.selected ?? null);
+    const [results, setResults] = useState<QuizResult[]>(() => initialState?.results ?? []);
+    // Index of the last answered question, updated synchronously so a double tap or key
+    // press that lands before the re-render can never grade the same question twice.
+    const answeredIndex = useRef<number | null>(
+        initialState && initialState.selected !== null ? initialState.index : null,
+    );
 
     const finished = index >= queue.length;
     const question = finished ? null : queue[index];
     const answered = selected !== null;
-    const firstTryTotal = initialQuestions.length;
+    const firstTryTotal = quizFirstTryTotal({ queue, index, selected, results });
 
     const choose = (optionIndex: number) => {
-        if (!question || answered || optionIndex >= question.options.length) return;
-        const correct = optionIndex === question.correctIndex;
-        setSelected(optionIndex);
-
-        if (question.isRetry) return;
-        const progress = onGrade(question.card.id, gradeAnswer(correct));
-        setResults((prev) => [
-            ...prev,
-            { card: question.card, correct, nextDue: progress.dueDate, reviewedAt: progress.lastReviewedAt },
-        ]);
-        if (!correct) {
-            // Ask missed cards once more at the end of the session (ungraded).
-            const retry = buildQuestion(question.card, question.mode, pool, Math.random, true);
-            setQueue((prev) => [...prev, retry]);
+        if (!question || answered || answeredIndex.current === index || optionIndex >= question.options.length) {
+            return;
         }
+        answeredIndex.current = index;
+        const correct = optionIndex === question.correctIndex;
+        let nextQueue = queue;
+        let nextResults = results;
+
+        if (!question.isRetry) {
+            const progress = onGrade(question.card.id, gradeAnswer(correct));
+            nextResults = [
+                ...results,
+                { card: question.card, correct, nextDue: progress.dueDate, reviewedAt: progress.lastReviewedAt },
+            ];
+            if (!correct) {
+                // Ask missed cards once more at the end of the session (ungraded).
+                nextQueue = [...queue, buildQuestion(question.card, question.mode, pool, Math.random, true)];
+            }
+        }
+
+        setSelected(optionIndex);
+        setResults(nextResults);
+        setQueue(nextQueue);
+        onStateChange?.({ queue: nextQueue, index, selected: optionIndex, results: nextResults });
     };
 
     const advance = () => {
         if (!answered) return;
+        // Absolute (not functional) update: a stale double call lands on the same question.
         setSelected(null);
-        setIndex((i) => i + 1);
+        setIndex(index + 1);
+        onStateChange?.({ queue, index: index + 1, selected: null, results });
     };
 
     useHotkeys({
@@ -336,7 +352,7 @@ function QuestionPrompt({ question }: { question: QuizQuestion }) {
 
 interface QuizSummaryProps {
     header: (children?: ReactNode, overlap?: boolean) => ReactNode;
-    results: CardResult[];
+    results: QuizResult[];
     total: number;
     showReading: boolean;
     onRestart: () => void;
