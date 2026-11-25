@@ -9,6 +9,7 @@
         "lint": "eslint",
         "test": "vitest run",
         "test:watch": "vitest",
+        "test:e2e": "playwright test",
         "format": "prettier --write .",
         "format:check": "prettier --check .",
         "catapi": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/catapi.mts",
@@ -28,6 +29,8 @@
         "ts-fsrs": "^6.0.0"
     },
     "devDependencies": {
+        "@playwright/cli": "^0.1.25",
+        "@playwright/test": "^1.65.1",
         "@tailwindcss/turbopack": "4.3.3",
         "@types/node": "^20",
         "@types/pg": "^8.23.1",

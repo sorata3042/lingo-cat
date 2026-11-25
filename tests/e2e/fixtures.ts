@@ -1,0 +1,73 @@
+import { test as base, expect, type Page } from '@playwright/test';
+
+/**
+ * Every spec fails on an uncaught page exception or an unexpected console error (hydration mismatches,
+ * CSP violations, React errors). Failed resource loads are allowed: `public/cats/` has no photos yet, so
+ * images fall back to TheCatAPI or the placeholder and log 404s on the way.
+ */
+const ALLOWED_CONSOLE_ERRORS = [/Failed to load resource/];
+
+export const test = base.extend<{ pageErrors: string[] }>({
+    pageErrors: [
+        async ({ page }, use) => {
+            const errors: string[] = [];
+            page.on('pageerror', (error) => errors.push(`pageerror: ${error.message}`));
+            page.on('console', (message) => {
+                if (message.type() !== 'error') return;
+                const text = message.text();
+                if (!ALLOWED_CONSOLE_ERRORS.some((pattern) => pattern.test(text))) errors.push(`console: ${text}`);
+            });
+            await use(errors);
+            expect(errors, 'runtime errors on the page').toEqual([]);
+        },
+        { auto: true },
+    ],
+});
+
+export { expect };
+
+export const LEVEL_1 = 'Level 1: Cat Greetings & Basics';
+
+/** Open `/` and wait until the client has hydrated (stats read from localStorage replace the "–" placeholders). */
+export async function gotoHome(page: Page): Promise<void> {
+    await page.goto('/');
+    await expectHome(page);
+}
+
+export async function expectHome(page: Page): Promise<void> {
+    await expect(page.getByRole('heading', { name: 'Your path' })).toBeVisible();
+    await expect(page.getByRole('region', { name: 'Your stats' })).not.toContainText('–');
+}
+
+/** The level card on the path whose heading is `name` (e.g. {@link LEVEL_1}). */
+export function levelCard(page: Page, name: string) {
+    return page.getByRole('listitem').filter({ has: page.getByRole('heading', { name }) });
+}
+
+/** Search params of the current URL, so assertions don't depend on parameter order. */
+export function searchParams(page: Page): Record<string, string> {
+    return Object.fromEntries(new URL(page.url()).searchParams);
+}
+
+/** The session's bottom progress bar label, e.g. "3 of 8". */
+export function sessionProgress(page: Page) {
+    return page.getByTestId('session-progress');
+}
+
+/** Answer every question with option 1 (via click) until the quiz summary shows. Retries are asked once, ungraded. */
+export async function finishQuiz(page: Page): Promise<void> {
+    const summary = quizSummary(page);
+    const firstOption = page.getByRole('button', { name: /^Option 1:/ });
+    // At most 2 questions per card (a miss adds one ungraded retry); 40 steps covers any level.
+    for (let step = 0; step < 40; step++) {
+        await expect(summary.or(firstOption)).toBeVisible();
+        if (await summary.isVisible()) return;
+        await firstOption.click();
+        await page.getByRole('button', { name: /^Got it/ }).click();
+    }
+    await expect(summary).toBeVisible();
+}
+
+export function quizSummary(page: Page) {
+    return page.getByRole('heading', { name: /Quiz complete!|Flawless, cool cat!/ });
+}

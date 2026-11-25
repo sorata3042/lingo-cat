@@ -1,6 +1,21 @@
 {
     "permissions": {
-        "deny": ["Read(./.env)", "Read(./.env.*)", "Edit(./.env*)"]
+        "defaultMode": "acceptEdits",
+        "allow": [
+            "Bash(npm test:*)",
+            "Bash(npx vitest:*)",
+            "Bash(npx tsc:*)",
+            "Bash(npm run test:e2e:*)",
+            "Bash(npx playwright test:*)",
+            "Bash(npx playwright-cli:*)",
+            "Bash(npm run lint:*)",
+            "Bash(npm run format:*)",
+            "Bash(git status:*)",
+            "Bash(git diff:*)",
+            "Bash(git add:*)",
+            "Bash(git commit:*)"
+        ],
+        "deny": ["Read(./.env)", "Read(./.env.*)", "Edit(./.env*)", "Bash(git push --force:*)", "Bash(rm -rf:*)"]
     },
     "hooks": {
         "PostToolUse": [

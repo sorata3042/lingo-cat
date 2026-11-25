@@ -35,10 +35,14 @@ supabase/config.toml     local Supabase stack (`npm run db:start`): Postgres 17 
                          prod-ca-2021.crt (prod TLS root CA)
 scripts/                 catapi.mts + catapi/ (offline photo curation UI); verify-sync-db.mts (`db:verify`,
                          `db:verify:prod`); local-env.mts (`db:env`) + localEnv.ts (pure helpers, e.g. isLocalHost)
-.github/workflows/ci.yml CI on PRs and pushes to main/dev: `check` (lint, tsc, tests, format) and `db`
+tests/e2e/               Playwright specs (home, learn/quiz flow, session URL/history); fixtures.ts fails any
+                         spec on a pageerror or console error. playwright.config.ts runs them on desktop +
+                         mobile Chromium against `next build` + `next start -p 3100` (guest-only)
+.github/workflows/ci.yml CI on PRs and pushes to main/dev: `check` (lint, tsc, tests, format), `e2e` (Playwright) and `db`
                          (local Supabase with Postgres + Auth only, then `npm run db:verify`)
 docs/superpowers/        design spec + plan for the CatSpanish look (implemented)
-.claude/                 project agents (code-reviewer, test-runner), run-story skill, format-on-edit hook
+.claude/                 project agents (implementer, test-runner, code-reviewer, ui-verifier), run-story skill,
+                         format-on-edit hook
 ```
 
 ### Environments
@@ -188,9 +192,10 @@ All of these run on the single `/` route; `LingoCatApp` switches between the `ho
 
 ### Agent workflow
 - The `run-story` skill (it replaced `next-story`; `/run-story <n>` runs Story n, otherwise the highest-priority
-  unchecked one by its `Priority` field) and the `code-reviewer`/`test-runner` agents work from `.ai/BOARD.md`
-  (Stories 01–07 and 15 shipped; 08–14 and 16–22 queued). There is no `implementer` agent; `run-story` uses
-  general-purpose agents for that role.
+  unchecked one by its `Priority` field) works from `.ai/BOARD.md` (Stories 01–07 and 15 shipped; 08–14 and
+  16–22 queued). It branches `story/<slug>` from `dev`, runs the `implementer` agent per Task, loops
+  `test-runner` + `code-reviewer` (+ `ui-verifier` when UI files change) up to 3 times, stops for approval of any
+  `supabase/migrations/` change, and commits. Agents live in `.claude/agents/`.
 - `.ai/` and `.claude/` are committed (`.claude/settings.local.json` is ignored by the repo's `.gitignore`).
 
 ### Leftovers
