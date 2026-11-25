@@ -25,6 +25,20 @@ test.describe('home view', () => {
         expect(overflow).toBeLessThanOrEqual(0);
     });
 
+    test('the theme switcher sits top right, beside the title, at phone widths', async ({ page }) => {
+        for (const width of [360, 412]) {
+            await page.setViewportSize({ width, height: 800 });
+            await gotoHome(page);
+            const title = await page.getByRole('heading', { name: 'LingoCat', level: 1 }).boundingBox();
+            const theme = await page.getByRole('radiogroup', { name: 'Theme' }).boundingBox();
+            expect(title).not.toBeNull();
+            expect(theme).not.toBeNull();
+            if (!title || !theme) return;
+            expect(Math.abs(theme.y - title.y), `same row at ${width}px`).toBeLessThan(5);
+            expect(theme.x + theme.width, `right edge at ${width}px`).toBeGreaterThan(width - 24);
+        }
+    });
+
     test('F toggles the furigana switch', async ({ page }) => {
         await gotoHome(page);
         const furigana = page.getByRole('switch', { name: /Furigana/ });
