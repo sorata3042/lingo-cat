@@ -141,6 +141,15 @@ describe('verifyTargetProblem', () => {
     it('refuses a local URL for the prod check', () => {
         expect(verifyTargetProblem(LOCAL, 'prod')).toMatch(/vercel env pull \.env\.prod\.local/);
     });
+
+    it('refuses an unparseable URL in both modes without echoing it', () => {
+        const broken = 'postgresql://user:pa#ss@db.example.supabase.co:5432/postgres';
+        for (const mode of ['local', 'prod'] as const) {
+            const problem = verifyTargetProblem(broken, mode);
+            expect(problem).toMatch(/not a valid URL/);
+            expect(problem).not.toContain('pa#ss');
+        }
+    });
 });
 
 describe('stripTlsParams', () => {

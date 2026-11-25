@@ -53,8 +53,12 @@ docs/superpowers/        design spec + plan for the CatSpanish look (implemented
 - Release flow: feature branch → PR into `dev` → PR `dev` → `main`. Vercel Hobby has no custom environments, so
   "dev" is the Preview of the `dev` branch. CI gates both PRs.
 - Migration flow: new file in `supabase/migrations/` → `npm run db:reset` + `npm run db:verify` locally (CI's
-  `db` job repeats it) → merge → apply to prod (SQL editor or `npx supabase db push --remote=<prod db url>`; without `--remote` it targets
-  the local stack) → `npm run db:verify:prod`. `db:verify` refuses non-local URLs and `db:verify:prod` (`--prod`)
+  `db` job repeats it) → merge → apply to prod (`npx supabase db push --remote=<prod db url>`; without `--remote` it targets
+  the local stack) → `npm run db:verify:prod`. The SQL editor doesn't record files in prod's migration history, so
+  before the first `db push` check `npx supabase migration list --remote=<prod db url>`; if the two existing
+  migrations show no remote version, run
+  `npx supabase migration repair --status applied 20261120000000 20261121000000 --remote=<prod db url>` (and repair any
+  later file run in the SQL editor), or `db push` re-applies them and fails. `db:verify` refuses non-local URLs and `db:verify:prod` (`--prod`)
   local ones.
 - Env files: `.env.development.local` (local stack, from `db:env`), `.env.prod.local` (prod values from
   `vercel env pull .env.prod.local`, read only by `db:verify:prod`), `.env.local` (`THECATAPI_KEY` only).
@@ -187,8 +191,7 @@ All of these run on the single `/` route; `LingoCatApp` switches between the `ho
 - The `run-story` skill (it replaced `next-story`; `/run-story <n>` runs Story n, otherwise the first unchecked
   one) and the `code-reviewer`/`test-runner` agents work from `.ai/BOARD.md` (Stories 01–07 and 15 shipped,
   08–14 queued). There is no `implementer` agent; `run-story` uses general-purpose agents for that role.
-- `.ai/` and `.claude/` are committed (`.claude/settings.local.json` is ignored by the owner's global gitignore,
-  not the repo's).
+- `.ai/` and `.claude/` are committed (`.claude/settings.local.json` is ignored by the repo's `.gitignore`).
 
 ### Leftovers
 - `public/` still holds unused create-next-app SVGs (`file`, `globe`, `next`, `vercel`, `window`).
@@ -210,7 +213,7 @@ All of these run on the single `/` route; `LingoCatApp` switches between the `ho
   would point local dev at prod again.
 - Google OAuth isn't configured on the local stack; local sign-in is magic link only, so the Google flow is only
   tested in Production.
-- Migrations reach prod by hand (SQL editor or `supabase db push --remote=…`) after merge; nothing checks that prod matches
+- Migrations reach prod by hand (`supabase db push --remote=…`, or the SQL editor plus `migration repair`) after merge; nothing checks that prod matches
   `supabase/migrations/` except running `npm run db:verify:prod`.
 - Branch protection requiring the CI jobs on `main`/`dev` is optional and set in GitHub, not in the repo.
 - `@types/node` is `^20`, but local Node is 26 and Vercel has deprecated Node 20. There is no `engines` field.

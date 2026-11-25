@@ -56,6 +56,11 @@ export function isLocalHost(url: string): boolean {
  * `vercel env pull`) from verifying prod as "local", and a local URL from passing as prod.
  */
 export function verifyTargetProblem(connection: string, mode: 'local' | 'prod'): string | null {
+    // Checked first so callers can parse it safely: an uncaught ERR_INVALID_URL would print the
+    // whole connection string, password included. Never echo the URL in this message.
+    if (!URL.canParse(connection)) {
+        return 'POSTGRES_URL_NON_POOLING is not a valid URL (check that special characters in the password, such as # / ? @, are percent-encoded).';
+    }
     const local = isLocalHost(connection);
     if (mode === 'local' && !local) {
         return 'POSTGRES_URL_NON_POOLING (from .env.development.local or your shell) is not the local stack. Run `npm run db:env` to point it at the local stack, or use `npm run db:verify:prod` for production.';

@@ -194,7 +194,7 @@ Story numbers are permanent IDs, assigned when a story is created and never reus
     - Every new npm script works unchanged on Windows (npm runs scripts in `cmd.exe` there) as well as macOS/Linux: env files load through Node (`node --env-file=.env.prod.local`, as `db:verify` already uses `--env-file-if-exists`) or inside the `.mts` script, never through `VAR=value cmd`, `source`, `export` or other POSIX-only syntax.
     - A long-lived `dev` branch deploys as a Vercel Preview at the stable alias `lingo-cat-git-dev-sorata3042.vercel.app` and is guest-only: no Supabase env vars in the Preview target, no Sign in button, no Supabase origin in the CSP `connect-src`.
     - Production `lingo-cat.vercel.app` keeps sign-in and sync unchanged.
-    - `.github/workflows/ci.yml` runs on pull requests and on pushes to `main`/`dev`: a `check` job (Node 26: `npm ci`, `npm run lint`, `npx tsc --noEmit`, `npm test`, `npm run format:check`) and a `db` job (local Supabase via `supabase/setup-cli`, then `npm run db:verify`).
+    - `.github/workflows/ci.yml` runs on pull requests and on pushes to `main`/`dev`: a `check` job (Node 26: `npm ci`, `npm run lint`, `npx tsc --noEmit`, `npm test`, `npm run format:check`) and a `db` job (local Supabase via the devDependency CLI, `npx supabase start`, then `npm run db:verify`).
     - README, CLAUDE.md and `.ai/ARCHITECTURE.md` describe the local stack, the feature → `dev` → `main` release flow and the migration flow (local `db:reset` + `db:verify` → merge → apply to prod → `db:verify:prod`).
   - **Edge Cases**:
     - Pulling env by habit (`vercel env pull .env.development.local`) would point local dev at prod again: docs and CLAUDE.md pull prod values only into `.env.prod.local` (not loaded by Next.js; `.env*` is already git- and vercel-ignored).
@@ -212,7 +212,7 @@ Story numbers are permanent IDs, assigned when a story is created and never reus
     - **Done when:** `npm run db:start` applies both migrations, `npm run db:env` writes the 3 vars, `npm run db:verify` passes against local Postgres without TLS, `npm run db:reset` re-applies cleanly, `npm run db:verify:prod` still passes over TLS (run once); unit tests for `isLocalHost` / env mapping pass; no POSIX-only syntax in scripts.
   - [x] T2: CI workflow.
     - **Scope:** new `.github/workflows/ci.yml`.
-    - Triggers: `pull_request`, `push` to `main`/`dev`. Job `check` (Node 26, `npm ci`, `npm run lint`, `npx tsc --noEmit`, `npm test`, `npm run format:check`). Job `db`: `supabase/setup-cli` pinned to the devDependency's version, `supabase start -x <exact service names from this CLI's --help>` keeping Postgres + Auth, then `npm ci` + `npm run db:verify` with `POSTGRES_URL_NON_POOLING` set in the job env. Formatted by Prettier (4-space YAML).
+    - Triggers: `pull_request`, `push` to `main`/`dev`. Job `check` (Node 26, `npm ci`, `npm run lint`, `npx tsc --noEmit`, `npm test`, `npm run format:check`). Job `db`: `npm ci`, then `npx supabase start -x <exact service names from this CLI's --help>` (the devDependency CLI, so one pinned version) keeping Postgres + Auth, then `npm run db:verify` with `POSTGRES_URL_NON_POOLING` set in the job env. Formatted by Prettier (4-space YAML).
     - **Done when:** `npx prettier --check .github/workflows/ci.yml` passes; the exact `supabase start -x …` command from the workflow starts locally and `db:verify` passes against it.
   - [x] T3: Docs for the local stack and release/migration flow.
     - **Scope:** `README.md`, `CLAUDE.md`, `.ai/ARCHITECTURE.md`.

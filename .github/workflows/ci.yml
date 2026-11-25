@@ -46,10 +46,8 @@ jobs:
                   node-version: 26
                   cache: npm
             - run: npm ci
-            - uses: supabase/setup-cli@v3
-              with:
-                  version: 3.4.0 # Keep in sync with the `supabase` devDependency in package.json.
+            # `npx supabase` is the CLI pinned in package.json (devDependency), so CI and local use one version.
             # Postgres (always started) applies supabase/migrations/ in order. Auth (gotrue) stays on so
             # auth.users and auth.uid() exist as in prod; db:verify needs nothing else, so the rest is skipped.
-            - run: supabase start -x realtime,storage-api,imgproxy,kong,mailpit,postgrest,postgres-meta,studio,edge-runtime,logflare,vector,supavisor
+            - run: npx supabase start -x realtime,storage-api,imgproxy,kong,mailpit,postgrest,postgres-meta,studio,edge-runtime,logflare,vector,supavisor
             - run: npm run db:verify

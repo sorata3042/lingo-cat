@@ -40,5 +40,8 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 
+# Claude Code per-user settings (local permissions); .claude/settings.json and the rest of .claude/ are shared
+.claude/settings.local.json
+
 # TheCatAPI admin script output
 /.catapi/

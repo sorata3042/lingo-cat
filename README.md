@@ -136,7 +136,7 @@ at production again. All `.env*` files are git- and Vercel-ignored.
 **CI** (`.github/workflows/ci.yml`) runs on every pull request and on pushes to `main` and `dev`:
 
 - `check` (Node 26): `npm ci`, `npm run lint`, `npx tsc --noEmit`, `npm test`, `npm run format:check`.
-- `db`: starts a local Supabase (only Postgres and Auth) with `supabase/setup-cli`, then runs `npm run db:verify`.
+- `db`: starts a local Supabase (only Postgres and Auth) with the `supabase` CLI pinned in `package.json`, then runs `npm run db:verify`.
 
 **Database migrations:**
 
@@ -144,9 +144,14 @@ at production again. All `.env*` files are git- and Vercel-ignored.
    `src/lib/sync/supabaseClient.ts`).
 2. `npm run db:reset` and `npm run db:verify` locally. CI's `db` job runs the same check on the pull request.
 3. Merge.
-4. Apply it to production: run the file in the Supabase SQL editor, or
-   `npx supabase db push --remote=<prod POSTGRES_URL_NON_POOLING>`. Plain `supabase db push` (no `--remote`) only
-   updates the local stack.
+4. Apply it to production with `npx supabase db push --remote=<prod POSTGRES_URL_NON_POOLING>`. Plain
+   `supabase db push` (no `--remote`) only updates the local stack. `db push` applies every file missing from
+   prod's migration history, and files run in the SQL editor are never recorded there. So before the first
+   `db push`, run `npx supabase migration list --remote=<prod POSTGRES_URL_NON_POOLING>`; if migrations that prod
+   already has show no remote version (e.g. they were run in the SQL editor), record them:
+   `npx supabase migration repair --status applied 20261120000000 20261121000000 --remote=<prod POSTGRES_URL_NON_POOLING>`.
+   If you ever run a file in the SQL editor instead, record its version the same way, or the next `db push` will
+   try to apply it again.
 5. `vercel env pull .env.prod.local` (if you don't have it yet), then `npm run db:verify:prod`.
 
 ## Tech stack
@@ -275,9 +280,11 @@ This is the production project. For local work, use the [local stack](#local-sup
    `vercel env ls`). Development keeps only the `NEXT_PUBLIC_SUPABASE_*` vars and `POSTGRES_URL_NON_POOLING`, so
    `vercel env pull .env.prod.local` feeds `npm run db:verify:prod` without writing the service-role key or JWT
    secret to disk.
-2. **Schema:** run each file in `supabase/migrations/` in order in the Supabase SQL editor (or with
-   `npx supabase db push --remote=<prod POSTGRES_URL_NON_POOLING>`; without `--remote` it targets the local stack),
-   then `npm run db:verify:prod` to check the functions and policies (it runs in a transaction
+2. **Schema:** apply `supabase/migrations/` with
+   `npx supabase db push --remote=<prod POSTGRES_URL_NON_POOLING>` (without `--remote` it targets the local stack).
+   If you run the files in the Supabase SQL editor instead, record them afterwards with
+   `npx supabase migration repair --status applied <version>... --remote=<prod POSTGRES_URL_NON_POOLING>`, or a
+   later `db push` will try to apply them again. Then `npm run db:verify:prod` to check the functions and policies (it runs in a transaction
    that is rolled back, and verifies the server certificate against `supabase/prod-ca-2021.crt`, Supabase's public
    root CA). Clients can only read their rows; all writes go through `merge_progress` and `reset_progress`. Later
    schema changes follow the migration flow in [Release flow and CI](#release-flow-and-ci).
