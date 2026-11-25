@@ -12,28 +12,32 @@ Arguments: `$ARGUMENTS`
 - **No number given:** list order does **not** set priority. Select the highest-priority unchecked (`- [ ]`) Story by its `**Priority**` field (`P0` before `P1` before `P2` before `P3`; within the same tier, lower `(#n)` rank wins first, then lowest Story ID).
 - Print the selected Story's number and title before Phase 1.
 
-### Phase 1: Groom & Plan
-1. Read `.ai/ARCHITECTURE.md`, `.ai/BOARD.md`, and any referenced `.ai/mockups/`.
-2. Break the target Story into 2-5 atomic Tasks written directly under that Story in `.ai/BOARD.md` as `- [ ] T1: ...`, `- [ ] T2: ...`.
-3. Every Task MUST specify:
-- **Scope:** Exact file paths (never assign the same file to two parallel tasks).
+### Phase 1: Branch, Groom & Plan
+1. Branch: run `git branch --show-current` and `git status --porcelain`. Story branches start from `dev` (the release flow in `CLAUDE.md` is feature branch → PR into `dev` → PR `dev` → `main`).
+- **On `dev`:** create and switch to `story/<kebab-case-story-slug>`.
+- **On `main` (or `master`) or a prior `story/*` branch, with a clean working tree** (`git status --porcelain` is empty): `git checkout dev` and `git pull` first, then create `story/<kebab-case-story-slug>`, so queued Stories do not stack on each other unintentionally.
+- **Anything else** (uncommitted changes, or some other branch): STOP and ask the user how to proceed.
+2. Read `CLAUDE.md`, `.ai/ARCHITECTURE.md`, `.ai/BOARD.md`, and any referenced `.ai/mockups/`.
+3. Break the target Story into 2-5 atomic Tasks written directly under that Story in `.ai/BOARD.md` as `- [ ] T1: ...`, `- [ ] T2: ...`. Every Task MUST specify:
+- **Scope:** Exact file paths, disjoint across Tasks (never assign the same file to two Tasks).
 - **Done when:** Concrete behavior/test check.
 
 ### Phase 2: Supervised Implementation
 1. For each Task in order (or in parallel ONLY if their file scopes are 100% disjoint), spawn the `implementer` subagent with:
 - The Story's acceptance criteria
 - The specific Task description and allowed file paths
-2. As each `implementer` finishes, check off `- [x]` on that Task in `.ai/BOARD.md`.
+2. As each `implementer` returns `DONE`, check off `- [x]` on that Task in `.ai/BOARD.md`. If it returns `BLOCKED`, re-scope the Task or STOP and tell the user.
 
 ### Phase 3: Test & Review Loop (Max 3 Iterations)
 Repeat up to **3 times**:
-1. Spawn `test-runner` to run `npx tsc --noEmit` and the test suite.
-2. Spawn `code-reviewer` to audit `git diff` against `.ai/BOARD.md` and `.ai/ARCHITECTURE.md`.
-3. **If `test-runner` reports `PASS` AND `code-reviewer` reports `APPROVED`:** Exit the loop and proceed to Phase 4.
-4. **If either fails:** Group the reported failures/findings by file scope, spawn `implementer` with the exact bug list to fix them, and re-run Phase 3.
-5. **Circuit Breaker:** If issues remain after 3 iterations, STOP and present the remaining blockers to the user instead of burning more tokens.
+1. Spawn `test-runner` and `code-reviewer` in parallel. If UI files (`src/components/`, including `LingoCatApp`) were modified and `.claude/agents/ui-verifier.md` exists, also spawn `ui-verifier` in parallel.
+2. **If `test-runner` reports `PASS`, `code-reviewer` reports `APPROVED`, and `ui-verifier` (when spawned) reports `PASS`:** Exit the loop and proceed to Phase 4.
+3. **Otherwise:** Group the reported failures/findings by file scope, spawn `implementer` with the exact bug list to fix them, and re-run Phase 3.
+4. **Circuit Breaker:** If issues remain after 3 iterations, STOP and present the remaining blockers to the user for human review instead of burning more tokens.
 
-### Phase 4: Close Out
-1. Update `.ai/ARCHITECTURE.md` if database tables, sync behavior, or core views changed.
-2. Mark the parent Story `- [x]` in `.ai/BOARD.md`.
-3. Print a concise summary of all completed tasks, review fixes applied, and tell the user it is ready to commit and `/clear`.
+### Phase 4: Close Out & Commit
+1. **Migration Safety Gate:** If any file under `supabase/migrations/` was created or modified, STOP before committing and ask the user to inspect and approve the SQL migration. Continue only after they approve.
+2. Update `.ai/ARCHITECTURE.md` if database tables, sync behavior, or core views changed.
+3. Mark the parent Story `- [x]` in `.ai/BOARD.md`.
+4. Run `git status --short` and make sure nothing secret or unrelated would be committed (`.env*`, credentials, `.claude/settings.local.json`), then run `git add -A && git commit -m "feat(story): <short-story-title>"`.
+5. Print a concise summary of all completed tasks and review fixes applied, and remind the user to run `/clear`.
