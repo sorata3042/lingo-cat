@@ -3,7 +3,15 @@
  * the merge rule cases shared with the client tests, input validation, reset
  * epochs, row-level security and the pull query's index.
  *
- *   npm run db:verify      (reads POSTGRES_URL_NON_POOLING from .env.development.local)
+ *   npm run db:verify       local stack: POSTGRES_URL_NON_POOLING from .env.development.local
+ *                           (written by `npm run db:env` after `npm run db:start`)
+ *   npm run db:verify:prod  production: POSTGRES_URL_NON_POOLING from .env.prod.local
+ *                           (`vercel env pull .env.prod.local`)
+ *
+ * `db:verify` refuses a non-local URL and `db:verify:prod` (`--prod`) a local one, so a stale
+ * env file can't verify the wrong database. Local hosts (127.0.0.1, localhost, ::1) connect
+ * without TLS; every other host must present a certificate chaining to Supabase's root CA
+ * (supabase/prod-ca-2021.crt), with any TLS parameters in the URL stripped first.
  *
  * Everything runs inside one transaction that is rolled back, so it leaves no data
  * behind. Test users are created in auth.users inside that transaction.
@@ -14,19 +22,38 @@ import { readFileSync } from 'node:fs';
 import pg from 'pg';
 
 import { MERGE_RULE_CASES, type MergeRuleSide } from '../src/lib/sync/mergeRuleCases.ts';
+import { isLocalHost, stripTlsParams, verifyTargetProblem } from './localEnv.ts';
 
+// `npm run db:verify:prod` passes --prod; plain `npm run db:verify` is local-only.
+const mode = process.argv.includes('--prod') ? 'prod' : 'local';
 const connection = process.env.POSTGRES_URL_NON_POOLING;
 if (!connection) {
-    console.error('POSTGRES_URL_NON_POOLING is not set. Run `vercel env pull .env.development.local` first.');
+    console.error(
+        [
+            'POSTGRES_URL_NON_POOLING is not set.',
+            '  Local stack: run `npm run db:start`, then `npm run db:env`, then `npm run db:verify`.',
+            '  Production:  run `vercel env pull .env.prod.local`, then `npm run db:verify:prod`.',
+        ].join('\n'),
+    );
+    process.exit(1);
+}
+const targetProblem = verifyTargetProblem(connection, mode);
+if (targetProblem) {
+    console.error(targetProblem);
     process.exit(1);
 }
 
+// pg lets TLS parameters in the URL override the `ssl` option below, so drop them all.
+const url = new URL(stripTlsParams(connection));
+const local = isLocalHost(connection);
 // Supabase's server certificates chain to its own root CA (public; committed next to
 // the migrations), not to Node's trust store, so verify against that CA explicitly.
-const url = new URL(connection);
-url.searchParams.delete('sslmode'); // Would override the `ssl` option below.
-const ca = readFileSync(new URL('../supabase/prod-ca-2021.crt', import.meta.url), 'utf8');
-const db = new pg.Client({ connectionString: url.toString(), ssl: { ca, rejectUnauthorized: true } });
+// The local Docker stack (`npm run db:start`) serves plain TCP on the loopback interface.
+const ssl = local
+    ? false
+    : { ca: readFileSync(new URL('../supabase/prod-ca-2021.crt', import.meta.url), 'utf8'), rejectUnauthorized: true };
+const db = new pg.Client({ connectionString: url.toString(), ssl });
+console.log(`Verifying against ${local ? 'the local stack (no TLS)' : `${url.hostname} (TLS, verified CA)`}.\n`);
 
 const MAX_PROGRESS_ROWS = 20000; // Same cap as merge_progress.
 

@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from 'next';
 import { Geist_Mono, Nunito } from 'next/font/google';
+import type { ReactNode } from 'react';
 import './globals.css';
 
 const nunito = Nunito({
@@ -23,7 +24,9 @@ export const viewport: Viewport = {
     themeColor: '#2563eb',
 };
 
-export default function RootLayout({ children }: LayoutProps<'/'>) {
+// Explicit props, not Next's generated global `LayoutProps`: that type lives in git-ignored
+// `.next/types`, so `tsc --noEmit` on a fresh checkout (CI) can't find it.
+export default function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
     return (
         <html lang="en" className={`${nunito.variable} ${geistMono.variable} h-full antialiased`}>
             <body className="min-h-full flex flex-col overflow-x-clip">{children}</body>
