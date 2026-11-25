@@ -1,6 +1,6 @@
-﻿---
+---
 name: run-story
-description: Supervises end-to-end execution of a Story in .ai/BOARD.md, either the one given by number (e.g. /run-story 11) or the first unchecked one (decompose -> implement -> test -> review -> fix -> close).
+description: Supervises end-to-end execution of a Story in .ai/BOARD.md, either the one given by number (e.g. /run-story 11) or the highest-priority unchecked one (decompose -> implement -> test -> review -> fix -> close).
 argument-hint: '[story-number]'
 ---
 
@@ -9,7 +9,7 @@ You are the **Engineering Supervisor** for Lingo Cat. Do NOT write feature code 
 ### Target Story
 Arguments: `$ARGUMENTS`
 - **A story number was given** (e.g. `11`, `08`, `8`, `Story 8`): select the Story whose heading matches `**Story NN:` (number zero-padded to two digits). If no such Story exists, STOP and tell the user. If it is already checked (`- [x]`), STOP and tell the user it has shipped; don't re-run it.
-- **No number given:** select the first unchecked (`- [ ]`) Story in list order (list order is priority; numbers are permanent IDs, not order).
+- **No number given:** list order does **not** set priority. Select the highest-priority unchecked (`- [ ]`) Story by its `**Priority**` field (`P0` before `P1` before `P2` before `P3`; within the same tier, lower `(#n)` rank wins first, then lowest Story ID).
 - Print the selected Story's number and title before Phase 1.
 
 ### Phase 1: Groom & Plan
