@@ -263,7 +263,7 @@ Story numbers are permanent IDs, assigned when a story is created and never reus
     - Fast-advancing (`Enter`) or hitting browser Back from the summary screen immediately cancels any celebration/sound timers without leaked state or Web Audio contexts.
 
 - [ ] **Story 17: Bite-Sized Session Batching ("Review 10" Rounds)**
-  - **Priority**: P0 (#2)
+  - **Priority**: P0 (#1)
   - **User Goal**: As a returning learner with a backlog of due cards, I want my review sessions split into manageable rounds instead of one giant queue. That way I can finish a quick 2-minute session without burning out and choose whether to keep going for the next batch.
   - **Acceptance Criteria**:
     - `createSessionView` (`src/components/LingoCatApp.tsx`) caps `view=review` sessions at `10` cards per round (taking the most overdue first, as `getDueCardIds` already sorts) and stores an optional `batchSize` preference or default constant.
