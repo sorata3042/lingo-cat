@@ -1,8 +1,8 @@
 # LingoCat Product Backlog & Story Board
 
-Welcome to the prioritized vertical-slice board for **LingoCat**. This board drives development across the team and automated agents (such as `.claude/skills/run-story`).
+Welcome to the story board for **LingoCat**. This board drives development across the team and automated agents (such as `.claude/skills/run-story`).
 
-Story numbers are permanent IDs, assigned when a story is created and never reused or changed (a dropped story is marked dropped, not deleted). Order in this list is priority: `run-story` takes the first unchecked story unless given a number.
+Story numbers are permanent IDs, assigned when a story is created and never reused or changed (a dropped story is marked dropped, not deleted). Stories stay in sequential ID order, and list order does **not** set priority: each upcoming story carries an explicit `Priority` (`P0` highest through `P3`; within a tier, an explicit `(#n)` rank breaks ties first, then lowest Story ID), which `run-story` reads when no story number is given.
 
 ---
 
@@ -61,10 +61,6 @@ Story numbers are permanent IDs, assigned when a story is created and never reus
     - Epoch-based reset (`user_state.reset_epoch` counter): eliminates clock-skew race conditions.
     - Offline reset persistence (`resetPending`): guarantees offline resets execute remotely before any pull/push.
 
----
-
-## 2. Prioritized Upcoming Stories
-
 - [x] **Story 07: Session URL Deep-Linking & Browser History Navigation**
   - **User Goal**: As a learner studying on desktop or mobile, I want session states to sync with the browser URL and history stack so that using the back button returns me to the home path instead of exiting the site. I also want page reloads to preserve my active session so an accidental swipe or refresh never forfeits my quiz progress.
   - **Acceptance Criteria**:
@@ -90,100 +86,6 @@ Story numbers are permanent IDs, assigned when a story is created and never reus
     - **Scope:** `src/components/LingoCatApp.tsx`, new `src/components/Toast.tsx`, new `src/hooks/useSessionHistory.ts` (optional helper).
     - After `hydrated`, read the URL: valid session URL → restore from `lingocat:session` when its `id` matches `history.state.lingocatSession` and `url` matches (status `done` → replace `/`); stale `lingocatSession` id without stored state → replace `/`; no id (fresh deep link) → start a new session. Invalid URL → replace `/` + toast (`role="status"`, auto-dismiss). `popstate` re-runs the same resolution. Sessions build their syllabus/reading label from the session's own pair, never from settings. Starting from Home pushes; Learn→Quiz and Quiz again replace; quiz reaching its summary marks the stored session `done`; exit clears it.
     - **Done when:** reload mid-Learn/Quiz restores the same card/question; Back from any session lands on Home without a page reload; bad deep links go Home with a toast; Back→Forward after finishing a quiz shows Home; `npm run build` still reports `/` as static.
-
-- [ ] **Story 08: Quiz Hint System ("Cat Paw") & FSRS "Hard" Grade Integration**
-  - **User Goal**: As a learner struggling to recall a phrase during a quiz, I want to use a "Cat Paw" hint to eliminate distractors or peek at a reading aid so that I can challenge myself without failing the card completely. The system will adjust my SRS schedule to `Hard` so I review it sooner without treating the attempt as a total lapse.
-  - **Acceptance Criteria**:
-    - A visible "Cat Paw" hint button (icon + `H` hotkey) appears in the session shell during Cat-to-Phrase and Reading Recognition quiz games.
-    - Activating the hint disables two incorrect distractor buttons in 4-choice questions, leaving one distractor and the correct answer.
-    - For Reading Recognition questions, the hint reveals the initial kana/character of the reading aid rather than disabling buttons.
-    - For Phrase-to-Meaning questions, the hint dims two incorrect cat image tiles in the 2×2 grid.
-    - Answering correctly after using a hint invokes `gradeAnswer(correct: true, usedHint: true)`, which grades the card as FSRS `Rating.Hard` instead of `Good`.
-    - Answering incorrectly after using a hint still grades the card as FSRS `Rating.Again` (recording a standard lapse).
-    - Post-answer feedback displays a distinct "Claw-sisted! (Marked as Hard)" tag alongside the calculated next review interval.
-  - **Edge Cases**:
-    - Calling the hint repeatedly in the same turn is a no-op and cannot be pressed twice.
-    - Using a hint on a brand new card (repetition 0) calculates a valid FSRS Hard interval (typically 1–2 days) without NaN or negative values.
-    - Screen readers announce the hint reduction ("Two incorrect options eliminated") without disrupting keyboard focus on active answer choices.
-
-- [ ] **Story 09: Complete 5-Language Matrix (Korean Launch & ES/VI Expansion)**
-  - **User Goal**: As a multi-language learner, I want complete vocabulary sets for Korean, Spanish, and Vietnamese across all levels so that I can study any pairwise combination of the 5 supported languages. I want authentic conversational phrases with native scripts and reading aids without encountering "Coming soon" placeholders.
-  - **Acceptance Criteria**:
-    - Korean (`ko`) translation files added for `content/translations/ko/greetings.json`, `cafe.json`, and `travel.json` using natural conversational Hangul.
-    - Strict Zero-Romaji policy strictly upheld across all Korean content (Hangul only; no romanized transcriptions anywhere in schema or UI).
-    - Reading distractors added for Korean where pronunciation or batchim nuances apply, or appropriate lookalike Hangul syllable distractors.
-    - Complete Spanish (`es`) and Vietnamese (`vi`) translations for `cafe.json` and `travel.json` with idiomatic phrases and realistic distractors.
-    - All 20 bidirectional pairwise permutations (`5 * 4 = 20`) have playable cards across Greetings, Cafe, and Travel.
-    - `npm run build` succeeds with zero `ContentError` validations.
-  - **Edge Cases**:
-    - Vietnamese diacritics and tones render clearly across all viewport sizes without vertical glyph clipping in button labels.
-    - Korean phrases maintain a consistent politeness register (`해요체` / informal polite) across all levels to avoid jarring tone shifts.
-    - Swapping source and target (`ko->ja` to `ja->ko`) correctly resolves readings and translations in reverse without missing keys.
-
-- [ ] **Story 10: Local Cat Image Asset Pipeline & Zero-Network Bundling**
-  - **User Goal**: As an offline learner, I want all cat photo flashcards bundled locally within the application so that the app loads instantly and works reliably without an active internet connection. I never want to see broken image placeholders or suffer network latency while reviewing cards.
-  - **Acceptance Criteria**:
-    - All 24+ curated cat photos from `content/levels/*.json` are downloaded, optimized (WebP or high-efficiency JPEG, max 120KB each), and committed to `public/cats/<conceptId>.jpg`.
-    - `CatImage` component prioritizes local `/cats/<conceptId>.jpg` assets with responsive `next/image` attributes and zero layout shift.
-    - Remote TheCatAPI URL fallback remains active strictly as secondary resilience if a local file fails to load.
-    - Build script (`npm run build`) verifies that every concept card in `content/` has an accompanying verified image file in `public/cats/`.
-    - Total bundle footprint for local images is optimized under 4MB.
-  - **Edge Cases**:
-    - Disconnecting Wi-Fi / enabling airplane mode allows complete offline study through all levels with 100% photo fidelity.
-    - High-DPI (Retina) mobile screens render crisp cat photos without blurriness or distortion.
-    - Missing local image falls back silently to TheCatAPI lookup, and if offline, renders the styled SVG cat placeholder without breaking card layout.
-
-- [ ] **Story 11: Cat Vocabulary Gallery & Card Detail Inspector**
-  - **User Goal**: As an inquisitive learner, I want to browse an interactive vocabulary gallery for each level so that I can study all cat flashcards at my own pace outside of quizzes. I also want to inspect detailed FSRS memory statistics for each individual card to see how well I know it.
-  - **Acceptance Criteria**:
-    - A "Vocabulary (n)" button or icon is added to each level header on the Home view path.
-    - Clicking opens a responsive modal or slide-over sheet displaying all cards in that level for the active language pair.
-    - Each card preview shows the square cat photo, target phrase, reading aid (if enabled), and native translation.
-    - Clicking a card reveals the inspector detail: full-size photo, mnemonic curator note, mastery stage badge (`New`, `Learning`, `Review`, `Mastered`), repetitions count, lapses count, ease factor, and next due date.
-    - Includes a "Practice Card" micro-action that launches a 1-card instant recall test without altering the global level queue.
-    - Respects the global reading aid toggle (`F`), with an inline toggle to preview readings individually.
-  - **Edge Cases**:
-    - Inspecting an unlearned card displays friendly "Not yet introduced" copy with estimated starting intervals instead of raw uninitialized data.
-    - Long translations or multi-line phrases wrap cleanly without overflowing modal boundaries on narrow mobile screens (375px width).
-    - Rapidly closing and opening the inspector does not leak event listeners or create duplicate DOM portals.
-
-- [ ] **Story 12: "Tough Cats" Targeted Leech & Lapses Drill**
-  - **User Goal**: As a dedicated student, I want a specialized "Tough Cats" practice mode that gathers my most frequently forgotten cards so that I can specifically conquer difficult vocabulary. I want to drill these weak items on demand without disrupting my scheduled FSRS spaced repetition dates.
-  - **Acceptance Criteria**:
-    - A "Tough Cats" filter badge appears on the Home view stats bar when the active pair has cards with `lapses >= 2` or `difficulty > 7.0`.
-    - Clicking "Tough Cats" launches a targeted quiz session composed exclusively of these identified leech cards.
-    - A dedicated "Cram Mode" badge is displayed in the session header to indicate this drill is extra practice.
-    - Completing a Tough Cats drill updates card stability and advances FSRS state, or provides an option for zero-penalty cramming.
-    - If a user has zero tough cards, the button displays a celebratory "No tough cats! (All calm)" state with the action disabled.
-  - **Edge Cases**:
-    - Fewer than 4 tough cards available: the quiz generator automatically borrows random mastered cards as distractors to keep 4-option questions valid.
-    - User has accumulated over 20 lapsed cards: the session caps at a manageable batch size (max 10 cards) to prevent cognitive overload.
-    - Answering a tough card correctly consecutive times reduces its leech status and eventually graduates it out of the Tough Cats list.
-
-- [ ] **Story 13: Installable Progressive Web App (PWA) & Offline Shell**
-  - **User Goal**: As a daily mobile learner, I want to install LingoCat to my phone's home screen as a standalone app with its own icon and splash screen. I want to launch it with one tap and practice seamlessly with instant cold-boot loading even when disconnected.
-  - **Acceptance Criteria**:
-    - Web App Manifest (`manifest.webmanifest`) configured with `display: "standalone"`, theme color (`#2563eb`), background color (`#f8fafc`), app name "LingoCat", and maskable/rounded cat icons (192px, 512px).
-    - Service worker or static cache configuration caching Next.js client bundles, fonts (Nunito), CSS, and local cat images.
-    - Standalone mobile mode hides Safari/Chrome browser URL bars and honors safe-area insets (`env(safe-area-inset-top)` / `bottom`).
-    - Subtle in-app "Install App" pill appears for mobile browsers supporting the `beforeinstallprompt` event.
-    - Offline fallback banner or indicators only appear when cloud sync fails, keeping the core learning experience quiet and distraction-free.
-  - **Edge Cases**:
-    - Background application updates: service worker updates quietly in the background without interrupting an active quiz session.
-    - iOS Safari does not support `beforeinstallprompt`: provide a simple 2-step visual helper ("Tap Share, then Add to Home Screen") when tapped on iOS.
-    - Supabase Auth callback redirects work properly when returning to the standalone PWA window.
-
-- [ ] **Story 14: Session Completion Celebrations, Haptics & Delightful Polish**
-  - **User Goal**: As a learner finishing a study session, I want delightful visual micro-celebrations and tactile haptic feedback so that every completed level and review milestone feels rewarding. I want clear session summaries showing what I achieved so I feel motivated to return tomorrow.
-  - **Acceptance Criteria**:
-    - Completing a level or clearing all due reviews triggers a lightweight cat-themed visual celebration (paw-print bursts or confetti using CSS particles).
-    - Subtle haptic feedback (`navigator.vibrate(10)` or short pattern) fires on correct answers and milestone completion on supported mobile devices.
-    - Summary screen presents clear session metrics: cards reviewed, accuracy rate, cards newly graduated to "Mastered", and streak/repetition highlights.
-    - Audio toggle in user settings offers gentle, tasteful sound effects (purr on correct, soft bell on completion) while defaulting to silent mode.
-    - Full respect for user accessibility preferences: `prefers-reduced-motion` suppresses confetti in favor of a calm congratulatory badge.
-  - **Edge Cases**:
-    - Mobile devices without vibration motor or iOS Safari (where `navigator.vibrate` is unsupported) fail silently without throwing console errors.
-    - Fast-advancing through the summary screen cleanly unmounts any active canvas or particle timers without memory leaks.
 
 - [x] **Story 15: Dev Environment (Local Supabase, Guest-Only `dev` Preview & CI Gate)**
   - **User Goal**: As the developer shipping LingoCat, I want an isolated dev environment so that I can test sign-in, sync, resets and migrations without touching real production accounts, and preview the `dev` branch at a stable URL before it reaches `main`. Today local `npm run dev`, `npm run db:verify` and every Preview deploy all use the production Supabase project, and nothing checks code before it ships to Production.
@@ -218,3 +120,191 @@ Story numbers are permanent IDs, assigned when a story is created and never reus
     - **Scope:** `README.md`, `CLAUDE.md`, `.ai/ARCHITECTURE.md`.
     - Commands table/sections for the new scripts; local sign-in via Mailpit magic link (Google not configured locally); env file roles (prod values only in `.env.prod.local`, never `vercel env pull .env.development.local`); feature → `dev` → `main` release flow with the guest-only `dev` Preview; migration flow (local `db:reset` + `db:verify` → merge → apply to prod → `db:verify:prod`); CI jobs; Supabase setup section updated (Preview has no Supabase env vars; Development keeps them only for `db:verify:prod`; prod redirect URLs no longer include localhost). ARCHITECTURE.md: folder map (`.github/`, `supabase/config.toml`, scripts), infrastructure section, refresh the stale agent-workflow note (Stories 01–07 shipped).
     - **Done when:** every command and file name in the docs matches the Fixed names above and T1/T2; `npm run format:check` passes.
+
+---
+
+## 2. Upcoming Stories
+
+- [ ] **Story 08: Quiz Hint System ("Cat Paw") & FSRS "Hard" Grade Integration**
+  - **Priority**: P1
+  - **User Goal**: As a learner struggling to recall a phrase during a quiz, I want to use a "Cat Paw" hint to eliminate half the choices so that I can narrow down the answer without giving up on the card. The system will record my answer as `Hard` in FSRS so I review it sooner without treating a partial recall as a full lapse.
+  - **Acceptance Criteria**:
+    - A "Cat Paw" hint button (icon + `H` hotkey) appears in the quiz UI across all three game modes (`match`, `reading`, and `meaning`) on first-try (graded) questions, and is hidden on ungraded `"Second chance"` (`isRetry`) retries.
+    - Activating the hint eliminates/disables two randomly chosen incorrect options in every mode (leaving 1 distractor and the correct answer), disabling both click and number hotkeys `1`–`4` for those eliminated options; in Phrase-to-Meaning (`meaning`), the two eliminated cat image tiles are visually dimmed.
+    - Answering correctly after using a hint invokes `gradeAnswer(true, true)` (`src/lib/srs.ts`), grading the card as FSRS `Grade.Hard` instead of `Good`.
+    - Answering incorrectly after using a hint still invokes `gradeAnswer(false, true)`, grading the card as FSRS `Grade.Again` (recording a lapse if learned and queuing an ungraded retry).
+    - Post-answer feedback displays a distinct `"Claw-sisted! (Marked as Hard)"` tag alongside the calculated next review interval.
+    - `QuizProgressState` (`src/lib/sessionState.ts`) persists the active question's `hintUsed` flag and eliminated option indices so reloading mid-question preserves the 50/50 state and `Hard` grading penalty.
+  - **Edge Cases**:
+    - Calling the hint repeatedly in the same turn (via click or `H`) is a no-op once activated.
+    - Using a hint on a brand-new card (repetition 0) calculates a valid FSRS `Hard` interval without `NaN` or negative values.
+    - If a level/pair has fewer than 4 total options (e.g., a partial translation set), the hint eliminates at most `Math.max(0, options.length - 2)` distractors so the correct answer and at least one distractor remain.
+    - Screen readers announce the hint reduction via an `aria-live="polite"` region without stealing keyboard focus from remaining active answer buttons.
+
+- [ ] **Story 09: Complete 5-Language Matrix (Korean Launch & ES/VI Expansion)**
+  - **Priority**: P1
+  - **User Goal**: As a multi-language learner, I want complete vocabulary sets for Korean, Spanish, and Vietnamese across all levels so that I can study any pairwise combination of the 5 supported languages. I want authentic conversational phrases with native scripts and localized level titles without encountering "Coming soon" placeholders.
+  - **Acceptance Criteria**:
+    - Korean (`ko`) translation files added for `content/translations/ko/greetings.json`, `cafe.json`, and `travel.json` using natural conversational Hangul and localized Korean level `title` values.
+    - Strict Zero-Romaji policy upheld across all new content (native scripts only; no romanized transcriptions anywhere in JSON, schema, or UI).
+    - Because Hangul is self-phonetic, Korean entries omit `readingText` and `readingDistractors` so `readingAid()` returns `null` and `supportsReadingQuiz` cleanly falls back to `match` and `meaning` games.
+    - Complete Spanish (`es`) and Vietnamese (`vi`) translations (phrases and localized level `title` values) added for `cafe.json` and `travel.json`.
+    - All 20 bidirectional pairwise permutations (`5 × 4 = 20`) have full playable cards across Greetings, Travel, and Cafe with zero "Coming soon" levels or empty pairs.
+    - `npm run build` and `npm test` (`content.test.ts` and `cards.test.ts`) pass with zero `ContentError` validations.
+  - **Edge Cases**:
+    - Vietnamese diacritics and tones render cleanly across all viewport sizes without vertical glyph clipping in stacked answer buttons (`QuizSession.tsx`).
+    - Korean phrases maintain a consistent polite conversational register (`해요체`) across all levels to avoid jarring tone shifts.
+    - Swapping source and target (`ko->ja` to `ja->ko`) resolves Japanese furigana when learning `ja`, hides the reading toggle when learning `ko`/`es`/`vi`/`en`, and preserves independent pair schedules.
+
+- [ ] **Story 10: Local Cat Image Asset Pipeline & Zero-Network Bundling**
+  - **Priority**: P0 (#2)
+  - **User Goal**: As an offline learner, I want all cat photo flashcards bundled locally within the application so that the app loads instantly and works reliably without an active internet connection. I never want to see broken image placeholders or suffer network latency while reviewing cards.
+  - **Acceptance Criteria**:
+    - Extend `scripts/catapi.mts` with a `download` subcommand (`npm run catapi -- download`) that fetches each concept's curated `photo.id` from TheCatAPI, optimizes/resizes it to a lightweight square/web-friendly JPEG/WebP (target <= 120KB each), and writes it to `public/cats/<conceptId>.jpg`.
+    - All 24+ curated cat photos from `content/levels/*.json` are committed under `public/cats/` with total image weight kept under 4MB.
+    - `CatImage` (`src/components/CatImage.tsx`) serves local `/cats/*` files directly without `/_next/image` runtime optimization dependency (using `images: { unoptimized: true }` in `next.config.ts` or `unoptimized` for local `/cats/` assets) so offline browsers and Story 13's PWA cache hit `/cats/<id>.jpg` directly.
+    - Build/content validation (`src/data/content.ts` or `cards.test.ts`) verifies that every concept in `content/levels/*.json` has its corresponding image file under `public/cats/`, while preserving the `CatImageFallbackContext` fallback chain for resilience.
+  - **Edge Cases**:
+    - Disconnecting Wi-Fi / enabling airplane mode allows complete offline study through all levels with 100% photo fidelity and zero console errors.
+    - High-DPI mobile screens render crisp cat photos with zero layout shift (`aspect-square` / `aspect-[4/3]` containers unchanged).
+    - Missing or corrupt local image file still falls back cleanly to the cached TheCatAPI CDN URL, then to the styled SVG cat placeholder.
+
+- [ ] **Story 11: Cat Vocabulary Gallery & Card Detail Inspector**
+  - **Priority**: P2
+  - **User Goal**: As an inquisitive learner, I want to browse an interactive vocabulary gallery for each level so that I can study all cat flashcards at my own pace outside of quizzes. I also want to inspect detailed FSRS memory statistics for each individual card to see how well I know it.
+  - **Acceptance Criteria**:
+    - A `"Vocabulary"` action button (with card count) is added to each level card in `LevelPath` (`src/components/LevelPath.tsx`).
+    - Clicking opens a responsive modal or slide-over sheet listing all cards in that level for the active language pair (`CatImage`, target phrase, reading aid when enabled, translation, and mastery stage pill).
+    - Clicking any card opens a detail view showing the full-size photo, target/source phrases, FSRS stage (`New`, `Learning`, `Review`, `Mastered`), repetitions, lapses, difficulty (`easeFactor`), and formatted next due date (`formatInterval`).
+    - Includes a self-contained inline `"Practice this card"` quick-check inside the inspector (ungraded, leaving `window.location` and `lingocat:session` history untouched so it does not conflict with Story 07 routing).
+    - Respects the global reading aid toggle (`F`), with an inline reading toggle inside the inspector; `photo.note` remains curator-only per `CLAUDE.md` unless a separate learner-facing `mnemonic` field is explicitly introduced.
+  - **Edge Cases**:
+    - Inspecting an unlearned card (no `UserPairProgress` entry) shows friendly `"Not yet introduced"` copy instead of raw `0` / `NaN` scheduler fields.
+    - Long translations or CJK/Vietnamese scripts wrap cleanly without overflowing modal boundaries on 375px mobile viewports.
+    - Pressing `Escape` or tapping outside closes the inspector cleanly, removes listeners, and restores keyboard focus to the triggering element.
+
+- [ ] **Story 12: "Tough Cats" Targeted Leech & Lapses Drill**
+  - **Priority**: P2
+  - **User Goal**: As a dedicated student, I want a specialized "Tough Cats" practice mode that gathers my most frequently forgotten cards so that I can specifically drill difficult vocabulary. I want to practice these weak items on demand as ungraded cramming without disrupting my scheduled FSRS spaced repetition dates.
+  - **Acceptance Criteria**:
+    - A `"Tough Cats"` action chip/button appears on the Home view (`StatsBar` / action row in `LingoCatApp.tsx`) showing the count of active-pair cards with `lapses >= 2 || easeFactor > 7.0`.
+    - Integrates with `sessionUrl.ts` and `useSessionHistory.ts` (`/?view=tough&pair=en-ja`) so browser Back, reload restore (`sessionState.ts`), and `pairKey` locking work identically to `Review All Due`.
+    - Launches a quiz session over the tough cards with a visible `"Cram Mode · Ungraded"` badge in `SessionHeader`, running ungraded (does not call `onGrade` / mutate FSRS `dueDate`, `intervalDays`, or `lapses`).
+    - Cards missed during the cram drill are re-queued (`isRetry`) until answered correctly within the session; cards leave the Tough Cats list naturally once subsequent scheduled FSRS reviews improve their difficulty/stability.
+    - When zero cards qualify, the button renders a calm disabled `"No tough cats!"` state.
+  - **Edge Cases**:
+    - Fewer than 4 tough cards qualify: `buildQuiz` borrows distractors from the full active-pair `pool` so 4-option multiple-choice games stay valid.
+    - More than 10 cards qualify: the drill prioritizes highest `lapses` / `easeFactor` first and caps each round at 10 cards to avoid fatigue.
+    - Deep-linking directly to `/?view=tough&pair=en-ja` when zero tough cards exist routes cleanly to Home with an informative toast (matching `view=review` behavior).
+
+- [ ] **Story 13: Installable Progressive Web App (PWA) & Offline Shell**
+  - **Priority**: P3
+  - **User Goal**: As a daily mobile learner, I want to install LingoCat to my phone's home screen as a standalone app with its own icon and splash screen. I want to launch it with one tap and practice seamlessly with instant cold-boot loading even when disconnected.
+  - **Acceptance Criteria**:
+    - Web App Manifest (`src/app/manifest.ts` or `public/manifest.webmanifest`) configured with `display: "standalone"`, `theme_color: "#2563eb"`, `background_color: "#ffffff"`, app name `"LingoCat"`, and custom cat icons (192px, 512px, maskable).
+    - Service worker caches the static `/` shell, JS/CSS chunks, local fonts, and `/cats/*` local cat images for instant offline cold boots while keeping `/` statically prerendered (`cacheComponents: true`).
+    - Service worker explicitly bypasses Supabase network origins (`*.supabase.co`) and auth PKCE callback query parameters (`?code=...`) so `SyncEngine` and sign-in redirects are never served stale cache entries.
+    - Standalone layout honors mobile safe-area insets (`env(safe-area-inset-top)` / `env(safe-area-inset-bottom)`), including above the fixed bottom session progress bar.
+    - Subtle in-app `"Install App"` pill appears on Chromium browsers when `beforeinstallprompt` fires, and stays hidden when already installed (`display-mode: standalone`).
+  - **Edge Cases**:
+    - Background service-worker updates stage silently and never force-reload the page mid-Learn or mid-Quiz session.
+    - iOS Safari (no `beforeinstallprompt`): tapping an install helper or instructions popover shows concise `"Tap Share → Add to Home Screen"` guidance.
+    - Local Supabase dev / guest-only `dev` Preview work normally without service-worker cross-origin CSP violations (`next.config.ts`).
+
+- [ ] **Story 14: Session Completion Celebrations, Haptics & Delightful Polish**
+  - **Priority**: P3
+  - **User Goal**: As a learner finishing a study session, I want delightful visual micro-celebrations and tactile haptic feedback so that every completed level and review milestone feels rewarding. I want clear session summaries showing my accuracy and mastered progress so I feel motivated to keep studying.
+  - **Acceptance Criteria**:
+    - Completing a level quiz (`>= 1` mastered or 100% first-try) or clearing all due reviews triggers a lightweight CSS/SVG paw-print celebration on the summary screen.
+    - Subtle haptic feedback (`navigator.vibrate?.(10)` on correct answer, short double-pulse on session completion) fires on supported mobile browsers.
+    - Quiz summary displays clear, calm session metrics: cards reviewed, first-try accuracy percentage, best in-session answer streak (e.g., `"5 in a row"` — no daily streak/guilt counters, consistent with commit `36d189f`), and cards newly graduated to `"Mastered"`.
+    - Optional UI sound-effects toggle (`soundEffects: boolean`, defaulting to `false`) added to `AppSettings` (`src/lib/storage.ts`) for soft chime/purr feedback, with `CLAUDE.md` updated to clarify UI sound effects vs. zero spoken audio.
+    - JS particle timers/celebration effects check `window.matchMedia('(prefers-reduced-motion: reduce)')` in addition to the existing global `@media (prefers-reduced-motion: reduce)` rule in `src/app/globals.css`.
+  - **Edge Cases**:
+    - Desktop browsers and iOS Safari (where `navigator.vibrate` is undefined or blocked) fail silently with zero console errors.
+    - Fast-advancing (`Enter`) or hitting browser Back from the summary screen immediately cancels any celebration/sound timers without leaked state or Web Audio contexts.
+
+- [ ] **Story 16: Dark Mode ("Night Cat" Theme) & No-FOUC Preference**
+  - **Priority**: P0 (#1)
+  - **User Goal**: As a learner studying in low light or at night, I want a calm dark mode option (System, Light, or Dark) that keeps LingoCat's blue band and playful card feel without harsh white glare. I want my preference saved on this device and applied before first paint so reloading never flashes a bright screen.
+  - **Acceptance Criteria**:
+    - Extend `AppSettings` (`src/lib/storage.ts`) with `theme: 'system' | 'light' | 'dark'` (default `'system'`), validated in `parseSettings`, with a `setTheme` / `cycleTheme` action on `LingoCatStore` (`src/lib/store.ts`).
+    - Add an accessible 3-state theme switcher (`System` / `Light` / `Dark` with `Monitor` / `Sun` / `Moon` icons) in the home header or footer that works identically in signed-in and guest-only modes.
+    - Configure class-based dark styling in `src/app/globals.css` (`@custom-variant dark (&:where(.dark, .dark *));`) and semantic surface/ink tokens so every view (`AppHeader`, `LanguageSwitcher`, `StatsBar`, `LevelPath`, `LearnSession`, `QuizSession`, `SessionHeader`, `PhraseDisplay`, `ReadingToggle`, `AccountMenu`, `SignInDialog`, `Kbd`, `Toast`) adapts cleanly.
+    - Preserve LingoCat's visual identity while meeting WCAG AA contrast in dark mode: deep cobalt blue header band (`dark:bg-blue-800` with `band-texture`), calm charcoal-navy page canvas (avoiding pure `#000000`), elevated slate cards with subtle `ring-white/10`, softened `CatImage` `framed` borders (`dark:bg-slate-700` instead of glowing `bg-white`), and stepped-up link/phrase accents (`dark:text-blue-400`, `dark:text-green-400`, `dark:text-rose-400`).
+    - Prevent flash of light theme (FOUC) while keeping `/` static (`cacheComponents: true`): add a tiny inline pre-paint `<script>` in `RootLayout` (`src/app/layout.tsx`, with `suppressHydrationWarning` on `<html>`) that reads `lingocat:settings` + `prefers-color-scheme: dark` to set `.dark`, `colorScheme`, and `<meta name="theme-color">` before hydration.
+    - Update live when OS appearance changes (while set to `'system'`) or when another tab changes theme (`storage` event).
+  - **Edge Cases**:
+    - `localStorage` blocked or `lingocat:settings` corrupted: both the inline pre-paint script and `parseSettings` fall back cleanly to `'system'` with zero render errors.
+    - Native OS popups (`<select>` in `LanguageSwitcher`) and modal backdrops (`<dialog>` + `::backdrop` in `SignInDialog`) match `color-scheme: dark` so dropdowns and inputs remain legible.
+    - Note for `next.config.ts`: `script-src` already permits `'unsafe-inline'`, so the pre-paint `<script>` requires no CSP weakening or dynamic cookies.
+  - **Design decisions**: Keep `/` static (no cookies in `RootLayout`); keep `settings` per-device (`lingocat:settings`, never synced). Pair `themeColor` metadata/meta updates with Story 13 (PWA) when manifest icons/colors are added.
+
+- [ ] **Story 17: Bite-Sized Session Batching ("Review 10" Rounds)**
+  - **Priority**: P0 (#3)
+  - **User Goal**: As a returning learner with a backlog of due cards, I want my review sessions split into manageable rounds instead of one giant queue. That way I can finish a quick 2-minute session without burning out and choose whether to keep going for the next batch.
+  - **Acceptance Criteria**:
+    - `createSessionView` (`src/components/LingoCatApp.tsx`) caps `view=review` sessions at `10` cards per round (taking the most overdue first, as `getDueCardIds` already sorts) and stores an optional `batchSize` preference or default constant.
+    - `QuizSession` summary screen shows remaining due count when more cards are still due (e.g., `"Keep going · Review next 10 (24 remaining)"`) as the primary green action before `"Back to path"`.
+    - Optional Home toggle or level split lets learners review `"Next 5 unlearned"` inside larger levels (`> 8` cards) instead of stepping through every card at once.
+  - **Edge Cases**:
+    - Fewer than 10 cards due: button reads `"Review All Due (N)"` and finishes cleanly with `"All caught up!"` on summary.
+    - User starts a second batch right after finishing the first: `sessionUrl` / `useSessionHistory` replaces the completed quiz entry rather than stacking duplicate Back history entries.
+
+- [ ] **Story 18: Tap-to-Listen Pronunciation (Web Speech API)**
+  - **Priority**: P1
+  - **User Goal**: As a learner studying tonal or unfamiliar scripts like Vietnamese, Japanese, or Korean, I want to tap a speaker button on a phrase to hear how it sounds. Using built-in browser speech keeps the app fast and zero-backend while staying quiet unless I ask to listen.
+  - **Acceptance Criteria**:
+    - Add a pure helper (`src/lib/speech.ts`) wrapping `window.speechSynthesis` with language-tag mapping (`en-US`, `ja-JP`, `es-ES`, `ko-KR`, `vi-VN`) and voice-availability detection.
+    - Render a compact speaker icon button (plus optional `A` hotkey) inside `PhraseDisplay` on Learn cards, Quiz post-answer feedback (and `meaning` prompts), and the Vocabulary Gallery—hidden automatically when the browser/OS reports no voices or lacks `speechSynthesis`.
+    - Never auto-plays unprompted; playback only fires on explicit click/key press and cancels any prior queued utterance before speaking.
+    - Update `CLAUDE.md`'s Audio note to document optional user-triggered `speechSynthesis` playback with zero external audio dependencies.
+  - **Edge Cases**:
+    - Calling `speechSynthesis` during SSR or on headless browsers where the API is missing degrades silently with zero console errors.
+    - Exiting a session (`Esc` / Back) or advancing to the next card calls `speechSynthesis.cancel()` so audio doesn't bleed across cards.
+
+- [ ] **Story 19: Active-Recall "Phrase Builder" Mini-Game (Word/Syllable Tiles)**
+  - **Priority**: P2
+  - **User Goal**: As a learner whose cards have progressed past initial recognition, I want a phrase-building challenge where I tap scrambled tiles to construct the target phrase from memory. This strengthens true recall across all five scripts without forcing me to install or switch five phone keyboards.
+  - **Acceptance Criteria**:
+    - Add a 4th `QuizMode` (`'tiles'`) in `src/lib/quiz.ts` that splits the target phrase into ordered tokens (words for `en`/`es`/`vi`, morpheme/character chunks for `ja`/`ko`) mixed with 2–3 plausible distractor tiles.
+    - `buildQuiz` introduces `'tiles'` only for cards already in `review` schedule status (or when explicitly reviewing due cards) so brand-new Learn cards still start with gentler 4-choice recognition.
+    - Learners tap tiles (or press number/Backspace keys) to move chips between the bank and answer tray, then submit to check exact match and grade via FSRS.
+    - `sessionState.ts` (`QuizProgressState`) validates and persists `'tiles'` question payloads safely across reloads.
+  - **Edge Cases**:
+    - Single-word phrases (`はい`, `Hello`, `Sí`): gracefully skip `'tiles'` mode (requiring `>= 2` tokens) and fall back to `'match'` or `'meaning'`.
+    - Duplicate tokens in one phrase (e.g., repeated particles) track tile identity by chip index rather than string value so tapping one chip doesn't remove both.
+
+- [ ] **Story 20: Syllabus Expansion (Levels 4–8) & Active-Pair Indicators**
+  - **Priority**: P2
+  - **User Goal**: As a learner who has finished the opening 24 cards, I want more everyday levels like food, numbers, cat moods, and shopping so I can keep building real vocabulary over weeks. I also want `LanguageSwitcher` to highlight pairs where I already have progress or due cards so switching languages feels effortless.
+  - **Acceptance Criteria**:
+    - Author 4–5 new themed levels in `content/levels.json` and `content/levels/*.json` (4–12 concepts each, with curated `photo` picks via `npm run catapi -- curate`) plus complete translations across all 5 languages (`en`, `ja`, `es`, `ko`, `vi`).
+    - Update `LanguageSwitcher` (`src/components/LanguageSwitcher.tsx`) to display active-pair indicators (e.g., subtle dot or `"N due"` / `"M learned"` hint in dropdown options or a quick-jump row of started pairs above the selector).
+    - `npm run build` and `npm test` validate all new levels and keep total concepts well below the 20,000-row sync ceiling.
+  - **Edge Cases**:
+    - Pairs with zero progress hide quick-jump chips so brand-new users still see a clean, uncluttered Home screen.
+    - Adding new levels preserves existing users' `cardId` keys (`<slug>-cat-01`) with zero migration impact on existing `greetings`, `travel`, and `cafe` progress.
+
+- [ ] **Story 21: Guest JSON Backup, Scoped Pair Reset & Account Deletion**
+  - **Priority**: P3
+  - **User Goal**: As a guest learner who prefers not to sign in, I want to export and import my progress as a JSON file and reset a single language pair without wiping my other languages. As a signed-in user, I also want a self-service option to delete my cloud account and data.
+  - **Acceptance Criteria**:
+    - Replace the all-or-nothing `"Reset progress"` footer action in `LingoCatApp.tsx` with a choice to reset **current pair only** (`${source}->${target}:*`) or **all pairs** (with matching epoch/delete handling when signed in).
+    - Add `"Export progress (.json)"` and `"Import progress"` actions in a compact Data/Settings menu (accessible in guest mode and `dev` preview), validating imported payloads with `isUserPairProgress` (`src/lib/storage.ts`) and merging them non-destructively with `mergeProgress` (`src/lib/sync/merge.ts`).
+    - For signed-in users, add a `"Delete account"` flow in `AccountMenu` (with explicit confirmation) backed by a Supabase RPC / Edge check that deletes the user's progress rows and auth record cleanly and clears local sync metadata.
+  - **Edge Cases**:
+    - Importing a corrupt, oversized, or wrong-schema JSON file rejects cleanly with an inline error banner and leaves existing `localStorage` untouched.
+    - Resetting only `en->ja` while signed in deletes only `pair_key = 'en->ja'` remotely (or increments a per-pair epoch / selective delete RPC) without erasing `en->es` on another device.
+
+- [ ] **Story 22: Production Launch Ops & Engineering Housekeeping**
+  - **Priority**: P3
+  - **User Goal**: As the maintainer preparing LingoCat for wider public use, I want custom email delivery, generated database types, and visible sync-error notices so magic-link sign-ins don't hit rate limits and failures never fail silently. I also want leftover template files and minor schema debt cleaned up.
+  - **Acceptance Criteria**:
+    - Replace the hand-written `Database` type in `src/lib/sync/supabaseClient.ts` with types generated from the local stack (`npx supabase gen types typescript --local`) plus an npm script or check keeping it synced with `supabase/migrations/`.
+    - Surface terminal sync/storage errors (`LC413` 20k row cap, `QuotaExceededError` in `LocalStorageRepository`) via `Toast` or `AccountMenu` status text instead of swallowing them silently.
+    - Enforce the 4–12 card level size rule inside `src/data/content.ts` (if intended as a hard invariant) or document flexible sizing cleanly; remove unused `create-next-app` SVGs in `public/` (`file`, `globe`, `next`, `vercel`, `window`) and placeholder comments in `next.config.ts`.
+    - Document/verify production custom SMTP setup (Resend/Postmark in Supabase Auth) as a manual owner step so magic links exceed the built-in hourly limit.
+  - **Edge Cases**:
+    - `localStorage` full during a quiz review: app warns the user with a toast before leaving the session rather than silently dropping the review.
+    - Generated DB types match strict TypeScript checks without requiring a running Docker daemon during `npm run build` / `check` CI job.
