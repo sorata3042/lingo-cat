@@ -23,8 +23,8 @@ interface CatImageProps {
     src: string;
     className?: string;
     /**
-     * Responsive `sizes` hint, kept for next/image layout hints only: images are unoptimized
-     * (`images.unoptimized` in next.config.ts), so it no longer selects a resized variant.
+     * Responsive `sizes` hint. Currently ignored: with `images.unoptimized` (next.config.ts) next/image drops it
+     * and serves the single pre-sized file. Kept so call sites stay ready if optimization is ever turned back on.
      */
     sizes?: string;
     priority?: boolean;

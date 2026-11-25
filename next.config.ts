@@ -1,3 +1,6 @@
+import { readdirSync } from 'node:fs';
+import { join } from 'node:path';
+
 import type { NextConfig } from 'next';
 
 const isDev = process.env.NODE_ENV === 'development';
@@ -47,15 +50,31 @@ function contentSecurityPolicy(): string {
 }
 
 /**
- * Browser caching for the committed cat photos (`public/cats/<concept id>.jpg`): a week fresh, then served
- * stale for up to 30 days while revalidating. File names are stable (not content-hashed), so no `immutable`:
- * a re-curated photo shows up within a week.
+ * Browser caching for the committed cat photos (`public/cats/<concept id>.jpg`): a week fresh, then up to 30
+ * more days served from cache while revalidating in the background. File names are stable (not content-hashed),
+ * so no `immutable`: a re-curated photo replaces the old one on a view after the first week (at most ~37 days).
  */
 const CAT_PHOTO_CACHE_CONTROL = 'public, max-age=604800, stale-while-revalidate=2592000';
 
+/**
+ * `headers()` source matching only the photos that exist at build time. A catch-all `/cats/:path*` would also
+ * put the long Cache-Control on Vercel's 404 for a missing photo, so browsers would keep the 404 for weeks.
+ */
+function catPhotoSource(): string | null {
+    let files: string[];
+    try {
+        files = readdirSync(join(process.cwd(), 'public', 'cats')).filter((file) => /^[a-z0-9-]+\.jpg$/.test(file));
+    } catch {
+        return null;
+    }
+    if (files.length === 0) return null;
+    // e.g. `/cats/:file(hello-cat-01\\.jpg|yes-cat-01\\.jpg)`: escaped dots, ids are lowercase kebab-case.
+    return `/cats/:file(${files.map((file) => file.replace(/\.jpg$/, '\\.jpg')).join('|')})`;
+}
+
 const nextConfig: NextConfig = {
     async headers() {
-        return [
+        const rules = [
             {
                 source: '/:path*',
                 headers: [
@@ -65,9 +84,11 @@ const nextConfig: NextConfig = {
                     { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=()' },
                 ],
             },
-            // A different header key, so /cats/* gets this on top of the security headers above.
-            { source: '/cats/:path*', headers: [{ key: 'Cache-Control', value: CAT_PHOTO_CACHE_CONTROL }] },
         ];
+        // A different header key, so the photos get this on top of the security headers above.
+        const photos = catPhotoSource();
+        if (photos) rules.push({ source: photos, headers: [{ key: 'Cache-Control', value: CAT_PHOTO_CACHE_CONTROL }] });
+        return rules;
     },
     cacheComponents: true,
     partialPrefetching: true,

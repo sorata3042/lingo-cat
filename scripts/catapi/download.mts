@@ -59,19 +59,25 @@ function writeAtomic(file: string, data: string | Uint8Array): void {
     }
 }
 
+/** The manifest, or empty when missing. Throws on an unreadable or invalid file rather than silently rebuilding it. */
 function readManifest(file: string): SourcesManifest {
+    if (!existsSync(file)) return parseManifest(null);
+    const text = readFileSync(file, 'utf8');
     try {
-        return parseManifest(readFileSync(file, 'utf8'));
+        JSON.parse(text);
     } catch {
-        return parseManifest(null);
+        throw new Error(
+            `${file} is not valid JSON; fix it (e.g. a merge conflict) or delete it to rebuild from scratch.`,
+        );
     }
+    return parseManifest(text);
 }
 
 /** Re-encode `input` as a web-sized JPEG at one quality. */
 function encodeJpeg(input: Uint8Array, quality: number): Promise<Buffer> {
     return sharp(input)
         .rotate()
-        .resize({ width: MAX_IMAGE_WIDTH, height: MAX_IMAGE_WIDTH, fit: 'inside', withoutEnlargement: true })
+        .resize({ width: MAX_IMAGE_WIDTH, withoutEnlargement: true })
         .flatten({ background: '#ffffff' })
         .jpeg({ quality, mozjpeg: true, progressive: true })
         .toBuffer();
