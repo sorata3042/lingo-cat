@@ -1,6 +1,8 @@
 # LingoCat Product Backlog & Story Board
 
-Welcome to the prioritized vertical-slice board for **LingoCat**. This board drives development across the team and automated agents (such as `.claude/skills/next-story`).
+Welcome to the prioritized vertical-slice board for **LingoCat**. This board drives development across the team and automated agents (such as `.claude/skills/run-story`).
+
+Story numbers are permanent IDs, assigned when a story is created and never reused or changed (a dropped story is marked dropped, not deleted). Order in this list is priority: `run-story` takes the first unchecked story unless given a number.
 
 ---
 
@@ -182,3 +184,23 @@ Welcome to the prioritized vertical-slice board for **LingoCat**. This board dri
   - **Edge Cases**:
     - Mobile devices without vibration motor or iOS Safari (where `navigator.vibrate` is unsupported) fail silently without throwing console errors.
     - Fast-advancing through the summary screen cleanly unmounts any active canvas or particle timers without memory leaks.
+
+- [ ] **Story 15: Dev Environment (Local Supabase, Guest-Only `dev` Preview & CI Gate)**
+  - **User Goal**: As the developer shipping LingoCat, I want an isolated dev environment so that I can test sign-in, sync, resets and migrations without touching real production accounts, and preview the `dev` branch at a stable URL before it reaches `main`. Today local `npm run dev`, `npm run db:verify` and every Preview deploy all use the production Supabase project, and nothing checks code before it ships to Production.
+  - **Acceptance Criteria**:
+    - `npm run db:start` runs a local Supabase stack (Docker) with every `supabase/migrations/` file applied in order; `npm run db:reset` re-applies them; `npm run db:stop` stops it.
+    - `npm run db:env` writes `.env.development.local` with the local `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` and `POSTGRES_URL_NON_POOLING`, so `npm run dev` signs in and syncs against the local database only. Local magic-link emails are read in the local Mailpit inbox at `http://127.0.0.1:54324` (the developer or a testing subagent opens the link from there).
+    - `npm run db:verify` passes against local Postgres (no TLS for `127.0.0.1`/`localhost`); new `npm run db:verify:prod` reads `.env.prod.local` and still verifies prod over TLS with `supabase/prod-ca-2021.crt`.
+    - Every new npm script works unchanged on Windows (npm runs scripts in `cmd.exe` there) as well as macOS/Linux: env files load through Node (`node --env-file=.env.prod.local`, as `db:verify` already uses `--env-file-if-exists`) or inside the `.mts` script, never through `VAR=value cmd`, `source`, `export` or other POSIX-only syntax.
+    - A long-lived `dev` branch deploys as a Vercel Preview at the stable alias `lingo-cat-git-dev-sorata3042.vercel.app` and is guest-only: no Supabase env vars in the Preview target, no Sign in button, no Supabase origin in the CSP `connect-src`.
+    - Production `lingo-cat.vercel.app` keeps sign-in and sync unchanged.
+    - `.github/workflows/ci.yml` runs on pull requests and on pushes to `main`/`dev`: a `check` job (Node 26: `npm ci`, `npm run lint`, `npx tsc --noEmit`, `npm test`, `npm run format:check`) and a `db` job (local Supabase via `supabase/setup-cli`, then `npm run db:verify`).
+    - README, CLAUDE.md and `.ai/ARCHITECTURE.md` describe the local stack, the feature → `dev` → `main` release flow and the migration flow (local `db:reset` + `db:verify` → merge → apply to prod → `db:verify:prod`).
+  - **Edge Cases**:
+    - Pulling env by habit (`vercel env pull .env.development.local`) would point local dev at prod again: docs and CLAUDE.md pull prod values only into `.env.prod.local` (not loaded by Next.js; `.env*` is already git- and vercel-ignored).
+    - Docker not running: `db:start` fails with the CLI's own message; `npm run dev` without `.env.development.local` stays guest-only as today.
+    - Google OAuth is not configured on the local stack: the Google button reports the provider error locally; magic link is the local sign-in path.
+    - Previews built before the change (e.g. `feature/account-sync`) still have prod values inlined; they stay behind Vercel Authentication or get deleted.
+    - Local Postgres major version matches prod (`[db] major_version` in `supabase/config.toml`) so migrations behave the same in both.
+  - **Design decisions** (planning, 2026-11-25): Vercel Hobby has no custom environments (`accountLimit.total: 0`), so "dev" = Preview on the `dev` branch. Local Supabase via the `supabase` npm devDependency + `supabase init` (`config.toml`: `site_url` and `additional_redirect_urls` = `http://localhost:3000`, Google disabled). Sign-in already redirects to `window.location.origin + pathname` (`src/lib/sync/account.ts`), so no app code changes are needed. `db:env` uses `supabase status -o env --override-name …` (fallback: a `node:`-only `scripts/local-env.mts`). `scripts/verify-sync-db.mts` keeps the verified-CA TLS path for every non-local host. The CI `db` job runs `supabase start -x` without studio/storage/realtime/edge-runtime/logflare/vector/supavisor/postgres-meta/mailpit, keeping Auth so `auth.users`/`auth.uid()` exist. The Supabase env vars are owned by the Marketplace store, so Preview is dropped by editing the store's connected environments (keep Production + Development; Development only feeds `db:verify:prod`), not with `vercel env rm`.
+  - **Manual steps (owner, not subagents)**: (1) Vercel → Storage → Supabase store → project `lingo-cat`: connect Production + Development only, then confirm the `NEXT_PUBLIC_SUPABASE_*` targets. (2) Create and push the `dev` branch from `origin/main`. (3) Prod Supabase → Authentication → URL Configuration: remove `http://localhost:3000/**`. (4) Optional: GitHub branch protection on `main`/`dev` requiring both CI jobs; a `lingo-cat-dev.vercel.app` domain assigned to branch `dev`.

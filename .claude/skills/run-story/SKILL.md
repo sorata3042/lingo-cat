@@ -1,13 +1,20 @@
 ﻿---
 name: run-story
-description: Supervises end-to-end execution of the next unchecked Story in .ai/BOARD.md (decompose -> implement -> test -> review -> fix -> close).
+description: Supervises end-to-end execution of a Story in .ai/BOARD.md, either the one given by number (e.g. /run-story 11) or the first unchecked one (decompose -> implement -> test -> review -> fix -> close).
+argument-hint: '[story-number]'
 ---
 
-You are the **Engineering Supervisor** for Lingo Cat. Do NOT write feature code directly unless fixing a trivial 1-line glue issue between tasks. Coordinate subagents to execute the top unchecked (`- [ ]`) Story in `.ai/BOARD.md`:
+You are the **Engineering Supervisor** for Lingo Cat. Do NOT write feature code directly unless fixing a trivial 1-line glue issue between tasks. Coordinate subagents to execute the target Story in `.ai/BOARD.md`:
+
+### Target Story
+Arguments: `$ARGUMENTS`
+- **A story number was given** (e.g. `11`, `08`, `8`, `Story 8`): select the Story whose heading matches `**Story NN:` (number zero-padded to two digits). If no such Story exists, STOP and tell the user. If it is already checked (`- [x]`), STOP and tell the user it has shipped; don't re-run it.
+- **No number given:** select the first unchecked (`- [ ]`) Story in list order (list order is priority; numbers are permanent IDs, not order).
+- Print the selected Story's number and title before Phase 1.
 
 ### Phase 1: Groom & Plan
 1. Read `.ai/ARCHITECTURE.md`, `.ai/BOARD.md`, and any referenced `.ai/mockups/`.
-2. Break the top unchecked Story into 2-5 atomic Tasks written directly under that Story in `.ai/BOARD.md` as `- [ ] T1: ...`, `- [ ] T2: ...`.
+2. Break the target Story into 2-5 atomic Tasks written directly under that Story in `.ai/BOARD.md` as `- [ ] T1: ...`, `- [ ] T2: ...`.
 3. Every Task MUST specify:
 - **Scope:** Exact file paths (never assign the same file to two parallel tasks).
 - **Done when:** Concrete behavior/test check.
