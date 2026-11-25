@@ -62,6 +62,26 @@ test.describe('learn → quiz flow', () => {
     });
 });
 
+test.describe('offline', () => {
+    test('switching between home, Learn and Quiz works with the network off', async ({ page, context }) => {
+        await gotoHome(page);
+        await context.setOffline(true);
+
+        await levelCard(page, LEVEL_1).getByRole('button', { name: 'Learn (8)' }).click();
+        await expect(page.getByText('Learn · Cat Greetings & Basics')).toBeVisible();
+        await page.getByRole('button', { name: /^Got it/ }).click();
+        await expect(sessionProgress(page)).toHaveAttribute('aria-label', '1 of 8');
+        await page.keyboard.press('Escape');
+        await expectHome(page);
+
+        await levelCard(page, LEVEL_1).getByRole('button', { name: 'Quiz' }).click();
+        await page.getByRole('button', { name: /^Option 1:/ }).click();
+        await expect(page.getByText(/Purr-fect!|Not quite!/)).toBeVisible();
+        await page.keyboard.press('Escape');
+        await expectHome(page);
+    });
+});
+
 test.describe('session URL and history', () => {
     test('reload mid-Learn resumes the same card', async ({ page }) => {
         await gotoHome(page);
