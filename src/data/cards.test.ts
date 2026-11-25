@@ -3,16 +3,24 @@
  * content/ can't silently break the path, the quizzes, or the zero-romaji rule.
  * (Structural validation lives in the loader; see content.test.ts.)
  */
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
 import { describe, expect, it } from 'vitest';
 
 import { readingAid } from '@/lib/pair';
 import type { LanguageCode, LocalizedPhrase } from '@/types/card';
 
+import { CAT_IMAGE_DIR, MAX_IMAGE_BYTES, parseManifest, SOURCES_FILE } from '../../scripts/catapi/imageAsset.mts';
 import { CONCEPTS, LEVELS } from './cards';
 
 /** Bite-sized levels: small enough for one sitting, big enough to quiz. */
 const MIN_LEVEL_SIZE = 4;
 const MAX_LEVEL_SIZE = 12;
+
+/** Total weight budget for all committed cat photos. */
+const MAX_TOTAL_IMAGE_BYTES = 4 * 1024 * 1024;
 
 /** Languages written in a non-Latin script, where any Latin letter would be romaji. */
 const NON_LATIN: readonly LanguageCode[] = ['ja', 'ko'];
@@ -69,10 +77,56 @@ describe('syllabus shape', () => {
 });
 
 describe('cat photos', () => {
+    /** Committed photos, served as `/cats/<concept id>.jpg`. */
+    const catDir = fileURLToPath(new URL(`../../${CAT_IMAGE_DIR}/`, import.meta.url));
+    const fix = 'run `npm run catapi -- download` and commit public/cats/';
+    const fileOf = (id: string) => `${id}.jpg`;
+    const readPhoto = (id: string): Buffer | null => {
+        const path = join(catDir, fileOf(id));
+        return existsSync(path) ? readFileSync(path) : null;
+    };
+
     it('pins a distinct photo to every concept', () => {
         for (const c of CONCEPTS) expect(c.photo?.id, c.id).toMatch(/^[A-Za-z0-9_-]+$/);
         const keys = CONCEPTS.map((c) => `${c.photo?.source}:${c.photo?.id}`);
         expect(new Set(keys).size).toBe(keys.length);
+    });
+
+    it('commits a JPEG for every concept at its imageUrl', () => {
+        for (const c of CONCEPTS) {
+            expect(c.imageUrl, c.id).toBe(`/cats/${fileOf(c.id)}`);
+            const bytes = readPhoto(c.id);
+            expect(bytes, `${c.id}: ${CAT_IMAGE_DIR}/${fileOf(c.id)} is missing; ${fix}`).not.toBeNull();
+            expect([...(bytes?.subarray(0, 3) ?? [])], `${c.id}: not a JPEG; ${fix}`).toEqual([0xff, 0xd8, 0xff]);
+        }
+    });
+
+    it(`keeps each photo within ${MAX_IMAGE_BYTES} bytes and all of them under ${MAX_TOTAL_IMAGE_BYTES}`, () => {
+        let total = 0;
+        for (const c of CONCEPTS) {
+            const size = readPhoto(c.id)?.byteLength ?? 0;
+            const hint = `${c.id}: ${size} bytes is over budget; run \`npm run catapi -- download --force --only <slug>\``;
+            expect(size, hint).toBeLessThanOrEqual(MAX_IMAGE_BYTES);
+            total += size;
+        }
+        expect(total, 'public/cats/ total photo weight').toBeLessThan(MAX_TOTAL_IMAGE_BYTES);
+    });
+
+    it(`has no files besides concept photos and ${SOURCES_FILE}`, () => {
+        const expected = new Set([...CONCEPTS.map((c) => fileOf(c.id)), SOURCES_FILE]);
+        const orphans = readdirSync(catDir).filter((name) => !expected.has(name));
+        expect(orphans, `orphan files in ${CAT_IMAGE_DIR}/ (no concept uses them); delete them`).toEqual([]);
+    });
+
+    it(`records every photo's TheCatAPI id in ${SOURCES_FILE}`, () => {
+        const path = join(catDir, SOURCES_FILE);
+        const manifest = parseManifest(existsSync(path) ? readFileSync(path, 'utf8') : null);
+        expect(Object.keys(manifest).sort(), `${SOURCES_FILE} entries; ${fix}`).toEqual(
+            CONCEPTS.map((c) => c.id).sort(),
+        );
+        for (const c of CONCEPTS) {
+            expect(manifest[c.id], `${c.id}: photo was re-curated or never downloaded; ${fix}`).toBe(c.photo?.id);
+        }
     });
 });
 

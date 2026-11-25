@@ -10,10 +10,10 @@
  * Kana-only phrases keep `readingText` equal to `text`; the UI hides the
  * duplicate and the reading quiz only uses phrases whose reading differs.
  *
- * Images: drop a photo at public/cats/<concept id>.jpg (e.g. hungry-cat-01.jpg);
- * until then the UI shows the concept's hand-picked TheCatAPI `photo` (resolved
- * in src/lib/catImages.ts), or a neutral cat placeholder.
- * Pick photos with `npm run catapi -- curate`.
+ * Images: pick a TheCatAPI `photo` with `npm run catapi -- curate`, then run
+ * `npm run catapi -- download` to write public/cats/<concept id>.jpg (+ sources.json)
+ * and commit it; cards.test.ts fails without it. At runtime a missing file falls
+ * back to that photo (resolved in src/lib/catImages.ts), then a cat placeholder.
  *
  * Server-only (reads the file system): client components get concepts as props.
  */

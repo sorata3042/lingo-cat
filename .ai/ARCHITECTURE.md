@@ -33,7 +33,9 @@ supabase/migrations/     SQL schema, applied in timestamp order (account_sync, h
 supabase/config.toml     local Supabase stack (`npm run db:start`): Postgres 17 like prod, Auth site/redirect
                          `http://localhost:3000` (+ `127.0.0.1:3000` redirects), Google off;
                          prod-ca-2021.crt (prod TLS root CA)
-scripts/                 catapi.mts + catapi/ (offline photo curation UI); verify-sync-db.mts (`db:verify`,
+public/cats/             committed pre-sized photos <concept id>.jpg (<= 120KB each) + sources.json (concept id ->
+                         TheCatAPI photo id each file came from), written by `npm run catapi -- download`
+scripts/                 catapi.mts + catapi/ (photo curation UI, `download`, pure imageAsset.mts); verify-sync-db.mts (`db:verify`,
                          `db:verify:prod`); local-env.mts (`db:env`) + localEnv.ts (pure helpers, e.g. isLocalHost)
 tests/e2e/               Playwright specs (home, learn/quiz flow, session URL/history); fixtures.ts fails any
                          spec on a pageerror or console error. playwright.config.ts runs them on desktop +
@@ -73,6 +75,9 @@ docs/superpowers/        design spec + plan for the CatSpanish look (implemented
 1. At build time, `src/data/content.ts` reads `content/` and throws a `ContentError` naming the file if it is
    invalid. `page.tsx` passes the concepts to `LingoCatApp`, plus TheCatAPI photo URLs from
    `getCatImageFallbacks` (`'use cache'`: `cacheLife('max')` when every lookup succeeds, `'minutes'` otherwise).
+   Cards show the committed `public/cats/<id>.jpg`; that TheCatAPI URL (loaded straight from `cdn2.thecatapi.com`)
+   and then a placeholder are only fallbacks. `images.unoptimized` is on globally, so Vercel Image Optimization is
+   never used, and `/cats/*` is served with `Cache-Control: public, max-age=604800, stale-while-revalidate=2592000`.
 2. On the client, `LingoCatStore` (`src/lib/store.ts`) wraps a `LingoCatRepository`
    (`LocalStorageRepository`). The UI reads from it through `useLingoCat`. During prerender the snapshot reports
    `hydrated: false`, so prerendering never reads storage or the clock. Once mounted, the store reloads on the
@@ -173,14 +178,17 @@ All of these run on the single `/` route; `LingoCatApp` switches between the `ho
 - **Account (optional):** sign in with Google or an emailed link (PKCE, client-only) from the header's account
   menu. A device that has never synced adopts its guest progress into the first account. Signing in to a
   different account replaces local progress. Sign-out waits up to 4 s for unsent changes to upload first.
-- **Photo curation (developer only):** `npm run catapi -- curate` writes picked photos into `content/levels/*.json`.
+- **Photo curation (developer only):** `npm run catapi -- curate` writes picked photos into `content/levels/*.json`;
+  `npm run catapi -- download` then fetches, resizes (<= 800px, mozjpeg, <= 120KB) and writes `public/cats/` +
+  `sources.json` (Story 10), pruning entries and JPEGs of removed concepts. `cards.test.ts` fails CI on a missing, oversized, orphaned or stale photo.
 
 ## 4. Known technical debt and unfinished areas
 
 ### Content
 - Korean (`ko`) has no translation files, so every pair involving Korean is empty.
 - `es` and `vi` have phrases only for Greetings. Travel and Cafe exist as title-only "Coming soon" files.
-- `public/cats/` does not exist, so every card shows its TheCatAPI fallback (or a placeholder if the lookup fails).
+- Photos the browser has never fetched still need the network; precaching `/cats/*` offline waits for Story 13 (PWA).
+  Many TheCatAPI originals are only ~500px wide, so they look soft on high-DPI phones.
 
 ### Product
 - Chromium may skip a history entry pushed without a user gesture, so after a fresh deep link, pressing Back
@@ -198,8 +206,8 @@ All of these run on the single `/` route; `LingoCatApp` switches between the `ho
 
 ### Agent workflow
 - The `run-story` skill (it replaced `next-story`; `/run-story <n>` runs Story n, otherwise the highest-priority
-  unchecked one by its `Priority` field) works from `.ai/BOARD.md` (Stories 01–07, 15 and 16 shipped; 08–14 and
-  17–22 queued). It branches `story/<slug>` from `dev`, runs the `implementer` agent per Task, loops
+  unchecked one by its `Priority` field) works from `.ai/BOARD.md` (Stories 01–07, 10, 15 and 16 shipped; 08, 09,
+  11–14 and 17–22 queued). It branches `story/<slug>` from `dev`, runs the `implementer` agent per Task, loops
   `test-runner` + `code-reviewer` (+ `ui-verifier` when UI files change) up to 3 times, stops for approval of any
   `supabase/migrations/` change, and commits. Agents live in `.claude/agents/`.
 - `.ai/` and `.claude/` are committed (`.claude/settings.local.json` is ignored by the repo's `.gitignore`).
