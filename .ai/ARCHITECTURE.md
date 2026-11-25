@@ -17,14 +17,14 @@ a map of what exists today (2026-11-25). Update it when the schema, routes or us
 content/                 syllabus as JSON: levels.json, levels/<id>.json (English), translations/<lang>/<id>.json,
                          schema/ (JSON Schemas for editor autocomplete)
 src/app/page.tsx         the only route `/`: a static server component that passes concepts to the client app
-src/app/layout.tsx       fonts, metadata, viewport
+src/app/layout.tsx       fonts, metadata, the pre-paint theme script (THEME_INIT_SCRIPT) + ThemeColorMeta/ThemeSync
 src/components/          LingoCatApp (view switcher), AppHeader, LanguageSwitcher, StatsBar, LevelPath,
                          LearnSession, QuizSession, SessionHeader, PhraseDisplay, ReadingToggle, CatImage,
-                         AccountMenu, SignInDialog, Kbd, Toast
+                         AccountMenu, SignInDialog, Kbd, Toast, ThemeSwitcher, ThemeSync (theme applier + theme-color meta)
 src/data/                content.ts (load + validate), cards.ts (server-only LEVELS/CONCEPTS), languages.ts
 src/hooks/               useLingoCat, useAccount (both useSyncExternalStore), useHotkeys, useSessionHistory
 src/lib/                 pure logic: srs.ts, quiz.ts, pair.ts, sessionUrl.ts (URL codec), sessionState.ts
-                         (persisted session); storage.ts + store.ts (client state);
+                         (persisted session); storage.ts + store.ts (client state); theme.ts (theme resolve/apply + pre-paint script);
                          catApi.ts + catImages.ts (TheCatAPI photo lookup, 'use cache')
 src/lib/sync/            merge.ts (pure) + mergeRuleCases.ts, syncEngine.ts, account.ts (auth + engine),
                          remote.ts/supabaseRemote.ts, syncMeta.ts, supabaseClient.ts (hand-written Database type)
@@ -103,7 +103,7 @@ docs/superpowers/        design spec + plan for the CatSpanish look (implemented
   `lapses` are derived from it, and `easeFactor` stores FSRS difficulty.
 - A card is mastered when FSRS has it in `review` status with an interval of at least 21 days
   (`MASTERED_INTERVAL_DAYS`).
-- `localStorage` keys: `lingocat:progress`, `lingocat:settings` (`sourceLang`, `targetLang`, `showReading`) and
+- `localStorage` keys: `lingocat:progress`, `lingocat:settings` (`sourceLang`, `targetLang`, `showReading`, `theme`) and
   `lingocat:sync` (`userId`, `resetEpoch`, `resetPending`). `sessionStorage` key: `lingocat:session` (active
   Learn/Quiz session, per tab).
 
@@ -161,6 +161,12 @@ All of these run on the single `/` route; `LingoCatApp` switches between the `ho
   (only for cards whose reading differs from the text); and Phrase-to-Meaning. A correct answer grades the card
   FSRS `Good` and a wrong one `Again`. Ends with "Quiz again".
 - **Reading toggle:** shows or hides furigana everywhere (`F`). Hidden when the target has no reading aids.
+- **Theme (Story 16):** System / Light / Dark radiogroup in the home band (`ThemeSwitcher`, guest and signed-in).
+  An inline script in `RootLayout` reads `lingocat:settings` + `prefers-color-scheme` and sets `.dark`,
+  `color-scheme` and the single `theme-color` meta before first paint (no flash, `/` stays static). After
+  hydration `ThemeSync` applies changes, follows the OS live while `'system'`, and picks up other tabs via the
+  store's `storage` reload. Styling uses the class-based `dark:` variant and flipping tokens in `globals.css`:
+  `ink` (text), `canvas` (page) and `surface` (cards).
 - **Keyboard:** `1`–`4` answer, `Enter` advances, `←`/`→` move through Learn, `Esc` exits a session.
 - **Reset progress:** asks for confirmation first. While signed in it also clears the account through the
   reset epoch; a reset made offline is kept as `resetPending` and sent before any other sync step.
@@ -181,7 +187,7 @@ All of these run on the single `/` route; `LingoCatApp` switches between the `ho
   before touching the page can leave the site. Two tabs created by "Duplicate tab" share one session id and can each
   grade the same card once.
 - Grading is right/wrong only. `gradeAnswer(correct, usedHint)` supports `Hard`, but no hint feature passes it.
-- Settings (pair, furigana toggle) are per device and never synced, by design.
+- Settings (pair, furigana toggle, theme) are per device and never synced, by design.
 
 ### Data model
 - `easeFactor`, `intervalDays` and `lapses` duplicate or rename FSRS state. They are kept for the schema in
@@ -192,8 +198,8 @@ All of these run on the single `/` route; `LingoCatApp` switches between the `ho
 
 ### Agent workflow
 - The `run-story` skill (it replaced `next-story`; `/run-story <n>` runs Story n, otherwise the highest-priority
-  unchecked one by its `Priority` field) works from `.ai/BOARD.md` (Stories 01–07 and 15 shipped; 08–14 and
-  16–22 queued). It branches `story/<slug>` from `dev`, runs the `implementer` agent per Task, loops
+  unchecked one by its `Priority` field) works from `.ai/BOARD.md` (Stories 01–07, 15 and 16 shipped; 08–14 and
+  17–22 queued). It branches `story/<slug>` from `dev`, runs the `implementer` agent per Task, loops
   `test-runner` + `code-reviewer` (+ `ui-verifier` when UI files change) up to 3 times, stops for approval of any
   `supabase/migrations/` change, and commits. Agents live in `.claude/agents/`.
 - `.ai/` and `.claude/` are committed (`.claude/settings.local.json` is ignored by the repo's `.gitignore`).

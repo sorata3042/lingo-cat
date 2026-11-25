@@ -88,10 +88,12 @@ export function AccountMenu() {
             {menuOpen && (
                 <div
                     id={menuId}
-                    className="absolute top-full right-0 z-20 mt-2 w-64 rounded-md bg-white p-2 text-ink shadow-xl ring-1 ring-ink/10"
+                    className="absolute top-full right-0 z-20 mt-2 w-64 rounded-md bg-surface p-2 text-ink shadow-xl ring-1 ring-ink/10 dark:shadow-black/40 dark:ring-white/10"
                 >
                     <div className="border-b border-ink/10 px-3 pt-1 pb-3">
-                        <p className="text-xs font-bold uppercase tracking-wider text-ink/50">Signed in as</p>
+                        <p className="text-xs font-bold uppercase tracking-wider text-ink/50 dark:text-ink/70">
+                            Signed in as
+                        </p>
                         <p className="truncate font-semibold" title={user.email ?? undefined}>
                             {user.email ?? 'Your account'}
                         </p>
@@ -106,7 +108,7 @@ export function AccountMenu() {
                         type="button"
                         onClick={account.syncNow}
                         disabled={sync.status === 'syncing'}
-                        className="mt-1 flex w-full items-center gap-2 rounded-md px-3 py-2 text-left text-sm font-semibold transition hover:bg-blue-50 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-200 disabled:opacity-50"
+                        className="mt-1 flex w-full items-center gap-2 rounded-md px-3 py-2 text-left text-sm font-semibold transition hover:bg-blue-50 dark:hover:bg-white/10 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-200 disabled:opacity-50"
                     >
                         <RefreshCw size={16} aria-hidden />
                         Sync now
@@ -117,12 +119,12 @@ export function AccountMenu() {
                             setMenuOpen(false);
                             void account.signOut();
                         }}
-                        className="flex w-full items-center gap-2 rounded-md px-3 py-2 text-left text-sm font-semibold transition hover:bg-blue-50 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-200"
+                        className="flex w-full items-center gap-2 rounded-md px-3 py-2 text-left text-sm font-semibold transition hover:bg-blue-50 dark:hover:bg-white/10 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-200"
                     >
                         <LogOut size={16} aria-hidden />
                         Sign out
                     </button>
-                    <p className="px-3 pt-1 pb-1 text-xs text-ink/50">
+                    <p className="px-3 pt-1 pb-1 text-xs text-ink/50 dark:text-ink/70">
                         Signing out keeps this device&apos;s progress here.
                     </p>
                 </div>

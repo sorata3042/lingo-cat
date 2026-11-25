@@ -18,6 +18,7 @@ import type {
 } from '@/types/card';
 
 import { toProgressKey } from './pair';
+import { isThemeSetting, SETTINGS_STORAGE_KEY, type ThemeSetting } from './theme';
 
 export interface AppSettings {
     /** Show `readingText` (e.g. furigana for JA) across the app. */
@@ -26,12 +27,15 @@ export interface AppSettings {
     sourceLang: LanguageCode;
     /** "I'm learning" */
     targetLang: LanguageCode;
+    /** Appearance: follow the OS, or force light / dark (per device, never synced). */
+    theme: ThemeSetting;
 }
 
 export const DEFAULT_SETTINGS: AppSettings = {
     showReading: true,
     sourceLang: 'en',
     targetLang: 'ja',
+    theme: 'system',
 };
 
 export interface LingoCatRepository {
@@ -109,10 +113,11 @@ function parseSettings(value: unknown): AppSettings {
     const showReading = typeof value.showReading === 'boolean' ? value.showReading : DEFAULT_SETTINGS.showReading;
     const sourceLang = isLanguageCode(value.sourceLang) ? value.sourceLang : DEFAULT_SETTINGS.sourceLang;
     const targetLang = isLanguageCode(value.targetLang) ? value.targetLang : DEFAULT_SETTINGS.targetLang;
+    const theme = isThemeSetting(value.theme) ? value.theme : DEFAULT_SETTINGS.theme;
     if (sourceLang === targetLang) {
-        return { showReading, sourceLang: DEFAULT_SETTINGS.sourceLang, targetLang: DEFAULT_SETTINGS.targetLang };
+        return { showReading, sourceLang: DEFAULT_SETTINGS.sourceLang, targetLang: DEFAULT_SETTINGS.targetLang, theme };
     }
-    return { showReading, sourceLang, targetLang };
+    return { showReading, sourceLang, targetLang, theme };
 }
 
 function parseProgress(value: unknown): ProgressMap {
@@ -130,7 +135,7 @@ function parseProgress(value: unknown): ProgressMap {
 
 const KEYS = {
     progress: 'lingocat:progress',
-    settings: 'lingocat:settings',
+    settings: SETTINGS_STORAGE_KEY,
 } as const;
 
 function readJson(key: string): unknown {

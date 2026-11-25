@@ -4,6 +4,7 @@ import type { UserPairProgress } from '@/types/card';
 
 import { createProgress } from './srs';
 import { DEFAULT_SETTINGS, isPairKey, isUserPairProgress, LocalStorageRepository } from './storage';
+import { SETTINGS_STORAGE_KEY } from './theme';
 
 const T0 = new Date('2026-11-18T09:00:00.000Z');
 
@@ -81,7 +82,7 @@ describe('LocalStorageRepository', () => {
 
     it('round-trips progress and settings', () => {
         const progress = { 'vi->ja:hello-cat-01': createProgress('vi->ja', 'hello-cat-01', T0) };
-        const settings = { showReading: false, sourceLang: 'vi', targetLang: 'es' } as const;
+        const settings = { showReading: false, sourceLang: 'vi', targetLang: 'es', theme: 'dark' } as const;
         repo.saveProgress(progress);
         repo.saveSettings(settings);
 
@@ -109,12 +110,47 @@ describe('LocalStorageRepository', () => {
 
     it('keeps valid settings fields and defaults the rest', () => {
         store('lingocat:settings', { showReading: false, sourceLang: 'xx', targetLang: 'ko' });
-        expect(repo.loadSettings()).toEqual({ showReading: false, sourceLang: 'en', targetLang: 'ko' });
+        expect(repo.loadSettings()).toEqual({
+            showReading: false,
+            sourceLang: 'en',
+            targetLang: 'ko',
+            theme: 'system',
+        });
     });
 
     it('resets a same-language pair to the default pair', () => {
         store('lingocat:settings', { showReading: false, sourceLang: 'ja', targetLang: 'ja' });
         expect(repo.loadSettings()).toEqual({ ...DEFAULT_SETTINGS, showReading: false });
+    });
+
+    it('keeps the theme when resetting a same-language pair', () => {
+        store('lingocat:settings', { showReading: false, sourceLang: 'ja', targetLang: 'ja', theme: 'dark' });
+        expect(repo.loadSettings()).toEqual({ ...DEFAULT_SETTINGS, showReading: false, theme: 'dark' });
+    });
+
+    it('defaults the theme to system', () => {
+        expect(DEFAULT_SETTINGS.theme).toBe('system');
+        store('lingocat:settings', { showReading: true, sourceLang: 'en', targetLang: 'ja' });
+        expect(repo.loadSettings().theme).toBe('system');
+        storage.setItem('lingocat:settings', '{oops');
+        expect(repo.loadSettings().theme).toBe('system');
+    });
+
+    it('replaces an invalid theme with system and keeps a valid one', () => {
+        for (const theme of ['night', 'DARK', '', 1, null, true, ['dark'], { dark: true }]) {
+            store('lingocat:settings', { ...DEFAULT_SETTINGS, theme });
+            expect(repo.loadSettings().theme).toBe('system');
+        }
+        for (const theme of ['system', 'light', 'dark'] as const) {
+            store('lingocat:settings', { ...DEFAULT_SETTINGS, theme });
+            expect(repo.loadSettings()).toEqual({ ...DEFAULT_SETTINGS, theme });
+        }
+    });
+
+    it('stores settings under the key the pre-paint theme script reads', () => {
+        expect(repo.keys).toContain(SETTINGS_STORAGE_KEY);
+        repo.saveSettings({ ...DEFAULT_SETTINGS, theme: 'light' });
+        expect(JSON.parse(storage.getItem(SETTINGS_STORAGE_KEY) ?? 'null')).toMatchObject({ theme: 'light' });
     });
 
     it('survives storage that throws', () => {
