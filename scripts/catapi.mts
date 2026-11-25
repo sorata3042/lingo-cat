@@ -6,8 +6,12 @@
  *       Approving writes `photo` into content/levels/<level-id>.json.
  *   npm run catapi -- browse [--limit 50] [--page 0] [--order ASC|DESC|RAND] [--breed beng]
  *       Search candidates and write a clickable gallery to .catapi/browse.html.
+ *   npm run catapi -- download [--force] [--only <slug>]
+ *       Fetch each concept's pinned photo, resize/compress it (<= 120KB JPEG) and write
+ *       public/cats/<concept id>.jpg plus public/cats/sources.json (concept id -> photo id).
+ *       Skips files whose photo id still matches unless --force; --only limits it to one concept.
  *
- * Needs THECATAPI_KEY (read from .env.local).
+ * curate and browse need THECATAPI_KEY (read from .env.local); download works without it.
  */
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -80,15 +84,26 @@ async function curate(args: string[]): Promise<void> {
     startCurateServer(Number(values.port));
 }
 
+async function download(args: string[]): Promise<void> {
+    const { values } = parseArgs({
+        args,
+        options: { force: { type: 'boolean', default: false }, only: { type: 'string' } },
+    });
+    // Imported lazily so curate/browse don't load sharp.
+    const { downloadCatImages } = await import('./catapi/download.mts');
+    await downloadCatImages({ force: values.force, only: values.only });
+}
+
 const [command, ...rest] = process.argv.slice(2);
 const commands: Record<string, () => Promise<void>> = {
     curate: () => curate(rest),
     browse: () => browse(rest),
+    download: () => download(rest),
 };
 
 const run = command ? commands[command] : undefined;
 if (!run) {
-    console.log('Usage: npm run catapi -- <curate|browse> (see scripts/catapi.mts)');
+    console.log('Usage: npm run catapi -- <curate|browse|download> (see scripts/catapi.mts)');
     process.exit(command ? 1 : 0);
 }
 run().catch((error: unknown) => {

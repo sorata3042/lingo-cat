@@ -9,7 +9,10 @@
 
 export const CAT_API_BASE_URL = 'https://api.thecatapi.com/v1';
 
-/** Host serving TheCatAPI images; must be allowed in next.config `images.remotePatterns`. */
+/**
+ * Host serving TheCatAPI images. Fallback photos load from it directly in the browser (images are
+ * unoptimized, no `remotePatterns`), so it must stay in the CSP `img-src` in next.config.ts.
+ */
 export const CAT_API_IMAGE_HOST = 'cdn2.thecatapi.com';
 
 export interface CatApiImage {

@@ -2,10 +2,12 @@ import { test as base, expect, type Page } from '@playwright/test';
 
 /**
  * Every spec fails on an uncaught page exception or an unexpected console error (hydration mismatches,
- * CSP violations, React errors). Failed resource loads are allowed: `public/cats/` has no photos yet, so
- * images fall back to TheCatAPI or the placeholder and log 404s on the way.
+ * CSP violations, React errors, and 404s such as a missing `public/cats/` photo). Only network-level
+ * failures a spec causes on purpose are allowed: requests it aborts with `page.route` (`net::ERR_FAILED`)
+ * and, in the offline spec, photos never fetched before going offline (`net::ERR_INTERNET_DISCONNECTED`;
+ * nothing precaches `/cats/*` until a service worker does).
  */
-const ALLOWED_CONSOLE_ERRORS = [/Failed to load resource/];
+const ALLOWED_CONSOLE_ERRORS = [/^Failed to load resource: net::ERR_(FAILED|INTERNET_DISCONNECTED)$/];
 
 export const test = base.extend<{ pageErrors: string[] }>({
     pageErrors: [

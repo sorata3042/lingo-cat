@@ -22,7 +22,10 @@ export function CatImageFallbackProvider({
 interface CatImageProps {
     src: string;
     className?: string;
-    /** Responsive `sizes` hint for next/image. */
+    /**
+     * Responsive `sizes` hint. Currently ignored: with `images.unoptimized` (next.config.ts) next/image drops it
+     * and serves the single pre-sized file. Kept so call sites stay ready if optimization is ever turned back on.
+     */
     sizes?: string;
     priority?: boolean;
     /** Aspect ratio: 4:3 (`wide`, default) or 1:1 (`square`). */
@@ -32,9 +35,13 @@ interface CatImageProps {
 }
 
 /**
- * Card image in a 4:3 (`wide`) or 1:1 (`square`) frame, optionally `framed` in a white photo border. Images are decorative (the meaning is always shown
- * next to them). Tries the local file, then the concept's TheCatAPI photo, then
- * a neutral placeholder.
+ * Card image in a 4:3 (`wide`) or 1:1 (`square`) frame, optionally `framed` in a white photo border.
+ * Images are decorative (the meaning is always shown next to them).
+ *
+ * `src` is the concept's committed photo (`/cats/<concept id>.jpg`, pre-sized by
+ * `npm run catapi -- download`), served as-is: no `/_next/image` optimization, so it is a plain
+ * static file the browser (and later a service worker) can cache. If it fails to load, the
+ * concept's TheCatAPI photo is tried, then a neutral placeholder.
  */
 export function CatImage({
     src,

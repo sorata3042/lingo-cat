@@ -67,7 +67,7 @@ Then open [http://localhost:3000](http://localhost:3000). Without `.env.developm
 | `npm run test:e2e`       | Playwright E2E tests (`tests/e2e/`) against a production build on :3100  |
 | `npm run format`         | Format everything with Prettier                                           |
 | `npm run format:check`   | Check formatting without writing                                          |
-| `npm run catapi -- …`    | Cat photo curation tools (see _Cat photos_)                               |
+| `npm run catapi -- …`    | Cat photo tools: `curate`, `browse`, `download` (see _Cat photos_)        |
 | `npm run db:start`       | Start the local Supabase stack (Docker) and apply `supabase/migrations/`  |
 | `npm run db:stop`        | Stop the local Supabase stack                                             |
 | `npm run db:reset`       | Wipe the local database and re-apply `supabase/migrations/` in order      |
@@ -169,7 +169,8 @@ at production again. All `.env*` files are git- and Vercel-ignored.
 ```
 .github/workflows/    CI (ci.yml: lint, types, tests, formatting, sync SQL against a local Supabase, Playwright E2E)
 content/              syllabus as JSON (see "Content" below)
-scripts/catapi*       local cat photo curation tool (TheCatAPI)
+public/cats/          committed cat photos (<concept id>.jpg) and sources.json, from `npm run catapi -- download`
+scripts/catapi*       local cat photo curation and download tool (TheCatAPI)
 scripts/              local-env.mts (`npm run db:env`, helpers in localEnv.ts) and verify-sync-db.mts
                       (`npm run db:verify` and `db:verify:prod`)
 supabase/config.toml  local Supabase stack (Postgres 17, Auth redirect to localhost:3000)
@@ -201,6 +202,7 @@ content/
 - **Add a concept:** add `{ slug, text, photo }` to its level in `levels/<level-id>.json` (kebab-case slug, unique
   across levels; the card id becomes `<slug>-cat-01`), then add its phrase to each language's
   `translations/<lang>/<level-id>.json` as translations arrive. Until then it just isn't shown for that language.
+  Pick its photo and download it (see [Cat photos](#cat-photos-thecatapi)); `npm test` fails until its JPEG exists.
 - **Add a language:** create `translations/<lang>/` with a file per level (`ja`, `es`, `ko` or `vi`). A file can
   hold only a `title` and `"phrases": {}`; that level then shows "Coming soon" with a translated title.
 - **Add, reorder or resize a level:** add `levels/<level-id>.json` and list its id in `levels.json`. A level's number
@@ -214,10 +216,16 @@ card id (from the slug only), so moving a concept to another level keeps its pro
 
 ## Cat photos (TheCatAPI)
 
-Each card shows `public/cats/<concept id>.jpg` when that file exists. Otherwise it shows its hand-picked
-[TheCatAPI](https://thecatapi.com) `photo` (`{ source: 'thecatapi', id }`), stored with its English entry in
-`content/levels/<level-id>.json` and resolved at build time with `GET /v1/images/{id}` (no key needed) and cached.
-If a photo can't be resolved, the card shows a placeholder. The app never searches TheCatAPI.
+Each card shows `public/cats/<concept id>.jpg`, a pre-sized copy of its hand-picked
+[TheCatAPI](https://thecatapi.com) `photo` (`{ source: 'thecatapi', id }`, stored with its English entry in
+`content/levels/<level-id>.json`). The JPEGs and `public/cats/sources.json` are committed and served as plain static
+files: Next Image Optimization is off (`images: { unoptimized: true }` in `next.config.ts`), so Vercel Image
+Optimization (Hobby: 5K transformations/month) is never used, and `/cats/*` is sent with
+`Cache-Control: public, max-age=604800, stale-while-revalidate=2592000`.
+
+If a local file is missing or broken, the card falls back to its photo straight from `cdn2.thecatapi.com`
+(unoptimized; resolved at build time with `GET /v1/images/{id}`, no key needed, and cached), then to a placeholder.
+The app never searches TheCatAPI.
 
 ### Picking photos (local admin script)
 
@@ -234,6 +242,28 @@ left, browse photos (Shuffle, ◀ ▶ through the catalog), click one or preview
 
 To browse without the UI, `npm run catapi -- browse --limit 50 --order ASC --page 0` writes a gallery to
 `.catapi/browse.html` (click a photo to copy its id, then preview it by id in the curate UI).
+
+### Downloading photos
+
+After approving a photo, download it into `public/cats/`:
+
+```bash
+npm run catapi -- download                # missing files and re-picked photos only
+npm run catapi -- download --only <slug>  # just one concept
+npm run catapi -- download --force        # re-download every photo
+```
+
+It looks up each concept's `photo` on TheCatAPI (no key needed), resizes it to at most 800px wide (`fit: 'inside'`,
+no crop), encodes a progressive mozjpeg of at most 120KB (stepping the quality down until it fits) and writes
+`public/cats/<concept id>.jpg`, plus `public/cats/sources.json`, which maps each concept id to the TheCatAPI photo id
+its file was made from. Without `--force` it only fetches files that are missing or whose `photo.id` changed since the
+last download. It prints each file's size and the total, and exits non-zero if any concept failed. Commit the JPEGs
+and `sources.json`.
+
+`src/data/cards.test.ts` (run by `npm test` and CI) fails if any concept lacks its JPEG, a file is over 120KB, the
+photos total 4MB or more, `public/cats/` holds anything other than concept JPEGs and `sources.json`, or
+`sources.json` doesn't match a concept's `photo.id`. So for a new or re-picked concept: curate →
+`npm run catapi -- download` → commit.
 
 ## Account sync
 
@@ -307,6 +337,7 @@ LingoCat deploys to [Vercel](https://vercel.com) as a plain Next.js app. Import 
 the staging step of the [release flow](#release-flow-and-ci). The only production environment variables are
 `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`. Preview has none, so previews are guest-only
 (see _Supabase setup_). `THECATAPI_KEY` is only for local curation, and photo
-lookups by id work without a key. `next.config.ts` includes `content/**/*.json` in the deployment, allows images
-from `cdn2.thecatapi.com`, and sets the security headers. Its Content-Security-Policy only lets the browser connect
-to the app itself and the Supabase URL, so add any new external origin there.
+lookups by id work without a key. `next.config.ts` includes `content/**/*.json` in the deployment, turns off Image
+Optimization (`images: { unoptimized: true }`), sets the `/cats/*` cache header and the security headers. Its
+Content-Security-Policy only lets the browser connect to the app itself and the Supabase URL (its `img-src` also
+allows `cdn2.thecatapi.com` for the photo fallback), so add any new external origin there.
