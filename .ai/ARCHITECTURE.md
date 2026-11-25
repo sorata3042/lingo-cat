@@ -49,7 +49,6 @@ docs/superpowers/        design spec + plan for the CatSpanish look (implemented
 | dev         | Vercel Preview of branch `dev`: `lingo-cat-git-dev-sorata3042.vercel.app` | None: Preview has no Supabase env vars, so guest-only                                |
 | Production  | `lingo-cat.vercel.app` (branch `main`)                                    | The prod project (Vercel Marketplace store, Production target)                       |
 
-- The dev alias is the expected Vercel branch alias; confirm it after the first push to `dev`.
 - Release flow: feature branch → PR into `dev` → PR `dev` → `main`. Vercel Hobby has no custom environments, so
   "dev" is the Preview of the `dev` branch. CI gates both PRs.
 - Migration flow: new file in `supabase/migrations/` → `npm run db:reset` + `npm run db:verify` locally (CI's
