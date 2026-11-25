@@ -40,7 +40,7 @@ export function SessionHeader({
         <>
             <header
                 data-testid="session-band"
-                className={`band-texture relative left-1/2 flex w-screen -translate-x-1/2 flex-col gap-4 bg-blue-600 pt-4 text-white ${
+                className={`band-texture relative left-1/2 flex w-screen -translate-x-1/2 flex-col gap-4 bg-blue-600 pt-4 dark:bg-blue-800 text-white ${
                     overlap ? 'pb-36 sm:pb-40' : 'pb-6'
                 }`}
             >
@@ -73,7 +73,7 @@ export function SessionHeader({
             </header>
             <div
                 data-testid="session-progress"
-                className="fixed inset-x-0 bottom-0 z-20 h-2 bg-blue-700"
+                className="fixed inset-x-0 bottom-0 z-20 h-2 bg-blue-700 dark:bg-blue-900"
                 role="progressbar"
                 aria-valuemin={0}
                 aria-valuemax={total}

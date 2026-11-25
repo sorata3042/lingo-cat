@@ -2,6 +2,7 @@ import type { ComponentProps } from 'react';
 
 import { AccountMenu } from './AccountMenu';
 import { LanguageSwitcher } from './LanguageSwitcher';
+import { ThemeSwitcher } from './ThemeSwitcher';
 
 type AppHeaderProps = ComponentProps<typeof LanguageSwitcher>;
 
@@ -12,14 +13,19 @@ export function AppHeader(props: AppHeaderProps) {
             {/* Negative margins, not a transform: a transform would trap the account dropdown under the switcher card. */}
             <div
                 data-testid="home-band"
-                className="band-texture mx-[calc(50%-50vw)] w-screen bg-blue-600 pt-8 pb-16 text-white sm:pt-10 sm:pb-20"
+                className="band-texture mx-[calc(50%-50vw)] w-screen bg-blue-600 pt-8 pb-16 text-white sm:pt-10 sm:pb-20 dark:bg-blue-800"
             >
-                <div className="mx-auto flex w-full max-w-3xl items-start justify-between gap-4 px-4 sm:px-6">
-                    <div>
+                {/* The title's basis is about the width of "LingoCat", so the controls stay top right on phones
+                    (the subtitle wraps instead) and only drop to a second row when even that can't fit. */}
+                <div className="mx-auto flex w-full max-w-3xl flex-wrap items-start justify-between gap-x-3 gap-y-3 px-4 sm:gap-x-4 sm:px-6">
+                    <div className="min-w-0 grow basis-32">
                         <h1 className="text-3xl font-extrabold tracking-tight text-white">LingoCat</h1>
                         <p className="text-sm text-white/90">Learn phrases the purr-fect way</p>
                     </div>
-                    <AccountMenu />
+                    <div className="ml-auto flex shrink-0 items-center gap-2">
+                        <AccountMenu />
+                        <ThemeSwitcher />
+                    </div>
                 </div>
             </div>
 

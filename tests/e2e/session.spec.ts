@@ -1,3 +1,5 @@
+import type { Page } from '@playwright/test';
+
 import {
     expect,
     expectHome,
@@ -57,6 +59,76 @@ test.describe('learn → quiz flow', () => {
         // "Got it" is auto-focused; Enter must advance exactly one question, not two.
         await page.keyboard.press('Enter');
         await expect(sessionProgress(page)).toHaveAttribute('aria-label', /^1 of (8|9)$/);
+        await page.keyboard.press('Escape');
+        await expectHome(page);
+    });
+});
+
+test.describe('dark mode', () => {
+    /** Computed `background-color` of a Tailwind color variable, serialized the same way as the band's. */
+    const resolveColor = (page: Page, variable: string) =>
+        page.evaluate((name) => {
+            const probe = document.createElement('div');
+            probe.style.backgroundColor = `var(${name})`;
+            document.body.append(probe);
+            const color = getComputedStyle(probe).backgroundColor;
+            probe.remove();
+            return color;
+        }, variable);
+
+    const expectDark = (page: Page) => expect(page.locator('html')).toHaveClass(/(^|\s)dark(\s|$)/);
+
+    test('Learn → Quiz → summary runs in the Night Cat theme', async ({ page }) => {
+        // Runs before every navigation: only seed when the app hasn't written its own settings yet.
+        await page.addInitScript(() => {
+            if (!localStorage.getItem('lingocat:settings')) {
+                localStorage.setItem('lingocat:settings', JSON.stringify({ theme: 'dark' }));
+            }
+        });
+        await gotoHome(page);
+        await expectDark(page);
+
+        await levelCard(page, LEVEL_1).getByRole('button', { name: 'Learn (8)' }).click();
+        await expect(page.getByText('Learn · Cat Greetings & Basics')).toBeVisible();
+        await expectDark(page);
+        const band = page.getByTestId('session-band');
+        const blue800 = await resolveColor(page, '--color-blue-800');
+        const blue600 = await resolveColor(page, '--color-blue-600');
+        expect(blue800).not.toBe(blue600);
+        await expect(band).toHaveCSS('background-color', blue800);
+
+        for (let card = 0; card < 8; card++) {
+            await expect(sessionProgress(page)).toHaveAttribute('aria-label', `${card} of 8`);
+            await page.getByRole('button', { name: /^Got it/ }).click();
+        }
+        await expect(page.getByRole('heading', { name: 'Level 1 learned!' })).toBeVisible();
+
+        await page.getByRole('button', { name: /^Take the Quiz/ }).click();
+        await expect(page.getByRole('group', { name: 'Answer options' })).toBeVisible();
+        await expectDark(page);
+        await expect(band).toHaveCSS('background-color', blue800);
+
+        await finishQuiz(page);
+        await expectDark(page);
+        await expect(band).toHaveCSS('background-color', blue800);
+    });
+});
+
+test.describe('offline', () => {
+    test('switching between home, Learn and Quiz works with the network off', async ({ page, context }) => {
+        await gotoHome(page);
+        await context.setOffline(true);
+
+        await levelCard(page, LEVEL_1).getByRole('button', { name: 'Learn (8)' }).click();
+        await expect(page.getByText('Learn · Cat Greetings & Basics')).toBeVisible();
+        await page.getByRole('button', { name: /^Got it/ }).click();
+        await expect(sessionProgress(page)).toHaveAttribute('aria-label', '1 of 8');
+        await page.keyboard.press('Escape');
+        await expectHome(page);
+
+        await levelCard(page, LEVEL_1).getByRole('button', { name: 'Quiz' }).click();
+        await page.getByRole('button', { name: /^Option 1:/ }).click();
+        await expect(page.getByText(/Purr-fect!|Not quite!/)).toBeVisible();
         await page.keyboard.press('Escape');
         await expectHome(page);
     });

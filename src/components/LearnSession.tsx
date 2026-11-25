@@ -13,9 +13,9 @@ import { PhraseDisplay } from './PhraseDisplay';
 import { SessionHeader } from './SessionHeader';
 
 const GOT_IT =
-    'inline-flex items-center gap-2 rounded-md border-b-4 border-green-800 bg-green-600 px-8 py-3 text-xl font-bold text-white transition hover:bg-green-700 active:translate-y-px focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-green-200';
+    'inline-flex items-center gap-2 rounded-md border-b-4 border-green-800 bg-green-600 px-8 py-3 text-xl font-bold text-white transition hover:bg-green-700 active:translate-y-px focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-green-200 dark:focus-visible:ring-green-400/50';
 const TEXT_LINK =
-    'rounded-md px-3 py-2 text-sm font-semibold text-ink/60 transition hover:text-ink focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-200';
+    'rounded-md px-3 py-2 text-sm font-semibold text-ink/60 transition hover:text-ink focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-200 dark:focus-visible:ring-blue-400/40';
 
 interface LearnSessionProps {
     level: PairLevel;
@@ -92,7 +92,7 @@ export function LearnSession({
 
             {finished ? (
                 <section className="animate-pop-in flex flex-col items-center gap-4 pt-8 text-center">
-                    <span className="inline-flex h-16 w-16 items-center justify-center rounded-full bg-blue-100 text-blue-600">
+                    <span className="inline-flex h-16 w-16 items-center justify-center rounded-full bg-blue-100 text-blue-600 dark:bg-blue-950/60 dark:text-blue-400">
                         <PartyPopper size={32} aria-hidden />
                     </span>
                     <h2 className="text-2xl font-extrabold text-ink">Level {level.level} learned!</h2>
@@ -100,7 +100,7 @@ export function LearnSession({
                         You met {cards.length} new phrases. Lock them in with a quick quiz while they&apos;re fresh.
                     </p>
                     <button type="button" onClick={onStartQuiz} className={GOT_IT}>
-                        Take the Quiz <Kbd className="border-white/30 bg-white/20 text-white">Enter</Kbd>
+                        Take the Quiz <Kbd tone="onColor">Enter</Kbd>
                     </button>
                     <button type="button" onClick={onExit} className={TEXT_LINK}>
                         Back to path
@@ -125,7 +125,7 @@ export function LearnSession({
                         />
                     </article>
                     <button type="button" onClick={next} className={GOT_IT}>
-                        Got it <Kbd className="border-white/30 bg-white/20 text-white">Enter</Kbd>
+                        Got it <Kbd tone="onColor">Enter</Kbd>
                     </button>
                     {index > 0 && (
                         <button type="button" onClick={previous} className={TEXT_LINK}>

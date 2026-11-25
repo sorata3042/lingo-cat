@@ -13,9 +13,28 @@
             "Bash(git status:*)",
             "Bash(git diff:*)",
             "Bash(git add:*)",
-            "Bash(git commit:*)"
+            "Bash(git commit:*)",
+            "Bash(supabase status:*)",
+            "Bash(npx supabase status:*)",
+            "Bash(supabase migration list:*)",
+            "Bash(npx supabase migration list:*)",
+            "Bash(supabase db diff:*)",
+            "Bash(npx supabase db diff:*)"
         ],
-        "deny": ["Read(./.env)", "Read(./.env.*)", "Edit(./.env*)", "Bash(git push --force:*)", "Bash(rm -rf:*)"]
+        "deny": [
+            "Read(./.env)",
+            "Read(./.env.*)",
+            "Edit(./.env*)",
+            "Bash(git push --force:*)",
+            "Bash(rm -rf:*)",
+            "Bash(supabase db push:*)",
+            "Bash(npx supabase db push:*)",
+            "Bash(supabase db reset:*)",
+            "Bash(npx supabase db reset:*)",
+            "Bash(npm run db:reset:*)",
+            "Bash(supabase link:*)",
+            "Bash(npx supabase link:*)"
+        ]
     },
     "hooks": {
         "PostToolUse": [
@@ -35,6 +54,17 @@
                     {
                         "type": "command",
                         "command": "powershell -NoProfile -Command \"[console]::beep(800,200)\""
+                    }
+                ]
+            }
+        ],
+        "SessionStart": [
+            {
+                "matcher": "compact",
+                "hooks": [
+                    {
+                        "type": "command",
+                        "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/board-context.sh\""
                     }
                 ]
             }

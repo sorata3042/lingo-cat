@@ -28,7 +28,7 @@ export function Toast({ message, onDismiss }: ToastProps) {
             <div
                 role="status"
                 aria-live="polite"
-                className="animate-pop-in pointer-events-auto flex w-full max-w-md items-start gap-3 rounded-md border-b-4 border-blue-800 bg-blue-600 py-3 pr-2 pl-4 text-white shadow-lg"
+                className="animate-pop-in pointer-events-auto flex w-full max-w-md items-start gap-3 rounded-md border-b-4 border-blue-800 bg-blue-600 py-3 pr-2 pl-4 text-white shadow-lg dark:border-blue-950 dark:bg-blue-700 dark:shadow-black/40 dark:ring-1 dark:ring-white/10"
             >
                 <Info size={20} className="mt-0.5 shrink-0" aria-hidden />
                 <p className="flex-1 text-sm font-semibold">{message}</p>

@@ -1,7 +1,7 @@
 ---
 name: implementer
 description: Implements one scoped Task of a Lingo Cat Story from .ai/BOARD.md, test-first, inside its assigned files only.
-tools: Read, Write, Edit, Grep, Glob, Bash(npx tsc:*), Bash(npx vitest run:*), Bash(npx playwright test:*), Bash(npm run lint:*)
+tools: Read, Write, Edit, Grep, Glob, Bash(npx tsc:*), Bash(npx vitest run:*), Bash(npx playwright test:*), Bash(npm run lint:*), Bash(supabase status:*), Bash(npx supabase status:*), Bash(supabase migration list:*), Bash(npx supabase migration list:*)
 maxTurns: 30
 ---
 
@@ -18,8 +18,12 @@ Rules:
    touching another file, stop and report `BLOCKED` with the file and the reason.
 4. If your task modifies UI components or view flows on `/`, update `tests/e2e/*.spec.ts` to match and verify with
    `npx playwright test`.
-5. Run `npx tsc --noEmit` before finishing.
-6. Return a concise summary (under 15 lines):
+5. When editing `supabase/migrations/` or database queries, treat `supabase/migrations/*.sql` and the hand-written
+   `Database` type in `src/lib/sync/supabaseClient.ts` as the schema source of truth, and follow
+   `supabase-postgres-best-practices` (wrap auth checks as `(select auth.uid())` in RLS policies, index foreign keys,
+   and allow zero anonymous access).
+6. Run `npx tsc --noEmit` before finishing.
+7. Return a concise summary (under 15 lines):
     - **Status:** `DONE` or `BLOCKED`
     - **Files:** modified/created
     - **Assumptions:** any you made

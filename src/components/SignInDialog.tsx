@@ -16,7 +16,7 @@ type Step = { kind: 'choose' } | { kind: 'sending' } | { kind: 'sent'; email: st
 const PRIMARY =
     'inline-flex w-full items-center justify-center gap-2 rounded-md border-b-4 border-blue-800 bg-blue-600 px-4 py-3 font-semibold text-white transition hover:bg-blue-700 active:translate-y-px focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-200 disabled:cursor-wait disabled:opacity-70';
 const SECONDARY =
-    'inline-flex w-full items-center justify-center gap-2 rounded-md border-2 border-ink/15 bg-white px-4 py-2.5 font-semibold text-ink transition hover:border-blue-300 hover:bg-blue-50 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-200 disabled:cursor-wait disabled:opacity-70';
+    'inline-flex w-full items-center justify-center gap-2 rounded-md border-2 border-ink/15 bg-surface px-4 py-2.5 font-semibold text-ink transition hover:border-blue-300 hover:bg-blue-50 dark:hover:border-blue-500 dark:hover:bg-blue-950/40 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-200 disabled:cursor-wait disabled:opacity-70';
 
 /** Modal sign-in: Google, or an emailed magic link. Native <dialog> handles focus trapping and Esc. */
 export function SignInDialog({ open, onClose, account }: SignInDialogProps) {
@@ -79,7 +79,7 @@ export function SignInDialog({ open, onClose, account }: SignInDialogProps) {
             onClick={(event) => {
                 if (event.target === event.currentTarget) event.currentTarget.close();
             }}
-            className="m-auto w-[calc(100%-2rem)] max-w-sm rounded-md bg-white p-0 text-ink shadow-2xl backdrop:bg-ink/50"
+            className="m-auto w-[calc(100%-2rem)] max-w-sm rounded-md bg-surface p-0 text-ink shadow-2xl dark:shadow-black/60 dark:ring-1 dark:ring-white/10 backdrop:bg-ink/50"
         >
             <div className="flex flex-col gap-5 p-6">
                 <div className="flex items-start justify-between gap-4">
@@ -95,7 +95,7 @@ export function SignInDialog({ open, onClose, account }: SignInDialogProps) {
                         type="button"
                         onClick={() => dialogRef.current?.close()}
                         aria-label="Close"
-                        className="-mt-1 -mr-2 rounded-md p-2 text-ink/50 transition hover:bg-ink/5 hover:text-ink focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-200"
+                        className="-mt-1 -mr-2 rounded-md p-2 text-ink/50 transition dark:text-ink/70 hover:bg-ink/5 hover:text-ink focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-200"
                     >
                         <X size={20} aria-hidden />
                     </button>
@@ -103,10 +103,10 @@ export function SignInDialog({ open, onClose, account }: SignInDialogProps) {
 
                 {step.kind === 'sent' ? (
                     <div
-                        className="flex flex-col items-center gap-3 rounded-md bg-blue-50 p-5 text-center"
+                        className="flex flex-col items-center gap-3 rounded-md bg-blue-50 p-5 text-center dark:bg-blue-950/40"
                         role="status"
                     >
-                        <MailCheck size={32} className="text-blue-600" aria-hidden />
+                        <MailCheck size={32} className="text-blue-600 dark:text-blue-400" aria-hidden />
                         <p className="font-semibold">Check your email</p>
                         <p className="text-sm text-ink/70">
                             We sent a sign-in link to <span className="font-semibold break-all">{step.email}</span>.
@@ -115,7 +115,7 @@ export function SignInDialog({ open, onClose, account }: SignInDialogProps) {
                         <button
                             type="button"
                             onClick={reset}
-                            className="text-sm font-semibold text-blue-700 hover:underline"
+                            className="text-sm font-semibold text-blue-700 hover:underline dark:text-blue-400"
                         >
                             Use a different email
                         </button>
@@ -126,7 +126,7 @@ export function SignInDialog({ open, onClose, account }: SignInDialogProps) {
                             Continue with Google
                         </button>
 
-                        <div className="flex items-center gap-3 text-xs font-bold uppercase tracking-wider text-ink/40">
+                        <div className="flex items-center gap-3 text-xs font-bold uppercase tracking-wider text-ink/40 dark:text-ink/60">
                             <span className="h-px flex-1 bg-ink/10" />
                             or
                             <span className="h-px flex-1 bg-ink/10" />
@@ -143,7 +143,7 @@ export function SignInDialog({ open, onClose, account }: SignInDialogProps) {
                                 required
                                 autoComplete="email"
                                 placeholder="you@example.com"
-                                className="w-full rounded-md border-2 border-ink/10 px-3 py-2.5 text-base transition hover:border-blue-300 focus-visible:border-blue-400 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-200"
+                                className="w-full rounded-md border-2 border-ink/10 bg-surface px-3 py-2.5 text-base text-ink dark:placeholder:text-ink/60 dark:hover:border-blue-500 transition hover:border-blue-300 focus-visible:border-blue-400 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-200"
                             />
                             <button type="submit" disabled={busy} className={PRIMARY}>
                                 {busy ? 'Sending…' : 'Email me a sign-in link'}
@@ -151,12 +151,15 @@ export function SignInDialog({ open, onClose, account }: SignInDialogProps) {
                         </form>
 
                         {error && (
-                            <p role="alert" className="rounded-md bg-rose-50 px-3 py-2 text-sm text-rose-700">
+                            <p
+                                role="alert"
+                                className="rounded-md bg-rose-50 px-3 py-2 text-sm text-rose-700 dark:bg-rose-950/40 dark:text-rose-300"
+                            >
                                 {error}
                             </p>
                         )}
 
-                        <p className="text-xs text-ink/55">
+                        <p className="text-xs text-ink/55 dark:text-ink/70">
                             No account needed to keep learning on this device. Signing in adds what you&apos;ve learned
                             here to your account.
                         </p>

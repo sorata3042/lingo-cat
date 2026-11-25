@@ -1,15 +1,31 @@
 @import 'tailwindcss';
 
+/* Class-based dark mode: `.dark` on <html> is set before first paint by THEME_INIT_SCRIPT (src/lib/theme.ts)
+   and kept in sync by ThemeSync. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Semantic color tokens (flip with `.dark`): canvas = page background, surface = cards/panels, ink = text. */
 :root {
-    --background: #ffffff;
-    --foreground: #2b2233;
+    --canvas: #ffffff;
+    --surface: #ffffff;
+    --ink: #2b2233;
     color-scheme: light;
 }
 
+/* `:root.dark` outranks `:root`, so native controls (<select> popups, inputs, scrollbars) render dark. */
+:root.dark {
+    --canvas: #0f172a;
+    --surface: #1e293b;
+    --ink: #e2e8f0;
+    color-scheme: dark;
+}
+
 @theme inline {
-    --color-background: var(--background);
-    --color-foreground: var(--foreground);
-    --color-ink: #2b2233;
+    --color-canvas: var(--canvas);
+    --color-surface: var(--surface);
+    --color-ink: var(--ink);
+    --color-background: var(--canvas);
+    --color-foreground: var(--ink);
     --font-sans: var(--font-nunito), ui-sans-serif, system-ui, sans-serif;
     --font-mono: var(--font-geist-mono), ui-monospace, monospace;
     /* Japanese glyphs: prefer high-quality system fonts, never a Chinese fallback. */
@@ -26,9 +42,14 @@ html {
 }
 
 body {
-    background: var(--background);
-    color: var(--foreground);
+    background: var(--canvas);
+    color: var(--ink);
     font-family: var(--font-sans);
+}
+
+/* Unlayered, so it beats `backdrop:bg-ink/50` utilities: a light-ink scrim would glare in dark mode. */
+:root.dark dialog::backdrop {
+    background-color: rgb(2 6 23 / 0.7);
 }
 
 @keyframes pop-in {
