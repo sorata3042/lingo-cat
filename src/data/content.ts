@@ -222,7 +222,15 @@ export function buildContent({ levels: levelsJson, levelFiles, translationFiles 
             const others = phrases.get(slug) ?? {};
             const translations: ConceptCard['translations'] = { en: { text: en } };
             for (const lang of TRANSLATED) if (others[lang]) translations[lang] = others[lang];
-            concepts.push({ id, level, levelTitle: title, imageUrl: `/cats/${id}.jpg`, photo: picked, translations });
+            concepts.push({
+                id,
+                level,
+                levelId: entry.id,
+                levelTitle: title,
+                imageUrl: `/cats/${id}.jpg`,
+                photo: picked,
+                translations,
+            });
             return id;
         });
         levels.push({ id: entry.id, level, title, conceptIds });

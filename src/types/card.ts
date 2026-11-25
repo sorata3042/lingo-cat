@@ -40,6 +40,7 @@ export interface LevelInfo {
 export interface ConceptCard {
     id: string; // e.g., "hungry-cat-01"
     level: number; // Continuous vertical path: 1, 2, 3... (position in content/levels.json; any number of cards)
+    levelId: string; // Stable kebab-case level id from content/levels.json, e.g. "cafe"
     levelTitle: Partial<Record<LanguageCode, string>>;
     imageUrl: string;
     /**

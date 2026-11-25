@@ -48,10 +48,10 @@ describe('buildContent', () => {
             ['cafe', 1, ['coffee-cat-01']],
             ['greetings', 2, ['hello-cat-01', 'thank-you-cat-01']],
         ]);
-        expect(concepts.map((c) => [c.id, c.level])).toEqual([
-            ['coffee-cat-01', 1],
-            ['hello-cat-01', 2],
-            ['thank-you-cat-01', 2],
+        expect(concepts.map((c) => [c.id, c.level, c.levelId])).toEqual([
+            ['coffee-cat-01', 1, 'cafe'],
+            ['hello-cat-01', 2, 'greetings'],
+            ['thank-you-cat-01', 2, 'greetings'],
         ]);
     });
 
@@ -60,6 +60,7 @@ describe('buildContent', () => {
         expect(hello).toEqual({
             id: 'hello-cat-01',
             level: 1,
+            levelId: 'greetings',
             levelTitle: { en: 'Greetings', ja: 'あいさつ', vi: 'Chào hỏi' },
             imageUrl: '/cats/hello-cat-01.jpg',
             photo: PHOTO,

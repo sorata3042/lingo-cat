@@ -19,6 +19,7 @@ import {
 const concept: ConceptCard = {
     id: 'water-cat-01',
     level: 3,
+    levelId: 'cafe',
     levelTitle: { en: 'Hungry Cat Cafe', ja: 'はらぺこねこカフェ' },
     imageUrl: '/cats/water-cat-01.jpg',
     translations: {
@@ -94,6 +95,7 @@ describe('buildPairSyllabus', () => {
         const syllabus = buildPairSyllabus(CONCEPTS, { source: 'en', target: 'ja' });
         expect(syllabus.pairKey).toBe('en->ja');
         expect(syllabus.levels.map((l) => l.level)).toEqual([1, 2, 3]);
+        expect(syllabus.levels.map((l) => l.id)).toEqual(['greetings', 'travel', 'cafe']);
         expect(syllabus.levels.map((l) => l.cards.length)).toEqual([8, 8, 8]);
         expect(syllabus.cards).toHaveLength(24);
         expect(syllabus.upcoming).toEqual([]);
@@ -104,13 +106,14 @@ describe('buildPairSyllabus', () => {
         expect(syllabus.levels.map((l) => l.level)).toEqual([1]);
         expect(syllabus.levels[0].title).toBe('Mèo chào hỏi & cơ bản');
         expect(syllabus.upcoming.map((l) => l.level)).toEqual([2, 3]);
+        expect(syllabus.upcoming.map((l) => l.id)).toEqual(['travel', 'cafe']);
         const viTitle = (level: number) => CONCEPTS.find((c) => c.level === level)?.levelTitle.vi;
         expect(syllabus.upcoming.map((l) => l.title)).toEqual([viTitle(2), viTitle(3)]);
     });
 
     it('falls back to English level titles when the source language has none', () => {
         const syllabus = buildPairSyllabus([concept], { source: 'ko', target: 'ja' });
-        expect(syllabus.upcoming).toEqual([{ level: 3, title: 'Hungry Cat Cafe' }]);
+        expect(syllabus.upcoming).toEqual([{ id: 'cafe', level: 3, title: 'Hungry Cat Cafe' }]);
     });
 
     it('keeps path order regardless of concept order', () => {
