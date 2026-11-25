@@ -1,6 +1,6 @@
 'use client';
 
-import { Check, CircleCheck, CircleX, RotateCcw, X } from 'lucide-react';
+import { Check, CircleCheck, CircleX, RotateCcw, Sparkles, X } from 'lucide-react';
 import { useRef, useState, type ReactNode } from 'react';
 
 import { getLanguage } from '@/data/languages';
@@ -8,7 +8,7 @@ import { useHotkeys } from '@/hooks/useHotkeys';
 import { readingAid, type PairCard } from '@/lib/pair';
 import { buildQuestion, QUIZ_MODE_LABELS, type QuizOption, type QuizQuestion } from '@/lib/quiz';
 import { quizFirstTryTotal, type QuizProgressState, type QuizResult } from '@/lib/sessionState';
-import { formatInterval, gradeAnswer, type Grade } from '@/lib/srs';
+import { formatInterval, gradeAnswer, REVIEW_BATCH_SIZE, type Grade } from '@/lib/srs';
 import type { UserPairProgress } from '@/types/card';
 
 import { CatImage } from './CatImage';
@@ -36,8 +36,15 @@ interface QuizSessionProps {
     readingLabel: string | null;
     onToggleReading: () => void;
     onGrade: (cardId: string, grade: Grade) => UserPairProgress;
+    /** Level quiz: "Quiz again". Review round: "Keep going" into the next round (both replace the history entry). */
     onRestart: () => void;
     onExit: () => void;
+    /**
+     * Review rounds only: cards still due once this round is done. Above 0 the summary offers the
+     * next round; at 0 it shows "All caught up!" with "Back to path" as the primary action.
+     * Undefined for a level quiz (summary with "Quiz again").
+     */
+    reviewRemaining?: number;
     /** Progress to resume from instead of `questions` (read on mount only; remount with a new `key` to restore). */
     initialState?: QuizProgressState;
     /** Called synchronously from the answer and advance handlers with the new progress, so it can be persisted. */
@@ -56,6 +63,7 @@ export function QuizSession({
     onGrade,
     onRestart,
     onExit,
+    reviewRemaining,
     initialState,
     onStateChange,
 }: QuizSessionProps) {
@@ -73,6 +81,8 @@ export function QuizSession({
     const question = finished ? null : queue[index];
     const answered = selected !== null;
     const firstTryTotal = quizFirstTryTotal({ queue, index, selected, results });
+    // The summary's primary (green, Enter) action: home once a Review has nothing left, else go again.
+    const summaryPrimary = reviewRemaining === 0 ? onExit : onRestart;
 
     const choose = (optionIndex: number) => {
         if (!question || answered || answeredIndex.current === index || optionIndex >= question.options.length) {
@@ -114,7 +124,7 @@ export function QuizSession({
         '2': () => choose(1),
         '3': () => choose(2),
         '4': () => choose(3),
-        Enter: () => (finished ? onRestart() : advance()),
+        Enter: () => (finished ? summaryPrimary() : advance()),
         Escape: onExit,
     });
 
@@ -144,6 +154,7 @@ export function QuizSession({
                     showReading={showReading}
                     onRestart={onRestart}
                     onExit={onExit}
+                    reviewRemaining={reviewRemaining}
                 />
             </div>
         );
@@ -359,9 +370,10 @@ interface QuizSummaryProps {
     showReading: boolean;
     onRestart: () => void;
     onExit: () => void;
+    reviewRemaining?: number;
 }
 
-function QuizSummary({ header, results, total, showReading, onRestart, onExit }: QuizSummaryProps) {
+function QuizSummary({ header, results, total, showReading, onRestart, onExit, reviewRemaining }: QuizSummaryProps) {
     const correct = results.filter((r) => r.correct).length;
     const perfect = total > 0 && correct === total;
     const reference = new Date(results.at(-1)?.reviewedAt ?? 0);
@@ -423,12 +435,34 @@ function QuizSummary({ header, results, total, showReading, onRestart, onExit }:
                     })}
                 </ul>
 
-                <button type="button" onClick={onRestart} className={GOT_IT}>
-                    <RotateCcw size={18} aria-hidden /> Quiz again <Kbd tone="onColor">Enter</Kbd>
-                </button>
-                <button type="button" onClick={onExit} className={TEXT_LINK}>
-                    Back to path
-                </button>
+                {reviewRemaining === undefined ? (
+                    <>
+                        <button type="button" onClick={onRestart} className={GOT_IT}>
+                            <RotateCcw size={18} aria-hidden /> Quiz again <Kbd tone="onColor">Enter</Kbd>
+                        </button>
+                        <button type="button" onClick={onExit} className={TEXT_LINK}>
+                            Back to path
+                        </button>
+                    </>
+                ) : reviewRemaining > 0 ? (
+                    <>
+                        <button type="button" onClick={onRestart} className={`${GOT_IT} justify-center text-center`}>
+                            <Sparkles size={18} className="shrink-0" aria-hidden />
+                            {`Keep going · Review next ${Math.min(REVIEW_BATCH_SIZE, reviewRemaining)} (${reviewRemaining} remaining)`}
+                            <Kbd tone="onColor">Enter</Kbd>
+                        </button>
+                        <button type="button" onClick={onExit} className={TEXT_LINK}>
+                            Back to path
+                        </button>
+                    </>
+                ) : (
+                    <>
+                        <p className="text-xl font-bold text-green-700 dark:text-green-400">All caught up!</p>
+                        <button type="button" onClick={onExit} className={GOT_IT}>
+                            Back to path <Kbd tone="onColor">Enter</Kbd>
+                        </button>
+                    </>
+                )}
             </section>
         </>
     );

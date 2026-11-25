@@ -29,6 +29,8 @@ export const test = base.extend<{ pageErrors: string[] }>({
 export { expect };
 
 export const LEVEL_1 = 'Level 1: Cat Greetings & Basics';
+export const LEVEL_2 = 'Level 2: Lost Cat Travel';
+export const LEVEL_3 = 'Level 3: Hungry Cat Cafe';
 
 /** Open `/` and wait until the client has hydrated (stats read from localStorage replace the "–" placeholders). */
 export async function gotoHome(page: Page): Promise<void> {
@@ -54,6 +56,23 @@ export function searchParams(page: Page): Record<string, string> {
 /** The session's bottom progress bar label, e.g. "3 of 8". */
 export function sessionProgress(page: Page) {
     return page.getByTestId('session-progress');
+}
+
+/**
+ * From Home, step through all 8 en-ja cards of the level whose heading is `name` with "Got it" (Learn
+ * introduces them as due right away), then go back to the path and wait until Home is back at `/`.
+ */
+export async function learnLevel(page: Page, name: string): Promise<void> {
+    await levelCard(page, name).getByRole('button', { name: 'Learn (8)' }).click();
+    for (let card = 0; card < 8; card++) {
+        await expect(sessionProgress(page)).toHaveAttribute('aria-label', `${card} of 8`);
+        await page.getByRole('button', { name: /^Got it/ }).click();
+    }
+    await expect(page.getByRole('heading', { name: /^Level \d+ learned!$/ })).toBeVisible();
+    await page.getByRole('button', { name: 'Back to path' }).click();
+    // "Back to path" returns via `history.back()`; new sessions are ignored until it lands.
+    await expect.poll(() => new URL(page.url()).search).toBe('');
+    await expectHome(page);
 }
 
 /** Answer every question with option 1 (via click) until the quiz summary shows. Retries are asked once, ungraded. */
