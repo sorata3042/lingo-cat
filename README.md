@@ -64,6 +64,7 @@ Then open [http://localhost:3000](http://localhost:3000). Without `.env.developm
 | `npm run lint`           | ESLint                                                                    |
 | `npm test`               | Run the Vitest suite once                                                 |
 | `npm run test:watch`     | Run Vitest in watch mode                                                  |
+| `npm run test:e2e`       | Playwright E2E tests (`tests/e2e/`) against a production build on :3100  |
 | `npm run format`         | Format everything with Prettier                                           |
 | `npm run format:check`   | Check formatting without writing                                          |
 | `npm run catapi -- …`    | Cat photo curation tools (see _Cat photos_)                               |
@@ -136,6 +137,7 @@ at production again. All `.env*` files are git- and Vercel-ignored.
 
 - `check` (Node 26): `npm ci`, `npm run lint`, `npx tsc --noEmit`, `npm test`, `npm run format:check`.
 - `db`: starts a local Supabase (only Postgres and Auth) with the `supabase` CLI pinned in `package.json`, then runs `npm run db:verify`.
+- `e2e`: installs Chromium, builds the app and runs `npm run test:e2e` (desktop + mobile). On failure the Playwright report is uploaded as an artifact.
 
 **Database migrations:**
 
@@ -165,7 +167,7 @@ at production again. All `.env*` files are git- and Vercel-ignored.
 ## Project structure
 
 ```
-.github/workflows/    CI (ci.yml: lint, types, tests, formatting, sync SQL against a local Supabase)
+.github/workflows/    CI (ci.yml: lint, types, tests, formatting, sync SQL against a local Supabase, Playwright E2E)
 content/              syllabus as JSON (see "Content" below)
 scripts/catapi*       local cat photo curation tool (TheCatAPI)
 scripts/              local-env.mts (`npm run db:env`, helpers in localEnv.ts) and verify-sync-db.mts
