@@ -38,7 +38,7 @@ import {
     type QuizProgressState,
 } from '@/lib/sessionState';
 import { parseSessionUrl, sessionUrl, type SessionRoute } from '@/lib/sessionUrl';
-import { getDueCardIds, summarizeCards } from '@/lib/srs';
+import { getDueCardIds, REVIEW_BATCH_SIZE, summarizeCards, takeReviewBatch } from '@/lib/srs';
 import { pairFromSettings } from '@/lib/store';
 import type { ConceptCard, LanguageCode, PairKey } from '@/types/card';
 
@@ -117,10 +117,13 @@ function createSessionView(
     const session = sessionInfo(id, route, syllabus);
 
     if (route.view === 'review') {
+        // One bite-sized round: the most overdue cards first, at most REVIEW_BATCH_SIZE of them.
         const byId = new Map(syllabus.cards.map((c) => [c.id, c]));
-        const cards = dueCardIds(
-            syllabus.pairKey,
-            syllabus.cards.map((c) => c.id),
+        const cards = takeReviewBatch(
+            dueCardIds(
+                syllabus.pairKey,
+                syllabus.cards.map((c) => c.id),
+            ),
         )
             .map((cardId) => byId.get(cardId))
             .filter((c): c is PairCard => c !== undefined);
@@ -308,7 +311,7 @@ export function LingoCatApp({ concepts }: { concepts: readonly ConceptCard[] }) 
         }
     };
 
-    /** "Take the Quiz" and "Quiz again": a new session replacing the current entry. */
+    /** "Take the Quiz", "Quiz again" and "Keep going" (next Review round): a new session replacing the current entry. */
     const continueWith = (route: PlayRoute) => {
         const { fromHome } = readHistoryEntry();
         if (!startSession(route, (id, url) => replaceSessionEntry(id, url, fromHome))) {
@@ -391,6 +394,16 @@ export function LingoCatApp({ concepts }: { concepts: readonly ConceptCard[] }) 
 
     if (view.kind === 'quiz') {
         const { session } = view;
+        // Cards still due after this round (by the snapshot's clock), shown on a Review summary.
+        const reviewRemaining =
+            session.route.view === 'review'
+                ? getDueCardIds(
+                      progress,
+                      session.pairKey,
+                      view.pool.map((c) => c.id),
+                      clock,
+                  ).length
+                : undefined;
         return (
             <Shell session>
                 <QuizSession
@@ -405,6 +418,7 @@ export function LingoCatApp({ concepts }: { concepts: readonly ConceptCard[] }) 
                     onGrade={(cardId, grade) => store.recordReview(session.pairKey, cardId, grade)}
                     onRestart={() => continueWith(session.route)}
                     onExit={() => exitSession()}
+                    reviewRemaining={reviewRemaining}
                     initialState={view.initialState}
                     onStateChange={(state) => persistQuiz(session, state)}
                 />
@@ -422,6 +436,12 @@ export function LingoCatApp({ concepts }: { concepts: readonly ConceptCard[] }) 
         ),
     }));
     const dueCount = overall?.due ?? 0;
+    const reviewLabel =
+        dueCount === 0
+            ? 'Nothing due right now'
+            : dueCount > REVIEW_BATCH_SIZE
+              ? `Review next ${REVIEW_BATCH_SIZE} (${dueCount} due)`
+              : `Review All Due (${dueCount})`;
 
     return (
         <Shell>
@@ -451,7 +471,7 @@ export function LingoCatApp({ concepts }: { concepts: readonly ConceptCard[] }) 
                             className="inline-flex items-center justify-center gap-2 rounded-md border-b-4 border-blue-800 bg-blue-600 px-6 py-3 font-semibold text-white transition hover:bg-blue-700 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-200 disabled:cursor-not-allowed disabled:border-ink/10 disabled:bg-ink/10 disabled:text-ink/40 dark:disabled:text-ink/60"
                         >
                             <Sparkles size={18} aria-hidden />
-                            {dueCount > 0 ? `Review All Due (${dueCount})` : 'Nothing due right now'}
+                            {reviewLabel}
                         </button>
                         {readingLabel && (
                             <div className="self-start sm:self-auto">

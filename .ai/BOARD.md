@@ -262,7 +262,7 @@ Story numbers are permanent IDs, assigned when a story is created and never reus
     - Desktop browsers and iOS Safari (where `navigator.vibrate` is undefined or blocked) fail silently with zero console errors.
     - Fast-advancing (`Enter`) or hitting browser Back from the summary screen immediately cancels any celebration/sound timers without leaked state or Web Audio contexts.
 
-- [ ] **Story 17: Bite-Sized Session Batching ("Review 10" Rounds)**
+- [x] **Story 17: Bite-Sized Session Batching ("Review 10" Rounds)**
   - **Priority**: P0 (#1)
   - **User Goal**: As a returning learner with a backlog of due cards, I want my review sessions split into manageable rounds instead of one giant queue. That way I can finish a quick 2-minute session without burning out and choose whether to keep going for the next batch.
   - **Acceptance Criteria**:
@@ -272,6 +272,10 @@ Story numbers are permanent IDs, assigned when a story is created and never reus
   - **Edge Cases**:
     - Fewer than 10 cards due: button reads `"Review All Due (N)"` and finishes cleanly with `"All caught up!"` on summary.
     - User starts a second batch right after finishing the first: `sessionUrl` / `useSessionHistory` replaces the completed quiz entry rather than stacking duplicate Back history entries.
+  - **Deferred**: the optional `"Next 5 unlearned"` split for levels `> 8` cards. Every current level has exactly 8 cards, so it has no effect yet; revisit with Story 20 (Levels 4–8).
+  - **Tasks**:
+    - [x] T1: Review batch size & pure batching helper. **Scope:** `src/lib/srs.ts`, `src/lib/srs.test.ts`. Export `REVIEW_BATCH_SIZE = 10` and a pure `takeReviewBatch(dueCardIds, size = REVIEW_BATCH_SIZE)` that returns the first `size` ids in order (the input is already most-overdue-first from `getDueCardIds`). Non-positive or non-integer `size` falls back to `REVIEW_BATCH_SIZE`, and the input is never mutated. **Done when:** Vitest covers 0, fewer than 10, exactly 10 and more than 10 due ids (order kept, most overdue first), a custom size, invalid sizes, and no input mutation.
+    - [x] T2: Batched Review rounds: session start, summary actions & Home label. **Scope:** `src/components/LingoCatApp.tsx`, `src/components/QuizSession.tsx`, `tests/e2e/session.spec.ts`, `tests/e2e/fixtures.ts`. (a) `createSessionView` caps `view=review` sessions with `takeReviewBatch` (most overdue first); deep links and reload restore keep working unchanged. (b) Home button: `Review All Due (N)` when `N <= 10`, `Review next 10 (N due)` when `N > 10`, unchanged `Nothing due right now` at 0. (c) `QuizSession` gets an optional `reviewRemaining?: number` prop (undefined = level quiz, summary unchanged with `Quiz again`). `LingoCatApp` computes it for review sessions from the store snapshot (`getDueCardIds(progress, session.pairKey, pool ids, clock).length`, never reading the clock during render). On the summary: when `> 0`, the primary green button reads `Keep going · Review next {min(10, n)} ({n} remaining)` (Enter) and calls `onRestart` (`continueWith(review route)`, which **replaces** the finished entry); when `0`, show `All caught up!` and make `Back to path` the green primary (Enter → `onExit`) with no `Quiz again`. `Back to path` stays as the text link otherwise. **Done when:** E2E (after learning all 3 levels, 24 cards due) shows `Review next 10 (24 due)`. The round has 10 first-try questions, and the summary offers `Keep going · Review next 10 (14 remaining)`. Pressing it starts round 2 without growing `history.length`, and Back from round 2 lands on Home. A review with ≤ 10 due shows `Review All Due (N)` and ends with `All caught up!`. Existing specs and `tsc`/lint pass.
 
 - [ ] **Story 18: Tap-to-Listen Pronunciation (Web Speech API)**
   - **Priority**: P1
