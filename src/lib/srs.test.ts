@@ -14,9 +14,11 @@ import {
     isDue,
     isMastered,
     MASTERED_INTERVAL_DAYS,
+    REVIEW_BATCH_SIZE,
     reviewProgress,
     serializeFsrsCard,
     summarizeCards,
+    takeReviewBatch,
 } from './srs';
 
 const PAIR: PairKey = 'en->ja';
@@ -201,6 +203,58 @@ describe('queries', () => {
             mastered: 1,
             due: 1,
         });
+    });
+});
+
+describe('takeReviewBatch', () => {
+    const ids = (n: number) => Array.from({ length: n }, (_, i) => `card-${i}`);
+
+    it('defaults to a batch of 10', () => {
+        expect(REVIEW_BATCH_SIZE).toBe(10);
+    });
+
+    it('returns an empty batch when nothing is due', () => {
+        expect(takeReviewBatch([])).toEqual([]);
+    });
+
+    it('returns the whole set, in order, when fewer than 10 are due', () => {
+        expect(takeReviewBatch(['c', 'a', 'b'])).toEqual(['c', 'a', 'b']);
+    });
+
+    it('returns all of exactly 10 due ids in order', () => {
+        expect(takeReviewBatch(ids(10))).toEqual(ids(10));
+    });
+
+    it('returns the first 10, in order, when more than 10 are due', () => {
+        expect(takeReviewBatch(ids(25))).toEqual(ids(10));
+    });
+
+    it('takes the 10 most overdue cards from getDueCardIds', () => {
+        // card-0 is the least overdue, card-11 the most.
+        const cardIds = ids(12);
+        const progress = progressMap(...cardIds.map((id, i) => dueAt(id, at(-(i + 1) * DAY))));
+        const due = getDueCardIds(progress, PAIR, cardIds, T0);
+        expect(takeReviewBatch(due)).toEqual(cardIds.slice(2).reverse());
+    });
+
+    it('honors a custom batch size', () => {
+        expect(takeReviewBatch(ids(10), 3)).toEqual(ids(3));
+        expect(takeReviewBatch(ids(2), 5)).toEqual(ids(2));
+    });
+
+    it.each([0, -1, 2.5, Number.NaN, Number.POSITIVE_INFINITY])('falls back to the default for size %s', (size) => {
+        expect(takeReviewBatch(ids(25), size)).toEqual(ids(REVIEW_BATCH_SIZE));
+    });
+
+    it('never mutates the input and returns a new array', () => {
+        const input = ids(15);
+        const snapshot = [...input];
+        const batch = takeReviewBatch(input);
+        expect(input).toEqual(snapshot);
+        expect(batch).not.toBe(input);
+
+        const small = ids(3);
+        expect(takeReviewBatch(small)).not.toBe(small);
     });
 });
 
