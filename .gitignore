@@ -55,3 +55,6 @@ next-env.d.ts
 
 # Local MCP server config (per machine)
 /.mcp.json
+
+# run-story loop state (review round + open findings), re-injected after compaction
+/.ai/.run-state.json

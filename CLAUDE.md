@@ -22,7 +22,7 @@ npx tsc --noEmit             # type check
 npm test                     # Vitest, once (src/**/*.test.ts and scripts/**/*.test.ts, node environment)
 npx vitest run src/lib/quiz.test.ts        # single test file
 npx vitest run -t "name of the test"       # tests matching a name
-npm run test:e2e             # Playwright E2E (tests/e2e/, desktop + mobile Chromium) against next build + next start on :3100, guest-only
+npm run test:e2e             # Playwright E2E (tests/e2e/, desktop + mobile Chromium) against next build + next start on :3100, guest-only; fails if :3100 is busy (PW_REUSE_SERVER=1 reuses it)
 npm run format               # Prettier write (format:check to verify)
 npm run catapi -- curate     # cat photo curation UI on http://localhost:4321 (needs THECATAPI_KEY in .env.local)
 npm run catapi -- download   # after curating: write public/cats/<id>.jpg (≤ 120KB) + sources.json; [--force] [--only <slug>]

@@ -212,9 +212,11 @@ All of these run on the single `/` route; `LingoCatApp` switches between the `ho
 ### Agent workflow
 - The `run-story` skill (it replaced `next-story`; `/run-story <n>` runs Story n, otherwise the highest-priority
   unchecked one by its `Priority` field) works from `.ai/BOARD.md` (Stories 01–07, 10, 15, 16 and 17 shipped; 08, 09,
-  11–14 and 18–22 queued). It branches `story/<slug>` from `dev`, runs the `implementer` agent per Task, loops
-  `test-runner` + `code-reviewer` (+ `ui-verifier` when UI files change) up to 3 times, stops for approval of any
-  `supabase/migrations/` change, and commits. Agents live in `.claude/agents/`.
+  11–14 and 18–22 queued). It branches `story/<slug>` from `dev`, runs a contract Task first when Tasks share types,
+  then the `implementer` agent per Task, loops `test-runner` (+ local `db:reset`/`db:verify` for sync SQL) +
+  `code-reviewer` (Opus for sync/DB diffs) (+ `ui-verifier` when UI files change) up to 3 times with its round saved
+  in git-ignored `.ai/.run-state.json`, stops for approval of any `supabase/migrations/` change, commits, and asks
+  before opening a PR into `dev`. Agents live in `.claude/agents/`; the full write-up is `.ai/WORKFLOW.md`.
 - `.ai/` and `.claude/` are committed (`.claude/settings.local.json` is ignored by the repo's `.gitignore`).
 
 ### Leftovers
