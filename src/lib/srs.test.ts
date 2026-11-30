@@ -4,9 +4,12 @@ import type { PairKey, ProgressMap, UserPairProgress } from '@/types/card';
 
 import { toProgressKey } from './pair';
 import {
+    CARD_STAGE_LABELS,
     createProgress,
+    describeCardProgress,
     deserializeFsrsCard,
     formatInterval,
+    getCardStage,
     getDueCardIds,
     getPairProgress,
     Grade,
@@ -255,6 +258,145 @@ describe('takeReviewBatch', () => {
 
         const small = ids(3);
         expect(takeReviewBatch(small)).not.toBe(small);
+    });
+});
+
+describe('getCardStage', () => {
+    it('labels every stage', () => {
+        expect(CARD_STAGE_LABELS).toEqual({ new: 'New', learning: 'Learning', review: 'Review', mastered: 'Mastered' });
+    });
+
+    it('is new for a card without progress or only introduced', () => {
+        expect(getCardStage(undefined)).toBe('new');
+        expect(getCardStage(createProgress(PAIR, CARD, T0))).toBe('new');
+    });
+
+    it('is learning after a first Again or Good', () => {
+        expect(getCardStage(reviewProgress(PAIR, CARD, undefined, Grade.Again, T0))).toBe('learning');
+        expect(getCardStage(reviewProgress(PAIR, CARD, undefined, Grade.Good, T0))).toBe('learning');
+    });
+
+    it('is review for a graduated card under the mastery threshold', () => {
+        const learned = { ...graduate(), intervalDays: MASTERED_INTERVAL_DAYS - 1 };
+        expect(getCardStage(learned)).toBe('review');
+    });
+
+    it('is mastered for a review card at or past the threshold', () => {
+        let progress = graduate();
+        for (let i = 0; i < 20 && !isMastered(progress); i += 1) {
+            progress = reviewProgress(PAIR, CARD, progress, Grade.Good, new Date(progress.dueDate));
+        }
+        expect(getCardStage(progress)).toBe('mastered');
+        expect(getCardStage({ ...graduate(), intervalDays: MASTERED_INTERVAL_DAYS })).toBe('mastered');
+    });
+
+    it('is learning again when a learned card lapses', () => {
+        const learned = graduate();
+        const forgotten = reviewProgress(PAIR, CARD, learned, Grade.Again, new Date(learned.dueDate));
+        expect(getCardStage(forgotten)).toBe('learning');
+    });
+});
+
+describe('describeCardProgress', () => {
+    it('reports a card without progress as not yet introduced', () => {
+        expect(describeCardProgress(undefined, T0)).toEqual({ introduced: false, stage: 'new' });
+    });
+
+    it('describes an introduced-only card as new and due now', () => {
+        const progress = createProgress(PAIR, CARD, T0);
+        expect(describeCardProgress(progress, T0)).toEqual({
+            introduced: true,
+            stage: 'new',
+            repetitions: 0,
+            lapses: 0,
+            difficulty: Math.round(progress.easeFactor * 10) / 10,
+            nextReview: 'now',
+        });
+    });
+
+    it('describes a learning card after one Again', () => {
+        const progress = reviewProgress(PAIR, CARD, undefined, Grade.Again, T0);
+        expect(describeCardProgress(progress, T0)).toMatchObject({
+            introduced: true,
+            stage: 'learning',
+            repetitions: 1,
+            lapses: 0,
+            nextReview: formatInterval(progress.dueDate, T0),
+        });
+    });
+
+    it('describes a learning card after one Good with a future review', () => {
+        const progress = reviewProgress(PAIR, CARD, undefined, Grade.Good, T0);
+        const details = describeCardProgress(progress, T0);
+        expect(details).toMatchObject({ introduced: true, stage: 'learning', repetitions: 1, lapses: 0 });
+        expect(details.introduced && details.nextReview).toMatch(/^in \d+ (min|h|days?)$/);
+    });
+
+    it('describes a review card under the mastery threshold', () => {
+        const learned = { ...graduate(), intervalDays: 5, dueDate: at(5 * DAY).toISOString() };
+        expect(describeCardProgress(learned, T0)).toMatchObject({
+            introduced: true,
+            stage: 'review',
+            nextReview: 'in 5 days',
+        });
+    });
+
+    it('describes a mastered card', () => {
+        const mastered = { ...graduate(), intervalDays: 30, dueDate: at(30 * DAY).toISOString() };
+        expect(describeCardProgress(mastered, T0)).toMatchObject({
+            introduced: true,
+            stage: 'mastered',
+            nextReview: 'in 30 days',
+        });
+    });
+
+    it('describes a relearning lapse', () => {
+        const learned = graduate();
+        const forgotten = reviewProgress(PAIR, CARD, learned, Grade.Again, new Date(learned.dueDate));
+        expect(describeCardProgress(forgotten, new Date(learned.dueDate))).toMatchObject({
+            introduced: true,
+            stage: 'learning',
+            lapses: 1,
+            repetitions: learned.repetitions + 1,
+        });
+    });
+
+    it('rounds difficulty to one decimal', () => {
+        const base = createProgress(PAIR, CARD, T0);
+        const difficulty = (easeFactor: number) => {
+            const details = describeCardProgress({ ...base, easeFactor }, T0);
+            return details.introduced ? details.difficulty : undefined;
+        };
+        expect(difficulty(5.2834)).toBe(5.3);
+        expect(difficulty(5.24)).toBe(5.2);
+        expect(difficulty(7)).toBe(7);
+    });
+
+    it.each([Number.NaN, Number.POSITIVE_INFINITY, Number.NEGATIVE_INFINITY])(
+        'never yields NaN for corrupted numbers (%s)',
+        (bad) => {
+            const base = reviewProgress(PAIR, CARD, undefined, Grade.Good, T0);
+            const details = describeCardProgress(
+                { ...base, easeFactor: bad, repetitions: bad, lapses: bad, intervalDays: bad },
+                T0,
+            );
+            expect(details).toMatchObject({ introduced: true, repetitions: 0, lapses: 0, difficulty: null });
+            for (const value of Object.values(details)) expect(Number.isNaN(value)).toBe(false);
+        },
+    );
+
+    it('reports no next review for an unparsable due date', () => {
+        const base = createProgress(PAIR, CARD, T0);
+        const details = describeCardProgress({ ...base, dueDate: 'not-a-date' }, T0);
+        expect(details).toMatchObject({ introduced: true, nextReview: null });
+    });
+
+    it('never reads the clock and does not mutate its input', () => {
+        const progress = reviewProgress(PAIR, CARD, undefined, Grade.Good, T0);
+        const snapshot = structuredClone(progress);
+        const later = at(365 * DAY);
+        expect(describeCardProgress(progress, later)).toMatchObject({ nextReview: 'now' });
+        expect(progress).toEqual(snapshot);
     });
 });
 

@@ -50,6 +50,7 @@ import { QuizSession } from './QuizSession';
 import { ReadingToggle } from './ReadingToggle';
 import { StatsBar } from './StatsBar';
 import { Toast } from './Toast';
+import { VocabularyGallery } from './VocabularyGallery';
 
 type PlayRoute = Exclude<SessionRoute, { view: 'home' }>;
 
@@ -80,6 +81,12 @@ type SessionView =
       };
 
 type View = { kind: 'home' } | SessionView;
+
+/** The level whose vocabulary gallery is open on Home, for the pair it was opened in. */
+interface OpenVocabulary {
+    levelId: string;
+    pairKey: PairKey;
+}
 
 const HOME: View = { kind: 'home' };
 const REVIEW_TITLE = 'Review All Due';
@@ -232,6 +239,9 @@ export function LingoCatApp({ concepts }: { concepts: readonly ConceptCard[] }) 
     const { progress, settings, now } = ready ? app : store.getServerSnapshot();
     const [toast, setToast] = useState<{ id: number; message: string } | null>(null);
     const [confirmReset, setConfirmReset] = useState(false);
+    const [vocabulary, setVocabulary] = useState<OpenVocabulary | null>(null);
+    // The Vocabulary button that opened the gallery, refocused when it closes.
+    const vocabularyTrigger = useRef<HTMLElement | null>(null);
     // Id of the session on screen, updated synchronously so re-resolving the same
     // history entry (StrictMode, rapid Back/Forward) never remounts or restarts it.
     const shownSessionId = useRef<string | null>(null);
@@ -254,7 +264,10 @@ export function LingoCatApp({ concepts }: { concepts: readonly ConceptCard[] }) 
 
     const show = (next: View) => {
         shownSessionId.current = next.kind === 'home' ? null : next.session.id;
-        if (next.kind !== 'home') setToast(null);
+        if (next.kind !== 'home') {
+            setToast(null);
+            setVocabulary(null);
+        }
         setView(next);
     };
 
@@ -435,6 +448,35 @@ export function LingoCatApp({ concepts }: { concepts: readonly ConceptCard[] }) 
             clock,
         ),
     }));
+    // The open gallery's level for the current pair. A gallery whose level vanished (e.g. the pair changed in
+    // another tab) counts as closed, and is forgotten so it never reopens by itself.
+    const vocabularyLevel =
+        vocabulary !== null && vocabulary.pairKey === pairKey
+            ? syllabus.levels.find((l) => l.id === vocabulary.levelId && l.cards.length > 0)
+            : undefined;
+    if (vocabulary !== null && ready && !vocabularyLevel) setVocabulary(null);
+
+    const openVocabulary = (level: PairLevel, trigger: HTMLElement) => {
+        if (!ready) return;
+        vocabularyTrigger.current = trigger;
+        setVocabulary({ levelId: level.id, pairKey });
+    };
+
+    const closeVocabulary = () => {
+        const levelId = vocabulary?.levelId;
+        setVocabulary(null);
+        // The native dialog usually restores focus itself; make it explicit (and survive a re-rendered button).
+        const trigger = vocabularyTrigger.current;
+        vocabularyTrigger.current = null;
+        const target =
+            trigger?.isConnected === true
+                ? trigger
+                : levelId
+                  ? document.querySelector<HTMLElement>(`[data-vocabulary-level="${CSS.escape(levelId)}"]`)
+                  : null;
+        target?.focus();
+    };
+
     const dueCount = overall?.due ?? 0;
     const reviewLabel =
         dueCount === 0
@@ -497,8 +539,24 @@ export function LingoCatApp({ concepts }: { concepts: readonly ConceptCard[] }) 
                             targetLang={pair.target}
                             onLearn={(level) => startFromHome({ view: 'learn', levelId: level.id, pair })}
                             onQuiz={(level) => startFromHome({ view: 'quiz', levelId: level.id, pair })}
+                            onVocabulary={openVocabulary}
                         />
                     </section>
+
+                    {vocabularyLevel && (
+                        <VocabularyGallery
+                            key={`${pairKey}:${vocabularyLevel.id}`}
+                            level={vocabularyLevel}
+                            progress={progress}
+                            pairKey={pairKey}
+                            now={clock}
+                            pool={pairCards}
+                            showReading={settings.showReading}
+                            readingLabel={readingLabel}
+                            onToggleReading={store.toggleShowReading}
+                            onClose={closeVocabulary}
+                        />
+                    )}
                 </>
             )}
 

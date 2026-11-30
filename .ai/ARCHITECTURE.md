@@ -2,7 +2,7 @@
 
 Cat-photo flashcards with FSRS spaced repetition for any pair of `en`, `ja`, `es`, `ko`, `vi`. Works offline from
 `localStorage`, with optional account sync through Supabase. Rules and conventions are in `CLAUDE.md`; this file is
-a map of what exists today (2026-11-26). Update it when the schema, routes or user flows change.
+a map of what exists today (2026-11-30). Update it when the schema, routes or user flows change.
 
 ## 1. Tech stack & folder structure
 
@@ -20,7 +20,8 @@ src/app/page.tsx         the only route `/`: a static server component that pass
 src/app/layout.tsx       fonts, metadata, the pre-paint theme script (THEME_INIT_SCRIPT) + ThemeColorMeta/ThemeSync
 src/components/          LingoCatApp (view switcher), AppHeader, LanguageSwitcher, StatsBar, LevelPath,
                          LearnSession, QuizSession, SessionHeader, PhraseDisplay, ReadingToggle, CatImage,
-                         AccountMenu, SignInDialog, Kbd, Toast, ThemeSwitcher, ThemeSync (theme applier + theme-color meta)
+                         AccountMenu, SignInDialog, Kbd, Toast, ThemeSwitcher, ThemeSync (theme applier + theme-color meta),
+                         VocabularyGallery (per-level card dialog) + CardInspector (card details, StagePill, practice)
 src/data/                content.ts (load + validate), cards.ts (server-only LEVELS/CONCEPTS), languages.ts
 src/hooks/               useLingoCat, useAccount (both useSyncExternalStore), useHotkeys, useSessionHistory
 src/lib/                 pure logic: srs.ts, quiz.ts, pair.ts, sessionUrl.ts (URL codec), sessionState.ts
@@ -158,7 +159,7 @@ All of these run on the single `/` route; `LingoCatApp` switches between the `ho
 - **Pick a language pair:** "I speak" and "I'm learning" dropdowns with a swap button, in a card that straddles
   the blue band. Targets with no cards for the source show "(soon)"; levels with no cards show "Coming soon for
   this pair". A pair with no cards at all shows an empty state that suggests other targets.
-- **Level path:** each level has a progress bar, **Learn (n)** and **Quiz**. A review button sits at the top
+- **Level path:** each level has a progress bar, **Learn (n)**, **Quiz** and **Vocabulary (n)**. A review button sits at the top
   (**Review All Due (N)**, or **Review next 10 (N due)** when more than 10 are due), and a stats bar shows due and
   mastered counts for the active pair.
 - **Learn:** steps through a level's cards (photo, target phrase, optional furigana, translation). Viewing a card
@@ -170,6 +171,15 @@ All of these run on the single `/` route; `LingoCatApp` switches between the `ho
   first (`takeReviewBatch` in `srs.ts`). Its summary offers **Keep going · Review next n (N remaining)** while cards
   are still due (counted from the store snapshot), or **All caught up!** with a green **Back to path**. The next
   round replaces the finished history entry, so Back still lands on Home; a reload resumes the stored round.
+- **Vocabulary gallery (Story 11):** each level card has **Vocabulary (n)**, which opens a native `<dialog>`
+  (`VocabularyGallery`; a slide-over on phones, a centred panel on `sm+`) listing the level's cards for the pair with
+  a thumbnail, phrase, reading aid, translation and stage pill (`getCardStage` in `srs.ts`: New, Learning, Review,
+  Mastered). Picking a card swaps in `CardInspector`: full photo, phrases, an inline reading toggle and memory stats
+  from `describeCardProgress` (repetitions, lapses, difficulty, next review), or "Not yet introduced" for a card with no
+  progress entry. Its **Practice this card** asks one random-mode question (`buildQuestion`) that is ungraded and never
+  touches the store, history, the URL or `sessionStorage`. Escape goes from the inspector back to the list, then closes
+  the dialog and returns focus to the Vocabulary button; the dialog is Home-only state in `LingoCatApp`, closed when a
+  session starts or the pair changes, and adds no URL state.
 - **Reading toggle:** shows or hides furigana everywhere (`F`). Hidden when the target has no reading aids.
 - **Theme (Story 16):** System / Light / Dark radiogroup in the home band (`ThemeSwitcher`, guest and signed-in).
   An inline script in `RootLayout` reads `lingocat:settings` + `prefers-color-scheme` and sets `.dark`,
@@ -211,8 +221,8 @@ All of these run on the single `/` route; `LingoCatApp` switches between the `ho
 
 ### Agent workflow
 - The `run-story` skill (it replaced `next-story`; `/run-story <n>` runs Story n, otherwise the highest-priority
-  unchecked one by its `Priority` field) works from `.ai/BOARD.md` (Stories 01–07, 10, 15, 16 and 17 shipped; 08, 09,
-  11–14 and 18–22 queued). It branches `story/<slug>` from `dev`, runs a contract Task first when Tasks share types,
+  unchecked one by its `Priority` field) works from `.ai/BOARD.md` (Stories 01–07, 10, 11, 15, 16 and 17 shipped; 08, 09,
+  12–14 and 18–22 queued). It branches `story/<slug>` from `dev`, runs a contract Task first when Tasks share types,
   then the `implementer` agent per Task, loops `test-runner` (+ local `db:reset`/`db:verify` for sync SQL) +
   `code-reviewer` (Opus for sync/DB diffs) (+ `ui-verifier` when UI files change) up to 3 times with its round saved
   in git-ignored `.ai/.run-state.json`, stops for approval of any `supabase/migrations/` change, commits, and asks
