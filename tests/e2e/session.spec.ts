@@ -5,7 +5,10 @@ import {
     expectHome,
     finishQuiz,
     gotoHome,
+    learnLevel,
     LEVEL_1,
+    LEVEL_2,
+    LEVEL_3,
     levelCard,
     quizSummary,
     searchParams,
@@ -61,6 +64,56 @@ test.describe('learn → quiz flow', () => {
         await expect(sessionProgress(page)).toHaveAttribute('aria-label', /^1 of (8|9)$/);
         await page.keyboard.press('Escape');
         await expectHome(page);
+    });
+});
+
+test.describe('review rounds', () => {
+    const REVIEW = { view: 'review', pair: 'en-ja' };
+
+    test('a backlog of 24 due cards is reviewed 10 at a time, each round replacing the last', async ({ page }) => {
+        test.slow(); // Learns all 24 cards first.
+        await gotoHome(page);
+        for (const level of [LEVEL_1, LEVEL_2, LEVEL_3]) await learnLevel(page, level);
+
+        await page.getByRole('button', { name: 'Review next 10 (24 due)' }).click();
+        await expect(sessionProgress(page)).toHaveAttribute('aria-label', '0 of 10');
+        expect(searchParams(page)).toEqual(REVIEW);
+
+        // Misses add ungraded retries to the progress total, so count first tries on the summary.
+        await finishQuiz(page);
+        await expect(page.getByText(/ of 10 correct on the first try$/)).toBeVisible();
+        await expect(page.getByRole('button', { name: /Quiz again/ })).toHaveCount(0);
+        const keepGoing = page.getByRole('button', { name: /^Keep going · Review next 10 \(14 remaining\)/ });
+        await expect(keepGoing).toBeVisible();
+        await expect(page.getByRole('button', { name: 'Back to path' })).toBeVisible();
+
+        const historyLength = await page.evaluate(() => window.history.length);
+        await keepGoing.click();
+        await expect(page.getByRole('group', { name: 'Answer options' })).toBeVisible();
+        await expect(sessionProgress(page)).toHaveAttribute('aria-label', '0 of 10');
+        expect(searchParams(page)).toEqual(REVIEW);
+        expect(await page.evaluate(() => window.history.length)).toBe(historyLength);
+
+        await page.goBack();
+        await expectHome(page);
+        await expect.poll(() => new URL(page.url()).search).toBe('');
+    });
+
+    test('with 10 or fewer due, the round reviews them all and ends with "All caught up!"', async ({ page }) => {
+        await gotoHome(page);
+        await learnLevel(page, LEVEL_1);
+
+        await page.getByRole('button', { name: 'Review All Due (8)' }).click();
+        await expect(sessionProgress(page)).toHaveAttribute('aria-label', '0 of 8');
+        await finishQuiz(page);
+        await expect(page.getByText(/ of 8 correct on the first try$/)).toBeVisible();
+        await expect(page.getByText('All caught up!')).toBeVisible();
+        await expect(page.getByRole('button', { name: /Quiz again|Keep going/ })).toHaveCount(0);
+        await expect(page.getByRole('button', { name: 'Back to path' })).toBeVisible();
+
+        await page.keyboard.press('Enter');
+        await expectHome(page);
+        await expect.poll(() => new URL(page.url()).search).toBe('');
     });
 });
 

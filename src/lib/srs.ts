@@ -173,6 +173,20 @@ export function getDueCardIds(
         .map((p) => p.cardId);
 }
 
+/** Default number of cards in one bite-sized Review round. */
+export const REVIEW_BATCH_SIZE = 10;
+
+/**
+ * The next Review round: the first `size` of `dueCardIds`, kept in input order
+ * (pass `getDueCardIds` output so the most overdue cards come first). A
+ * non-positive, non-finite or non-integer `size` falls back to
+ * `REVIEW_BATCH_SIZE`. Always returns a new array.
+ */
+export function takeReviewBatch(dueCardIds: readonly string[], size: number = REVIEW_BATCH_SIZE): string[] {
+    const batchSize = Number.isInteger(size) && size > 0 ? size : REVIEW_BATCH_SIZE;
+    return dueCardIds.slice(0, batchSize);
+}
+
 export interface LevelProgressSummary {
     total: number;
     learned: number; // tracked by the scheduler (seen at least once)

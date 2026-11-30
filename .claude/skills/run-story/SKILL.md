@@ -10,6 +10,7 @@ You are the **Engineering Supervisor** for Lingo Cat. Do NOT write feature code 
 Arguments: `$ARGUMENTS`
 - **A story number was given** (e.g. `11`, `08`, `8`, `Story 8`): select the Story whose heading matches `**Story NN:` (number zero-padded to two digits). If no such Story exists, STOP and tell the user. If it is already checked (`- [x]`), STOP and tell the user it has shipped; don't re-run it.
 - **No number given:** list order does **not** set priority. Select the highest-priority unchecked (`- [ ]`) Story by its `**Priority**` field (`P0` before `P1` before `P2` before `P3`; within the same tier, lower `(#n)` rank wins first, then lowest Story ID).
+- **Resuming:** if `.ai/.run-state.json` exists and its `storyId` matches the selected Story (e.g. after compaction, or a rerun after the Circuit Breaker halted it), skip to the phase and round it records instead of starting over; its `openFindings` are the bugs still to fix. If it was `halted`, ask the user whether to resume with a fresh 3-round budget (reset `round` to 1, clear `halted`) or start the Story over. If its `storyId` names a **different** Story, it is stale: tell the user, delete it, and start normally.
 - Print the selected Story's number and title before Phase 1.
 
 ### Phase 1: Branch, Groom & Plan
@@ -19,25 +20,35 @@ Arguments: `$ARGUMENTS`
 - **Anything else** (uncommitted changes, or some other branch): STOP and ask the user how to proceed.
 2. Read `CLAUDE.md`, `.ai/ARCHITECTURE.md`, `.ai/BOARD.md`, and any referenced `.ai/mockups/`.
 3. Break the target Story into 2-5 atomic Tasks written directly under that Story in `.ai/BOARD.md` as `- [ ] T1: ...`, `- [ ] T2: ...`. Every Task MUST specify:
-- **Scope:** Exact file paths, disjoint across Tasks (never assign the same file to two Tasks). A Task that changes UI components or view flows on `/` also owns the matching `tests/e2e/*.spec.ts` file.
+- **Scope:** Exact file paths, disjoint across Tasks (never assign the same file to two Tasks).
 - **Done when:** Concrete behavior/test check.
+4. **Contract Task first.** When two or more Tasks meet at a shared boundary (a new field in `src/types/`, a `LingoCatStore`/`SyncTarget` signature, `merge.ts` ↔ SQL `merge_progress`, the `Database` type in `src/lib/sync/supabaseClient.ts`), make **T1 a contract Task** that owns those shared types, interfaces and schema definitions (including any `supabase/migrations/` file). T1 always runs alone; the other Tasks build against the settled contract and must not change it.
+5. **E2E specs per Task.** A Task that changes UI or view flows on `/` adds its own spec file, `tests/e2e/story-<NN>-<topic>.spec.ts`, reusing `tests/e2e/fixtures.ts`, so parallel UI Tasks never edit the same spec. Only a Task that must change existing behavior covered by `home.spec.ts`/`session.spec.ts` takes that file into its scope (and then runs alone).
 
 ### Phase 2: Supervised Implementation
-1. For each Task in order (or in parallel ONLY if their file scopes are 100% disjoint), spawn the `implementer` subagent with:
+1. Run the contract Task (if any) first and wait for `DONE`. Then run the remaining Tasks in order, or in parallel ONLY if their file scopes are 100% disjoint. Spawn the `implementer` subagent with:
 - The Story's acceptance criteria
 - The specific Task description and allowed file paths
+- Whether it runs **alone** or **in parallel** with other implementers (parallel implementers skip the full-project `tsc`; `test-runner` owns it)
 2. As each `implementer` returns `DONE`, check off `- [x]` on that Task in `.ai/BOARD.md`. If it returns `BLOCKED`, re-scope the Task or STOP and tell the user.
 
 ### Phase 3: Test & Review Loop (Max 3 Iterations)
+At the start of every round, write `.ai/.run-state.json` (git-ignored; re-injected after compaction by `.claude/hooks/board-context.sh`):
+`{ "storyId": "NN", "phase": 3, "round": <1-3>, "openFindings": ["<file:line> <finding>", ...], "fixed": ["..."] }`
+
 Repeat up to **3 times**:
-1. Spawn `test-runner` and `code-reviewer` in parallel. If UI files (`src/components/`, `src/app/`, `tests/e2e/`, or `LingoCatApp`) were modified and `.claude/agents/ui-verifier.md` exists, also spawn `ui-verifier` in parallel.
+1. Spawn in parallel:
+- `test-runner`. Tell it whether `supabase/migrations/` or `src/lib/sync/` changed, so it also runs the local database checks (`npm run db:reset` + `npm run db:verify`).
+- `code-reviewer`. Spawn it with `model: "opus"` when the diff (`git diff --stat dev...` plus untracked files) touches `src/lib/sync/`, `supabase/`, `src/lib/store.ts` or `src/lib/storage.ts`; otherwise keep its default model.
+- `ui-verifier`, if UI files (`src/components/`, `src/app/`, `src/hooks/`, `tests/e2e/`, or `LingoCatApp`) were modified. Pass it the Story's acceptance criteria, the Story's new/changed `tests/e2e/*.spec.ts` files, and the views or URL states (`/?view=...`) the Story added or changed.
 2. **If `test-runner` reports `PASS`, `code-reviewer` reports `APPROVED`, and `ui-verifier` (when spawned) reports `PASS`:** Exit the loop and proceed to Phase 4.
-3. **Otherwise:** Group the reported failures/findings by file scope, spawn `implementer` with the exact bug list to fix them, and re-run Phase 3.
-4. **Circuit Breaker:** If issues remain after 3 iterations, STOP and present the remaining blockers to the user for human review instead of burning more tokens.
+3. **Otherwise:** Record the findings in `.ai/.run-state.json`, group them by file scope, spawn `implementer` with the exact bug list to fix them, and re-run Phase 3.
+4. **Circuit Breaker:** If issues remain after 3 iterations, set `"halted": true` in `.ai/.run-state.json` (keep the file so a later `/run-story NN` can resume from its `openFindings`), then STOP and present the remaining blockers to the user for human review instead of burning more tokens. Tell the user to delete `.ai/.run-state.json` if they abandon the Story.
 
 ### Phase 4: Close Out & Commit
-1. **Migration Safety Gate:** If any file under `supabase/migrations/` was created or modified, STOP before committing and ask the user to inspect and approve the SQL migration. Continue only after they approve.
+1. **Migration Safety Gate:** If any file under `supabase/migrations/` was created or modified, STOP before committing and ask the user to inspect and approve the SQL migration (local `db:verify` already ran in Phase 3; this gate is for the SQL that will later reach prod). Continue only after they approve.
 2. Update `.ai/ARCHITECTURE.md` if database tables, sync behavior, or core views changed.
-3. Mark the parent Story `- [x]` in `.ai/BOARD.md`.
-4. Run `git status --short` and make sure nothing secret or unrelated would be committed (`.env*`, credentials, `.claude/settings.local.json`), then run `git add -A && git commit -m "feat(story): <short-story-title>"`.
-5. Print a concise summary of all completed tasks and review fixes applied, and remind the user to run `/clear`.
+3. Mark the parent Story `- [x]` in `.ai/BOARD.md` and move it into `## 1. Shipped Epics & Foundation`, in Story ID order, so `## 2. Upcoming Stories` only lists open work.
+4. **Staging guard:** run `git status --short`. Nothing secret or generated may be staged: `.env*`, credentials, `.claude/settings.local.json`, `playwright-report/`, `test-results/`, `blob-report/`. If any of these show up as untracked (`??`) or modified, STOP and fix `.gitignore` or the working tree first. Then delete `.ai/.run-state.json` (git-ignored, so it never shows in `git status`) and run `git add -A && git commit -m "feat(story): <short-story-title>"`.
+5. **Pull request (ask first):** ask the user whether to push the branch and open a PR. Only on a yes, run `git push -u origin <branch>` and `gh pr create --base dev` with a body listing the Story's acceptance criteria, the Tasks, and any `.ai/ARCHITECTURE.md` changes.
+6. Print a concise summary of all completed tasks and review fixes applied, and remind the user to run `/clear`.

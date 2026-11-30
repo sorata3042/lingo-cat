@@ -9,3 +9,10 @@ out=$(awk '
     { b = b $0 "\n" }
     END { flush() }' "$board")
 if [ -n "$out" ]; then printf '%s\n' "$out"; else echo "(no Story in progress)"; fi
+state="${CLAUDE_PROJECT_DIR:-.}/.ai/.run-state.json"
+if [ -f "$state" ]; then
+    echo "=== run-story loop state (.ai/.run-state.json): if you are running /run-story for this storyId, resume at"
+    echo "    this phase and round (a \"halted\" run waits for the user); for any other Story it is stale, see run-story ==="
+    cat "$state"
+    echo
+fi

@@ -2,7 +2,7 @@
 
 Cat-photo flashcards with FSRS spaced repetition for any pair of `en`, `ja`, `es`, `ko`, `vi`. Works offline from
 `localStorage`, with optional account sync through Supabase. Rules and conventions are in `CLAUDE.md`; this file is
-a map of what exists today (2026-11-25). Update it when the schema, routes or user flows change.
+a map of what exists today (2026-11-26). Update it when the schema, routes or user flows change.
 
 ## 1. Tech stack & folder structure
 
@@ -123,7 +123,7 @@ docs/superpowers/        design spec + plan for the CatSpanish look (implemented
   every `popstate`. Until then the app renders the prerendered Home shell (from the server snapshot).
 - Entries we create carry `{ lingocatSession: id, fromHome: true }`. Starting a session from Home pushes. A fresh
   deep link replaces its entry with `/` and pushes the session on top, so Back always lands on Home.
-  Learn → Quiz and Quiz again replace. Card or question changes don't touch history. Exit calls `history.back()`.
+  Learn → Quiz, Quiz again and a review's Keep going (next round) replace. Card or question changes don't touch history. Exit calls `history.back()`.
 - `sessionStorage` `lingocat:session` (`src/lib/sessionState.ts`, per tab, never synced) holds the active
   session: id, url, pairKey, kind, status (`active`/`done`) and the Learn index or the quiz queue, index,
   selected answer and results.
@@ -158,13 +158,18 @@ All of these run on the single `/` route; `LingoCatApp` switches between the `ho
 - **Pick a language pair:** "I speak" and "I'm learning" dropdowns with a swap button, in a card that straddles
   the blue band. Targets with no cards for the source show "(soon)"; levels with no cards show "Coming soon for
   this pair". A pair with no cards at all shows an empty state that suggests other targets.
-- **Level path:** each level has a progress bar, **Learn (n)** and **Quiz**. A **Review All Due** button sits at
-  the top, and a stats bar shows due and mastered counts for the active pair.
+- **Level path:** each level has a progress bar, **Learn (n)** and **Quiz**. A review button sits at the top
+  (**Review All Due (N)**, or **Review next 10 (N due)** when more than 10 are due), and a stats bar shows due and
+  mastered counts for the active pair.
 - **Learn:** steps through a level's cards (photo, target phrase, optional furigana, translation). Viewing a card
   creates its progress entry. The last card leads to "Level N learned!" with a **Take the Quiz** button.
 - **Quiz:** a level quiz or a review of all due cards. It mixes three games: Cat-to-Phrase; Reading Recognition
   (only for cards whose reading differs from the text); and Phrase-to-Meaning. A correct answer grades the card
-  FSRS `Good` and a wrong one `Again`. Ends with "Quiz again".
+  FSRS `Good` and a wrong one `Again`. A level quiz ends with "Quiz again".
+- **Review rounds (Story 17):** Review takes at most `REVIEW_BATCH_SIZE` (10) due cards per round, most overdue
+  first (`takeReviewBatch` in `srs.ts`). Its summary offers **Keep going · Review next n (N remaining)** while cards
+  are still due (counted from the store snapshot), or **All caught up!** with a green **Back to path**. The next
+  round replaces the finished history entry, so Back still lands on Home; a reload resumes the stored round.
 - **Reading toggle:** shows or hides furigana everywhere (`F`). Hidden when the target has no reading aids.
 - **Theme (Story 16):** System / Light / Dark radiogroup in the home band (`ThemeSwitcher`, guest and signed-in).
   An inline script in `RootLayout` reads `lingocat:settings` + `prefers-color-scheme` and sets `.dark`,
@@ -206,10 +211,12 @@ All of these run on the single `/` route; `LingoCatApp` switches between the `ho
 
 ### Agent workflow
 - The `run-story` skill (it replaced `next-story`; `/run-story <n>` runs Story n, otherwise the highest-priority
-  unchecked one by its `Priority` field) works from `.ai/BOARD.md` (Stories 01–07, 10, 15 and 16 shipped; 08, 09,
-  11–14 and 17–22 queued). It branches `story/<slug>` from `dev`, runs the `implementer` agent per Task, loops
-  `test-runner` + `code-reviewer` (+ `ui-verifier` when UI files change) up to 3 times, stops for approval of any
-  `supabase/migrations/` change, and commits. Agents live in `.claude/agents/`.
+  unchecked one by its `Priority` field) works from `.ai/BOARD.md` (Stories 01–07, 10, 15, 16 and 17 shipped; 08, 09,
+  11–14 and 18–22 queued). It branches `story/<slug>` from `dev`, runs a contract Task first when Tasks share types,
+  then the `implementer` agent per Task, loops `test-runner` (+ local `db:reset`/`db:verify` for sync SQL) +
+  `code-reviewer` (Opus for sync/DB diffs) (+ `ui-verifier` when UI files change) up to 3 times with its round saved
+  in git-ignored `.ai/.run-state.json`, stops for approval of any `supabase/migrations/` change, commits, and asks
+  before opening a PR into `dev`. Agents live in `.claude/agents/`; the full write-up is `.ai/WORKFLOW.md`.
 - `.ai/` and `.claude/` are committed (`.claude/settings.local.json` is ignored by the repo's `.gitignore`).
 
 ### Leftovers
