@@ -50,6 +50,30 @@ async function seedSettings(page: Page, settings: Record<string, string>): Promi
 }
 
 /**
+ * Make the page's next `Math.random()` call return `value`, then behave normally again. "Practice this card"
+ * draws its mini-game with that first call (0 → match, 0.5 → reading, 0.99 → meaning).
+ */
+async function forceNextRandom(page: Page, value: number): Promise<void> {
+    await page.evaluate((next) => {
+        const original = Math.random;
+        Math.random = () => {
+            Math.random = original;
+            return next;
+        };
+    }, value);
+}
+
+/** Text and photo count of the card details, leaving out the practice question itself. */
+async function detailsOutsideQuestion(inspector: Locator): Promise<{ text: string; images: number }> {
+    return inspector.evaluate((root) => {
+        const copy = root.cloneNode(true);
+        if (!(copy instanceof HTMLElement)) return { text: '', images: 0 };
+        copy.querySelector('[aria-label="Practice question"]')?.remove();
+        return { text: copy.textContent ?? '', images: copy.querySelectorAll('img').length };
+    });
+}
+
+/**
  * Visible, within the viewport's width, and (after scrolling into view inside the dialog if needed) fully on
  * screen; `partly` only needs some of it on screen, for content taller than the dialog's scroll area.
  */
@@ -205,6 +229,55 @@ test.describe('vocabulary gallery', () => {
         expect(await page.evaluate(() => window.sessionStorage.getItem('lingocat:session'))).toBeNull();
         await expect(dialog).toBeVisible();
     });
+
+    for (const game of [
+        { random: 0, prompt: 'Which phrase means…', photo: 1 },
+        { random: 0.5, prompt: 'How do you read this?', photo: 1 },
+        { random: 0.99, prompt: 'What does this mean?', photo: 0 },
+    ]) {
+        test(`Practice hides the answer until it is answered: "${game.prompt}"`, async ({ page }) => {
+            await gotoHome(page);
+            const dialog = await openGallery(page);
+            await cardButtons(page).filter({ hasText: PLEASE_TEXT }).click();
+
+            const inspector = dialog.getByRole('group', { name: 'Card details' });
+            const question = dialog.getByRole('group', { name: 'Practice question' });
+            const stats = dialog.getByRole('region', { name: 'Memory stats' });
+            await expect(stats).toBeVisible();
+
+            await forceNextRandom(page, game.random);
+            await dialog.getByRole('button', { name: 'Practice this card' }).click();
+            await expect(question).toBeFocused();
+            await expect(question).toContainText(game.prompt);
+
+            // Nothing outside the question gives the answer away; the photo stays only as the prompt's cue.
+            await expect(stats).toHaveCount(0);
+            const hidden = await detailsOutsideQuestion(inspector);
+            expect(hidden.text).not.toContain(PLEASE_TEXT);
+            expect(hidden.text).not.toContain(PLEASE_READING);
+            expect(hidden.text).not.toContain('Please');
+            expect(hidden.images).toBe(game.photo);
+            await expect(dialog.getByRole('group', { name: 'Correct answer' })).toHaveCount(0);
+
+            // Answering reveals the card's phrases with the reading aid.
+            await page.keyboard.press('1');
+            await expect(dialog.getByText(/^(Correct!|Not quite)$/)).toBeVisible();
+            const answer = dialog.getByRole('group', { name: 'Correct answer' });
+            await expect(answer).toContainText(PLEASE_TEXT);
+            await expect(answer).toContainText(PLEASE_READING);
+            await expect(answer).toContainText('Please');
+            await expect(stats).toHaveCount(0);
+
+            // Done brings back the full card.
+            await dialog.getByRole('button', { name: 'Done' }).click();
+            await expect(dialog.getByRole('button', { name: 'Practice this card' })).toBeFocused();
+            await expect(stats).toBeVisible();
+            const restored = await detailsOutsideQuestion(inspector);
+            expect(restored.text).toContain(PLEASE_TEXT);
+            expect(restored.text).toContain('Please');
+            expect(restored.images).toBe(1);
+        });
+    }
 
     test('re-renders from F or the inline toggle never steal focus from Practice', async ({ page }) => {
         await gotoHome(page);

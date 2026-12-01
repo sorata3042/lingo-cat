@@ -6,7 +6,7 @@ import { useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { getLanguage } from '@/data/languages';
 import type { PairCard } from '@/lib/pair';
 import { buildQuestion, type QuizMode, type QuizOption, type QuizQuestion } from '@/lib/quiz';
-import { CARD_STAGE_LABELS, describeCardProgress, type CardStage } from '@/lib/srs';
+import { CARD_STAGE_LABELS, describeCardProgress, type CardProgressDetails, type CardStage } from '@/lib/srs';
 import type { UserPairProgress } from '@/types/card';
 
 import { CatImage } from './CatImage';
@@ -79,6 +79,11 @@ export function CardInspector({
     onBack,
 }: CardInspectorProps) {
     const details = describeCardProgress(progress, now);
+    const practice = usePractice(card, pool);
+    const mode = practice.state?.question.mode ?? null;
+    // While practising, the phrases and stats are hidden: they would give the answer away. Like the quiz, the
+    // photo stays as the prompt's cue, except in Phrase-to-Meaning, whose prompt is the phrase alone.
+    const showPhoto = mode !== 'meaning';
 
     return (
         <article className={`flex w-full flex-col gap-5 ${WRAP}`}>
@@ -91,56 +96,68 @@ export function CardInspector({
                 )}
             </div>
 
-            <CatImage
-                src={card.imageUrl}
-                shape="wide"
-                framed
-                sizes="(max-width: 640px) 100vw, 640px"
-                className="mx-auto w-full max-w-md"
-            />
-
-            <div className={`w-full ${WRAP}`}>
-                <PhraseDisplay
-                    phrase={card.target}
-                    lang={card.targetLang}
-                    showReading={showReading}
-                    size="md"
-                    translation={{ text: card.source.text, lang: card.sourceLang }}
+            {showPhoto && (
+                <CatImage
+                    src={card.imageUrl}
+                    shape="wide"
+                    framed
+                    sizes="(max-width: 640px) 100vw, 640px"
+                    className="mx-auto w-full max-w-md"
                 />
-            </div>
+            )}
 
-            <section
-                aria-label="Memory stats"
-                className="flex flex-col gap-3 rounded-md bg-surface p-4 ring-1 ring-ink/10 dark:ring-white/10"
-            >
-                {details.introduced ? (
-                    <dl className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-4 gap-y-2 text-sm">
-                        <dt className="font-semibold text-ink/60">Stage</dt>
-                        <dd className="justify-self-end">
-                            <StagePill stage={details.stage} />
-                        </dd>
-                        <dt className="font-semibold text-ink/60">Repetitions</dt>
-                        <dd className="justify-self-end font-bold text-ink tabular-nums">{details.repetitions}</dd>
-                        <dt className="font-semibold text-ink/60">Lapses</dt>
-                        <dd className="justify-self-end font-bold text-ink tabular-nums">{details.lapses}</dd>
-                        <dt className="font-semibold text-ink/60">Difficulty</dt>
-                        <dd className="justify-self-end font-bold text-ink tabular-nums">
-                            {details.difficulty === null ? '—' : `${details.difficulty.toFixed(1)} / 10`}
-                        </dd>
-                        <dt className="font-semibold text-ink/60">Next review</dt>
-                        <dd className="justify-self-end text-right font-bold text-ink">{details.nextReview ?? '—'}</dd>
-                    </dl>
-                ) : (
-                    <div className="flex flex-col items-start gap-2">
-                        <StagePill stage={details.stage} />
-                        <h3 className="text-lg font-extrabold text-ink">Not yet introduced</h3>
-                        <p className="text-sm text-ink/70">Learn this level to start tracking this card.</p>
+            {mode === null && (
+                <>
+                    <div className={`w-full ${WRAP}`}>
+                        <PhraseDisplay
+                            phrase={card.target}
+                            lang={card.targetLang}
+                            showReading={showReading}
+                            size="md"
+                            translation={{ text: card.source.text, lang: card.sourceLang }}
+                        />
                     </div>
-                )}
-            </section>
 
-            <PracticeCard card={card} pool={pool} showReading={showReading} />
+                    <MemoryStats details={details} />
+                </>
+            )}
+
+            <PracticeCard card={card} showReading={showReading} practice={practice} />
         </article>
+    );
+}
+
+function MemoryStats({ details }: { details: CardProgressDetails }) {
+    return (
+        <section
+            aria-label="Memory stats"
+            className="flex flex-col gap-3 rounded-md bg-surface p-4 ring-1 ring-ink/10 dark:ring-white/10"
+        >
+            {details.introduced ? (
+                <dl className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-4 gap-y-2 text-sm">
+                    <dt className="font-semibold text-ink/60">Stage</dt>
+                    <dd className="justify-self-end">
+                        <StagePill stage={details.stage} />
+                    </dd>
+                    <dt className="font-semibold text-ink/60">Repetitions</dt>
+                    <dd className="justify-self-end font-bold text-ink tabular-nums">{details.repetitions}</dd>
+                    <dt className="font-semibold text-ink/60">Lapses</dt>
+                    <dd className="justify-self-end font-bold text-ink tabular-nums">{details.lapses}</dd>
+                    <dt className="font-semibold text-ink/60">Difficulty</dt>
+                    <dd className="justify-self-end font-bold text-ink tabular-nums">
+                        {details.difficulty === null ? '—' : `${details.difficulty.toFixed(1)} / 10`}
+                    </dd>
+                    <dt className="font-semibold text-ink/60">Next review</dt>
+                    <dd className="justify-self-end text-right font-bold text-ink">{details.nextReview ?? '—'}</dd>
+                </dl>
+            ) : (
+                <div className="flex flex-col items-start gap-2">
+                    <StagePill stage={details.stage} />
+                    <h3 className="text-lg font-extrabold text-ink">Not yet introduced</h3>
+                    <p className="text-sm text-ink/70">Learn this level to start tracking this card.</p>
+                </div>
+            )}
+        </section>
     );
 }
 
@@ -151,27 +168,61 @@ interface PracticeState {
     selected: number | null;
 }
 
+interface Practice {
+    /** The question on screen, `null` when not practising. */
+    state: PracticeState | null;
+    /** Focus "Practice this card" when it next mounts (only after "Done", so focus isn't lost). */
+    refocusStart: boolean;
+    start: () => void;
+    finish: () => void;
+    choose: (optionIndex: number) => void;
+}
+
 function randomMode(): QuizMode {
     return PRACTICE_MODES[Math.floor(Math.random() * PRACTICE_MODES.length)] ?? 'match';
 }
 
-/** Ungraded one-question quick-check for a single card. */
-function PracticeCard({
-    card,
-    pool,
-    showReading,
-}: {
-    card: PairCard;
-    pool: readonly PairCard[];
-    showReading: boolean;
-}) {
-    const [practice, setPractice] = useState<PracticeState | null>(null);
+/** State of the ungraded quick-check, held by the inspector so it can hide what would give the answer away. */
+function usePractice(card: PairCard, pool: readonly PairCard[]): Practice {
+    const [state, setState] = useState<PracticeState | null>(null);
     const [refocusStart, setRefocusStart] = useState(false);
     // Round of the last answered question, set synchronously so a double tap or key
     // press landing before the re-render can't answer the same question twice.
     const answeredRound = useRef<number | null>(null);
     // Rounds keep counting across "Done", so a restarted practice never reuses an answered round.
     const lastRound = useRef(0);
+
+    const start = () => {
+        const question = buildQuestion(card, randomMode(), pool, Math.random);
+        lastRound.current += 1;
+        setState({ round: lastRound.current, question, selected: null });
+    };
+
+    const finish = () => {
+        setState(null);
+        setRefocusStart(true);
+    };
+
+    const choose = (optionIndex: number) => {
+        if (!state || state.selected !== null || answeredRound.current === state.round) return;
+        if (optionIndex < 0 || optionIndex >= state.question.options.length) return;
+        answeredRound.current = state.round;
+        setState({ ...state, selected: optionIndex });
+    };
+
+    return { state, refocusStart, start, finish, choose };
+}
+
+/** Ungraded one-question quick-check for a single card. */
+function PracticeCard({
+    card,
+    showReading,
+    practice: { state: practice, refocusStart, start, finish, choose },
+}: {
+    card: PairCard;
+    showReading: boolean;
+    practice: Practice;
+}) {
     const questionRef = useRef<HTMLDivElement>(null);
     // Round of the unanswered question on screen. React ignores `autoFocus` on a div, so the question group
     // is focused here (once per question, never on later re-renders such as an F toggle).
@@ -180,24 +231,6 @@ function PracticeCard({
     useLayoutEffect(() => {
         if (unansweredRound !== null) questionRef.current?.focus();
     }, [unansweredRound]);
-
-    const start = () => {
-        const question = buildQuestion(card, randomMode(), pool, Math.random);
-        lastRound.current += 1;
-        setPractice({ round: lastRound.current, question, selected: null });
-    };
-
-    const finish = () => {
-        setPractice(null);
-        setRefocusStart(true);
-    };
-
-    const choose = (optionIndex: number) => {
-        if (!practice || practice.selected !== null || answeredRound.current === practice.round) return;
-        if (optionIndex < 0 || optionIndex >= practice.question.options.length) return;
-        answeredRound.current = practice.round;
-        setPractice({ ...practice, selected: optionIndex });
-    };
 
     const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
         if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey) return;
@@ -275,14 +308,26 @@ function PracticeCard({
                     </div>
 
                     {answered ? (
-                        <div className="flex flex-wrap items-center justify-center gap-3">
-                            <button type="button" onClick={start} autoFocus className={PRIMARY}>
-                                <RotateCcw size={18} aria-hidden /> Try another
-                            </button>
-                            <button type="button" onClick={finish} className={TEXT_LINK}>
-                                Done
-                            </button>
-                        </div>
+                        <>
+                            {/* The card's phrases were hidden while answering; reveal them now. */}
+                            <div role="group" aria-label="Correct answer" className={`w-full ${WRAP}`}>
+                                <PhraseDisplay
+                                    phrase={card.target}
+                                    lang={card.targetLang}
+                                    showReading={showReading}
+                                    size="md"
+                                    translation={{ text: card.source.text, lang: card.sourceLang }}
+                                />
+                            </div>
+                            <div className="flex flex-wrap items-center justify-center gap-3">
+                                <button type="button" onClick={start} autoFocus className={PRIMARY}>
+                                    <RotateCcw size={18} aria-hidden /> Try another
+                                </button>
+                                <button type="button" onClick={finish} className={TEXT_LINK}>
+                                    Done
+                                </button>
+                            </div>
+                        </>
                     ) : (
                         <p className="hidden text-center text-xs text-ink/50 sm:block dark:text-ink/60">
                             Press <Kbd>1</Kbd>–<Kbd>4</Kbd> to answer

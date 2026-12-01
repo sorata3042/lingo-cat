@@ -177,7 +177,9 @@ All of these run on the single `/` route; `LingoCatApp` switches between the `ho
   Mastered). Picking a card swaps in `CardInspector`: full photo, phrases, an inline reading toggle and memory stats
   from `describeCardProgress` (repetitions, lapses, difficulty, next review), or "Not yet introduced" for a card with no
   progress entry. Its **Practice this card** asks one random-mode question (`buildQuestion`) that is ungraded and never
-  touches the store, history, the URL or `sessionStorage`. Escape goes from the inspector back to the list, then closes
+  touches the store, history, the URL or `sessionStorage`. While a question is open the phrases and stats are hidden
+  (they'd give the answer away; the photo stays as the cue except in Phrase-to-Meaning, as in the quiz), and answering
+  reveals the phrases; "Done" restores the full card. Escape goes from the inspector back to the list, then closes
   the dialog and returns focus to the Vocabulary button; the dialog is Home-only state in `LingoCatApp`, closed when a
   session starts or the pair changes, and adds no URL state.
 - **Reading toggle:** shows or hides furigana everywhere (`F`). Hidden when the target has no reading aids.
