@@ -58,3 +58,8 @@ next-env.d.ts
 
 # run-story loop state (review round + open findings), re-injected after compaction
 /.ai/.run-state.json
+
+# Impeccable design-checker local state (config.json is shared)
+.impeccable/hook.cache.json
+.impeccable/hook.pending.json
+.impeccable/config.local.json
