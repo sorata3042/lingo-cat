@@ -1,6 +1,7 @@
 import type { Locator, Page } from '@playwright/test';
 
 import {
+    captureState,
     expect,
     expectHome,
     finishQuiz,
@@ -231,9 +232,9 @@ test.describe('vocabulary gallery', () => {
     });
 
     for (const game of [
-        { random: 0, prompt: 'Which phrase means…', photo: 1 },
-        { random: 0.5, prompt: 'How do you read this?', photo: 1 },
-        { random: 0.99, prompt: 'What does this mean?', photo: 0 },
+        { mode: 'match', random: 0, prompt: 'Which phrase means…', photo: 1 },
+        { mode: 'reading', random: 0.5, prompt: 'How do you read this?', photo: 1 },
+        { mode: 'meaning', random: 0.99, prompt: 'What does this mean?', photo: 0 },
     ]) {
         test(`Practice hides the answer until it is answered: "${game.prompt}"`, async ({ page }) => {
             await gotoHome(page);
@@ -249,6 +250,7 @@ test.describe('vocabulary gallery', () => {
             await dialog.getByRole('button', { name: 'Practice this card' }).click();
             await expect(question).toBeFocused();
             await expect(question).toContainText(game.prompt);
+            await captureState(page, `story-11-practice-${game.mode}-unanswered`);
 
             // Nothing outside the question gives the answer away; the photo stays only as the prompt's cue.
             await expect(stats).toHaveCount(0);

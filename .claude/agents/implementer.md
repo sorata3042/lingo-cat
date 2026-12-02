@@ -19,7 +19,13 @@ Rules:
    stop and report `BLOCKED` with the file and the reason.
 4. If your task modifies UI components or view flows on `/`, add or update the `tests/e2e/*.spec.ts` file in your
    scope (new Story specs are `tests/e2e/story-<NN>-<topic>.spec.ts`) and verify with
-   `npx playwright test <spec-file>`.
+   `npx playwright test <spec-file>`. In that spec:
+    - Assert the feature's **purpose**, not only its mechanics. For a question or quiz, assert the answer isn't
+      visible anywhere outside the question while it is unanswered.
+    - Call `captureState(page, '<story>-<state>')` (from `tests/e2e/fixtures.ts`) in each interactive state you
+      added (question open, dialog open, empty/error state), so the ui-verifier can look at it.
+    - If the Task's prescribed layout would defeat the feature's purpose (e.g. it renders the answer next to the
+      question), don't build it as written: report `BLOCKED` with the reason so the supervisor fixes the Task.
 5. When editing `supabase/migrations/` or database queries, treat `supabase/migrations/*.sql` and the hand-written
    `Database` type in `src/lib/sync/supabaseClient.ts` as the schema source of truth, and follow
    `supabase-postgres-best-practices` (wrap auth checks as `(select auth.uid())` in RLS policies, index foreign keys,
