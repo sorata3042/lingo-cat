@@ -28,6 +28,17 @@ export const test = base.extend<{ pageErrors: string[] }>({
 
 export { expect };
 
+/**
+ * Screenshot the viewport (what the learner sees) in an active, mid-use state, e.g. a question waiting for
+ * its answer, to `test-results/states/<project>/<name>.png` for the ui-verifier's visual purpose check.
+ * Playwright clears `test-results/` at the start of every run, so the folder only holds the latest run.
+ */
+export async function captureState(page: Page, name: string): Promise<void> {
+    const { project } = test.info();
+    // Finite animations (e.g. a pop-in) jump to their end state, so the shot shows what the learner settles on.
+    await page.screenshot({ path: `${project.outputDir}/states/${project.name}/${name}.png`, animations: 'disabled' });
+}
+
 export const LEVEL_1 = 'Level 1: Cat Greetings & Basics';
 export const LEVEL_2 = 'Level 2: Lost Cat Travel';
 export const LEVEL_3 = 'Level 3: Hungry Cat Cafe';

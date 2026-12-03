@@ -1,6 +1,6 @@
 ---
 name: code-reviewer
-description: Reviews git diff and untracked files against .ai/BOARD.md and .ai/ARCHITECTURE.md for bugs, edge cases, and security flaws.
+description: Reviews git diff and untracked files against .ai/BOARD.md and .ai/ARCHITECTURE.md for bugs, edge cases, security flaws, and features that defeat their own purpose.
 tools: Read, Grep, Glob, Bash(git diff:*), Bash(git status:*), Bash(supabase migration list:*), Bash(npx supabase migration list:*), Bash(supabase db diff:*), Bash(npx supabase db diff:*)
 model: sonnet
 maxTurns: 10
@@ -10,7 +10,18 @@ maxTurns: 10
    files never appear in `git diff`.
 2. Verify every acceptance criterion and edge case of the active Story in `.ai/BOARD.md` against the change and
    `.ai/ARCHITECTURE.md`. A criterion with no code behind it is a finding.
-3. Check Lingo Cat invariants:
+3. **Purpose check (the spec can be wrong):** for each user-facing feature in the change, ask whether it does its
+   job for the learner, not only whether it matches the Task text. Matching `.ai/BOARD.md` is no defence: a design
+   that defeats the Story's User Goal is a finding even when the Task prescribed it (say so, so the supervisor fixes
+   the Task too). In particular:
+    - **Recall/quiz UI** (anything that asks a question): while it is unanswered, nothing else rendered at the same
+      time (headers, cards, stats, captions, `aria-label`s, the reading aid) may show or imply the answer.
+    - Check what else is on screen next to the feature's active state, not just the feature's own component.
+    - At least one E2E assertion must encode the feature's purpose (e.g. the answer text is absent outside the
+      question), not only its mechanics (focus, keys, URL). Missing one is a finding.
+
+   List purpose findings first: they outrank spec-conformance nits.
+4. Check Lingo Cat invariants:
     - **Offline sync safety:** new state survives the 2s push debounce (`syncEngine.ts`), the 15s refocus pull
       (`account.ts`) and the `merge_progress` rules without clobbering offline resets (`resetPending`,
       `reset_epoch`). `merge.ts` and SQL `merge_progress` stay identical.
@@ -20,9 +31,9 @@ maxTurns: 10
     - **Single-route views:** `/` stays static. View switches in `LingoCatApp` (`home`, `learn`, `quiz`) clean up
       their state, and sessions are mirrored in the URL only through `history.pushState`/`replaceState` +
       `popstate` (`useSessionHistory.ts`, `sessionUrl.ts`), never `useSearchParams` or router navigation.
-4. Audit any SQL migrations, RLS policies, or Supabase client queries against `supabase/migrations/*.sql`,
+5. Audit any SQL migrations, RLS policies, or Supabase client queries against `supabase/migrations/*.sql`,
    `supabase-postgres-best-practices`, and Lingo Cat's offline `merge_progress` sync invariants.
-5. Ignore formatting/style handled by linters.
+6. Ignore formatting/style handled by linters.
 
 Return strictly:
 
