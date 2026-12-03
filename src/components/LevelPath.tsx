@@ -103,7 +103,7 @@ export function LevelPath({ items, upcoming, targetLang, onLearn, onQuiz, onVoca
                                 <button
                                     type="button"
                                     onClick={() => onLearn(level)}
-                                    className="inline-flex flex-1 items-center justify-center gap-2 rounded-md border-b-4 border-blue-800 bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-700 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-200 sm:flex-none"
+                                    className="inline-flex flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-md border-b-4 border-blue-800 bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-700 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-200 sm:flex-none"
                                 >
                                     <BookOpen size={16} aria-hidden />
                                     Learn ({level.cards.length})
@@ -111,7 +111,7 @@ export function LevelPath({ items, upcoming, targetLang, onLearn, onQuiz, onVoca
                                 <button
                                     type="button"
                                     onClick={() => onQuiz(level)}
-                                    className="inline-flex flex-1 items-center justify-center gap-2 rounded-md border-2 border-blue-500 bg-surface px-4 py-2 text-sm font-semibold text-blue-600 transition hover:bg-blue-50 dark:border-blue-400 dark:text-blue-400 dark:hover:bg-blue-950/40 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-200 sm:flex-none"
+                                    className="inline-flex flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-md border-2 border-blue-500 bg-surface px-4 py-2 text-sm font-semibold text-blue-600 transition hover:bg-blue-50 dark:border-blue-400 dark:text-blue-400 dark:hover:bg-blue-950/40 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-200 sm:flex-none"
                                 >
                                     Quiz
                                 </button>
@@ -119,7 +119,7 @@ export function LevelPath({ items, upcoming, targetLang, onLearn, onQuiz, onVoca
                                     type="button"
                                     onClick={(event) => onVocabulary(level, event.currentTarget)}
                                     data-vocabulary-level={level.id}
-                                    className="inline-flex flex-1 items-center justify-center gap-2 rounded-md border-2 border-blue-500 bg-surface px-4 py-2 text-sm font-semibold text-blue-600 transition hover:bg-blue-50 dark:border-blue-400 dark:text-blue-400 dark:hover:bg-blue-950/40 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-200 sm:flex-none"
+                                    className="inline-flex flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-md border-2 border-blue-500 bg-surface px-4 py-2 text-sm font-semibold text-blue-600 transition hover:bg-blue-50 dark:border-blue-400 dark:text-blue-400 dark:hover:bg-blue-950/40 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-200 sm:flex-none"
                                 >
                                     <Library size={16} aria-hidden />
                                     Vocabulary ({level.cards.length})

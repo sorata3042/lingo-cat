@@ -49,6 +49,8 @@ export function VocabularyGallery({
     const cardButtons = useRef(new Map<string, HTMLButtonElement>());
     // Card whose list button gets focus once the list is back on screen.
     const refocusCardId = useRef<string | null>(null);
+    // Whether the current press started on the backdrop (see the dialog's onClick).
+    const pressedBackdrop = useRef(false);
     const titleId = useId();
     const [inspectingId, setInspectingId] = useState<string | null>(null);
 
@@ -99,8 +101,15 @@ export function VocabularyGallery({
             onKeyDown={onKeyDown}
             onCancel={onCancel}
             onClose={onClose}
+            // A backdrop tap closes the dialog. Both ends of the click must land on the backdrop (the dialog
+            // element itself): a text selection dragged out of the panel also clicks the dialog, but must not close it.
+            onPointerDown={(event) => {
+                pressedBackdrop.current = event.target === event.currentTarget;
+            }}
             onClick={(event) => {
-                if (event.target === event.currentTarget) event.currentTarget.close();
+                const fromBackdrop = pressedBackdrop.current;
+                pressedBackdrop.current = false;
+                if (fromBackdrop && event.target === event.currentTarget) event.currentTarget.close();
             }}
             className="my-0 mr-0 ml-auto h-full max-h-none w-[calc(100%-2.5rem)] max-w-none overflow-hidden bg-canvas p-0 text-ink shadow-2xl open:flex open:flex-col backdrop:bg-ink/50 dark:shadow-black/60 dark:ring-1 dark:ring-white/10 sm:m-auto sm:h-auto sm:max-h-[85vh] sm:w-[calc(100%-2rem)] sm:max-w-2xl sm:rounded-md"
         >

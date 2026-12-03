@@ -1,7 +1,7 @@
 'use client';
 
 import { Keyboard, RotateCcw, Sparkles } from 'lucide-react';
-import { useRef, useState, type ReactNode } from 'react';
+import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 
 import { getLanguage, LANGUAGES, languageLabel } from '@/data/languages';
 import { useHotkeys } from '@/hooks/useHotkeys';
@@ -242,6 +242,8 @@ export function LingoCatApp({ concepts }: { concepts: readonly ConceptCard[] }) 
     const [vocabulary, setVocabulary] = useState<OpenVocabulary | null>(null);
     // The Vocabulary button that opened the gallery, refocused when it closes.
     const vocabularyTrigger = useRef<HTMLElement | null>(null);
+    // Level id of the gallery on screen at the last commit, to notice it closing.
+    const shownGalleryLevelId = useRef<string | null>(null);
     // Id of the session on screen, updated synchronously so re-resolving the same
     // history entry (StrictMode, rapid Back/Forward) never remounts or restarts it.
     const shownSessionId = useRef<string | null>(null);
@@ -259,6 +261,15 @@ export function LingoCatApp({ concepts }: { concepts: readonly ConceptCard[] }) 
 
     const overall = ready ? summarizeCards(progress, pairKey, cardIds, clock) : null;
     const readingLabel = readingLabelFor(pairCards, pair.target);
+
+    // The open gallery's level for the current pair. A gallery whose level vanished (e.g. the pair changed in
+    // another tab) counts as closed, and is forgotten so it never reopens by itself.
+    const vocabularyLevel =
+        vocabulary !== null && vocabulary.pairKey === pairKey
+            ? syllabus.levels.find((l) => l.id === vocabulary.levelId && l.cards.length > 0)
+            : undefined;
+    if (vocabulary !== null && ready && !vocabularyLevel) setVocabulary(null);
+    const galleryLevelId = vocabularyLevel?.id ?? null;
 
     // --- Navigation (randomness, the clock, history and storage are only touched in handlers/effects) ---
 
@@ -383,6 +394,22 @@ export function LingoCatApp({ concepts }: { concepts: readonly ConceptCard[] }) 
 
     useHotkeys({ f: store.toggleShowReading });
 
+    // Put focus back on Home whenever the gallery goes away, however it closed: on the Vocabulary button that
+    // opened it (or its re-rendered copy), else on the path heading when that level is gone (the gallery
+    // closed by itself after a pair change in another tab). Otherwise focus would fall to <body>.
+    useLayoutEffect(() => {
+        const closedLevelId = shownGalleryLevelId.current;
+        shownGalleryLevelId.current = galleryLevelId;
+        if (galleryLevelId !== null || closedLevelId === null) return;
+        const trigger = vocabularyTrigger.current;
+        vocabularyTrigger.current = null;
+        const target =
+            (trigger?.isConnected ? trigger : null) ??
+            document.querySelector<HTMLElement>(`[data-vocabulary-level="${CSS.escape(closedLevelId)}"]`) ??
+            document.getElementById('path-heading');
+        target?.focus();
+    }, [galleryLevelId]);
+
     // --- Views ----------------------------------------------------------------
 
     if (view.kind === 'learn') {
@@ -448,34 +475,14 @@ export function LingoCatApp({ concepts }: { concepts: readonly ConceptCard[] }) 
             clock,
         ),
     }));
-    // The open gallery's level for the current pair. A gallery whose level vanished (e.g. the pair changed in
-    // another tab) counts as closed, and is forgotten so it never reopens by itself.
-    const vocabularyLevel =
-        vocabulary !== null && vocabulary.pairKey === pairKey
-            ? syllabus.levels.find((l) => l.id === vocabulary.levelId && l.cards.length > 0)
-            : undefined;
-    if (vocabulary !== null && ready && !vocabularyLevel) setVocabulary(null);
-
     const openVocabulary = (level: PairLevel, trigger: HTMLElement) => {
         if (!ready) return;
         vocabularyTrigger.current = trigger;
         setVocabulary({ levelId: level.id, pairKey });
     };
 
-    const closeVocabulary = () => {
-        const levelId = vocabulary?.levelId;
-        setVocabulary(null);
-        // The native dialog usually restores focus itself; make it explicit (and survive a re-rendered button).
-        const trigger = vocabularyTrigger.current;
-        vocabularyTrigger.current = null;
-        const target =
-            trigger?.isConnected === true
-                ? trigger
-                : levelId
-                  ? document.querySelector<HTMLElement>(`[data-vocabulary-level="${CSS.escape(levelId)}"]`)
-                  : null;
-        target?.focus();
-    };
+    // Focus is restored by the layout effect above once the gallery unmounts.
+    const closeVocabulary = () => setVocabulary(null);
 
     const dueCount = overall?.due ?? 0;
     const reviewLabel =
@@ -529,7 +536,8 @@ export function LingoCatApp({ concepts }: { concepts: readonly ConceptCard[] }) 
                     <section aria-labelledby="path-heading" className="flex flex-col gap-3">
                         <h2
                             id="path-heading"
-                            className="text-sm font-bold uppercase tracking-wider text-ink/50 dark:text-ink/70"
+                            tabIndex={-1}
+                            className="text-sm font-bold uppercase tracking-wider text-ink/50 focus:outline-none dark:text-ink/70"
                         >
                             Your path
                         </h2>
