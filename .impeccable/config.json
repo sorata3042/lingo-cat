@@ -38,6 +38,15 @@
         ],
         "createdAt": "2026-11-30T09:27:36.082Z",
         "reason": "Supervisor: pre-existing Learn button using the app-wide border-b-4 + rounded-md pressable 3D button style (CatSpanish homage in CLAUDE.md), same as QuizSession/SignInDialog"
+      },
+      {
+        "rule": "border-accent-on-rounded",
+        "value": "*",
+        "files": [
+          "src/components/AnswerOptions.tsx"
+        ],
+        "createdAt": "2026-12-03T17:19:23.015Z",
+        "reason": "Claude: border-b-4 is the CatSpanish pressable answer button (CLAUDE.md homage), moved here from QuizSession/CardInspector, which carry the same exception"
       }
     ]
   }
