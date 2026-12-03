@@ -33,7 +33,6 @@
             "Bash(npx supabase db push:*)",
             "Bash(supabase db reset:*)",
             "Bash(npx supabase db reset:*)",
-            "Bash(npm run db:reset:prod:*)",
             "Bash(supabase link:*)",
             "Bash(npx supabase link:*)",
             "Bash(npm run db:verify:prod:*)"

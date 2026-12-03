@@ -1,0 +1,159 @@
+import type { Locator, Page } from '@playwright/test';
+
+import {
+    captureState,
+    expect,
+    expectHome,
+    finishQuiz,
+    forceNextRandom,
+    gotoHome,
+    LEVEL_1,
+    levelCard,
+    overflowingElements,
+    test,
+} from './fixtures';
+
+/**
+ * Layout matrix: walks the main views and their mid-use states at standard screen sizes and checks each for
+ * sideways scrolling and overflowing elements. On touch screens (`(pointer: coarse)`: the mobile project) it also
+ * checks for small tap targets and for inputs small enough to make iOS zoom in; controls enlarge themselves with
+ * Tailwind's `pointer-coarse:` variants, so mouse layouts keep their compact sizes. Every state is captured with `captureState` (`responsive-<size>-<state>`) for the
+ * ui-verifier's screenshot review. New views and interactive states belong in this walk too.
+ *
+ * The desktop project (mouse) runs every size; the mobile project (touch, phone pixel ratio) only phone and tablet.
+ */
+const VIEWPORTS = [
+    { name: 'phone', width: 360, height: 800, mobile: true },
+    { name: 'tablet', width: 768, height: 1024, mobile: true },
+    { name: 'laptop', width: 1280, height: 800, mobile: false },
+    { name: 'wide', width: 1920, height: 1080, mobile: false },
+] as const;
+
+type Viewport = (typeof VIEWPORTS)[number];
+
+/** Minimum tap target (Apple HIG 44pt; WCAG 2.5.5). */
+const MIN_TARGET = 44;
+/** iOS Safari zooms into inputs and selects whose text is smaller than this. */
+const MIN_INPUT_FONT = 16;
+
+const LEVEL_1_TITLE = 'Cat Greetings & Basics';
+
+/** Interactive elements in `scope` (visible, not visually hidden) smaller than {@link MIN_TARGET} either way. */
+async function smallTapTargets(scope: Locator): Promise<string[]> {
+    return scope.evaluate((root, min) => {
+        const selector =
+            'button, a[href], input:not([type="hidden"]), select, textarea, summary, label:has(input), [role="button"], [role="switch"], [role="radio"], [role="tab"]';
+        const found: string[] = [];
+        for (const el of Array.from(root.querySelectorAll<HTMLElement>(selector))) {
+            const rect = el.getBoundingClientRect();
+            const style = getComputedStyle(el);
+            // Skip what isn't drawn, and visually hidden inputs whose <label> is the target.
+            if (rect.width <= 1 || rect.height <= 1 || style.visibility === 'hidden') continue;
+            if (el.closest('[inert], [aria-hidden="true"]')) continue;
+            if (rect.width >= min && rect.height >= min) continue;
+            const name = (el.getAttribute('aria-label') ?? el.textContent ?? '').trim().replace(/\s+/g, ' ');
+            found.push(
+                `${el.tagName.toLowerCase()} "${name.slice(0, 40)}" ${Math.round(rect.width)}×${Math.round(rect.height)}`,
+            );
+        }
+        return found;
+    }, MIN_TARGET);
+}
+
+/** Inputs, selects and text areas in `scope` with text smaller than {@link MIN_INPUT_FONT}. */
+async function smallInputText(scope: Locator): Promise<string[]> {
+    return scope.evaluate((root, min) => {
+        const found: string[] = [];
+        for (const el of Array.from(root.querySelectorAll<HTMLElement>('input, select, textarea'))) {
+            const rect = el.getBoundingClientRect();
+            if (rect.width <= 1 || rect.height <= 1) continue;
+            const size = parseFloat(getComputedStyle(el).fontSize);
+            if (size < min) {
+                found.push(`${el.tagName.toLowerCase()} "${el.getAttribute('aria-label') ?? el.id}" ${size}px`);
+            }
+        }
+        return found;
+    }, MIN_INPUT_FONT);
+}
+
+/** Capture the state and check its layout. `scope` is what's interactive: an open modal dialog, else the page. */
+async function checkState(
+    page: Page,
+    viewport: Viewport,
+    state: string,
+    scope: Locator,
+    touch: boolean,
+): Promise<void> {
+    await captureState(page, `responsive-${viewport.name}-${state}`);
+    const where = `${state} at ${viewport.width}×${viewport.height}`;
+
+    const pageOverflow = await page.evaluate(
+        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    );
+    expect.soft(pageOverflow, `${where}: the page scrolls sideways`).toBeLessThanOrEqual(0);
+    expect.soft(await overflowingElements(scope), `${where}: overflowing elements`).toEqual([]);
+
+    if (touch) {
+        expect.soft(await smallTapTargets(scope), `${where}: tap targets under ${MIN_TARGET}px`).toEqual([]);
+        expect.soft(await smallInputText(scope), `${where}: input text under ${MIN_INPUT_FONT}px`).toEqual([]);
+    }
+}
+
+for (const viewport of VIEWPORTS) {
+    test(`layout at ${viewport.name} ${viewport.width}×${viewport.height}`, async ({ page }, testInfo) => {
+        test.skip(
+            testInfo.project.name === 'mobile' && !viewport.mobile,
+            'desktop sizes only run in the desktop project',
+        );
+        await page.setViewportSize({ width: viewport.width, height: viewport.height });
+        const body = page.locator('body');
+        const touch = await page.evaluate(() => window.matchMedia('(pointer: coarse)').matches);
+        // The touch checks must never skip silently: the mobile project is the touch one.
+        expect(touch, 'pointer: coarse').toBe(testInfo.project.name === 'mobile');
+
+        await gotoHome(page);
+        await checkState(page, viewport, 'home', body, touch);
+
+        // Vocabulary gallery → card inspector → Phrase-to-Meaning practice (the tallest practice question).
+        await levelCard(page, LEVEL_1).getByRole('button', { name: 'Vocabulary (8)' }).click();
+        const dialog = page.getByRole('dialog', { name: LEVEL_1_TITLE });
+        await expect(dialog.getByRole('list', { name: `${LEVEL_1_TITLE} cards` }).getByRole('button')).toHaveCount(8);
+        await checkState(page, viewport, 'gallery', dialog, touch);
+
+        await dialog.getByRole('list').getByRole('button').first().click();
+        await expect(dialog.getByRole('region', { name: 'Memory stats' })).toBeVisible();
+        await checkState(page, viewport, 'inspector', dialog, touch);
+
+        await forceNextRandom(page, 0.99);
+        await dialog.getByRole('button', { name: 'Practice this card' }).click();
+        await expect(dialog.getByRole('group', { name: 'Practice question' })).toContainText('What does this mean?');
+        await checkState(page, viewport, 'practice-meaning', dialog, touch);
+
+        await dialog.getByRole('button', { name: 'Close' }).click();
+        await expect(dialog).toHaveCount(0);
+
+        // A Learn card.
+        await levelCard(page, LEVEL_1).getByRole('button', { name: 'Learn (8)' }).click();
+        await expect(page.getByRole('button', { name: /^Got it/ })).toBeVisible();
+        await checkState(page, viewport, 'learn', body, touch);
+        await page.keyboard.press('Escape');
+        await expectHome(page);
+
+        // Quiz: modes rotate per question, so a stacked-answer question and the photo grid both come up early.
+        await levelCard(page, LEVEL_1).getByRole('button', { name: 'Quiz' }).click();
+        const firstOption = page.getByRole('button', { name: /^Option 1:/ });
+        const pending = new Set(['quiz-choices', 'quiz-photos']);
+        for (let question = 0; question < 8 && pending.size > 0; question++) {
+            await expect(firstOption).toBeVisible();
+            const photos = (await page.getByText('Phrase-to-Meaning Match', { exact: true }).count()) > 0;
+            const state = photos ? 'quiz-photos' : 'quiz-choices';
+            if (pending.delete(state)) await checkState(page, viewport, state, body, touch);
+            await firstOption.click();
+            await page.getByRole('button', { name: /^Got it/ }).click();
+        }
+        expect(pending, 'quiz states never shown').toEqual(new Set());
+
+        await finishQuiz(page);
+        await checkState(page, viewport, 'quiz-summary', body, touch);
+    });
+}

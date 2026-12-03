@@ -213,6 +213,72 @@ export function summarizeCards(
     return { total: cardIds.length, learned, mastered, due };
 }
 
+// ---------------------------------------------------------------------------
+// Card stage & inspector details
+// ---------------------------------------------------------------------------
+
+/** Where one card sits in its pair's schedule, as shown to learners. */
+export type CardStage = 'new' | 'learning' | 'review' | 'mastered';
+
+export const CARD_STAGE_LABELS: Record<CardStage, string> = {
+    new: 'New',
+    learning: 'Learning',
+    review: 'Review',
+    mastered: 'Mastered',
+};
+
+/**
+ * Stage of a card for one pair: untracked or introduced-only cards are `new`,
+ * (re)learning cards `learning`, and graduated cards `review` or `mastered`.
+ */
+export function getCardStage(progress: UserPairProgress | undefined): CardStage {
+    if (!progress) return 'new';
+    switch (progress.fsrs.scheduleStatus) {
+        case 'learning':
+            return 'learning';
+        case 'review':
+            return isMastered(progress) ? 'mastered' : 'review';
+        default:
+            return 'new';
+    }
+}
+
+/** Display-safe scheduler fields for the card inspector (never `NaN`). */
+export type CardProgressDetails =
+    | { introduced: false; stage: 'new' }
+    | {
+          introduced: true;
+          stage: CardStage;
+          repetitions: number;
+          lapses: number;
+          /** FSRS difficulty (`easeFactor`) rounded to 1 decimal, `null` when corrupted. */
+          difficulty: number | null;
+          /** `formatInterval` label for the due date, `null` when it can't be parsed. */
+          nextReview: string | null;
+      };
+
+function finiteOrZero(value: number): number {
+    return Number.isFinite(value) ? value : 0;
+}
+
+/**
+ * Inspector view of one card's progress. Cards without an entry are reported
+ * as not yet introduced instead of exposing zeroed scheduler fields. Pure:
+ * `now` is only used to label the next review.
+ */
+export function describeCardProgress(progress: UserPairProgress | undefined, now: Date): CardProgressDetails {
+    if (!progress) return { introduced: false, stage: 'new' };
+    const dueMs = new Date(progress.dueDate).getTime();
+    return {
+        introduced: true,
+        stage: getCardStage(progress),
+        repetitions: finiteOrZero(progress.repetitions),
+        lapses: finiteOrZero(progress.lapses),
+        difficulty: Number.isFinite(progress.easeFactor) ? Math.round(progress.easeFactor * 10) / 10 : null,
+        nextReview: Number.isFinite(dueMs) ? formatInterval(progress.dueDate, now) : null,
+    };
+}
+
 /** Human-friendly "in 10 min" / "in 3 days" label for the next review. */
 export function formatInterval(fromIso: string, now: Date): string {
     const ms = new Date(fromIso).getTime() - now.getTime();

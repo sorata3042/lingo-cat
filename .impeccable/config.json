@@ -1,0 +1,80 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "border-accent-on-rounded",
+        "value": "*",
+        "files": [
+          "src/components/QuizSession.tsx"
+        ],
+        "createdAt": "2026-11-29T08:58:45.014Z",
+        "reason": "Claude triage: border-b-4 is a darker same-hue bottom bevel on pressable buttons (CatSpanish homage in CLAUDE.md), not a side accent stripe"
+      },
+      {
+        "rule": "border-accent-on-rounded",
+        "value": "*",
+        "files": [
+          "src/components/LingoCatApp.tsx"
+        ],
+        "createdAt": "2026-11-29T08:58:45.093Z",
+        "reason": "Claude triage: border-b-4 is a darker same-hue bottom bevel on pressable buttons (CatSpanish homage in CLAUDE.md), not a side accent stripe"
+      },
+      {
+        "rule": "border-accent-on-rounded",
+        "value": "*",
+        "files": [
+          "src/components/CardInspector.tsx"
+        ],
+        "createdAt": "2026-11-30T09:21:36.770Z",
+        "reason": "Supervisor: border-b-4 on rounded-md is the app-wide pressable 3D button style already used by QuizSession, LevelPath and SignInDialog (CatSpanish homage in CLAUDE.md), not an accent stripe"
+      },
+      {
+        "rule": "border-accent-on-rounded",
+        "value": "*",
+        "files": [
+          "src/components/LevelPath.tsx"
+        ],
+        "createdAt": "2026-11-30T09:27:36.082Z",
+        "reason": "Supervisor: pre-existing Learn button using the app-wide border-b-4 + rounded-md pressable 3D button style (CatSpanish homage in CLAUDE.md), same as QuizSession/SignInDialog"
+      },
+      {
+        "rule": "border-accent-on-rounded",
+        "value": "*",
+        "files": [
+          "src/components/AnswerOptions.tsx"
+        ],
+        "createdAt": "2026-12-03T17:19:23.015Z",
+        "reason": "Claude: border-b-4 is the CatSpanish pressable answer button (CLAUDE.md homage), moved here from QuizSession/CardInspector, which carry the same exception"
+      },
+      {
+        "rule": "border-accent-on-rounded",
+        "value": "*",
+        "files": [
+          "src/components/SignInDialog.tsx"
+        ],
+        "createdAt": "2026-12-03T17:48:24.681Z",
+        "reason": "Claude: border-b-4 is the CatSpanish pressable button (CLAUDE.md homage), same exception as QuizSession/CardInspector/LevelPath; line predates this session"
+      },
+      {
+        "rule": "border-accent-on-rounded",
+        "value": "*",
+        "files": [
+          "src/components/LearnSession.tsx"
+        ],
+        "createdAt": "2026-12-03T17:48:24.762Z",
+        "reason": "Claude: border-b-4 is the CatSpanish pressable button (CLAUDE.md homage), same exception as QuizSession/CardInspector/LevelPath; line predates this session"
+      },
+      {
+        "rule": "border-accent-on-rounded",
+        "value": "*",
+        "files": [
+          "src/components/LanguageSwitcher.tsx"
+        ],
+        "createdAt": "2026-12-03T17:48:24.847Z",
+        "reason": "Claude: border-b-4 is the CatSpanish pressable button (CLAUDE.md homage), same exception as QuizSession/CardInspector/LevelPath; line predates this session"
+      }
+    ]
+  }
+}

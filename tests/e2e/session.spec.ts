@@ -264,6 +264,60 @@ test.describe('cat photos', () => {
     });
 });
 
+test.describe('scroll position', () => {
+    // A short window, so every session screen scrolls and the learner has to scroll down to reach "Got it".
+    test.beforeEach(async ({ page }) => {
+        await page.setViewportSize({ width: 360, height: 520 });
+    });
+
+    /** Scroll to the bottom like a learner reaching the buttons, and make sure the page actually moved. */
+    async function scrollToBottom(page: Page): Promise<void> {
+        await page.evaluate(() => window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' }));
+        await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
+    }
+
+    async function expectAtTop(page: Page, where: string): Promise<void> {
+        await expect.poll(() => page.evaluate(() => window.scrollY), where).toBe(0);
+        await expect(sessionProgress(page)).toBeVisible();
+        await expect(page.getByRole('button', { name: 'Back to level path (Esc)' })).toBeInViewport();
+    }
+
+    test('a session started from further down Home opens at its top', async ({ page }) => {
+        await gotoHome(page);
+        await scrollToBottom(page);
+        await levelCard(page, LEVEL_3).getByRole('button', { name: 'Learn (8)' }).click();
+        await expectAtTop(page, 'first Learn card');
+    });
+
+    test('each Learn card and the "learned!" screen open at the top', async ({ page }) => {
+        await gotoHome(page);
+        await levelCard(page, LEVEL_1).getByRole('button', { name: 'Learn (8)' }).click();
+        for (let card = 0; card < 8; card++) {
+            await expect(sessionProgress(page)).toHaveAttribute('aria-label', `${card} of 8`);
+            await scrollToBottom(page);
+            await page.getByRole('button', { name: /^Got it/ }).click();
+            await expectAtTop(page, card < 7 ? `card ${card + 2}` : '"learned!" screen');
+        }
+        await expect(page.getByRole('heading', { name: 'Level 1 learned!' })).toBeVisible();
+    });
+
+    test('each quiz question and the summary open at the top', async ({ page }) => {
+        await gotoHome(page);
+        await levelCard(page, LEVEL_1).getByRole('button', { name: 'Quiz' }).click();
+        const summary = quizSummary(page);
+        const firstOption = page.getByRole('button', { name: /^Option 1:/ });
+        for (let step = 0; step < 40; step++) {
+            await expect(summary.or(firstOption)).toBeVisible();
+            if (await summary.isVisible()) break;
+            await firstOption.click();
+            await scrollToBottom(page);
+            await page.getByRole('button', { name: /^Got it/ }).click();
+            await expectAtTop(page, `after question ${step + 1}`);
+        }
+        await expect(summary).toBeVisible();
+    });
+});
+
 test.describe('session URL and history', () => {
     test('reload mid-Learn resumes the same card', async ({ page }) => {
         await gotoHome(page);

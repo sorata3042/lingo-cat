@@ -1,4 +1,4 @@
-import { BookOpen, Clock, Trophy } from 'lucide-react';
+import { BookOpen, Clock, Library, Trophy } from 'lucide-react';
 
 import { getLanguage } from '@/data/languages';
 import type { PairLevel, UpcomingLevel } from '@/lib/pair';
@@ -17,6 +17,8 @@ interface LevelPathProps {
     targetLang: LanguageCode;
     onLearn: (level: PairLevel) => void;
     onQuiz: (level: PairLevel) => void;
+    /** Open the level's vocabulary gallery; `trigger` is the clicked button, refocused when the gallery closes. */
+    onVocabulary: (level: PairLevel, trigger: HTMLElement) => void;
 }
 
 const NODE_TONES = ['bg-blue-400', 'bg-blue-500', 'bg-blue-600', 'bg-blue-700'];
@@ -30,7 +32,7 @@ export function ComingSoonBadge() {
 }
 
 /** Continuous vertical path of 8-card levels. All available levels are unlocked. */
-export function LevelPath({ items, upcoming, targetLang, onLearn, onQuiz }: LevelPathProps) {
+export function LevelPath({ items, upcoming, targetLang, onLearn, onQuiz, onVocabulary }: LevelPathProps) {
     const targetFont = getLanguage(targetLang).fontClass;
 
     return (
@@ -101,7 +103,7 @@ export function LevelPath({ items, upcoming, targetLang, onLearn, onQuiz }: Leve
                                 <button
                                     type="button"
                                     onClick={() => onLearn(level)}
-                                    className="inline-flex flex-1 items-center justify-center gap-2 rounded-md border-b-4 border-blue-800 bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-700 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-200 sm:flex-none"
+                                    className="inline-flex flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-md border-b-4 border-blue-800 bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-700 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-200 sm:flex-none"
                                 >
                                     <BookOpen size={16} aria-hidden />
                                     Learn ({level.cards.length})
@@ -109,9 +111,18 @@ export function LevelPath({ items, upcoming, targetLang, onLearn, onQuiz }: Leve
                                 <button
                                     type="button"
                                     onClick={() => onQuiz(level)}
-                                    className="inline-flex flex-1 items-center justify-center gap-2 rounded-md border-2 border-blue-500 bg-surface px-4 py-2 text-sm font-semibold text-blue-600 transition hover:bg-blue-50 dark:border-blue-400 dark:text-blue-400 dark:hover:bg-blue-950/40 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-200 sm:flex-none"
+                                    className="inline-flex flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-md border-2 border-blue-500 bg-surface px-4 py-2 pointer-coarse:min-h-11 text-sm font-semibold text-blue-600 transition hover:bg-blue-50 dark:border-blue-400 dark:text-blue-400 dark:hover:bg-blue-950/40 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-200 sm:flex-none"
                                 >
                                     Quiz
+                                </button>
+                                <button
+                                    type="button"
+                                    onClick={(event) => onVocabulary(level, event.currentTarget)}
+                                    data-vocabulary-level={level.id}
+                                    className="inline-flex flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-md border-2 border-blue-500 bg-surface px-4 py-2 pointer-coarse:min-h-11 text-sm font-semibold text-blue-600 transition hover:bg-blue-50 dark:border-blue-400 dark:text-blue-400 dark:hover:bg-blue-950/40 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-200 sm:flex-none"
+                                >
+                                    <Library size={16} aria-hidden />
+                                    Vocabulary ({level.cards.length})
                                 </button>
                             </div>
                         </article>

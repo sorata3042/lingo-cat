@@ -49,7 +49,7 @@ export function SessionHeader({
                         type="button"
                         onClick={onExit}
                         aria-label="Back to level path (Esc)"
-                        className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-white/80 transition hover:bg-white/15 hover:text-white focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-white/80"
+                        className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full pointer-coarse:h-11 pointer-coarse:w-11 text-white/80 transition hover:bg-white/15 hover:text-white focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-white/80"
                     >
                         <X size={22} aria-hidden />
                     </button>

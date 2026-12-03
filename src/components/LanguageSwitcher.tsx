@@ -41,7 +41,7 @@ function LanguageSelect({ label, value, onChange, optionSuffix }: LanguageSelect
                         const next = event.target.value;
                         if (isLanguageCode(next)) onChange(next);
                     }}
-                    className="w-full appearance-none truncate rounded-md border-2 border-ink/10 bg-surface py-2.5 pr-9 pl-3 text-sm font-semibold text-ink shadow-sm transition hover:border-blue-300 focus-visible:border-blue-400 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-200 sm:text-base"
+                    className="w-full appearance-none truncate rounded-md border-2 border-ink/10 bg-surface py-2.5 pr-9 pl-3 text-sm font-semibold text-ink shadow-sm transition hover:border-blue-300 focus-visible:border-blue-400 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-200 sm:text-base pointer-coarse:text-base"
                 >
                     {LANGUAGES.map((language) => (
                         <option key={language.code} value={language.code}>

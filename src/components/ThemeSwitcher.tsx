@@ -42,7 +42,7 @@ export function ThemeSwitcher() {
         <div
             role="radiogroup"
             aria-label="Theme"
-            className="inline-flex h-10 shrink-0 items-center gap-0.5 rounded-md bg-white/15 p-1"
+            className="inline-flex h-10 shrink-0 items-center gap-0.5 rounded-md bg-white/15 p-1 pointer-coarse:h-12 pointer-coarse:p-0.5"
         >
             {THEME_SETTINGS.map((value) => {
                 const { label, icon: Icon } = OPTIONS[value];
@@ -64,7 +64,7 @@ export function ThemeSwitcher() {
                         disabled={!hydrated}
                         onClick={() => store.setTheme(value)}
                         onKeyDown={(event) => onKeyDown(event, value)}
-                        className={`inline-flex h-8 w-7 items-center sm:w-8 justify-center rounded transition focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-white/40 ${
+                        className={`inline-flex h-8 w-7 items-center sm:w-8 pointer-coarse:h-11 pointer-coarse:w-11 justify-center rounded transition focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-white/40 ${
                             checked
                                 ? 'bg-white text-blue-700 shadow-sm dark:bg-blue-950 dark:text-white'
                                 : 'text-white hover:bg-white/20'
