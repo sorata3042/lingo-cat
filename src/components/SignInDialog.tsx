@@ -95,7 +95,7 @@ export function SignInDialog({ open, onClose, account }: SignInDialogProps) {
                         type="button"
                         onClick={() => dialogRef.current?.close()}
                         aria-label="Close"
-                        className="-mt-1 -mr-2 rounded-md p-2 text-ink/50 transition dark:text-ink/70 hover:bg-ink/5 hover:text-ink focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-200"
+                        className="-mt-1 -mr-2 rounded-md p-2 pointer-coarse:p-3 text-ink/50 transition dark:text-ink/70 hover:bg-ink/5 hover:text-ink focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-200"
                     >
                         <X size={20} aria-hidden />
                     </button>

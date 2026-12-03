@@ -15,7 +15,7 @@ import { SessionHeader } from './SessionHeader';
 const GOT_IT =
     'inline-flex items-center gap-2 rounded-md border-b-4 border-green-800 bg-green-600 px-8 py-3 text-xl font-bold text-white transition hover:bg-green-700 active:translate-y-px focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-green-200 dark:focus-visible:ring-green-400/50';
 const TEXT_LINK =
-    'rounded-md px-3 py-2 text-sm font-semibold text-ink/60 transition hover:text-ink focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-200 dark:focus-visible:ring-blue-400/40';
+    'rounded-md px-3 py-2 text-sm font-semibold text-ink/60 transition pointer-coarse:min-h-11 hover:text-ink focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-200 dark:focus-visible:ring-blue-400/40';
 
 interface LearnSessionProps {
     level: PairLevel;

@@ -32,7 +32,7 @@ const PRIMARY =
 const SECONDARY =
     'inline-flex items-center justify-center gap-2 rounded-md border-b-4 border-blue-800 bg-blue-600 px-6 py-2.5 text-lg font-bold text-white transition hover:bg-blue-700 active:translate-y-px focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-200 dark:focus-visible:ring-blue-400/50';
 const TEXT_LINK =
-    'inline-flex items-center gap-1.5 rounded-md px-3 py-2 text-sm font-semibold text-ink/60 transition hover:text-ink focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-200 dark:focus-visible:ring-blue-400/40';
+    'inline-flex items-center gap-1.5 rounded-md px-3 py-2 text-sm font-semibold text-ink/60 transition pointer-coarse:min-h-11 hover:text-ink focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-200 dark:focus-visible:ring-blue-400/40';
 
 /** Small rounded pill naming a card's FSRS stage (New, Learning, Review, Mastered). */
 export function StagePill({ stage }: { stage: CardStage }) {
