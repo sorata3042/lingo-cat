@@ -1,26 +1,22 @@
 'use client';
 
-import { Check, CircleCheck, CircleX, RotateCcw, Sparkles, X } from 'lucide-react';
+import { CircleCheck, CircleX, RotateCcw, Sparkles } from 'lucide-react';
 import { useRef, useState, type ReactNode } from 'react';
 
 import { getLanguage } from '@/data/languages';
 import { useHotkeys } from '@/hooks/useHotkeys';
 import { readingAid, type PairCard } from '@/lib/pair';
-import { buildQuestion, QUIZ_MODE_LABELS, type QuizOption, type QuizQuestion } from '@/lib/quiz';
+import { buildQuestion, QUIZ_MODE_LABELS, type QuizQuestion } from '@/lib/quiz';
 import { quizFirstTryTotal, type QuizProgressState, type QuizResult } from '@/lib/sessionState';
 import { formatInterval, gradeAnswer, REVIEW_BATCH_SIZE, type Grade } from '@/lib/srs';
 import type { UserPairProgress } from '@/types/card';
 
+import { AnswerOptions } from './AnswerOptions';
 import { CatImage } from './CatImage';
 import { Kbd } from './Kbd';
 import { PhraseDisplay } from './PhraseDisplay';
 import { SessionHeader } from './SessionHeader';
 
-const ANSWER =
-    'relative w-full rounded-md border-b-4 px-12 py-3 text-center font-semibold text-white shadow-sm transition active:translate-y-px focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-200 disabled:cursor-default dark:focus-visible:ring-blue-400/50';
-const ANSWER_IDLE = 'border-blue-800 bg-blue-600 enabled:hover:bg-blue-700';
-const ANSWER_CORRECT = 'border-green-900 bg-green-700';
-const ANSWER_WRONG = 'animate-wiggle border-rose-800 bg-rose-600';
 const GOT_IT =
     'inline-flex items-center gap-2 rounded-md border-b-4 border-green-800 bg-green-600 px-8 py-3 text-xl font-bold text-white transition hover:bg-green-700 active:translate-y-px focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-green-200 dark:focus-visible:ring-green-400/50';
 const TEXT_LINK =
@@ -193,70 +189,7 @@ export function QuizSession({
             >
                 {!isImageGrid && <QuestionPrompt question={question} />}
 
-                <div
-                    role="group"
-                    aria-label="Answer options"
-                    className={
-                        isImageGrid
-                            ? 'grid w-full max-w-md grid-cols-2 gap-4'
-                            : 'mx-auto flex w-full max-w-md flex-col gap-3'
-                    }
-                >
-                    {question.options.map((option, i) => {
-                        const isAnswer = i === question.correctIndex;
-                        const isPicked = i === selected;
-                        const marker =
-                            answered && isAnswer ? (
-                                <Check size={18} aria-hidden />
-                            ) : answered && isPicked ? (
-                                <X size={18} aria-hidden />
-                            ) : (
-                                i + 1
-                            );
-
-                        if (isImageGrid) {
-                            let ring = 'hover:ring-4 hover:ring-blue-300';
-                            if (answered && isAnswer) ring = 'ring-4 ring-green-500';
-                            else if (answered && isPicked) ring = 'animate-wiggle ring-4 ring-rose-500';
-                            else if (answered) ring = 'opacity-50';
-                            return (
-                                <button
-                                    key={option.key}
-                                    type="button"
-                                    onClick={() => choose(i)}
-                                    disabled={answered}
-                                    aria-label={`Option ${i + 1}: ${option.text}`}
-                                    className={`relative flex flex-col gap-2 rounded-md text-center transition active:scale-[0.99] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-300 disabled:cursor-default ${ring}`}
-                                >
-                                    <span className="absolute top-3 left-3 z-10 inline-flex h-6 w-6 items-center justify-center rounded-md bg-blue-600 text-xs font-bold text-white">
-                                        {marker}
-                                    </span>
-                                    <OptionContent option={option} showReading={showReading} />
-                                </button>
-                            );
-                        }
-
-                        let state = ANSWER_IDLE;
-                        if (answered && isAnswer) state = ANSWER_CORRECT;
-                        else if (answered && isPicked) state = ANSWER_WRONG;
-                        else if (answered) state = `${ANSWER_IDLE} opacity-50`;
-                        return (
-                            <button
-                                key={option.key}
-                                type="button"
-                                onClick={() => choose(i)}
-                                disabled={answered}
-                                aria-label={`Option ${i + 1}: ${option.text}`}
-                                className={`${ANSWER} ${state}`}
-                            >
-                                <span className="absolute top-1/2 left-4 -translate-y-1/2 text-sm font-bold text-white/90">
-                                    {marker}
-                                </span>
-                                <OptionContent option={option} showReading={showReading} />
-                            </button>
-                        );
-                    })}
-                </div>
+                <AnswerOptions question={question} selected={selected} onChoose={choose} showReading={showReading} />
 
                 {answered && (
                     <div role="status" className="animate-pop-in flex flex-col items-center gap-4 text-center">
@@ -287,34 +220,6 @@ export function QuizSession({
                 )}
             </section>
         </div>
-    );
-}
-
-function OptionContent({ option, showReading }: { option: QuizOption; showReading: boolean }) {
-    const font = getLanguage(option.lang).fontClass;
-
-    if (option.imageUrl) {
-        return (
-            <>
-                <CatImage src={option.imageUrl} shape="square" framed sizes="(max-width: 640px) 45vw, 200px" />
-                <span lang={option.lang} className={`px-1 pb-1 text-sm font-semibold text-ink sm:text-base ${font}`}>
-                    {option.text}
-                </span>
-            </>
-        );
-    }
-
-    return (
-        <span className="flex flex-col">
-            {showReading && option.reading && (
-                <span lang={option.lang} className={`text-xs text-white/90 sm:text-sm ${font}`}>
-                    {option.reading}
-                </span>
-            )}
-            <span lang={option.lang} className={`text-lg font-bold sm:text-xl ${font}`}>
-                {option.text}
-            </span>
-        </span>
     );
 }
 

@@ -232,9 +232,10 @@ test.describe('vocabulary gallery', () => {
     });
 
     for (const game of [
-        { mode: 'match', random: 0, prompt: 'Which phrase means…', photo: 1 },
-        { mode: 'reading', random: 0.5, prompt: 'How do you read this?', photo: 1 },
-        { mode: 'meaning', random: 0.99, prompt: 'What does this mean?', photo: 0 },
+        { mode: 'match', random: 0, prompt: 'Which phrase means…', photo: 1, optionPhotos: 0 },
+        { mode: 'reading', random: 0.5, prompt: 'How do you read this?', photo: 1, optionPhotos: 0 },
+        // As in the quiz, Phrase-to-Meaning answers are cat photos with their translations.
+        { mode: 'meaning', random: 0.99, prompt: 'What does this mean?', photo: 0, optionPhotos: 4 },
     ]) {
         test(`Practice hides the answer until it is answered: "${game.prompt}"`, async ({ page }) => {
             await gotoHome(page);
@@ -250,6 +251,9 @@ test.describe('vocabulary gallery', () => {
             await dialog.getByRole('button', { name: 'Practice this card' }).click();
             await expect(question).toBeFocused();
             await expect(question).toContainText(game.prompt);
+            await expect(question.getByRole('group', { name: 'Answer options' }).locator('img')).toHaveCount(
+                game.optionPhotos,
+            );
             await captureState(page, `story-11-practice-${game.mode}-unanswered`);
 
             // Nothing outside the question gives the answer away; the photo stays only as the prompt's cue.
@@ -362,6 +366,70 @@ test.describe('vocabulary gallery', () => {
         await page.mouse.click(4, Math.round(viewport.height / 2));
         await expect(dialog).toHaveCount(0);
         await expect(vocabularyButton(page)).toBeFocused();
+    });
+
+    test('a text selection dragged out onto the backdrop keeps the dialog open', async ({ page }) => {
+        await gotoHome(page);
+        const dialog = await openGallery(page);
+        const viewport = page.viewportSize();
+        const title = await dialog.getByRole('heading', { name: LEVEL_1_TITLE }).boundingBox();
+        expect(viewport).not.toBeNull();
+        expect(title).not.toBeNull();
+        if (!viewport || !title) return;
+
+        // Press on the title, drag left past the panel's edge and release over the backdrop.
+        await page.mouse.move(title.x + title.width - 4, title.y + title.height / 2);
+        await page.mouse.down();
+        await page.mouse.move(4, title.y + title.height / 2, { steps: 8 });
+        await page.mouse.up();
+        await expect(dialog).toBeVisible();
+
+        // A plain backdrop tap still closes it.
+        await page.mouse.click(4, Math.round(viewport.height / 2));
+        await expect(dialog).toHaveCount(0);
+        await expect(vocabularyButton(page)).toBeFocused();
+    });
+
+    test('a gallery whose level another tab removed closes itself and leaves focus on Home', async ({
+        page,
+        context,
+    }) => {
+        await gotoHome(page);
+        await vocabularyButton(page, LEVEL_2).click();
+        const dialog = gallery(page, 'Lost Cat Travel');
+        await expect(dialog).toBeVisible();
+
+        // English → Spanish only has Level 1, so switching the pair in another tab removes Level 2.
+        const other = await context.newPage();
+        await gotoHome(other);
+        await other.evaluate(() => {
+            const settings = JSON.parse(window.localStorage.getItem('lingocat:settings') ?? '{}');
+            window.localStorage.setItem(
+                'lingocat:settings',
+                JSON.stringify({ ...settings, sourceLang: 'en', targetLang: 'es' }),
+            );
+        });
+        await other.close();
+
+        await page.bringToFront();
+        await expect(dialog).toHaveCount(0);
+        await expect(page.getByRole('heading', { name: 'Your path' })).toBeFocused();
+    });
+
+    test('level buttons keep their labels on one line at 375px', async ({ page }) => {
+        await page.setViewportSize({ width: 375, height: 740 });
+        await gotoHome(page);
+        // Buttons that share a row stretch to the tallest, so count lines from each button's own box.
+        const buttons = page.getByRole('list', { name: 'Level path' }).getByRole('button');
+        await expect(buttons.filter({ hasText: 'Vocabulary (8)' })).toHaveCount(3);
+        for (const button of await buttons.all()) {
+            const lines = await button.evaluate((el) => {
+                const style = getComputedStyle(el);
+                const content = el.clientHeight - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom);
+                return Math.floor(content / parseFloat(style.lineHeight));
+            });
+            expect(lines, await button.innerText()).toBe(1);
+        }
     });
 
     test('nothing in the dialog overflows horizontally at 375px', async ({ page }) => {
