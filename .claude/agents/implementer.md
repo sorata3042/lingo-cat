@@ -24,6 +24,8 @@ Rules:
       visible anywhere outside the question while it is unanswered.
     - Call `captureState(page, '<story>-<state>')` (from `tests/e2e/fixtures.ts`) in each interactive state you
       added (question open, dialog open, empty/error state), so the ui-verifier can look at it.
+    - If `tests/e2e/responsive.spec.ts` is in your scope, add your new view or state to its layout walk. Controls
+      that fail its 44px tap-target check grow on touch screens only, with Tailwind `pointer-coarse:` variants.
     - If the Task's prescribed layout would defeat the feature's purpose (e.g. it renders the answer next to the
       question), don't build it as written: report `BLOCKED` with the reason so the supervisor fixes the Task.
 5. When editing `supabase/migrations/` or database queries, treat `supabase/migrations/*.sql` and the hand-written

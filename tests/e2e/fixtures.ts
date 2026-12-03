@@ -1,4 +1,4 @@
-import { test as base, expect, type Page } from '@playwright/test';
+import { test as base, expect, type Locator, type Page } from '@playwright/test';
 
 /**
  * Every spec fails on an uncaught page exception or an unexpected console error (hydration mismatches,
@@ -35,7 +35,16 @@ export { expect };
  */
 export async function captureState(page: Page, name: string): Promise<void> {
     const { project } = test.info();
-    // Finite animations (e.g. a pop-in) jump to their end state, so the shot shows what the learner settles on.
+    // Let finite animations (e.g. a question's pop-in) finish first: `animations: 'disabled'` alone can miss one
+    // that has only just started, leaving the shot half-faded. The shot shows what the learner settles on.
+    await page.evaluate(() =>
+        Promise.all(
+            document
+                .getAnimations()
+                .filter((animation) => animation.effect?.getComputedTiming().endTime !== Infinity)
+                .map((animation) => animation.finished.catch(() => undefined)),
+        ),
+    );
     await page.screenshot({ path: `${project.outputDir}/states/${project.name}/${name}.png`, animations: 'disabled' });
 }
 
@@ -102,4 +111,56 @@ export async function finishQuiz(page: Page): Promise<void> {
 
 export function quizSummary(page: Page) {
     return page.getByRole('heading', { name: /Quiz complete!|Flawless, cool cat!/ });
+}
+
+/**
+ * Make the page's next `Math.random()` call return `value`, then behave normally again. "Practice this card"
+ * draws its mini-game with that first call (0 → match, 0.5 → reading, 0.99 → meaning).
+ */
+export async function forceNextRandom(page: Page, value: number): Promise<void> {
+    await page.evaluate((next) => {
+        const original = Math.random;
+        Math.random = () => {
+            Math.random = original;
+            return next;
+        };
+    }, value);
+}
+
+/**
+ * Elements in `scope` (and `scope` itself: a dialog, or `body` for a whole view) whose content is wider than their
+ * box, or that stick out of the viewport. Waits for running animations first (a wrong answer's wiggle briefly
+ * shifts its button sideways). Not counted: full-bleed bands (`w-screen`, clipped by `body`) and the parents
+ * they spill out of, visually hidden text (`sr-only`), and deliberate `truncate` ellipses.
+ */
+export async function overflowingElements(scope: Locator): Promise<string[]> {
+    await scope.evaluate((root) =>
+        Promise.all(
+            root
+                .getAnimations({ subtree: true })
+                .filter((animation) => animation.effect?.getComputedTiming().endTime !== Infinity)
+                .map((animation) => animation.finished.catch(() => undefined)),
+        ),
+    );
+    return scope.evaluate((root) => {
+        const elements = [root, ...Array.from(root.querySelectorAll('*'))].filter(
+            (el): el is HTMLElement => el instanceof HTMLElement && el.getBoundingClientRect().width > 1,
+        );
+        const viewport = document.documentElement.clientWidth;
+        const bands = elements.filter((el) => el.getBoundingClientRect().width >= window.innerWidth - 1);
+        const found: string[] = [];
+        for (const el of elements) {
+            const rect = el.getBoundingClientRect();
+            const label = `${el.tagName.toLowerCase()}.${el.className}`.slice(0, 120);
+            const spillsBand = bands.some((band) => band !== el && el.contains(band));
+            const truncated = getComputedStyle(el).textOverflow === 'ellipsis';
+            if (el.scrollWidth > el.clientWidth + 1 && el.clientWidth > 0 && !spillsBand && !truncated) {
+                found.push(`${label} (${el.scrollWidth} > ${el.clientWidth})`);
+            }
+            if (!bands.includes(el) && (rect.right > viewport + 1 || rect.left < -1)) {
+                found.push(`${label} outside the viewport`);
+            }
+        }
+        return found;
+    });
 }

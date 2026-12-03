@@ -30,7 +30,7 @@ export function ReadingToggle({ showReading, label, onToggle, tone = 'light' }: 
             aria-checked={showReading}
             onClick={onToggle}
             title={`Show or hide ${label.toLowerCase()} (F)`}
-            className={`inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-sm font-medium transition focus-visible:outline-none focus-visible:ring-4 ${toneClasses}`}
+            className={`inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-sm font-medium transition pointer-coarse:min-h-11 focus-visible:outline-none focus-visible:ring-4 ${toneClasses}`}
         >
             {showReading ? <Eye size={16} aria-hidden /> : <EyeOff size={16} aria-hidden />}
             {label}

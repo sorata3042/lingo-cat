@@ -126,7 +126,7 @@ export function VocabularyGallery({
                     type="button"
                     onClick={() => dialogRef.current?.close()}
                     aria-label="Close"
-                    className="-mr-2 shrink-0 rounded-md p-2 text-ink/50 transition hover:bg-ink/5 hover:text-ink focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-200 dark:text-ink/70 dark:focus-visible:ring-blue-400/40"
+                    className="-mr-2 shrink-0 rounded-md p-2 pointer-coarse:p-3 text-ink/50 transition hover:bg-ink/5 hover:text-ink focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-200 dark:text-ink/70 dark:focus-visible:ring-blue-400/40"
                 >
                     <X size={20} aria-hidden />
                 </button>

@@ -22,7 +22,9 @@ Steps:
    build (`next build` + `next start` on :3100), so a build failure, including a static-rendering violation on `/`,
    shows up here as a web server error: report it as a failure.
 3. Check that every view or URL state the supervisor listed is exercised by some spec. A listed view with no test is
-   an issue.
+   an issue. A new view, dialog or mid-use state must also be added to the layout walk in
+   `tests/e2e/responsive.spec.ts` (phone 360×800, tablet 768×1024, laptop 1280×800, wide 1920×1080; overflow,
+   plus 44px tap targets and 16px inputs on touch screens): a new state missing from it is an issue.
 4. Playwright always builds and starts its own server (it never reuses one unless `PW_REUSE_SERVER=1`). If it fails
    because `http://localhost:3100` is already used, something is still listening on :3100 (often a leftover
    `next start`): report that as the issue for the user to stop. Don't kill processes or set `PW_REUSE_SERVER`.
@@ -35,7 +37,8 @@ Steps:
       interactive state the Story added: a question waiting for its answer, an open dialog or panel, an empty or
       error state. Each call writes `test-results/states/<desktop|mobile>/<name>.png`. A listed view or new
       interactive state with no capture is an issue.
-    - After the full run, `Glob` `test-results/states/**/*.png` and `Read` every screenshot (desktop and mobile).
+    - After the full run, `Glob` `test-results/states/**/*.png` and `Read` every screenshot of the Story's states
+      (desktop and mobile), plus the `responsive-*` shots of any view the Story touched, at every size.
     - For each, judge it against the Story's User Goal, not the Task text. Is the answer to an unanswered question
       visible anywhere on screen (phrase, reading aid, translation, highlighted option)? Is a primary control hidden,
       clipped or overlapped? Does the state look broken, empty or unreadable at phone width?

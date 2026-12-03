@@ -5,12 +5,14 @@ import {
     expect,
     expectHome,
     finishQuiz,
+    forceNextRandom,
     gotoHome,
     learnLevel,
     LEVEL_1,
     LEVEL_2,
     LEVEL_3,
     levelCard,
+    overflowingElements,
     test,
 } from './fixtures';
 
@@ -50,20 +52,6 @@ async function seedSettings(page: Page, settings: Record<string, string>): Promi
     );
 }
 
-/**
- * Make the page's next `Math.random()` call return `value`, then behave normally again. "Practice this card"
- * draws its mini-game with that first call (0 → match, 0.5 → reading, 0.99 → meaning).
- */
-async function forceNextRandom(page: Page, value: number): Promise<void> {
-    await page.evaluate((next) => {
-        const original = Math.random;
-        Math.random = () => {
-            Math.random = original;
-            return next;
-        };
-    }, value);
-}
-
 /** Text and photo count of the card details, leaving out the practice question itself. */
 async function detailsOutsideQuestion(inspector: Locator): Promise<{ text: string; images: number }> {
     return inspector.evaluate((root) => {
@@ -88,37 +76,6 @@ async function expectOnScreen(locator: Locator, { partly = false } = {}): Promis
     if (!box) return;
     expect(box.x).toBeGreaterThanOrEqual(0);
     expect(box.x + box.width).toBeLessThanOrEqual(width + 1);
-}
-
-/**
- * Elements in the dialog (and the dialog itself) whose content is wider than their box. Waits for running
- * animations first (a wrong answer's wiggle briefly shifts its button sideways).
- */
-async function overflowingElements(dialog: Locator): Promise<string[]> {
-    await dialog.evaluate((root) =>
-        Promise.all(
-            root
-                .getAnimations({ subtree: true })
-                .filter((animation) => animation.effect?.getComputedTiming().endTime !== Infinity)
-                .map((animation) => animation.finished.catch(() => undefined)),
-        ),
-    );
-    return dialog.evaluate((root) => {
-        const elements = [root, ...Array.from(root.querySelectorAll('*'))];
-        const viewport = document.documentElement.clientWidth;
-        const found: string[] = [];
-        for (const el of elements) {
-            if (!(el instanceof HTMLElement)) continue;
-            const rect = el.getBoundingClientRect();
-            if (rect.width === 0) continue;
-            const label = `${el.tagName.toLowerCase()}.${el.className}`.slice(0, 120);
-            if (el.scrollWidth > el.clientWidth + 1 && el.clientWidth > 0) {
-                found.push(`${label} (${el.scrollWidth} > ${el.clientWidth})`);
-            }
-            if (rect.right > viewport + 1 || rect.left < -1) found.push(`${label} outside the viewport`);
-        }
-        return found;
-    });
 }
 
 test.describe('vocabulary gallery', () => {

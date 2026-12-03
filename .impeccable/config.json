@@ -47,6 +47,33 @@
         ],
         "createdAt": "2026-12-03T17:19:23.015Z",
         "reason": "Claude: border-b-4 is the CatSpanish pressable answer button (CLAUDE.md homage), moved here from QuizSession/CardInspector, which carry the same exception"
+      },
+      {
+        "rule": "border-accent-on-rounded",
+        "value": "*",
+        "files": [
+          "src/components/SignInDialog.tsx"
+        ],
+        "createdAt": "2026-12-03T17:48:24.681Z",
+        "reason": "Claude: border-b-4 is the CatSpanish pressable button (CLAUDE.md homage), same exception as QuizSession/CardInspector/LevelPath; line predates this session"
+      },
+      {
+        "rule": "border-accent-on-rounded",
+        "value": "*",
+        "files": [
+          "src/components/LearnSession.tsx"
+        ],
+        "createdAt": "2026-12-03T17:48:24.762Z",
+        "reason": "Claude: border-b-4 is the CatSpanish pressable button (CLAUDE.md homage), same exception as QuizSession/CardInspector/LevelPath; line predates this session"
+      },
+      {
+        "rule": "border-accent-on-rounded",
+        "value": "*",
+        "files": [
+          "src/components/LanguageSwitcher.tsx"
+        ],
+        "createdAt": "2026-12-03T17:48:24.847Z",
+        "reason": "Claude: border-b-4 is the CatSpanish pressable button (CLAUDE.md homage), same exception as QuizSession/CardInspector/LevelPath; line predates this session"
       }
     ]
   }

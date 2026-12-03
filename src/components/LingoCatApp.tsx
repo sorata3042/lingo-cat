@@ -609,7 +609,7 @@ export function LingoCatApp({ concepts }: { concepts: readonly ConceptCard[] }) 
                     <button
                         type="button"
                         onClick={() => setConfirmReset(true)}
-                        className="inline-flex items-center gap-1.5 self-start rounded-full px-2 py-1 hover:bg-ink/5 hover:text-ink sm:self-auto"
+                        className="inline-flex items-center gap-1.5 self-start rounded-full px-2 py-1 pointer-coarse:min-h-11 pointer-coarse:px-3 hover:bg-ink/5 hover:text-ink sm:self-auto"
                     >
                         <RotateCcw size={13} aria-hidden /> Reset progress
                     </button>
