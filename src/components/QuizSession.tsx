@@ -5,6 +5,7 @@ import { useRef, useState, type ReactNode } from 'react';
 
 import { getLanguage } from '@/data/languages';
 import { useHotkeys } from '@/hooks/useHotkeys';
+import { useScrollToTop } from '@/hooks/useScrollToTop';
 import { readingAid, type PairCard } from '@/lib/pair';
 import { buildQuestion, QUIZ_MODE_LABELS, type QuizQuestion } from '@/lib/quiz';
 import { quizFirstTryTotal, type QuizProgressState, type QuizResult } from '@/lib/sessionState';
@@ -123,6 +124,9 @@ export function QuizSession({
         Enter: () => (finished ? summaryPrimary() : advance()),
         Escape: onExit,
     });
+
+    // Each question (and the summary, at index === queue.length) starts at the top of the page.
+    useScrollToTop(index);
 
     const renderHeader = (children?: ReactNode, overlap = true) => (
         <SessionHeader

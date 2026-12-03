@@ -4,6 +4,7 @@ import { PartyPopper } from 'lucide-react';
 import { useState } from 'react';
 
 import { useHotkeys } from '@/hooks/useHotkeys';
+import { useScrollToTop } from '@/hooks/useScrollToTop';
 import type { PairLevel } from '@/lib/pair';
 import type { LearnProgressState } from '@/lib/sessionState';
 
@@ -75,6 +76,9 @@ export function LearnSession({
         ArrowLeft: previous,
         Escape: onExit,
     });
+
+    // Each card and the "learned!" screen start at the top of the page.
+    useScrollToTop(finished ? 'finished' : index);
 
     return (
         <div className="flex flex-col">
