@@ -46,6 +46,7 @@ npm run db:verify:prod       # same against prod (.env.prod.local; verified TLS 
   - Merges: squash-merge feature/Story PRs into `dev` (the PR title, in the same format, becomes the commit); use a regular merge commit for `dev` → `main`.
 - **CI** (`.github/workflows/ci.yml`, on PRs and pushes to `main`/`dev`): job `check` (Node 26: `npm ci`, lint, `tsc --noEmit`, `npm test`, `format:check`), job `db` (local Supabase with only Postgres + Auth, then `npm run db:verify`), and job `e2e` (Chromium, then `npm run test:e2e`; uploads the Playwright report on failure).
 - **Migration flow:** add a timestamped file to `supabase/migrations/` → `npm run db:reset` + `npm run db:verify` locally (CI's `db` job runs the same) → merge → apply to prod (SQL editor or `npx supabase db push --remote=<prod db url>`; plain `db push` targets the local stack) → `npm run db:verify:prod`. `db:verify` refuses non-local URLs and `db:verify:prod` local ones; if `db:verify` refuses a stale prod `.env.development.local`, rerun `npm run db:env`.
+- **Vitest on Windows:** if every file fails with "no tests" / "failed to find the runner", the shell started in a lowercase `c:\` folder (VS Code does this). Run `cd "$PWD" && npm test` in Git Bash, which restores the uppercase drive letter.
 - `@/` aliases `src/` in both Next and Vitest.
 
 ## Runtime Architecture (big picture)
@@ -64,14 +65,14 @@ npm run db:verify:prod       # same against prod (.env.prod.local; verified TLS 
   - **Touch sizes:** on touch screens every control is at least 44×44px and inputs/selects use 16px text (iOS zooms into smaller ones). Grow them with `pointer-coarse:` variants so mouse layouts stay compact. `tests/e2e/responsive.spec.ts` checks this, plus overflow, for each view at 360×800, 768×1024, 1280×800 and 1920×1080; add new views and dialogs to its walk.
 - **Formatting:** Prettier (`.prettierrc.json`): **4-space indents**, single quotes, semicolons, trailing commas, 120-char lines. Run `npm run format` / `npm run format:check`.
 - **Spaced Repetition (SRS):** `ts-fsrs` persisted in `localStorage` via a clean repository abstraction (`src/lib/storage.ts`), keyed per language pair (`${sourceLang}->${targetLang}:${cardId}`).
-  - Unversioned storage keys: `lingocat:progress`, `lingocat:settings` (`showReading`, `sourceLang`, `targetLang`), `lingocat:sync` (sync bookkeeping: `userId`, `resetEpoch`, `resetPending`). No legacy migrations and no automatic clearing of other keys.
+  - Unversioned storage keys: `lingocat:progress`, `lingocat:settings` (`showReading`, `sourceLang`, `targetLang`, `theme`), `lingocat:sync` (sync bookkeeping: `userId`, `resetEpoch`, `resetPending`). No legacy migrations and no automatic clearing of other keys.
 - **Account Sync (optional):** Supabase (Auth + Postgres with RLS), provisioned via the Vercel Marketplace; env `NEXT_PUBLIC_SUPABASE_URL` + `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (none set → guest-only, no account UI). Sign-in with Google or email magic link (PKCE, client-side only: no API routes or server cookies, so `/` stays static). localStorage stays the source the UI reads; `src/lib/sync/syncEngine.ts` pulls/merges/pushes in the background. Progress syncs; settings stay per device.
   - Merge rule (`src/lib/sync/merge.ts`, mirrored by SQL `merge_progress` — keep them identical): reviewed (`repetitions > 0`) beats introduced-only, then newer `lastReviewedAt`, then more `repetitions`. Cases live in `src/lib/sync/mergeRuleCases.ts`, run by `merge.test.ts` and against SQL by `npm run db:verify`.
   - Resets use a counter, never clocks: `user_state.reset_epoch` increments on reset; a device whose last-synced epoch is older drops its local copy, and `merge_progress(entries, expected_epoch)` rejects stale pushes (SQLSTATE `LC409` → `StaleEpochError`). A reset made while signed in is persisted (`resetPending`) and sent before any other sync step.
   - Local progress belongs to the account in `lingocat:sync` `userId`: signing in to a different account replaces local progress and never uploads it; a never-synced device adopts its guest progress into the first account. Sign-out tries `flushNow` (bounded wait) first. Failures retry with exponential backoff.
   - Schema lives in `supabase/migrations/` (timestamped files, applied in order); update the hand-written `Database` type in `src/lib/sync/supabaseClient.ts` with any schema change, and follow the migration flow under Commands (`db:reset` + `db:verify` locally, `db:verify:prod` after applying to prod).
   - Clients may only `select` their own rows; every write goes through `merge_progress`/`reset_progress` (`security definer`, `search_path = ''`, every statement pinned to `auth.uid()`, max 20000 progress rows per user → SQLSTATE `LC413`). Never add insert/update/delete policies or grants.
-  - Vercel env vars (owned by the Marketplace Supabase store `lingo-cat-db`, connected with `vercel integration resource connect lingo-cat-db lingo-cat -e production -e development`; a (re)connect adds every store var to each target, so then `vercel env rm` the extras from both): Production gets only the `NEXT_PUBLIC_SUPABASE_*` vars; Preview gets none (guest-only `dev` Preview); Development keeps only those plus `POSTGRES_URL_NON_POOLING`, so `vercel env pull .env.prod.local` feeds `db:verify:prod` without pulling server secrets to disk. Never keep the service-role/secret key, JWT secret or other `POSTGRES_*` in Production/Preview. Prod Supabase Auth redirect URLs: only `https://lingo-cat.vercel.app/**` (localhost is served by the local stack's `supabase/config.toml`); exact origins only, no `*.vercel.app` wildcards.
+  - Vercel env vars: Production gets only the `NEXT_PUBLIC_SUPABASE_*` vars and Preview gets none. Never keep the service-role/secret key, JWT secret or any `POSTGRES_*` in Production/Preview. Supabase Auth redirect URLs are exact origins only, no `*.vercel.app` wildcards. Before touching env vars or the Marketplace store connection, read "Vercel env vars" in `.ai/ARCHITECTURE.md` (a reconnect re-adds every secret).
   - Security headers (CSP etc.) live in `next.config.ts`; add any new browser-side origin to its CSP.
 - **Audio:** None required (focus strictly on visual mnemonics and reading/meaning recognition).
 - **Images:** Committed, pre-sized JPEGs in `/public/cats/<id>.jpg` (≤ 120KB each, < 4MB total) mapped via `imageUrl`, made from each concept's hand-picked `photo` (stored with its English entry in `content/levels/<level-id>.json`) by `npm run catapi -- download`, which also writes `public/cats/sources.json` (concept id → TheCatAPI photo id). Served as static files with `images: { unoptimized: true }` (no Vercel Image Optimization) and `/cats/*` `Cache-Control: public, max-age=604800, stale-while-revalidate=2592000`. Missing or broken files fall back to the photo straight from `cdn2.thecatapi.com` (unoptimized), then a placeholder. Photos come from [TheCatAPI](https://thecatapi.com) only (`{ source: 'thecatapi', id }`, resolved via `GET /v1/images/{id}` in `src/lib/catImages.ts`). The app never searches it: photos are picked offline with `npm run catapi -- curate` (`scripts/catapi.mts`; local browser UI that writes picks straight into the level files; key `THECATAPI_KEY` in `.env.local`). `src/data/cards.test.ts` fails on a missing JPEG, a file over 120KB, a total of 4MB or more, orphan files in `public/cats/`, or a `sources.json` mismatch with `photo.id`. Pin a `photo` and run `npm run catapi -- download` for every new concept.
@@ -80,45 +81,10 @@ npm run db:verify:prod       # same against prod (.env.prod.local; verified TLS 
 ---
 
 ## Core Data Schema (`src/types/card.ts`)
-Use a concept-centric data model so adding a new language translation automatically unlocks all pairwise combinations without duplicating cards:
-
-```typescript
-export type LanguageCode = 'en' | 'ja' | 'es' | 'ko' | 'vi';
-
-export interface LocalizedPhrase {
-  text: string;                  // Native script (e.g., "お腹が空きました" | "Tengo hambre" | "Tôi đói bụng")
-  readingText?: string | null;   // Script-specific reading aid ONLY (e.g., Hiragana "おなかがすきました" for JA — NO romaji)
-  readingDistractors?: string[]; // Look-alike reading options for recognition quizzes
-}
-
-export interface ConceptCard {
-  id: string;                    // e.g., "hungry-cat-01"
-  level: number;                 // Continuous vertical path: 1, 2, 3... (position in content/levels.json)
-  levelId: string;               // Stable kebab-case level id from content/levels.json (e.g., "cafe")
-  levelTitle: Partial<Record<LanguageCode, string>>;
-  imageUrl: string;
-  photo?: CatPhoto | null;      // Hand-picked photo shown when the local image is missing:
-                                 //   { source: 'thecatapi'; id }
-                                 //   (+ optional curator `note`, never shown in the app)
-
-  // Keyed by language code — enables ANY source -> target pair
-  translations: Partial<Record<LanguageCode, LocalizedPhrase>>;
-}
-
-export type PairKey = `${LanguageCode}->${LanguageCode}`;
-
-export interface UserPairProgress {
-  pairKey: PairKey;              // e.g., "en->ja" or "vi->ja"
-  cardId: string;
-  dueDate: string;               // ISO timestamp
-  intervalDays: number;
-  easeFactor: number;            // Holds FSRS difficulty (FSRS has no SM-2 ease factor)
-  repetitions: number;
-  lastReviewedAt: string;
-  lapses: number;                // Times forgotten after being learned
-  fsrs: SerializedFsrsCard;      // Full ts-fsrs state (JSON-safe), source of truth for scheduling
-}
-```
+The types live in `src/types/card.ts`; read them there. What must stay true:
+- **Concept-centric:** one `ConceptCard` per idea, with `translations` keyed by `LanguageCode`, so adding a language unlocks every pair without duplicating cards.
+- `LocalizedPhrase.readingText` is a native-script reading aid only (hiragana for Japanese), never romaji; `readingDistractors` are its look-alike quiz options.
+- Progress (`UserPairProgress`) is per pair and card. Its `fsrs` field is the source of truth for scheduling; the other scheduling fields are derived from it, and `easeFactor` holds FSRS difficulty.
 
 Pair-specific views are resolved in `src/lib/pair.ts`: `PairCard` bundles a concept's id, level, image, and source/target phrases for the active pair.
 
@@ -131,7 +97,7 @@ Pair-specific views are resolved in `src/lib/pair.ts`: `PairCard` bundles a conc
 - **Dynamic Pair Filtering:** Filter levels/cards cleanly to concepts that have translations available for both `sourceLang` and `targetLang`. Levels with no cards for the pair appear at the end of the path with a `"Coming soon for this pair"` badge; a pair with no cards at all shows an empty state with the badge and suggested target languages.
 - **Stats Bar:** **Due for Review** count and **Mastered Cards** count (scoped to the active language pair). No daily streak.
 - **Global Reading / Furigana Toggle (`F` shortcut):** Switch to show/hide `readingText` across the app. Labeled "Furigana" for Japanese; hidden when the target language has no reading aids.
-- **Continuous Vertical Level Path:** A single vertical progression of bite-sized levels of varying size (no nested chapters or sub-menus). All available levels are unlocked immediately for easy exploration, showing completion progress bars and two buttons per level: **"Learn (n)"** (the level's card count for the pair) and **"Quiz"**, plus a top **"Review All Due"** button.
+- **Continuous Vertical Level Path:** A single vertical progression of bite-sized levels of varying size (no nested chapters or sub-menus). All available levels are unlocked immediately for easy exploration, showing completion progress bars and three buttons per level: **"Learn (n)"** (the level's card count for the pair), **"Quiz"** and **"Vocabulary (n)"**, plus a top review button (**"Review All Due (N)"**, or **"Review next 10 (N due)"** when more than 10 are due).
 
 ### 2. Visual Mnemonic Discovery ("Learn" Mode)
 - Steps through the selected level's cards for the active pair one by one (levels hold 4–12 concepts).
@@ -149,11 +115,7 @@ Support 3 visual/reading recognition mini-games (no audio, handwriting, or romaj
 - Content is JSON, not code, with **English as the required baseline**: `content/levels.json` lists level ids in path order (level number = position); `content/levels/<level-id>.json` holds the English title and concepts in teaching order (`{ slug, text, photo }`, any number per level, tests keep 4–12, slugs unique across levels); `content/translations/<lang>/<level-id>.json` (`ja`, `es`, `ko`, `vi`) holds that language's optional `title` and `phrases` keyed by slug. A missing phrase just hides the card for that language; title-only files (`"phrases": {}`) give "Coming soon" levels a translated title. JSON Schemas in `content/schema/` give editor autocomplete.
 - `src/data/content.ts` loads and validates it (pure `buildContent` + fs `loadContent`; runtime imports limited to `node:` so the catapi scripts run it with plain Node). Invalid content throws a `ContentError` naming the file, failing tests and `next build`. Every concept file must be in exactly one level.
 - `src/data/cards.ts` exports `LEVELS` and `CONCEPTS` and is **server-only**: `src/app/page.tsx` passes `concepts` to the client `LingoCatApp` as a prop. `next.config.ts` traces `content/**/*.json` for Vercel.
-- Seed syllabus: **24 high-utility concepts** in **3 levels of 8**:
-  - **Level 1 (`Cat Greetings & Basics`):** Hello, Thank you, Excuse me, Yes, No, Please, I don't understand, Good morning.
-  - **Level 2 (`Lost Cat Travel`):** Where is the station?, Toilet, Help!, Left, Right, Ticket, Train, How much is it?
-  - **Level 3 (`Hungry Cat Cafe`):** Water please, Coffee, Delicious!, I'm hungry, Check please, Menu, Spicy, Delicious fish.
-- Fully populate **English (`en`)** and **Japanese (`ja`)** for all 24 concepts (with accurate hiragana `readingText` and `readingDistractors`), plus **Vietnamese (`vi`)** and **Spanish (`es`)** translations for Level 1 so bidirectional switching (`EN→JA`, `VI→JA`, `VI→ES`, `JA→EN`) works immediately out of the box.
+- The syllabus is whatever `content/` holds. Every concept needs English and Japanese, with accurate hiragana `readingText` and `readingDistractors` where the text has kanji; other languages can lag (gaps are listed in `.ai/ARCHITECTURE.md`).
 - Concept ids follow `${slug}-cat-01` (slug = concept file name; progress is keyed by id, so renaming a file resets its progress); images live at `/public/cats/${id}.jpg` (written by `npm run catapi -- download`, required by `cards.test.ts`; at runtime a missing file falls back to the TheCatAPI photo, then a placeholder).
 ---
 

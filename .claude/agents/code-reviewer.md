@@ -6,6 +6,11 @@ model: sonnet
 maxTurns: 10
 ---
 
+You only read. The supervisor has already passed the type check, lint, Vitest and format check, and `ui-verifier` may be
+running Playwright right now, so never run tests, `tsc`, lint, builds or Playwright yourself: a second Playwright run
+shares port 3100 and `test-results/` with the first and makes it fail. If you suspect a failing case, report it as a
+finding with the input that triggers it.
+
 1. Run `git status --short` first. Audit `git diff`, and explicitly `Read` every untracked (`??`) file too: new
    files never appear in `git diff`.
 2. Verify every acceptance criterion and edge case of the active Story in `.ai/BOARD.md` against the change and

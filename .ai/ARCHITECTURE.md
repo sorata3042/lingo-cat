@@ -44,7 +44,7 @@ tests/e2e/               Playwright specs (home, learn/quiz flow, session URL/hi
 .github/workflows/ci.yml CI on PRs and pushes to main/dev: `check` (lint, tsc, tests, format), `e2e` (Playwright) and `db`
                          (local Supabase with Postgres + Auth only, then `npm run db:verify`)
 docs/superpowers/        design spec + plan for the CatSpanish look (implemented)
-.claude/                 project agents (implementer, test-runner, code-reviewer, ui-verifier), run-story skill,
+.claude/                 project agents (implementer, code-reviewer, ui-verifier), run-story skill,
                          format-on-edit hook
 ```
 
@@ -70,6 +70,17 @@ docs/superpowers/        design spec + plan for the CatSpanish look (implemented
   `vercel env pull .env.prod.local`, read only by `db:verify:prod`), `.env.local` (`THECATAPI_KEY` only).
 - Local sign-in is by magic link, read in Mailpit `http://127.0.0.1:54324`; Google isn't configured locally.
   `db:verify` uses no TLS for localhost and verified TLS (`supabase/prod-ca-2021.crt`) for every other host.
+
+#### Vercel env vars
+- The Marketplace Supabase store `lingo-cat-db` owns them, connected with
+  `vercel integration resource connect lingo-cat-db lingo-cat -e production -e development`. A (re)connect adds every
+  store var to each target, so afterwards `vercel env rm` the extras from both.
+- **Production:** only the `NEXT_PUBLIC_SUPABASE_*` vars. **Preview:** none (guest-only `dev` Preview).
+  **Development:** those plus `POSTGRES_URL_NON_POOLING`, so `vercel env pull .env.prod.local` feeds
+  `db:verify:prod` without pulling server secrets to disk.
+- Never keep the service-role/secret key, JWT secret or other `POSTGRES_*` in Production/Preview.
+- Prod Supabase Auth redirect URLs: only `https://lingo-cat.vercel.app/**` (localhost is served by the local stack's
+  `supabase/config.toml`); exact origins only, no `*.vercel.app` wildcards.
 
 ### Runtime data flow
 
@@ -215,18 +226,18 @@ All of these run on the single `/` route; `LingoCatApp` switches between the `ho
 - Settings (pair, furigana toggle, theme) are per device and never synced, by design.
 
 ### Data model
-- `easeFactor`, `intervalDays` and `lapses` duplicate or rename FSRS state. They are kept for the schema in
-  `CLAUDE.md` and must stay consistent with `fsrs`.
+- `easeFactor`, `intervalDays` and `lapses` duplicate or rename FSRS state. They are part of
+  `UserPairProgress` in `src/types/card.ts` and must stay consistent with `fsrs`.
 - The `Database` type in `supabaseClient.ts` is hand-written and must be updated by hand with each migration.
 - Concept ids carry a fixed `-cat-01` suffix, and renaming a slug silently resets that card's progress.
 - The 4–12 level size is enforced only by a test, not by `content.ts`, so `next build` accepts other sizes.
 
 ### Agent workflow
 - The `run-story` skill (it replaced `next-story`; `/run-story <n>` runs Story n, otherwise the highest-priority
-  unchecked one by its `Priority` field) works from `.ai/BOARD.md` (Stories 01–07, 10, 11, 15, 16 and 17 shipped; 08, 09,
-  12–14 and 18–22 queued). It branches `story/<slug>` from `dev`, runs a contract Task first when Tasks share types,
-  then the `implementer` agent per Task, loops `test-runner` (+ local `db:reset`/`db:verify` for sync SQL) +
-  `code-reviewer` (Opus for sync/DB diffs) (+ `ui-verifier` when UI files change) up to 3 times with its round saved
+  unchecked one by its `Priority` field) works from `.ai/BOARD.md` (open Stories 08, 09, 12–14 and 18–22; shipped ones
+  are archived in `.ai/SHIPPED.md`). It branches `story/<slug>` from `dev`, runs a contract Task first when Tasks share types,
+  then the `implementer` agent per Task, loops its own checks (`tsc`, lint, Vitest, format, + local
+  `db:reset`/`db:verify` for sync SQL), then `code-reviewer` (Opus for sync/DB diffs) (+ `ui-verifier` when UI files change) up to 3 times with its round saved
   in git-ignored `.ai/.run-state.json`, stops for approval of any `supabase/migrations/` change, commits, and asks
   before opening a PR into `dev`. Agents live in `.claude/agents/`; the full write-up is `.ai/WORKFLOW.md`.
 - `.ai/` and `.claude/` are committed (`.claude/settings.local.json` is ignored by the repo's `.gitignore`).
