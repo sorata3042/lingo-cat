@@ -9,7 +9,9 @@ which hands the work to three subagents in `.claude/`. Git branches, CI and Verc
 
 - **`BOARD.md`** is the backlog. Each Story keeps a permanent ID, a user goal, acceptance criteria and a priority
   from `P0` to `P3`, with an optional `(#n)` rank to break ties. Where a Story sits in the list doesn't set its
-  priority. Shipped Stories are checked `[x]`, with a "Delivered" list.
+  priority. It lists open work only.
+- **`SHIPPED.md`** archives finished Stories (checked `[x]`) with their criteria and Tasks. Agents search it for one
+  past Story when they need to, and don't read it otherwise.
 - **`ARCHITECTURE.md`** describes the system as it is today: stack, environments, data flow, database tables,
   finished user flows and known debt. Agents read it before working and update it when the schema, routes or flows
   change.
@@ -48,7 +50,7 @@ one-line fixes between tasks.
 4. **Close out.**
     - Any change under `supabase/migrations/` waits for your approval.
     - It updates `ARCHITECTURE.md` if tables, sync behavior or core views changed, then checks the Story off and
-      moves it into the Shipped section of `BOARD.md`.
+      moves it from `BOARD.md` to `SHIPPED.md`.
     - It checks that nothing secret or generated is staged (`.env*`, credentials, `.claude/settings.local.json`,
       Playwright output), deletes the run state, then commits `feat(<area>): <title>` with a
       `Story: NN` footer.

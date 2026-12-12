@@ -8,7 +8,7 @@ You are the **Engineering Supervisor** for Lingo Cat. Do NOT write feature code 
 
 ### Target Story
 Arguments: `$ARGUMENTS`
-- **A story number was given** (e.g. `11`, `08`, `8`, `Story 8`): select the Story whose heading matches `**Story NN:` (number zero-padded to two digits). If no such Story exists, STOP and tell the user. If it is already checked (`- [x]`), STOP and tell the user it has shipped; don't re-run it.
+- **A story number was given** (e.g. `11`, `08`, `8`, `Story 8`): select the Story whose heading matches `**Story NN:` (number zero-padded to two digits). If it isn't in `.ai/BOARD.md`, search `.ai/SHIPPED.md` for the heading: if it is there, STOP and tell the user it has shipped (don't re-run it); if it is in neither file, STOP and tell the user it doesn't exist.
 - **No number given:** list order does **not** set priority. Select the highest-priority unchecked (`- [ ]`) Story by its `**Priority**` field (`P0` before `P1` before `P2` before `P3`; within the same tier, lower `(#n)` rank wins first, then lowest Story ID).
 - **Resuming:** if `.ai/.run-state.json` exists and its `storyId` matches the selected Story (e.g. after compaction, or a rerun after the Circuit Breaker halted it), skip to the phase and round it records instead of starting over; its `openFindings` are the bugs still to fix. If it was `halted`, ask the user whether to resume with a fresh 3-round budget (reset `round` to 1, clear `halted`) or start the Story over. If its `storyId` names a **different** Story, it is stale: tell the user, delete it, and start normally.
 - Print the selected Story's number and title before Phase 1.
@@ -18,7 +18,7 @@ Arguments: `$ARGUMENTS`
 - **On `dev`:** create and switch to `story/<kebab-case-story-slug>`.
 - **On `main` (or `master`) or a prior `story/*` branch, with a clean working tree** (`git status --porcelain` is empty): `git checkout dev` and `git pull` first, then create `story/<kebab-case-story-slug>`, so queued Stories do not stack on each other unintentionally.
 - **Anything else** (uncommitted changes, or some other branch): STOP and ask the user how to proceed.
-2. Read `.ai/ARCHITECTURE.md`, `.ai/BOARD.md`, and any referenced `.ai/mockups/` (`CLAUDE.md` is already in your context).
+2. Read `.ai/ARCHITECTURE.md`, `.ai/BOARD.md`, and any referenced `.ai/mockups/` (`CLAUDE.md` is already in your context). Only open `.ai/SHIPPED.md` to look up a specific past Story.
 3. Break the target Story into 2-5 atomic Tasks written directly under that Story in `.ai/BOARD.md` as `- [ ] T1: ...`, `- [ ] T2: ...`. Every Task MUST specify:
 - **Scope:** Exact file paths, disjoint across Tasks (never assign the same file to two Tasks).
 - **Done when:** Concrete behavior/test check.
@@ -54,7 +54,7 @@ Repeat up to **3 times**:
 ### Phase 4: Close Out & Commit
 1. **Migration Safety Gate:** If any file under `supabase/migrations/` was created or modified, STOP before committing and ask the user to inspect and approve the SQL migration (local `db:verify` already ran in Phase 3; this gate is for the SQL that will later reach prod). Continue only after they approve.
 2. Update `.ai/ARCHITECTURE.md` if database tables, sync behavior, or core views changed.
-3. Mark the parent Story `- [x]` in `.ai/BOARD.md` and move it into `## 1. Shipped Epics & Foundation`, in Story ID order, so `## 2. Upcoming Stories` only lists open work.
+3. Mark the parent Story `- [x]` and move its whole entry from `.ai/BOARD.md` to `.ai/SHIPPED.md`, in Story ID order, so `.ai/BOARD.md` only lists open work.
 4. **Staging guard:** run `git status --short`. Nothing secret or generated may be staged: `.env*`, credentials, `.claude/settings.local.json`, `playwright-report/`, `test-results/`, `blob-report/`. If any of these show up as untracked (`??`) or modified, STOP and fix `.gitignore` or the working tree first. Then delete `.ai/.run-state.json` (git-ignored, so it never shows in `git status`) and commit following **Commits** in `CLAUDE.md`: `git add -A`, then `git commit` with `feat(<area>): <short-story-title>` (the main area the Story touches, never `story`), a short body on what the learner gets, and a `Story: NN` footer.
 5. **Pull request (ask first):** ask the user whether to push the branch and open a PR. Only on a yes, run `git push -u origin <branch>` and `gh pr create --base dev` with a title in the same `feat(<area>): …` format (it becomes the squash commit on `dev`) and a body listing the Story's acceptance criteria, the Tasks, and any `.ai/ARCHITECTURE.md` changes.
 6. Print a concise summary of all completed tasks and review fixes applied, and remind the user to run `/clear`.
