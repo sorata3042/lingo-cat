@@ -1,21 +1,62 @@
 # LingoCat
 
-Learn phrases with funny cat photos and spaced repetition. Each card pairs a cat photo with a phrase, and
-[FSRS](https://github.com/open-spaced-repetition/ts-fsrs) decides when you see it again. Pick any language you speak
-and any language you're learning from English, 日本語, Español, 한국어 and Tiếng Việt. Phrases are always in their own
-script. There is no romaji: Japanese uses hiragana furigana as its reading aid.
+[![CI](https://github.com/sorata3042/lingo-cat/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/sorata3042/lingo-cat/actions/workflows/ci.yml)
+
+**Learn phrases with funny cat photos and spaced repetition.**
+
+**[Try it live → lingo-cat.vercel.app](https://lingo-cat.vercel.app)** (no account needed)
+
+[![A Learn card: a cat drinking from a tap, with お水をください, its furigana, and "Water, please"](docs/lingocat-learn.png)](https://lingo-cat.vercel.app/?view=learn&level=cafe&pair=en-ja)
+
+Each card pairs a cat photo with a phrase, and [FSRS](https://github.com/open-spaced-repetition/ts-fsrs) decides when
+you see it again. Pick any language you speak and any language you're learning from English, 日本語, Español, 한국어, and
+Tiếng Việt ([what's available so far](#content-status)). Phrases are always in their own script. There is no romaji:
+Japanese uses hiragana furigana as its reading aid.
+
+**Built with** TypeScript, Next.js, React 19, Tailwind CSS, Supabase (PostgreSQL and Auth), Vitest, Playwright, GitHub
+Actions, and Vercel.
+
+## Engineering highlights
+
+- **Local-first sync:** progress is saved in the browser first, then synced in the background, so a slow or dropped
+  connection never blocks a lesson. Failed syncs retry on their own. See [Account sync](#account-sync).
+- **One conflict rule, two implementations:** the browser (TypeScript) and the database (SQL) pick the same winner for
+  each card, and both are tested against the same [set of cases](src/lib/sync/mergeRuleCases.ts).
+- **Resets that don't depend on clocks:** each account counts its resets, and the server refuses uploads from before the
+  latest one, so a device that was offline can't bring erased progress back.
+- **Full offline support:** a service worker saves a complete, matching copy of each release. Updates wait until every
+  LingoCat tab is closed, so a new version never interrupts a lesson.
+- **Locked-down database:** signed-in users can only read their own rows. Every write goes through a checked database
+  function.
+- **Checks on every pull request:** linting, type checking, unit tests, sync tests against a real PostgreSQL database,
+  and end-to-end tests on desktop and mobile screen sizes.
+
+## How AI was used
+
+I built LingoCat with [Claude Code](https://claude.com/claude-code), and many commits credit it as a co-author. Work
+starts as a story with acceptance criteria on a [board](.ai/BOARD.md). Separate agents then implement it, test it, and
+review the code.
+
+I make the release decisions. Database migrations, pushes, and pull requests wait for my approval, and CI runs the full
+set of checks again. Before changes go to production, I try them myself on the dev deployment and test sign-in on the
+[local Supabase stack](#local-supabase-dev-environment). The whole setup is in the repo: see the
+[workflow](.ai/WORKFLOW.md).
 
 ## Features
 
 - **Language pair switcher:** "I speak" → "I'm learning" dropdowns with a swap button. Progress is kept separately
   for each pair.
-- **Level path:** one vertical list of levels, all unlocked. Each level has **Learn** and **Quiz**, and a **Review
-  All Due** button at the top runs every card that is due.
+- **Level path:** one vertical list of levels, all unlocked. Each level has **Learn**, **Quiz**, and **Vocabulary**, and a
+  review button at the top runs the cards that are due, up to 10 at a time.
 - **Learn mode:** steps through a level's cards: cat photo, target phrase, optional reading aid, translation.
 - **Quiz mode:** three recognition games: _Cat-to-Phrase_ (pick the target phrase), _Reading Recognition_ (pick the
-  correct furigana, for languages with a reading aid) and _Phrase-to-Meaning_ (pick the matching cat and
+  correct furigana, for languages with a reading aid), and _Phrase-to-Meaning_ (pick the matching cat and
   translation).
 - **Stats bar:** cards due for review and mastered cards (for the active pair).
+- **Tough Cats:** an extra drill of your hardest cards, meaning ones you've forgotten at least twice or that FSRS rates
+  as difficult. It's ungraded, so practicing never changes your review schedule.
+- **Installable app:** add LingoCat to your phone or computer like any other app. After one visit, the whole app, photos
+  included, opens and runs without a connection.
 - **Offline-first:** everything is saved in your browser's `localStorage` (`lingocat:progress`, `lingocat:settings`,
   plus `lingocat:sync` once you sign in), so no account is needed.
 - **Sync across devices (optional):** sign in with Google or an emailed link to keep your progress on all your
@@ -76,17 +117,17 @@ Then open [http://localhost:3000](http://localhost:3000). Without `.env.developm
 | `npm run db:verify:prod` | Check the sync SQL against production (from `.env.prod.local`, over TLS)  |
 
 `npm run catapi`, `npm run db:env` and `npm run db:verify` / `db:verify:prod` run TypeScript (`.mts`) directly with
-Node, so they need Node 22.18 or newer. Every script works the same on Windows, macOS and Linux.
+Node, so they need Node 22.18 or newer. Every script works the same on Windows, macOS, and Linux.
 
 ## Local Supabase (dev environment)
 
-Local development never touches production accounts: sign-in, sync, resets and migrations run against a local
+Local development never touches production accounts: sign-in, sync, resets, and migrations run against a local
 Supabase stack. You need Docker running (otherwise `npm run db:start` fails with the Supabase CLI's own message). The
 `supabase` CLI is a devDependency, so use the npm scripts or `npx supabase …`; no global install is needed.
 
 ```bash
 npm run db:start   # start the stack and apply every file in supabase/migrations/ in order
-npm run db:env     # write .env.development.local with the local URL, publishable key and Postgres URL
+npm run db:env     # write .env.development.local with the local URL, publishable key, and Postgres URL
 npm run dev        # sign-in and sync now go to the local stack only
 ```
 
@@ -137,7 +178,7 @@ at production again. All `.env*` files are git- and Vercel-ignored.
 
 - `check` (Node 26): `npm ci`, `npm run lint`, `npx tsc --noEmit`, `npm test`, `npm run format:check`.
 - `db`: starts a local Supabase (only Postgres and Auth) with the `supabase` CLI pinned in `package.json`, then runs `npm run db:verify`.
-- `e2e`: installs Chromium, builds the app and runs `npm run test:e2e` (desktop + mobile). On failure the Playwright report is uploaded as an artifact.
+- `e2e`: installs Chromium, builds the app, and runs `npm run test:e2e` (desktop + mobile). On failure the Playwright report is uploaded as an artifact.
 
 **Database migrations:**
 
@@ -182,7 +223,7 @@ src/
   hooks/              useLingoCat (app state), useAccount (sign-in and sync status), useHotkeys
   lib/                pure logic: srs.ts (FSRS), quiz.ts, pair.ts; storage.ts and store.ts
                       (localStorage); catApi.ts and catImages.ts (photo lookup)
-  lib/sync/           account sync: merge.ts (pure conflict rules), syncEngine.ts, Supabase client and auth
+  lib/sync/           account sync: merge.ts (pure conflict rules), syncEngine.ts, Supabase client, and auth
   types/card.ts       data model: ConceptCard, LocalizedPhrase, UserPairProgress, …
 ```
 
@@ -203,9 +244,9 @@ content/
   across levels; the card id becomes `<slug>-cat-01`), then add its phrase to each language's
   `translations/<lang>/<level-id>.json` as translations arrive. Until then it just isn't shown for that language.
   Pick its photo and download it (see [Cat photos](#cat-photos-thecatapi)); `npm test` fails until its JPEG exists.
-- **Add a language:** create `translations/<lang>/` with a file per level (`ja`, `es`, `ko` or `vi`). A file can
+- **Add a language:** create `translations/<lang>/` with a file per level (`ja`, `es`, `ko`, or `vi`). A file can
   hold only a `title` and `"phrases": {}`; that level then shows "Coming soon" with a translated title.
-- **Add, reorder or resize a level:** add `levels/<level-id>.json` and list its id in `levels.json`. A level's number
+- **Add, reorder, or resize a level:** add `levels/<level-id>.json` and list its id in `levels.json`. A level's number
   is its position there, and it can hold any number of concepts (the tests keep it between 4 and 12).
 - **Move a concept to another level:** move its entry between level files, and its phrase between the matching
   translation files (the loader names each one to move).
@@ -254,7 +295,7 @@ npm run catapi -- download --force        # re-download every photo
 ```
 
 It looks up each concept's `photo` on TheCatAPI (no key needed), resizes it to at most 800px wide (`fit: 'inside'`,
-no crop), encodes a progressive mozjpeg of at most 120KB (stepping the quality down until it fits) and writes
+no crop), encodes a progressive mozjpeg of at most 120KB (stepping the quality down until it fits), and writes
 `public/cats/<concept id>.jpg`, plus `public/cats/sources.json`, which maps each concept id to the TheCatAPI photo id
 its file was made from. Without `--force` it only fetches files that are missing or whose `photo.id` changed since the
 last download. It prints each file's size and the total, and exits non-zero if any concept failed. Commit the JPEGs
@@ -269,7 +310,7 @@ photos total 4MB or more, `public/cats/` holds anything other than concept JPEGs
 
 Signing in is optional. Signed out, the app works only from `localStorage`. Signed in, the app still reads and writes
 `localStorage` first (so it stays instant and works offline), and `src/lib/sync/syncEngine.ts` syncs in the
-background: it pulls and merges on sign-in, on page load, when the tab regains focus and when the device comes back
+background: it pulls and merges on sign-in, on page load, when the tab regains focus, and when the device comes back
 online, and pushes local changes about 2 seconds after you make them. Failed syncs retry on their own (after 5 s,
 then doubling up to 5 minutes).
 
@@ -304,7 +345,7 @@ This is the production project. For local work, use the [local stack](#local-sup
     ```
 
    A (re)connect adds _every_ store variable to each connected target. Production should hold only the
-   `NEXT_PUBLIC_SUPABASE_*` vars: the service-role/secret keys, the JWT secret and the `POSTGRES_*` connection strings
+   `NEXT_PUBLIC_SUPABASE_*` vars: the service-role/secret keys, the JWT secret, and the `POSTGRES_*` connection strings
    give full database access, and every build would see them. So after connecting, run
    `vercel env rm <NAME> production` for each other `SUPABASE_*` and `POSTGRES_*` var, and
    `vercel env rm <NAME> development` for each of them except `POSTGRES_URL_NON_POOLING` (check with
@@ -338,6 +379,6 @@ the staging step of the [release flow](#release-flow-and-ci). The only productio
 `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`. Preview has none, so previews are guest-only
 (see _Supabase setup_). `THECATAPI_KEY` is only for local curation, and photo
 lookups by id work without a key. `next.config.ts` includes `content/**/*.json` in the deployment, turns off Image
-Optimization (`images: { unoptimized: true }`), sets the `/cats/*` cache header and the security headers. Its
+Optimization (`images: { unoptimized: true }`), and sets the `/cats/*` cache header and the security headers. Its
 Content-Security-Policy only lets the browser connect to the app itself and the Supabase URL (its `img-src` also
 allows `cdn2.thecatapi.com` for the photo fallback), so add any new external origin there.
