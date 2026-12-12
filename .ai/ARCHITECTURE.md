@@ -120,13 +120,15 @@ docs/superpowers/        design spec + plan for the CatSpanish look (implemented
   `lapses` are derived from it, and `easeFactor` stores FSRS difficulty.
 - A card is mastered when FSRS has it in `review` status with an interval of at least 21 days
   (`MASTERED_INTERVAL_DAYS`).
+- A card is tough (`isTough` in `srs.ts`) when `lapses >= 2` or its difficulty is above 7, and it isn't mastered.
+  `lapses` never decreases and difficulty barely does, so mastering a card is what takes it off the list.
 - `localStorage` keys: `lingocat:progress`, `lingocat:settings` (`sourceLang`, `targetLang`, `showReading`, `theme`) and
   `lingocat:sync` (`userId`, `resetEpoch`, `resetPending`). `sessionStorage` key: `lingocat:session` (active
   Learn/Quiz session, per tab).
 
 ### Session URLs & history (Story 07)
 - URL forms: `/?view=learn&level=<levelId>&pair=en-ja`, `/?view=quiz&level=<levelId>&pair=en-ja`,
-  `/?view=review&pair=en-ja` (Review All Due); Home is `/`. `src/lib/sessionUrl.ts` parses and validates them
+  `/?view=review&pair=en-ja` (Review All Due), `/?view=tough&pair=en-ja` (Tough Cats); Home is `/`. `src/lib/sessionUrl.ts` parses and validates them
   (`ConceptCard.levelId` and `PairLevel.id` carry level ids to the client) and returns a toast-ready reason for
   invalid links.
 - Only native `history.pushState`/`replaceState` and `popstate` (`src/hooks/useSessionHistory.ts`), never
@@ -135,7 +137,7 @@ docs/superpowers/        design spec + plan for the CatSpanish look (implemented
   every `popstate`. Until then the app renders the prerendered Home shell (from the server snapshot).
 - Entries we create carry `{ lingocatSession: id, fromHome: true }`. Starting a session from Home pushes. A fresh
   deep link replaces its entry with `/` and pushes the session on top, so Back always lands on Home.
-  Learn → Quiz, Quiz again and a review's Keep going (next round) replace. Card or question changes don't touch history. Exit calls `history.back()`.
+  Learn → Quiz, Quiz again and the next Review or Tough Cats round replace. Card or question changes don't touch history. Exit calls `history.back()`.
 - `sessionStorage` `lingocat:session` (`src/lib/sessionState.ts`, per tab, never synced) holds the active
   session: id, url, pairKey, kind, status (`active`/`done`) and the Learn index or the quiz queue, index,
   selected answer and results.
@@ -164,7 +166,7 @@ docs/superpowers/        design spec + plan for the CatSpanish look (implemented
 
 All of these run on the single `/` route; `LingoCatApp` switches between the `home`, `learn` and `quiz` views.
 
-- **Session URLs:** Learn, level Quiz and Review All Due show in the address bar. Reloading resumes the same card or
+- **Session URLs:** Learn, level Quiz, Review All Due and Tough Cats show in the address bar. Reloading resumes the same card or
   question, Back returns Home without a page load, and bad links go Home with a toast.
 
 - **Pick a language pair:** "I speak" and "I'm learning" dropdowns with a swap button, in a card that straddles
@@ -182,6 +184,11 @@ All of these run on the single `/` route; `LingoCatApp` switches between the `ho
   first (`takeReviewBatch` in `srs.ts`). Its summary offers **Keep going · Review next n (N remaining)** while cards
   are still due (counted from the store snapshot), or **All caught up!** with a green **Back to path**. The next
   round replaces the finished history entry, so Back still lands on Home; a reload resumes the stored round.
+- **Tough Cats (Story 12):** Home's **Tough Cats (N)** button (disabled **No tough cats!** at 0) drills the pair's tough
+  cards, most lapses then highest difficulty first (`getToughCardIds`), 10 per round. It is cramming: `QuizSession`'s
+  `cram` prop shows a "Cram Mode · Ungraded" badge, never calls `onGrade`, and re-asks every miss until it is answered
+  right; its results are stored with null dates. Because drilling never changes the ranking, **Keep going** continues
+  after the round's last-ranked card (`takeToughBatch`) and **Cram again** starts over from the top, as does Home.
 - **Vocabulary gallery (Story 11):** each level card has **Vocabulary (n)**, which opens a native `<dialog>`
   (`VocabularyGallery`; a slide-over on phones, a centred panel on `sm+`) listing the level's cards for the pair with
   a thumbnail, phrase, reading aid, translation and stage pill (`getCardStage` in `srs.ts`: New, Learning, Review,
@@ -234,7 +241,7 @@ All of these run on the single `/` route; `LingoCatApp` switches between the `ho
 
 ### Agent workflow
 - The `run-story` skill (it replaced `next-story`; `/run-story <n>` runs Story n, otherwise the highest-priority
-  unchecked one by its `Priority` field) works from `.ai/BOARD.md` (open Stories 08, 09, 12–14 and 18–22; shipped ones
+  unchecked one by its `Priority` field) works from `.ai/BOARD.md` (open Stories 08, 09, 13, 14 and 18–22; shipped ones
   are archived in `.ai/SHIPPED.md`). It branches `story/<slug>` from `dev`, runs a contract Task first when Tasks share types,
   then the `implementer` agent per Task, loops its own checks (`tsc`, lint, Vitest, format, + local
   `db:reset`/`db:verify` for sync SQL), then `code-reviewer` (Opus for sync/DB diffs) (+ `ui-verifier` when UI files change) up to 3 times with its round saved

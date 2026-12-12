@@ -18,12 +18,15 @@ export interface LearnProgressState {
     finished: boolean;
 }
 
-/** One graded (first-try) answer, shown in the quiz summary. */
+/**
+ * One first-try answer, shown in the quiz summary. `nextDue` and `reviewedAt`
+ * are ISO dates for a graded answer and both null for an ungraded (cram) one.
+ */
 export interface QuizResult {
     card: PairCard;
     correct: boolean;
-    nextDue: string;
-    reviewedAt: string;
+    nextDue: string | null;
+    reviewedAt: string | null;
 }
 
 export interface QuizProgressState {
@@ -149,13 +152,15 @@ function isQuizQuestion(value: unknown, ctx: ValidationContext): value is QuizQu
     );
 }
 
+/** Both dates (graded) or neither (ungraded cram answer), never a mix. */
+function hasReviewDates(value: UnknownRecord): boolean {
+    const { nextDue, reviewedAt } = value;
+    return (nextDue === null && reviewedAt === null) || (isIsoDate(nextDue) && isIsoDate(reviewedAt));
+}
+
 function isQuizResult(value: unknown, ctx: ValidationContext): value is QuizResult {
     return (
-        isRecord(value) &&
-        isPairCard(value.card, ctx) &&
-        typeof value.correct === 'boolean' &&
-        isIsoDate(value.nextDue) &&
-        isIsoDate(value.reviewedAt)
+        isRecord(value) && isPairCard(value.card, ctx) && typeof value.correct === 'boolean' && hasReviewDates(value)
     );
 }
 

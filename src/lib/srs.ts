@@ -187,6 +187,62 @@ export function takeReviewBatch(dueCardIds: readonly string[], size: number = RE
     return dueCardIds.slice(0, batchSize);
 }
 
+// ---------------------------------------------------------------------------
+// Tough cards (the ungraded "Tough Cats" drill)
+// ---------------------------------------------------------------------------
+
+/** Cards forgotten at least this many times count as "tough". */
+export const TOUGH_MIN_LAPSES = 2;
+
+/** Cards whose FSRS difficulty (`easeFactor`) is above this count as "tough". */
+export const TOUGH_MIN_DIFFICULTY = 7;
+
+/**
+ * True for a card that is often forgotten or rated hard. `lapses` never goes
+ * down and difficulty barely does, so mastering the card is what takes it off
+ * the list. Corrupted numbers count as 0.
+ */
+export function isTough(progress: UserPairProgress): boolean {
+    const isWeak =
+        finiteOrZero(progress.lapses) >= TOUGH_MIN_LAPSES || finiteOrZero(progress.easeFactor) > TOUGH_MIN_DIFFICULTY;
+    return isWeak && !isMastered(progress);
+}
+
+/** IDs of the pair's tough cards: most lapses first, then highest difficulty, then input order. */
+export function getToughCardIds(progress: ProgressMap, pairKey: PairKey, cardIds: readonly string[]): string[] {
+    return cardIds
+        .map((id) => getPairProgress(progress, pairKey, id))
+        .filter((p): p is UserPairProgress => p !== undefined && isTough(p))
+        .sort(
+            (a, b) =>
+                finiteOrZero(b.lapses) - finiteOrZero(a.lapses) ||
+                finiteOrZero(b.easeFactor) - finiteOrZero(a.easeFactor),
+        )
+        .map((p) => p.cardId);
+}
+
+/**
+ * The next drill round: up to `REVIEW_BATCH_SIZE` of `rankedIds` (pass
+ * `getToughCardIds` output) and how many are ranked after them. Drilling never
+ * changes the ranking, so a round continues after the lowest-ranked card of the
+ * previous one (`previousIds`) and starts over from the top once the list is
+ * used up. Previous cards that are no longer ranked are ignored.
+ */
+export function takeToughBatch(
+    rankedIds: readonly string[],
+    previousIds: readonly string[] = [],
+): { cardIds: string[]; remaining: number } {
+    const previous = new Set(previousIds);
+    const next = rankedIds.findLastIndex((id) => previous.has(id)) + 1;
+    const start = next < rankedIds.length ? next : 0;
+    const cardIds = rankedIds.slice(start, start + REVIEW_BATCH_SIZE);
+    return { cardIds, remaining: rankedIds.length - start - cardIds.length };
+}
+
+// ---------------------------------------------------------------------------
+// Level summary
+// ---------------------------------------------------------------------------
+
 export interface LevelProgressSummary {
     total: number;
     learned: number; // tracked by the scheduler (seen at least once)

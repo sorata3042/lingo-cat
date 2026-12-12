@@ -20,6 +20,8 @@ interface SessionHeaderProps {
     children?: ReactNode;
     /** Leave extra bottom space in the band for a photo to straddle it (consumer pulls the photo up with -mt-32 sm:-mt-36). */
     overlap?: boolean;
+    /** Mode badge (e.g. "Cram Mode · Ungraded") on its own centered row directly below the title row. */
+    badge?: string;
 }
 
 /** Blue band for Learn / Quiz sessions (exit, title, reading switch) plus the fixed bottom progress bar. */
@@ -34,6 +36,7 @@ export function SessionHeader({
     onExit,
     children,
     overlap = true,
+    badge,
 }: SessionHeaderProps) {
     const percent = total === 0 ? 0 : Math.round((current / total) * 100);
     return (
@@ -67,6 +70,16 @@ export function SessionHeader({
                         />
                     )}
                 </div>
+                {badge && (
+                    <div className="mx-auto flex w-full max-w-3xl justify-center px-4 sm:px-6">
+                        <span
+                            data-testid="session-badge"
+                            className="rounded-full border border-white/70 bg-blue-900 px-3 py-1 text-xs font-bold uppercase tracking-wide text-white dark:bg-blue-950"
+                        >
+                            {badge}
+                        </span>
+                    </div>
+                )}
                 {children && (
                     <div className="mx-auto flex w-full max-w-3xl flex-col items-center px-4 sm:px-6">{children}</div>
                 )}

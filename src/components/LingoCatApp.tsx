@@ -1,6 +1,6 @@
 'use client';
 
-import { Keyboard, RotateCcw, Sparkles } from 'lucide-react';
+import { Cat, Keyboard, RotateCcw, Sparkles } from 'lucide-react';
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 
 import { getLanguage, LANGUAGES, languageLabel } from '@/data/languages';
@@ -38,7 +38,14 @@ import {
     type QuizProgressState,
 } from '@/lib/sessionState';
 import { parseSessionUrl, sessionUrl, type SessionRoute } from '@/lib/sessionUrl';
-import { getDueCardIds, REVIEW_BATCH_SIZE, summarizeCards, takeReviewBatch } from '@/lib/srs';
+import {
+    getDueCardIds,
+    getToughCardIds,
+    REVIEW_BATCH_SIZE,
+    summarizeCards,
+    takeReviewBatch,
+    takeToughBatch,
+} from '@/lib/srs';
 import { pairFromSettings } from '@/lib/store';
 import type { ConceptCard, LanguageCode, PairKey } from '@/types/card';
 
@@ -90,12 +97,51 @@ interface OpenVocabulary {
 
 const HOME: View = { kind: 'home' };
 const REVIEW_TITLE = 'Review All Due';
+const TOUGH_TITLE = 'Tough Cats';
 const NOTHING_DUE = 'Nothing is due for review right now, so we took you home.';
+const NO_TOUGH = 'No tough cats right now, so we took you home.';
 const NOTHING_TO_PLAY = 'That lesson has nothing to play right now, so we took you home.';
 /** How long session starts are ignored while an exit's `history.back()` is pending (fallback if no popstate comes). */
 const EXIT_PENDING_MS = 1000;
 
-const dueSubtitle = (count: number) => `${count} card${count === 1 ? '' : 's'} due`;
+/** Title and subtitle of a Review or Tough Cats round of `count` cards. */
+function roundHeading(view: 'review' | 'tough', count: number): { title: string; subtitle: string } {
+    if (view === 'tough') return { title: TOUGH_TITLE, subtitle: `${count} tough ${count === 1 ? 'cat' : 'cats'}` };
+    return { title: REVIEW_TITLE, subtitle: `${count} card${count === 1 ? '' : 's'} due` };
+}
+
+/** The toast for a route that has nothing to play. */
+function emptyReason(route: PlayRoute): string {
+    if (route.view === 'review') return NOTHING_DUE;
+    if (route.view === 'tough') return NO_TOUGH;
+    return NOTHING_TO_PLAY;
+}
+
+/** The card ids of the next Review or Tough Cats round for a pair (`cardIds` are the pair's cards, in path order). */
+type RoundPicker = (view: 'review' | 'tough', pairKey: PairKey, cardIds: string[]) => string[];
+
+/** Ids of a round's cards (each card's first-try question; retries are skipped). */
+const firstTryIds = (questions: readonly QuizQuestion[]): string[] =>
+    questions.filter((q) => !q.isRetry).map((q) => q.card.id);
+
+/**
+ * Tough cards ranked after the round's last-ranked card (0 once the round reached the end of the list, so the
+ * summary offers "Cram again"). Cram never changes the ranking, so this is stable while the round runs.
+ */
+function toughRemaining(
+    progress: Parameters<typeof getToughCardIds>[0],
+    pairKey: PairKey,
+    pool: readonly PairCard[],
+    roundIds: readonly string[],
+): number {
+    const ranked = getToughCardIds(
+        progress,
+        pairKey,
+        pool.map((c) => c.id),
+    );
+    const inRound = new Set(roundIds);
+    return ranked.length - (ranked.findLastIndex((id) => inRound.has(id)) + 1);
+}
 
 /** The reading-aid label (e.g. "Furigana") when any of the cards has one. */
 function readingLabelFor(cards: readonly PairCard[], target: LanguageCode): string | null {
@@ -118,34 +164,32 @@ function createSessionView(
     route: PlayRoute,
     id: string,
     random: () => number,
-    dueCardIds: (pairKey: PairKey, cardIds: string[]) => string[],
+    pickRound: RoundPicker,
 ): SessionView | null {
     const syllabus = buildPairSyllabus(concepts, route.pair);
     const session = sessionInfo(id, route, syllabus);
 
-    if (route.view === 'review') {
-        // One bite-sized round: the most overdue cards first, at most REVIEW_BATCH_SIZE of them.
+    if (route.view === 'review' || route.view === 'tough') {
+        // One bite-sized round (at most REVIEW_BATCH_SIZE cards); distractors come from the whole pair.
         const byId = new Map(syllabus.cards.map((c) => [c.id, c]));
-        const cards = takeReviewBatch(
-            dueCardIds(
-                syllabus.pairKey,
-                syllabus.cards.map((c) => c.id),
-            ),
+        const cards = pickRound(
+            route.view,
+            syllabus.pairKey,
+            syllabus.cards.map((c) => c.id),
         )
             .map((cardId) => byId.get(cardId))
             .filter((c): c is PairCard => c !== undefined);
         if (cards.length === 0) return null;
-        const questions = buildQuiz(cards, syllabus.cards, random);
         return {
             kind: 'quiz',
             session,
             pool: syllabus.cards,
-            title: REVIEW_TITLE,
-            subtitle: dueSubtitle(cards.length),
-            questions,
+            ...roundHeading(route.view, cards.length),
+            questions: buildQuiz(cards, syllabus.cards, random),
         };
     }
 
+    if (!('levelId' in route)) return null;
     const level = syllabus.levels.find((l) => l.id === route.levelId);
     if (!level || level.cards.length === 0) return null;
     if (route.view === 'learn') return { kind: 'learn', session, level };
@@ -171,19 +215,19 @@ function restoreSessionView(
     // A stored quiz is untrusted and may predate a content change: rebind it to the current cards.
     const quiz = stored.kind === 'quiz' && stored.quiz ? refreshQuizState(stored.quiz, syllabus.cards) : null;
 
-    if (route.view === 'review') {
+    if (route.view === 'review' || route.view === 'tough') {
         if (!quiz) return null;
         return {
             kind: 'quiz',
             session,
             pool: syllabus.cards,
-            title: REVIEW_TITLE,
-            subtitle: dueSubtitle(quizFirstTryTotal(quiz)),
+            ...roundHeading(route.view, quizFirstTryTotal(quiz)),
             questions: quiz.queue,
             initialState: quiz,
         };
     }
 
+    if (!('levelId' in route)) return null;
     const level = syllabus.levels.find((l) => l.id === route.levelId);
     if (!level) return null;
     if (route.view === 'learn') {
@@ -301,10 +345,18 @@ export function LingoCatApp({ concepts }: { concepts: readonly ConceptCard[] }) 
      * Start a new session for `route`: persist it, write its history entry with
      * `writeEntry(id, url)` and show it. Returns false when there's nothing to play.
      */
-    const startSession = (route: PlayRoute, writeEntry: (id: string, url: string) => void): boolean => {
-        const next = createSessionView(concepts, route, newSessionId(), Math.random, (key, ids) =>
-            getDueCardIds(store.getSnapshot().progress, key, ids, new Date()),
-        );
+    const startSession = (
+        route: PlayRoute,
+        writeEntry: (id: string, url: string) => void,
+        previousToughIds?: readonly string[],
+    ): boolean => {
+        const pickRound: RoundPicker = (roundView, key, ids) => {
+            const { progress: current } = store.getSnapshot();
+            return roundView === 'tough'
+                ? takeToughBatch(getToughCardIds(current, key, ids), previousToughIds).cardIds
+                : takeReviewBatch(getDueCardIds(current, key, ids, new Date()));
+        };
+        const next = createSessionView(concepts, route, newSessionId(), Math.random, pickRound);
         if (!next) return false;
         persistNewSession(next);
         writeEntry(next.session.id, next.session.url);
@@ -316,7 +368,7 @@ export function LingoCatApp({ concepts }: { concepts: readonly ConceptCard[] }) 
     const startFromHome = (route: PlayRoute) => {
         if (!ready || Date.now() < exitPendingUntil.current) return;
         if (!startSession(route, pushSessionEntry)) {
-            showHome(route.view === 'review' ? NOTHING_DUE : NOTHING_TO_PLAY);
+            showHome(emptyReason(route));
         }
     };
 
@@ -336,10 +388,10 @@ export function LingoCatApp({ concepts }: { concepts: readonly ConceptCard[] }) 
     };
 
     /** "Take the Quiz", "Quiz again" and "Keep going" (next Review round): a new session replacing the current entry. */
-    const continueWith = (route: PlayRoute) => {
+    const continueWith = (route: PlayRoute, finishedRoundIds?: readonly string[]) => {
         const { fromHome } = readHistoryEntry();
-        if (!startSession(route, (id, url) => replaceSessionEntry(id, url, fromHome))) {
-            exitSession(route.view === 'review' ? NOTHING_DUE : NOTHING_TO_PLAY);
+        if (!startSession(route, (id, url) => replaceSessionEntry(id, url, fromHome), finishedRoundIds)) {
+            exitSession(emptyReason(route));
         }
     };
 
@@ -369,7 +421,7 @@ export function LingoCatApp({ concepts }: { concepts: readonly ConceptCard[] }) 
             // A fresh deep link (typed, bookmarked or shared): put Home under it, so Back stays on
             // the site, and start it on top at its canonical URL.
             if (!startSession(route, pushSessionOverHome)) {
-                redirectHome(route.view === 'review' ? NOTHING_DUE : NOTHING_TO_PLAY);
+                redirectHome(emptyReason(route));
             }
             return;
         }
@@ -444,6 +496,11 @@ export function LingoCatApp({ concepts }: { concepts: readonly ConceptCard[] }) 
                       clock,
                   ).length
                 : undefined;
+        // Tough Cats: the round's own cards (first tries only), and how many tough cards rank after its last one.
+        const cram =
+            session.route.view === 'tough'
+                ? { remaining: toughRemaining(progress, session.pairKey, view.pool, firstTryIds(view.questions)) }
+                : undefined;
         return (
             <Shell session>
                 <QuizSession
@@ -456,9 +513,10 @@ export function LingoCatApp({ concepts }: { concepts: readonly ConceptCard[] }) 
                     readingLabel={session.readingLabel}
                     onToggleReading={store.toggleShowReading}
                     onGrade={(cardId, grade) => store.recordReview(session.pairKey, cardId, grade)}
-                    onRestart={() => continueWith(session.route)}
+                    onRestart={() => continueWith(session.route, firstTryIds(view.questions))}
                     onExit={() => exitSession()}
                     reviewRemaining={reviewRemaining}
+                    cram={cram}
                     initialState={view.initialState}
                     onStateChange={(state) => persistQuiz(session, state)}
                 />
@@ -485,6 +543,7 @@ export function LingoCatApp({ concepts }: { concepts: readonly ConceptCard[] }) 
     const closeVocabulary = () => setVocabulary(null);
 
     const dueCount = overall?.due ?? 0;
+    const toughCount = ready ? getToughCardIds(progress, pairKey, cardIds).length : 0;
     const reviewLabel =
         dueCount === 0
             ? 'Nothing due right now'
@@ -512,7 +571,7 @@ export function LingoCatApp({ concepts }: { concepts: readonly ConceptCard[] }) 
                         totalCards={pairCards.length}
                     />
 
-                    <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                    <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
                         <button
                             type="button"
                             onClick={() => startFromHome({ view: 'review', pair })}
@@ -522,8 +581,17 @@ export function LingoCatApp({ concepts }: { concepts: readonly ConceptCard[] }) 
                             <Sparkles size={18} aria-hidden />
                             {reviewLabel}
                         </button>
+                        <button
+                            type="button"
+                            onClick={() => startFromHome({ view: 'tough', pair })}
+                            disabled={toughCount === 0}
+                            className="inline-flex items-center justify-center gap-2 rounded-md border-2 border-blue-500 bg-surface px-5 py-2.5 font-semibold text-blue-600 transition hover:border-blue-600 hover:bg-blue-50 active:scale-[0.98] dark:border-blue-400 dark:text-blue-400 dark:hover:border-blue-300 dark:hover:bg-blue-950/40 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-200 disabled:cursor-not-allowed disabled:border-ink/10 disabled:bg-transparent disabled:text-ink/40 disabled:hover:bg-transparent dark:disabled:border-ink/10 dark:disabled:text-ink/60"
+                        >
+                            <Cat size={18} aria-hidden />
+                            {toughCount === 0 ? 'No tough cats!' : `Tough Cats (${toughCount})`}
+                        </button>
                         {readingLabel && (
-                            <div className="self-start sm:self-auto">
+                            <div className="self-start sm:ml-auto sm:self-auto">
                                 <ReadingToggle
                                     showReading={settings.showReading}
                                     label={readingLabel}

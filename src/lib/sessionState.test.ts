@@ -156,6 +156,19 @@ describe('save / load / clear', () => {
         expect(roundTrip(finished)).toEqual(finished);
     });
 
+    it('round-trips ungraded (cram) results, which have no review dates', () => {
+        const quiz = quizState();
+        const cram: PersistedSession = {
+            ...quizSession(),
+            url: '/?view=tough&pair=en-ja',
+            quiz: { ...quiz, results: quiz.results.map((r) => ({ ...r, nextDue: null, reviewedAt: null })) },
+        };
+        const restored = roundTrip(cram);
+        expect(restored).toEqual(cram);
+        const refreshed = restored?.quiz ? refreshQuizState(restored.quiz, POOL) : null;
+        expect(refreshed).toEqual(cram.quiz);
+    });
+
     it('clears the stored session', () => {
         const storage = new MemoryStorage();
         savePersistedSession(storage, learnSession());
@@ -252,6 +265,16 @@ describe('loadPersistedSession validation', () => {
         ['selected on a finished quiz', (s) => (s.quiz.index = s.quiz.queue.length)],
         ['non-array results', (s) => (s.quiz.results = null as unknown as Plain['quiz']['results'])],
         ['result with a bad date', (s) => (s.quiz.results[0].nextDue = 'soon')],
+        ['result with a bad review date', (s) => (s.quiz.results[0].reviewedAt = 5)],
+        ['result with only a next due date', (s) => (s.quiz.results[0].reviewedAt = null)],
+        ['result with only a review date', (s) => (s.quiz.results[0].nextDue = null)],
+        [
+            'result without dates',
+            (s) => {
+                delete s.quiz.results[0].nextDue;
+                delete s.quiz.results[0].reviewedAt;
+            },
+        ],
         ['result with non-boolean correct', (s) => (s.quiz.results[0].correct = 1)],
     ])('rejects a quiz session with %s', (_, mutate) => {
         const session = plainQuiz();

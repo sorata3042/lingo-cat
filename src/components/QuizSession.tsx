@@ -20,6 +20,7 @@ import { SessionHeader } from './SessionHeader';
 
 const GOT_IT =
     'inline-flex items-center gap-2 rounded-md border-b-4 border-green-800 bg-green-600 px-8 py-3 text-xl font-bold text-white transition hover:bg-green-700 active:translate-y-px focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-green-200 dark:focus-visible:ring-green-400/50';
+const CRAM_BADGE = 'Cram Mode · Ungraded';
 const TEXT_LINK =
     'rounded-md px-3 py-2 text-sm font-semibold text-ink/60 transition pointer-coarse:min-h-11 hover:text-ink focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-200 dark:focus-visible:ring-blue-400/40';
 
@@ -33,7 +34,7 @@ interface QuizSessionProps {
     readingLabel: string | null;
     onToggleReading: () => void;
     onGrade: (cardId: string, grade: Grade) => UserPairProgress;
-    /** Level quiz: "Quiz again". Review round: "Keep going" into the next round (both replace the history entry). */
+    /** Level quiz: "Quiz again". Review/cram round: "Keep going" into the next round (all replace the history entry). */
     onRestart: () => void;
     onExit: () => void;
     /**
@@ -42,6 +43,12 @@ interface QuizSessionProps {
      * Undefined for a level quiz (summary with "Quiz again").
      */
     reviewRemaining?: number;
+    /**
+     * Cram (tough cats) mode: ungraded practice. `remaining` = tough cards still ranked after this round. Never calls
+     * `onGrade`, shows a "Cram Mode · Ungraded" badge, re-asks every miss until answered right, and ends with a
+     * "Keep going" / "Cram again" summary. Undefined = graded (level quiz or Review).
+     */
+    cram?: { remaining: number };
     /** Progress to resume from instead of `questions` (read on mount only; remount with a new `key` to restore). */
     initialState?: QuizProgressState;
     /** Called synchronously from the answer and advance handlers with the new progress, so it can be persisted. */
@@ -61,6 +68,7 @@ export function QuizSession({
     onRestart,
     onExit,
     reviewRemaining,
+    cram,
     initialState,
     onStateChange,
 }: QuizSessionProps) {
@@ -90,7 +98,15 @@ export function QuizSession({
         let nextQueue = queue;
         let nextResults = results;
 
-        if (!question.isRetry) {
+        if (cram) {
+            // Cram is ungraded: never touch the schedule. Every miss (even on a retry) is asked again at the end.
+            if (!question.isRetry) {
+                nextResults = [...results, { card: question.card, correct, nextDue: null, reviewedAt: null }];
+            }
+            if (!correct) {
+                nextQueue = [...queue, buildQuestion(question.card, question.mode, pool, Math.random, true)];
+            }
+        } else if (!question.isRetry) {
             const progress = onGrade(question.card.id, gradeAnswer(correct));
             nextResults = [
                 ...results,
@@ -139,6 +155,7 @@ export function QuizSession({
             onToggleReading={onToggleReading}
             onExit={onExit}
             overlap={overlap}
+            badge={cram ? CRAM_BADGE : undefined}
         >
             {children}
         </SessionHeader>
@@ -155,6 +172,7 @@ export function QuizSession({
                     onRestart={onRestart}
                     onExit={onExit}
                     reviewRemaining={reviewRemaining}
+                    cram={cram}
                 />
             </div>
         );
@@ -168,7 +186,9 @@ export function QuizSession({
         <div className="flex flex-wrap items-center justify-center gap-2 text-xs font-bold uppercase tracking-wide">
             <span className="rounded-full bg-white px-2.5 py-1 text-blue-700">{QUIZ_MODE_LABELS[question.mode]}</span>
             {question.isRetry && (
-                <span className="rounded-full bg-yellow-300 px-2.5 py-1 text-blue-900">Second chance</span>
+                <span className="rounded-full bg-yellow-300 px-2.5 py-1 text-blue-900">
+                    {cram ? 'Try again' : 'Second chance'}
+                </span>
             )}
         </div>
     );
@@ -188,7 +208,7 @@ export function QuizSession({
             {renderHeader(bandContent, !isImageGrid)}
 
             <section
-                key={question.key}
+                key={`${index}:${question.key}`}
                 className={`animate-pop-in flex flex-col items-center gap-5 ${isImageGrid ? 'pt-6' : ''}`}
             >
                 {!isImageGrid && <QuestionPrompt question={question} />}
@@ -280,9 +300,20 @@ interface QuizSummaryProps {
     onRestart: () => void;
     onExit: () => void;
     reviewRemaining?: number;
+    cram?: { remaining: number };
 }
 
-function QuizSummary({ header, results, total, showReading, onRestart, onExit, reviewRemaining }: QuizSummaryProps) {
+function QuizSummary({
+    header,
+    results,
+    total,
+    showReading,
+    onRestart,
+    onExit,
+    reviewRemaining,
+    cram,
+}: QuizSummaryProps) {
+    const cramBatch = cram ? Math.min(REVIEW_BATCH_SIZE, cram.remaining) : 0;
     const correct = results.filter((r) => r.correct).length;
     const perfect = total > 0 && correct === total;
     const reference = new Date(results.at(-1)?.reviewedAt ?? 0);
@@ -336,15 +367,39 @@ function QuizSummary({ header, results, total, showReading, onRestart, onExit, r
                                         {card.source.text}
                                     </p>
                                 </div>
-                                <span className="shrink-0 text-xs text-ink/60">
-                                    Next {formatInterval(nextDue, reference)}
-                                </span>
+                                {!cram && nextDue !== null && (
+                                    <span className="shrink-0 text-xs text-ink/60">
+                                        Next {formatInterval(nextDue, reference)}
+                                    </span>
+                                )}
                             </li>
                         );
                     })}
                 </ul>
 
-                {reviewRemaining === undefined ? (
+                {cram ? (
+                    <>
+                        <p className="text-center text-sm font-semibold text-ink/70">
+                            Just practice: your review schedule hasn&apos;t changed.
+                        </p>
+                        <button type="button" onClick={onRestart} className={`${GOT_IT} justify-center text-center`}>
+                            {cram.remaining > 0 ? (
+                                <>
+                                    <Sparkles size={18} className="shrink-0" aria-hidden />
+                                    {`Keep going · Next ${cramBatch} tough ${cramBatch === 1 ? 'cat' : 'cats'} (${cram.remaining} more)`}
+                                </>
+                            ) : (
+                                <>
+                                    <RotateCcw size={18} aria-hidden /> Cram again
+                                </>
+                            )}
+                            <Kbd tone="onColor">Enter</Kbd>
+                        </button>
+                        <button type="button" onClick={onExit} className={TEXT_LINK}>
+                            Back to path
+                        </button>
+                    </>
+                ) : reviewRemaining === undefined ? (
                     <>
                         <button type="button" onClick={onRestart} className={GOT_IT}>
                             <RotateCcw size={18} aria-hidden /> Quiz again <Kbd tone="onColor">Enter</Kbd>
