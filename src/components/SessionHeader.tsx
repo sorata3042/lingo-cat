@@ -84,16 +84,18 @@ export function SessionHeader({
                     <div className="mx-auto flex w-full max-w-3xl flex-col items-center px-safe">{children}</div>
                 )}
             </header>
+            {/* Sits on the screen edge, under the home indicator: an inset below it looked like a gap. It is thicker there,
+                or the screen's rounded corners would hide the first bit of progress. */}
             <div
                 data-testid="session-progress"
-                className="fixed inset-x-0 bottom-0 z-20 bg-blue-700 pb-(--safe-bottom) dark:bg-blue-900"
+                className="fixed inset-x-0 bottom-0 z-20 bg-blue-700 dark:bg-blue-900"
                 role="progressbar"
                 aria-valuemin={0}
                 aria-valuemax={total}
                 aria-valuenow={current}
                 aria-label={`${current} of ${total}`}
             >
-                <div data-testid="session-progress-track" className="h-2">
+                <div data-testid="session-progress-track" className="h-[max(0.5rem,calc(var(--safe-bottom)*0.6))]">
                     <div
                         className="h-full bg-yellow-400 transition-[width] duration-300"
                         style={{ width: `${percent}%` }}

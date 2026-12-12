@@ -177,7 +177,7 @@ the current design: for how the app works today, read [`ARCHITECTURE.md`](ARCHIT
     - Web App Manifest (`src/app/manifest.ts` or `public/manifest.webmanifest`) configured with `display: "standalone"`, `theme_color: "#2563eb"`, `background_color: "#ffffff"`, app name `"LingoCat"`, and custom cat icons (192px, 512px, maskable).
     - Service worker caches the static `/` shell, JS/CSS chunks, local fonts, and `/cats/*` local cat images for instant offline cold boots while keeping `/` statically prerendered (`cacheComponents: true`).
     - Service worker explicitly bypasses Supabase network origins (`*.supabase.co`) and auth PKCE callback query parameters (`?code=...`) so `SyncEngine` and sign-in redirects are never served stale cache entries.
-    - Standalone layout honors mobile safe-area insets (`env(safe-area-inset-top)` / `env(safe-area-inset-bottom)`), including above the fixed bottom session progress bar.
+    - Standalone layout honors mobile safe-area insets (`env(safe-area-inset-top)` / `env(safe-area-inset-bottom)`), including above the fixed bottom session progress bar. *(Changed after testing on an iPhone: the empty inset under the bar looked like a gap, so the bar now sits on the screen edge and is thicker there.)*
     - Subtle in-app `"Install App"` pill appears on Chromium browsers when `beforeinstallprompt` fires, and stays hidden when already installed (`display-mode: standalone`).
   - **Edge Cases**:
     - Background service-worker updates stage silently and never force-reload the page mid-Learn or mid-Quiz session.

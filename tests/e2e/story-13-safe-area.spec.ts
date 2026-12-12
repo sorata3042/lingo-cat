@@ -76,6 +76,11 @@ async function expectClearOfInsets(page: Page, locator: Locator, insets: Insets)
     await expectClearOfSideInsets(page, locator, insets);
 }
 
+/** The progress bar is 8px thin, or 60% of the bottom inset where that is more. */
+function progressHeight(insets: Insets): number {
+    return Math.max(8, insets.bottom * 0.6);
+}
+
 /** A theme color as the browser computes it (Tailwind v4 colors don't compute to `rgb()`), for `toHaveCSS`. */
 async function resolveColor(page: Page, variable: string): Promise<string> {
     return page.evaluate((name) => {
@@ -102,8 +107,11 @@ async function advanceToSecondQuestion(page: Page): Promise<void> {
     await page.evaluate(() => window.scrollTo(0, 0));
 }
 
-/** The yellow progress fill is visible, and entirely above the bottom inset. */
-async function expectYellowAboveInset(page: Page, insets: Insets): Promise<void> {
+/**
+ * The yellow progress fill is visible and reaches the bottom of the screen, with no empty strip under it, and is
+ * thick enough to show beside an iPhone's rounded corners and home indicator.
+ */
+async function expectYellowAtScreenBottom(page: Page, insets: Insets): Promise<void> {
     const size = page.viewportSize();
     if (!size) throw new Error('no viewport');
     const fill = page.getByTestId('session-progress-track').locator('> div');
@@ -111,10 +119,8 @@ async function expectYellowAboveInset(page: Page, insets: Insets): Promise<void>
     // Its width animates from zero.
     await expect.poll(async () => (await box(fill)).width).toBeGreaterThan(insets.left + 8);
     const rect = await box(fill);
-    expect(rect.height).toBeCloseTo(8, 0);
-    expect(rect.y + rect.height, 'yellow above the bottom inset').toBeLessThanOrEqual(
-        size.height - insets.bottom + 0.5,
-    );
+    expect(rect.height).toBeCloseTo(progressHeight(insets), 0);
+    expect(rect.y + rect.height, 'yellow reaches the screen edge').toBeGreaterThanOrEqual(size.height - 0.5);
 }
 
 test.describe('safe-area insets, portrait phone', () => {
@@ -156,6 +162,15 @@ test.describe('safe-area insets, portrait phone', () => {
         ).toBeLessThanOrEqual(0);
     });
 
+    test('without a home indicator the progress bar stays 8px thin', async ({ page }) => {
+        await setInsets(page, { top: 0, bottom: 0, left: 0, right: 0 });
+        await gotoHome(page);
+        await openQuiz(page);
+        const bar = await box(page.getByTestId('session-progress'));
+        expect(bar.height).toBeCloseTo(8, 0);
+        expect(bar.y + bar.height).toBeGreaterThanOrEqual(844 - 0.5);
+    });
+
     test('the toast stays above the home indicator', async ({ page }) => {
         await setInsets(page, PORTRAIT);
         await page.goto('/?view=learn&level=nope&pair=en-ja');
@@ -166,7 +181,7 @@ test.describe('safe-area insets, portrait phone', () => {
         await expectClearOfInsets(page, toast, PORTRAIT);
     });
 
-    test('a quiz question keeps the exit button and title below the status bar and the progress track above the home indicator', async ({
+    test('a quiz question keeps the exit button and title below the status bar and the progress bar on the screen edge', async ({
         page,
     }) => {
         await setInsets(page, PORTRAIT);
@@ -180,19 +195,17 @@ test.describe('safe-area insets, portrait phone', () => {
         expect(band.x).toBeLessThanOrEqual(0.5);
         expect(band.width).toBeGreaterThanOrEqual(390 - 0.5);
 
-        // The 8px track sits right above the inset; the bar's blue fills the inset below it to the screen edge.
         const bar = await box(page.getByTestId('session-progress'));
         const track = await box(page.getByTestId('session-progress-track'));
-        expect(track.height).toBeCloseTo(8, 0);
-        expect(track.y + track.height).toBeLessThanOrEqual(844 - PORTRAIT.bottom + 0.5);
         expect(bar.y + bar.height).toBeGreaterThanOrEqual(844 - 0.5);
-        expect(bar.height).toBeCloseTo(8 + PORTRAIT.bottom, 0);
+        expect(track.y + track.height, 'no empty strip under the track').toBeGreaterThanOrEqual(844 - 0.5);
+        expect(bar.height).toBeCloseTo(progressHeight(PORTRAIT), 0);
         const blue700 = await resolveColor(page, '--color-blue-700');
         expect(blue700, 'the theme color resolves').not.toBe('rgba(0, 0, 0, 0)');
         await expect(page.getByTestId('session-progress')).toHaveCSS('background-color', blue700);
 
         await advanceToSecondQuestion(page);
-        await expectYellowAboveInset(page, PORTRAIT);
+        await expectYellowAtScreenBottom(page, PORTRAIT);
         await captureState(page, '13-safe-quiz-question');
     });
 
@@ -229,7 +242,7 @@ test.describe('safe-area insets, landscape phone', () => {
             await openQuiz(page);
             await expectInsets(page, insets);
             await advanceToSecondQuestion(page);
-            await expectYellowAboveInset(page, insets);
+            await expectYellowAtScreenBottom(page, insets);
 
             await expectClearOfInsets(page, page.getByRole('button', { name: /^Back to level path/ }), insets);
             await expectClearOfInsets(page, page.getByTestId('session-band').locator('p').first(), insets);
@@ -258,9 +271,6 @@ test.describe('safe-area insets, landscape phone', () => {
             await expectClearOfInsets(page, options.last(), insets);
             const last = await box(options.last());
             const track = await box(page.getByTestId('session-progress-track'));
-            expect(track.y + track.height, 'track above the bottom inset').toBeLessThanOrEqual(
-                390 - insets.bottom + 0.5,
-            );
             expect(last.y + last.height, 'last option above the progress track').toBeLessThanOrEqual(track.y + 0.5);
             if (insets === LANDSCAPE) await captureState(page, '13-safe-landscape-session-end');
         });
