@@ -10,6 +10,11 @@
     --surface: #ffffff;
     --ink: #2b2233;
     color-scheme: light;
+    /* Device safe areas (notch, status bar, home indicator); 0 on screens without them. Needs `viewport-fit=cover`. */
+    --safe-top: env(safe-area-inset-top, 0px);
+    --safe-right: env(safe-area-inset-right, 0px);
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
+    --safe-left: env(safe-area-inset-left, 0px);
 }
 
 /* `:root.dark` outranks `:root`, so native controls (<select> popups, inputs, scrollbars) render dark. */
@@ -38,13 +43,17 @@
 
 html {
     /* Keep focused/scrolled-into-view content clear of the fixed bottom progress bar. */
-    scroll-padding-bottom: 5rem;
+    scroll-padding-bottom: calc(5rem + var(--safe-bottom));
 }
 
 body {
     background: var(--canvas);
     color: var(--ink);
     font-family: var(--font-sans);
+    /* Keep page content clear of side and bottom insets (the top is handled by the full-bleed bands). */
+    padding-right: var(--safe-right);
+    padding-bottom: var(--safe-bottom);
+    padding-left: var(--safe-left);
 }
 
 /* Unlayered, so it beats `backdrop:bg-ink/50` utilities: a light-ink scrim would glare in dark mode. */
@@ -84,6 +93,26 @@ body {
         transparent 6px,
         transparent 12px
     );
+}
+
+/* Full-bleed bands are centred on the padded content column; this shifts them back to the screen centre when the
+   left and right insets differ (a one-sided landscape notch). Zero insets: no shift. */
+@utility band-bleed-margin {
+    margin-left: calc(50% - 50vw + (var(--safe-right) - var(--safe-left)) / 2);
+}
+
+@utility band-bleed-left {
+    left: calc(50% + (var(--safe-right) - var(--safe-left)) / 2);
+}
+
+/* Horizontal padding of a band's inner row (px-4 sm:px-6) plus the side insets. */
+@utility px-safe {
+    padding-right: calc(1rem + var(--safe-right));
+    padding-left: calc(1rem + var(--safe-left));
+    @media (width >= 40rem) {
+        padding-right: calc(1.5rem + var(--safe-right));
+        padding-left: calc(1.5rem + var(--safe-left));
+    }
 }
 
 @utility animate-pop-in {

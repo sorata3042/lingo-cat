@@ -170,6 +170,28 @@ async function checkState(
     }
 }
 
+const IPHONE_UA =
+    'Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Mobile/15E148 Safari/604.1';
+
+// The iOS "Add to Home Screen" popover under the install pill, at the sizes iPhones and iPads have.
+test.describe('iOS install popover', () => {
+    test.use({ userAgent: IPHONE_UA });
+
+    for (const viewport of VIEWPORTS.filter((size) => size.mobile)) {
+        test(`layout at ${viewport.name} ${viewport.width}×${viewport.height}`, async ({ page }, testInfo) => {
+            await page.setViewportSize({ width: viewport.width, height: viewport.height });
+            const touch = await page.evaluate(() => window.matchMedia('(pointer: coarse)').matches);
+            expect(touch, 'pointer: coarse').toBe(testInfo.project.name === 'mobile');
+
+            await gotoHome(page);
+            const pill = page.getByRole('button', { name: 'Install App' });
+            await pill.click();
+            await expect(page.getByText('Tap Share → Add to Home Screen')).toBeVisible();
+            await checkState(page, viewport, 'install-popover', page.locator('body'), touch);
+        });
+    }
+});
+
 for (const viewport of VIEWPORTS) {
     test(`layout at ${viewport.name} ${viewport.width}×${viewport.height}`, async ({ page }, testInfo) => {
         test.skip(
@@ -184,6 +206,15 @@ for (const viewport of VIEWPORTS) {
 
         await gotoHome(page);
         await checkState(page, viewport, 'home', body, touch);
+
+        // Home with the install pill showing (a Chromium-style install offer).
+        await page.evaluate(() => {
+            const event = new Event('beforeinstallprompt', { cancelable: true });
+            Object.assign(event, { prompt: () => Promise.resolve() });
+            window.dispatchEvent(event);
+        });
+        await expect(page.getByRole('button', { name: 'Install App' })).toBeVisible();
+        await checkState(page, viewport, 'home-install', body, touch);
 
         // Vocabulary gallery → card inspector → Phrase-to-Meaning practice (the tallest practice question).
         await levelCard(page, LEVEL_1).getByRole('button', { name: 'Vocabulary (8)' }).click();

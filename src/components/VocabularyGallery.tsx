@@ -111,9 +111,9 @@ export function VocabularyGallery({
                 pressedBackdrop.current = false;
                 if (fromBackdrop && event.target === event.currentTarget) event.currentTarget.close();
             }}
-            className="my-0 mr-0 ml-auto h-full max-h-none w-[calc(100%-2.5rem)] max-w-none overflow-hidden bg-canvas p-0 text-ink shadow-2xl open:flex open:flex-col backdrop:bg-ink/50 dark:shadow-black/60 dark:ring-1 dark:ring-white/10 sm:m-auto sm:h-auto sm:max-h-[85vh] sm:w-[calc(100%-2rem)] sm:max-w-2xl sm:rounded-md"
+            className="my-0 mr-0 ml-auto h-full max-h-none w-[calc(100%-max(2.5rem,var(--safe-left)))] max-w-none overflow-hidden bg-canvas p-0 text-ink shadow-2xl open:flex open:flex-col backdrop:bg-ink/50 dark:shadow-black/60 dark:ring-1 dark:ring-white/10 sm:m-auto sm:h-auto sm:max-h-[min(85vh,calc(100dvh-2rem-var(--safe-top)-var(--safe-bottom)))] sm:w-[calc(100%-2rem-2*max(var(--safe-left),var(--safe-right)))] sm:max-w-2xl sm:rounded-md"
         >
-            <header className="flex shrink-0 items-start justify-between gap-3 border-b border-ink/10 bg-surface px-4 py-3 sm:px-6 sm:py-4">
+            <header className="flex shrink-0 items-start justify-between gap-3 border-b border-ink/10 bg-surface pt-[calc(0.75rem+var(--safe-top))] pr-[calc(1rem+var(--safe-right))] pb-3 pl-4 sm:px-6 sm:py-4">
                 <div className={WRAP}>
                     <p className="text-xs font-semibold uppercase tracking-wide text-ink/50 dark:text-ink/70">
                         Level {level.level} · Vocabulary
@@ -132,7 +132,7 @@ export function VocabularyGallery({
                 </button>
             </header>
 
-            <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-4 sm:px-6 sm:py-5">
+            <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain pt-4 pr-[calc(1rem+var(--safe-right))] pb-[calc(1rem+var(--safe-bottom))] pl-4 sm:px-6 sm:py-5">
                 {inspecting ? (
                     <div
                         ref={inspectorRef}

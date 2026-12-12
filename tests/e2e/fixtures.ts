@@ -4,8 +4,8 @@ import { test as base, expect, type Locator, type Page } from '@playwright/test'
  * Every spec fails on an uncaught page exception or an unexpected console error (hydration mismatches,
  * CSP violations, React errors, and 404s such as a missing `public/cats/` photo). Only network-level
  * failures a spec causes on purpose are allowed: requests it aborts with `page.route` (`net::ERR_FAILED`)
- * and, in the offline spec, photos never fetched before going offline (`net::ERR_INTERNET_DISCONNECTED`;
- * nothing precaches `/cats/*` until a service worker does).
+ * and requests made while offline (`net::ERR_INTERNET_DISCONNECTED`), e.g. photos never fetched before: the
+ * service worker that precaches `/cats/*` is blocked in every spec but story-13-offline (playwright.config.ts).
  */
 const ALLOWED_CONSOLE_ERRORS = [/^Failed to load resource: net::ERR_(FAILED|INTERNET_DISCONNECTED)$/];
 

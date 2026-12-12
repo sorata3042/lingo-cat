@@ -41,6 +41,9 @@ function contentSecurityPolicy(): string {
         'frame-src': toolbar ? ['https://vercel.live'] : ["'none'"],
         'frame-ancestors': ["'none'"],
         'object-src': ["'none'"],
+        // The service worker (/sw.js) and the web app manifest only ever come from this app.
+        'worker-src': ["'self'", ...(toolbar ? ['https://vercel.live'] : [])],
+        'manifest-src': ["'self'"],
         'base-uri': ["'self'"],
         'form-action': ["'self'"],
     };
@@ -72,7 +75,14 @@ function catPhotoSource(): string | null {
     return `/cats/:file(${files.map((file) => file.replace(/\.jpg$/, '\\.jpg')).join('|')})`;
 }
 
+/**
+ * Version of the service worker (src/app/sw.js/route.ts puts it into `/sw.js`). It must differ in every build:
+ * browsers only install an update when the worker's bytes change.
+ */
+const SW_VERSION = process.env.VERCEL_DEPLOYMENT_ID || `build-${Date.now()}`;
+
 const nextConfig: NextConfig = {
+    env: { SW_VERSION },
     async headers() {
         const rules = [
             {
@@ -93,7 +103,8 @@ const nextConfig: NextConfig = {
     cacheComponents: true,
     partialPrefetching: true,
     // src/data/cards.ts reads the syllabus from content/ at runtime (e.g. when cached photos revalidate).
-    outputFileTracingIncludes: { '/*': ['content/**/*.json'] },
+    // src/app/sw.js/route.ts reads the service worker's source.
+    outputFileTracingIncludes: { '/*': ['content/**/*.json'], '/sw.js': ['src/service-worker/sw.js'] },
     images: {
         // No Next/Vercel Image Optimization anywhere, so Vercel Hobby's 5K transformations/month are never used:
         // public/cats/ photos are pre-sized by `npm run catapi -- download`, and the rare TheCatAPI fallback
