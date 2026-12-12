@@ -71,6 +71,17 @@ docs/superpowers/        design spec + plan for the CatSpanish look (implemented
 - Local sign-in is by magic link, read in Mailpit `http://127.0.0.1:54324`; Google isn't configured locally.
   `db:verify` uses no TLS for localhost and verified TLS (`supabase/prod-ca-2021.crt`) for every other host.
 
+#### Vercel env vars
+- The Marketplace Supabase store `lingo-cat-db` owns them, connected with
+  `vercel integration resource connect lingo-cat-db lingo-cat -e production -e development`. A (re)connect adds every
+  store var to each target, so afterwards `vercel env rm` the extras from both.
+- **Production:** only the `NEXT_PUBLIC_SUPABASE_*` vars. **Preview:** none (guest-only `dev` Preview).
+  **Development:** those plus `POSTGRES_URL_NON_POOLING`, so `vercel env pull .env.prod.local` feeds
+  `db:verify:prod` without pulling server secrets to disk.
+- Never keep the service-role/secret key, JWT secret or other `POSTGRES_*` in Production/Preview.
+- Prod Supabase Auth redirect URLs: only `https://lingo-cat.vercel.app/**` (localhost is served by the local stack's
+  `supabase/config.toml`); exact origins only, no `*.vercel.app` wildcards.
+
 ### Runtime data flow
 
 1. At build time, `src/data/content.ts` reads `content/` and throws a `ContentError` naming the file if it is
@@ -215,8 +226,8 @@ All of these run on the single `/` route; `LingoCatApp` switches between the `ho
 - Settings (pair, furigana toggle, theme) are per device and never synced, by design.
 
 ### Data model
-- `easeFactor`, `intervalDays` and `lapses` duplicate or rename FSRS state. They are kept for the schema in
-  `CLAUDE.md` and must stay consistent with `fsrs`.
+- `easeFactor`, `intervalDays` and `lapses` duplicate or rename FSRS state. They are part of
+  `UserPairProgress` in `src/types/card.ts` and must stay consistent with `fsrs`.
 - The `Database` type in `supabaseClient.ts` is hand-written and must be updated by hand with each migration.
 - Concept ids carry a fixed `-cat-01` suffix, and renaming a slug silently resets that card's progress.
 - The 4–12 level size is enforced only by a test, not by `content.ts`, so `next build` accepts other sizes.
