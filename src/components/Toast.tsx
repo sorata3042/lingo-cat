@@ -24,7 +24,7 @@ export function Toast({ message, onDismiss }: ToastProps) {
     }, [message]);
 
     return (
-        <div className="pointer-events-none fixed inset-x-0 bottom-4 z-50 flex justify-center px-4 sm:bottom-6">
+        <div className="pointer-events-none fixed inset-x-0 bottom-[calc(1rem+var(--safe-bottom))] z-50 flex justify-center pr-[calc(1rem+var(--safe-right))] pl-[calc(1rem+var(--safe-left))] sm:bottom-[calc(1.5rem+var(--safe-bottom))]">
             <div
                 role="status"
                 aria-live="polite"

@@ -50,6 +50,7 @@ import { pairFromSettings } from '@/lib/store';
 import type { ConceptCard, LanguageCode, PairKey } from '@/types/card';
 
 import { AppHeader } from './AppHeader';
+import { InstallPill } from './InstallPill';
 import { Kbd } from './Kbd';
 import { LearnSession } from './LearnSession';
 import { ComingSoonBadge, LevelPath } from './LevelPath';
@@ -602,13 +603,17 @@ export function LingoCatApp({ concepts }: { concepts: readonly ConceptCard[] }) 
                     </div>
 
                     <section aria-labelledby="path-heading" className="flex flex-col gap-3">
-                        <h2
-                            id="path-heading"
-                            tabIndex={-1}
-                            className="text-sm font-bold uppercase tracking-wider text-ink/50 focus:outline-none dark:text-ink/70"
-                        >
-                            Your path
-                        </h2>
+                        {/* Always as tall as the install pill, so the pill arriving late shifts nothing. */}
+                        <div className="flex min-h-8 items-center justify-between gap-3 pointer-coarse:min-h-11">
+                            <h2
+                                id="path-heading"
+                                tabIndex={-1}
+                                className="text-sm font-bold uppercase tracking-wider text-ink/50 focus:outline-none dark:text-ink/70"
+                            >
+                                Your path
+                            </h2>
+                            <InstallPill />
+                        </div>
                         <LevelPath
                             items={levelItems}
                             upcoming={syllabus.upcoming}

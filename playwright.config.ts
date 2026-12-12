@@ -13,6 +13,9 @@ export default defineConfig({
     use: {
         baseURL: `http://localhost:${PORT}`,
         trace: 'retain-on-failure',
+        // Requests answered by a service worker never reach `page.route`, which would break the specs' mocks, and the
+        // worker would precache every photo in every test. The offline spec opts back in (`serviceWorkers: 'allow'`).
+        serviceWorkers: 'block',
     },
     projects: [
         { name: 'desktop', use: { ...devices['Desktop Chrome'] } },
