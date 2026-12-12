@@ -13,6 +13,7 @@
         "format": "prettier --write .",
         "format:check": "prettier --check .",
         "catapi": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/catapi.mts",
+        "icons": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/pwa-icons.mts",
         "db:start": "supabase start",
         "db:stop": "supabase stop",
         "db:reset": "supabase db reset",

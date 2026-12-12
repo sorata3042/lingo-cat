@@ -8,7 +8,7 @@ You are the **Engineering Supervisor** for Lingo Cat. Do NOT write feature code 
 
 ### Target Story
 Arguments: `$ARGUMENTS`
-- **A story number was given** (e.g. `11`, `08`, `8`, `Story 8`): select the Story whose heading matches `**Story NN:` (number zero-padded to two digits). If no such Story exists, STOP and tell the user. If it is already checked (`- [x]`), STOP and tell the user it has shipped; don't re-run it.
+- **A story number was given** (e.g. `11`, `08`, `8`, `Story 8`): select the Story whose heading matches `**Story NN:` (number zero-padded to two digits). If it isn't in `.ai/BOARD.md`, search `.ai/SHIPPED.md` for the heading: if it is there, STOP and tell the user it has shipped (don't re-run it); if it is in neither file, STOP and tell the user it doesn't exist.
 - **No number given:** list order does **not** set priority. Select the highest-priority unchecked (`- [ ]`) Story by its `**Priority**` field (`P0` before `P1` before `P2` before `P3`; within the same tier, lower `(#n)` rank wins first, then lowest Story ID).
 - **Resuming:** if `.ai/.run-state.json` exists and its `storyId` matches the selected Story (e.g. after compaction, or a rerun after the Circuit Breaker halted it), skip to the phase and round it records instead of starting over; its `openFindings` are the bugs still to fix. If it was `halted`, ask the user whether to resume with a fresh 3-round budget (reset `round` to 1, clear `halted`) or start the Story over. If its `storyId` names a **different** Story, it is stale: tell the user, delete it, and start normally.
 - Print the selected Story's number and title before Phase 1.
@@ -18,7 +18,7 @@ Arguments: `$ARGUMENTS`
 - **On `dev`:** create and switch to `story/<kebab-case-story-slug>`.
 - **On `main` (or `master`) or a prior `story/*` branch, with a clean working tree** (`git status --porcelain` is empty): `git checkout dev` and `git pull` first, then create `story/<kebab-case-story-slug>`, so queued Stories do not stack on each other unintentionally.
 - **Anything else** (uncommitted changes, or some other branch): STOP and ask the user how to proceed.
-2. Read `CLAUDE.md`, `.ai/ARCHITECTURE.md`, `.ai/BOARD.md`, and any referenced `.ai/mockups/`.
+2. Read `.ai/ARCHITECTURE.md`, `.ai/BOARD.md`, and any referenced `.ai/mockups/` (`CLAUDE.md` is already in your context). Only open `.ai/SHIPPED.md` to look up a specific past Story.
 3. Break the target Story into 2-5 atomic Tasks written directly under that Story in `.ai/BOARD.md` as `- [ ] T1: ...`, `- [ ] T2: ...`. Every Task MUST specify:
 - **Scope:** Exact file paths, disjoint across Tasks (never assign the same file to two Tasks).
 - **Done when:** Concrete behavior/test check.
@@ -30,25 +30,35 @@ Arguments: `$ARGUMENTS`
 1. Run the contract Task (if any) first and wait for `DONE`. Then run the remaining Tasks in order, or in parallel ONLY if their file scopes are 100% disjoint. Spawn the `implementer` subagent with:
 - The Story's acceptance criteria
 - The specific Task description and allowed file paths
-- Whether it runs **alone** or **in parallel** with other implementers (parallel implementers skip the full-project `tsc`; `test-runner` owns it)
-2. As each `implementer` returns `DONE`, check off `- [x]` on that Task in `.ai/BOARD.md`. If it returns `BLOCKED`, re-scope the Task or STOP and tell the user.
+- Whether it runs **alone** or **in parallel** with other implementers (parallel implementers skip the full-project `tsc` and all Playwright runs; Phase 3 covers both)
+2. **Pick each implementer's model** (on trial from Story 08; the user decides whether to keep it). Pass `model` when you spawn it:
+- `model: "opus"` for the contract Task, and for any Task whose scope includes `src/lib/sync/`, `supabase/`, `src/lib/store.ts`, `src/lib/storage.ts`, `src/lib/srs.ts` or `src/types/`.
+- `model: "sonnet"` for every other Task (UI, styling, docs, tests only).
+- If a Sonnet Task comes back `BLOCKED` for a reason other than its scope or Task text, retry it once with `model: "opus"`.
+3. As each `implementer` returns `DONE`, check off `- [x]` on that Task in `.ai/BOARD.md`. If it returns `BLOCKED`, re-scope the Task or STOP and tell the user.
 
 ### Phase 3: Test & Review Loop (Max 3 Iterations)
 At the start of every round, write `.ai/.run-state.json` (git-ignored; re-injected after compaction by `.claude/hooks/board-context.sh`):
 `{ "storyId": "NN", "phase": 3, "round": <1-3>, "openFindings": ["<file:line> <finding>", ...], "fixed": ["..."] }`
 
 Repeat up to **3 times**:
-1. Spawn in parallel:
-- `test-runner`. Tell it whether `supabase/migrations/` or `src/lib/sync/` changed, so it also runs the local database checks (`npm run db:reset` + `npm run db:verify`).
+1. **Run the checks yourself** (no subagent; about 15 seconds), in one Bash call that reports every result even when an earlier one fails. These are the same four checks as CI's `check` job:
+`cd "$PWD"; npx tsc --noEmit; echo "TSC=$?"; npm run lint; echo "LINT=$?"; npm test; echo "TEST=$?"; npm run format:check; echo "FORMAT=$?"`
+- Keep the leading `cd "$PWD"`: it works around the Vitest drive-letter crash described under Commands in `CLAUDE.md`. "no tests" is a failure, never a pass.
+- If only `FORMAT` failed, run `npm run format` (safe here: no implementer is editing) and continue.
+- **Database:** only if `supabase/migrations/` or `src/lib/sync/` changed, also run `npm run db:reset`, then `npm run db:verify` (local stack only). If the local stack isn't running, don't work around it: record `DB: SKIPPED` with the reason and tell the user in the Phase 4 summary.
+- If any check fails, skip step 2 and go to step 4 with the raw failures as findings. Don't spend a review or an E2E run on code that doesn't pass.
+2. Once the checks pass, spawn in parallel. Only `ui-verifier` may run Playwright in this step (runs share port 3100, `.next/` and `test-results/`), so don't run it or a build yourself until both agents have returned:
 - `code-reviewer`. Spawn it with `model: "opus"` when the diff (`git diff --stat dev...` plus untracked files) touches `src/lib/sync/`, `supabase/`, `src/lib/store.ts` or `src/lib/storage.ts`; otherwise keep its default model.
-- `ui-verifier`, if UI files (`src/components/`, `src/app/`, `src/hooks/`, `tests/e2e/`, or `LingoCatApp`) were modified. Pass it the Story's User Goal and acceptance criteria, the Story's new/changed `tests/e2e/*.spec.ts` files, the views or URL states (`/?view=...`) the Story added or changed, and the interactive states it added (each should have a `captureState` screenshot for its visual purpose check).2. **If `test-runner` reports `PASS`, `code-reviewer` reports `APPROVED`, and `ui-verifier` (when spawned) reports `PASS`:** Exit the loop and proceed to Phase 4.
-3. **Otherwise:** Record the findings in `.ai/.run-state.json`, group them by file scope, spawn `implementer` with the exact bug list to fix them, and re-run Phase 3. A purpose finding (from `code-reviewer`) or visual purpose failure (from `ui-verifier`) that traces back to the Task text means the Task itself was wrong: correct the Task in `.ai/BOARD.md` too, so the fix doesn't contradict it.
-4. **Circuit Breaker:** If issues remain after 3 iterations, set `"halted": true` in `.ai/.run-state.json` (keep the file so a later `/run-story NN` can resume from its `openFindings`), then STOP and present the remaining blockers to the user for human review instead of burning more tokens. Tell the user to delete `.ai/.run-state.json` if they abandon the Story.
+- `ui-verifier`, if UI files (`src/components/`, `src/app/`, `src/hooks/`, `tests/e2e/`, or `LingoCatApp`) were modified. Pass it the Story's User Goal and acceptance criteria, the Story's new/changed `tests/e2e/*.spec.ts` files, the views or URL states (`/?view=...`) the Story added or changed, and the interactive states it added (each should have a `captureState` screenshot for its visual purpose check).
+3. **If the checks passed, `code-reviewer` reports `APPROVED`, and `ui-verifier` (when spawned) reports `PASS`:** Exit the loop and proceed to Phase 4.
+4. **Otherwise:** Record the findings in `.ai/.run-state.json`, group them by file scope, spawn `implementer` with `model: "opus"` (for every fix, even of a Sonnet Task) and the exact bug list to fix them (say whether it runs alone or in parallel, as in Phase 2), and re-run Phase 3. A purpose finding (from `code-reviewer`) or visual purpose failure (from `ui-verifier`) that traces back to the Task text means the Task itself was wrong: correct the Task in `.ai/BOARD.md` too, so the fix doesn't contradict it.
+5. **Circuit Breaker:** If issues remain after 3 iterations, set `"halted": true` in `.ai/.run-state.json` (keep the file so a later `/run-story NN` can resume from its `openFindings`), then STOP and present the remaining blockers to the user for human review instead of burning more tokens. Tell the user to delete `.ai/.run-state.json` if they abandon the Story.
 
 ### Phase 4: Close Out & Commit
 1. **Migration Safety Gate:** If any file under `supabase/migrations/` was created or modified, STOP before committing and ask the user to inspect and approve the SQL migration (local `db:verify` already ran in Phase 3; this gate is for the SQL that will later reach prod). Continue only after they approve.
 2. Update `.ai/ARCHITECTURE.md` if database tables, sync behavior, or core views changed.
-3. Mark the parent Story `- [x]` in `.ai/BOARD.md` and move it into `## 1. Shipped Epics & Foundation`, in Story ID order, so `## 2. Upcoming Stories` only lists open work.
+3. Mark the parent Story `- [x]` and move its whole entry from `.ai/BOARD.md` to `.ai/SHIPPED.md`, in Story ID order, so `.ai/BOARD.md` only lists open work.
 4. **Staging guard:** run `git status --short`. Nothing secret or generated may be staged: `.env*`, credentials, `.claude/settings.local.json`, `playwright-report/`, `test-results/`, `blob-report/`. If any of these show up as untracked (`??`) or modified, STOP and fix `.gitignore` or the working tree first. Then delete `.ai/.run-state.json` (git-ignored, so it never shows in `git status`) and commit following **Commits** in `CLAUDE.md`: `git add -A`, then `git commit` with `feat(<area>): <short-story-title>` (the main area the Story touches, never `story`), a short body on what the learner gets, and a `Story: NN` footer.
 5. **Pull request (ask first):** ask the user whether to push the branch and open a PR. Only on a yes, run `git push -u origin <branch>` and `gh pr create --base dev` with a title in the same `feat(<area>): …` format (it becomes the squash commit on `dev`) and a body listing the Story's acceptance criteria, the Tasks, and any `.ai/ARCHITECTURE.md` changes.
-6. Print a concise summary of all completed tasks and review fixes applied, and remind the user to run `/clear`.
+6. Print a concise summary of all completed tasks and review fixes applied. For the model trial, also list each Task with the model that built it, the number of Phase 3 rounds, and which Task each finding came from. Then remind the user to run `/clear`.

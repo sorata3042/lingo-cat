@@ -20,6 +20,8 @@ interface SessionHeaderProps {
     children?: ReactNode;
     /** Leave extra bottom space in the band for a photo to straddle it (consumer pulls the photo up with -mt-32 sm:-mt-36). */
     overlap?: boolean;
+    /** Mode badge (e.g. "Cram Mode · Ungraded") on its own centered row directly below the title row. */
+    badge?: string;
 }
 
 /** Blue band for Learn / Quiz sessions (exit, title, reading switch) plus the fixed bottom progress bar. */
@@ -34,17 +36,18 @@ export function SessionHeader({
     onExit,
     children,
     overlap = true,
+    badge,
 }: SessionHeaderProps) {
     const percent = total === 0 ? 0 : Math.round((current / total) * 100);
     return (
         <>
             <header
                 data-testid="session-band"
-                className={`band-texture relative left-1/2 flex w-screen -translate-x-1/2 flex-col gap-4 bg-blue-600 pt-4 dark:bg-blue-800 text-white ${
+                className={`band-texture band-bleed-left relative flex w-screen -translate-x-1/2 flex-col gap-4 bg-blue-600 pt-[calc(1rem+var(--safe-top))] dark:bg-blue-800 text-white ${
                     overlap ? 'pb-36 sm:pb-40' : 'pb-6'
                 }`}
             >
-                <div className="mx-auto flex w-full max-w-3xl items-center gap-3 px-4 sm:px-6">
+                <div className="mx-auto flex w-full max-w-3xl items-center gap-3 px-safe">
                     <button
                         type="button"
                         onClick={onExit}
@@ -67,23 +70,37 @@ export function SessionHeader({
                         />
                     )}
                 </div>
+                {badge && (
+                    <div className="mx-auto flex w-full max-w-3xl justify-center px-safe">
+                        <span
+                            data-testid="session-badge"
+                            className="rounded-full border border-white/70 bg-blue-900 px-3 py-1 text-xs font-bold uppercase tracking-wide text-white dark:bg-blue-950"
+                        >
+                            {badge}
+                        </span>
+                    </div>
+                )}
                 {children && (
-                    <div className="mx-auto flex w-full max-w-3xl flex-col items-center px-4 sm:px-6">{children}</div>
+                    <div className="mx-auto flex w-full max-w-3xl flex-col items-center px-safe">{children}</div>
                 )}
             </header>
+            {/* Sits on the screen edge, under the home indicator: an inset below it looked like a gap. It is thicker there,
+                or the screen's rounded corners would hide the first bit of progress. */}
             <div
                 data-testid="session-progress"
-                className="fixed inset-x-0 bottom-0 z-20 h-2 bg-blue-700 dark:bg-blue-900"
+                className="fixed inset-x-0 bottom-0 z-20 bg-blue-700 dark:bg-blue-900"
                 role="progressbar"
                 aria-valuemin={0}
                 aria-valuemax={total}
                 aria-valuenow={current}
                 aria-label={`${current} of ${total}`}
             >
-                <div
-                    className="h-full bg-yellow-400 transition-[width] duration-300"
-                    style={{ width: `${percent}%` }}
-                />
+                <div data-testid="session-progress-track" className="h-[max(0.5rem,calc(var(--safe-bottom)*0.6))]">
+                    <div
+                        className="h-full bg-yellow-400 transition-[width] duration-300"
+                        style={{ width: `${percent}%` }}
+                    />
+                </div>
             </div>
         </>
     );

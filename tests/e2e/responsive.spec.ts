@@ -10,6 +10,7 @@ import {
     LEVEL_1,
     levelCard,
     overflowingElements,
+    quizSummary,
     test,
 } from './fixtures';
 
@@ -37,6 +38,76 @@ const MIN_TARGET = 44;
 const MIN_INPUT_FONT = 16;
 
 const LEVEL_1_TITLE = 'Cat Greetings & Basics';
+
+/** All 24 en-ja card ids (content/levels/*.json). */
+const ALL_CARD_IDS = [
+    'hello',
+    'thank-you',
+    'excuse-me',
+    'yes',
+    'no',
+    'please',
+    'dont-understand',
+    'good-morning',
+    'where-station',
+    'toilet',
+    'help',
+    'left',
+    'right',
+    'ticket',
+    'train',
+    'how-much',
+    'water-please',
+    'coffee',
+    'delicious',
+    'hungry',
+    'check-please',
+    'menu',
+    'spicy',
+    'delicious-fish',
+].map((slug) => `${slug}-cat-01`);
+
+/** `lingocat:progress` JSON with every card overdue and tough (lapses 5 to 28): the longest Home button labels. */
+function allToughProgress(): string {
+    const reviewed = '2026-01-01T00:00:00.000Z';
+    const due = '2026-01-02T00:00:00.000Z';
+    const entries = ALL_CARD_IDS.map((cardId, i) => [
+        `en->ja:${cardId}`,
+        {
+            pairKey: 'en->ja',
+            cardId,
+            dueDate: due,
+            intervalDays: 1,
+            easeFactor: 5,
+            repetitions: 3,
+            lastReviewedAt: reviewed,
+            lapses: 28 - i,
+            fsrs: {
+                stability: 1,
+                stabilityFast: 1,
+                difficulty: 5,
+                state: 2,
+                scheduleStatus: 'review',
+                learningStep: 0,
+                dueAt: due,
+                lastReviewAt: reviewed,
+            },
+        },
+    ]);
+    return JSON.stringify(Object.fromEntries(entries));
+}
+
+/** Answer the open cram question right, using the correct index kept in the stored session, then advance. */
+async function answerCramQuestionRight(page: Page): Promise<void> {
+    const correctIndex = await page.evaluate(() => {
+        const session = JSON.parse(window.sessionStorage.getItem('lingocat:session') ?? '{}') as {
+            quiz: { index: number; queue: { correctIndex: number }[] };
+        };
+        return session.quiz.queue[session.quiz.index].correctIndex;
+    });
+    await page.getByRole('group', { name: 'Answer options' }).getByRole('button').nth(correctIndex).click();
+    await page.getByRole('button', { name: /^Got it/ }).click();
+}
 
 /** Interactive elements in `scope` (visible, not visually hidden) smaller than {@link MIN_TARGET} either way. */
 async function smallTapTargets(scope: Locator): Promise<string[]> {
@@ -99,6 +170,28 @@ async function checkState(
     }
 }
 
+const IPHONE_UA =
+    'Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Mobile/15E148 Safari/604.1';
+
+// The iOS "Add to Home Screen" popover under the install pill, at the sizes iPhones and iPads have.
+test.describe('iOS install popover', () => {
+    test.use({ userAgent: IPHONE_UA });
+
+    for (const viewport of VIEWPORTS.filter((size) => size.mobile)) {
+        test(`layout at ${viewport.name} ${viewport.width}×${viewport.height}`, async ({ page }, testInfo) => {
+            await page.setViewportSize({ width: viewport.width, height: viewport.height });
+            const touch = await page.evaluate(() => window.matchMedia('(pointer: coarse)').matches);
+            expect(touch, 'pointer: coarse').toBe(testInfo.project.name === 'mobile');
+
+            await gotoHome(page);
+            const pill = page.getByRole('button', { name: 'Install App' });
+            await pill.click();
+            await expect(page.getByText('Tap Share → Add to Home Screen')).toBeVisible();
+            await checkState(page, viewport, 'install-popover', page.locator('body'), touch);
+        });
+    }
+});
+
 for (const viewport of VIEWPORTS) {
     test(`layout at ${viewport.name} ${viewport.width}×${viewport.height}`, async ({ page }, testInfo) => {
         test.skip(
@@ -113,6 +206,15 @@ for (const viewport of VIEWPORTS) {
 
         await gotoHome(page);
         await checkState(page, viewport, 'home', body, touch);
+
+        // Home with the install pill showing (a Chromium-style install offer).
+        await page.evaluate(() => {
+            const event = new Event('beforeinstallprompt', { cancelable: true });
+            Object.assign(event, { prompt: () => Promise.resolve() });
+            window.dispatchEvent(event);
+        });
+        await expect(page.getByRole('button', { name: 'Install App' })).toBeVisible();
+        await checkState(page, viewport, 'home-install', body, touch);
 
         // Vocabulary gallery → card inspector → Phrase-to-Meaning practice (the tallest practice question).
         await levelCard(page, LEVEL_1).getByRole('button', { name: 'Vocabulary (8)' }).click();
@@ -155,5 +257,26 @@ for (const viewport of VIEWPORTS) {
 
         await finishQuiz(page);
         await checkState(page, viewport, 'quiz-summary', body, touch);
+
+        // Tough Cats: Home with both action buttons at their longest, a cram question and the cram summary.
+        await page.evaluate(
+            (progress) => window.localStorage.setItem('lingocat:progress', progress),
+            allToughProgress(),
+        );
+        await page.goto('/');
+        await expectHome(page);
+        await expect(page.getByRole('button', { name: 'Tough Cats (24)' })).toBeEnabled();
+        await expect(page.getByRole('button', { name: 'Review next 10 (24 due)' })).toBeEnabled();
+        await checkState(page, viewport, 'home-tough', body, touch);
+
+        await page.getByRole('button', { name: 'Tough Cats (24)' }).click();
+        await expect(page.getByTestId('session-badge')).toHaveText('Cram Mode · Ungraded');
+        await expect(firstOption).toBeVisible();
+        await checkState(page, viewport, 'cram-question', body, touch);
+
+        for (let step = 0; step < 10; step++) await answerCramQuestionRight(page);
+        await expect(quizSummary(page)).toBeVisible();
+        await expect(page.getByRole('button', { name: /^Keep going · Next 10 tough cats \(14 more\)/ })).toBeVisible();
+        await checkState(page, viewport, 'cram-summary', body, touch);
     });
 }

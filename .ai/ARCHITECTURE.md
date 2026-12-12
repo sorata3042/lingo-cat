@@ -1,8 +1,8 @@
 # LingoCat Architecture
 
-Cat-photo flashcards with FSRS spaced repetition for any pair of `en`, `ja`, `es`, `ko`, `vi`. Works offline from
-`localStorage`, with optional account sync through Supabase. Rules and conventions are in `CLAUDE.md`; this file is
-a map of what exists today (2026-11-30). Update it when the schema, routes or user flows change.
+Cat-photo flashcards with FSRS spaced repetition for any pair of `en`, `ja`, `es`, `ko`, `vi`. Installable as an app and
+fully usable offline (service worker + `localStorage`), with optional account sync through Supabase. Rules and conventions are in `CLAUDE.md`; this file is
+a map of what exists today (2026-12-12). Update it when the schema, routes or user flows change.
 
 ## 1. Tech stack & folder structure
 
@@ -16,17 +16,24 @@ a map of what exists today (2026-11-30). Update it when the schema, routes or us
 ```
 content/                 syllabus as JSON: levels.json, levels/<id>.json (English), translations/<lang>/<id>.json,
                          schema/ (JSON Schemas for editor autocomplete)
-src/app/page.tsx         the only route `/`: a static server component that passes concepts to the client app
-src/app/layout.tsx       fonts, metadata, the pre-paint theme script (THEME_INIT_SCRIPT) + ThemeColorMeta/ThemeSync
+src/app/page.tsx         the only page, `/`: a static server component that passes concepts to the client app
+src/app/layout.tsx       fonts, metadata, the pre-paint theme script (THEME_INIT_SCRIPT) + ThemeColorMeta/ThemeSync, `viewport-fit=cover`,
+                         service worker registration
+src/app/manifest.ts      `/manifest.webmanifest`; icons in public/icons/ and src/app/apple-icon.png
+src/app/sw.js/route.ts   `/sw.js`: src/service-worker/sw.js with a per-build version in front, prerendered at build
+src/service-worker/      sw.js, the service worker (plain JS), tested as-is by sw.test.ts with fake caches/fetch
 src/components/          LingoCatApp (view switcher), AppHeader, LanguageSwitcher, StatsBar, LevelPath,
                          LearnSession, QuizSession, SessionHeader, PhraseDisplay, ReadingToggle, CatImage,
                          AccountMenu, SignInDialog, Kbd, Toast, ThemeSwitcher, ThemeSync (theme applier + theme-color meta),
-                         VocabularyGallery (per-level card dialog) + CardInspector (card details, StagePill, practice)
+                         VocabularyGallery (per-level card dialog) + CardInspector (card details, StagePill, practice),
+                         InstallPill, ServiceWorkerRegistration
 src/data/                content.ts (load + validate), cards.ts (server-only LEVELS/CONCEPTS), languages.ts
-src/hooks/               useLingoCat, useAccount (both useSyncExternalStore), useHotkeys, useSessionHistory
+src/hooks/               useLingoCat, useAccount (both useSyncExternalStore), useHotkeys, useSessionHistory,
+                         useInstallPrompt
 src/lib/                 pure logic: srs.ts, quiz.ts, pair.ts, sessionUrl.ts (URL codec), sessionState.ts
                          (persisted session); storage.ts + store.ts (client state); theme.ts (theme resolve/apply + pre-paint script);
-                         catApi.ts + catImages.ts (TheCatAPI photo lookup, 'use cache')
+                         catApi.ts + catImages.ts (TheCatAPI photo lookup, 'use cache'); installPrompt.ts (install
+                         pill state)
 src/lib/sync/            merge.ts (pure) + mergeRuleCases.ts, syncEngine.ts, account.ts (auth + engine),
                          remote.ts/supabaseRemote.ts, syncMeta.ts, supabaseClient.ts (hand-written Database type)
 src/types/card.ts        all shared data types
@@ -36,15 +43,19 @@ supabase/config.toml     local Supabase stack (`npm run db:start`): Postgres 17 
                          prod-ca-2021.crt (prod TLS root CA)
 public/cats/             committed pre-sized photos <concept id>.jpg (<= 120KB each) + sources.json (concept id ->
                          TheCatAPI photo id each file came from), written by `npm run catapi -- download`
+public/icons/            PWA icons (192, 512, maskable 512), written by `npm run icons`
 scripts/                 catapi.mts + catapi/ (photo curation UI, `download`, pure imageAsset.mts); verify-sync-db.mts (`db:verify`,
-                         `db:verify:prod`); local-env.mts (`db:env`) + localEnv.ts (pure helpers, e.g. isLocalHost)
+                         `db:verify:prod`); local-env.mts (`db:env`) + localEnv.ts (pure helpers, e.g. isLocalHost);
+                         pwa-icons.mts + pwa-icons/cat.jpg (`npm run icons`: crops and brightens the owner's cat
+                         photo into every app icon with sharp)
 tests/e2e/               Playwright specs (home, learn/quiz flow, session URL/history); fixtures.ts fails any
                          spec on a pageerror or console error. playwright.config.ts runs them on desktop +
-                         mobile Chromium against `next build` + `next start -p 3100` (guest-only)
+                         mobile Chromium against `next build` + `next start -p 3100` (guest-only), with service
+                         workers blocked except in story-13-offline.spec.ts
 .github/workflows/ci.yml CI on PRs and pushes to main/dev: `check` (lint, tsc, tests, format), `e2e` (Playwright) and `db`
                          (local Supabase with Postgres + Auth only, then `npm run db:verify`)
 docs/superpowers/        design spec + plan for the CatSpanish look (implemented)
-.claude/                 project agents (implementer, test-runner, code-reviewer, ui-verifier), run-story skill,
+.claude/                 project agents (implementer, code-reviewer, ui-verifier), run-story skill,
                          format-on-edit hook
 ```
 
@@ -71,6 +82,17 @@ docs/superpowers/        design spec + plan for the CatSpanish look (implemented
 - Local sign-in is by magic link, read in Mailpit `http://127.0.0.1:54324`; Google isn't configured locally.
   `db:verify` uses no TLS for localhost and verified TLS (`supabase/prod-ca-2021.crt`) for every other host.
 
+#### Vercel env vars
+- The Marketplace Supabase store `lingo-cat-db` owns them, connected with
+  `vercel integration resource connect lingo-cat-db lingo-cat -e production -e development`. A (re)connect adds every
+  store var to each target, so afterwards `vercel env rm` the extras from both.
+- **Production:** only the `NEXT_PUBLIC_SUPABASE_*` vars. **Preview:** none (guest-only `dev` Preview).
+  **Development:** those plus `POSTGRES_URL_NON_POOLING`, so `vercel env pull .env.prod.local` feeds
+  `db:verify:prod` without pulling server secrets to disk.
+- Never keep the service-role/secret key, JWT secret or other `POSTGRES_*` in Production/Preview.
+- Prod Supabase Auth redirect URLs: only `https://lingo-cat.vercel.app/**` (localhost is served by the local stack's
+  `supabase/config.toml`); exact origins only, no `*.vercel.app` wildcards.
+
 ### Runtime data flow
 
 1. At build time, `src/data/content.ts` reads `content/` and throws a `ContentError` naming the file if it is
@@ -92,6 +114,22 @@ docs/superpowers/        design spec + plan for the CatSpanish look (implemented
    online, and when the tab becomes visible if the last sync was over 15 s ago. Failures retry with exponential
    backoff capped at 5 minutes.
 
+### Service worker & offline (Story 13)
+- `ServiceWorkerRegistration` registers `/sw.js` after `load`, in production only. Installing fetches `/`, finds its JS,
+  CSS and `/cats/*.jpg` URLs in the HTML (plus the fonts in the CSS) and stores them in one cache per build,
+  `lingocat-<SW_VERSION>`. Shell, JS, CSS and fonts are all or nothing; photos are best effort. So one online visit to Home
+  is enough for the whole app to open and run offline.
+- **Stable URL, changing bytes:** the cached shell is what registers the worker, so a hashed file name would tie an old
+  shell to its old worker forever. `SW_VERSION` (`next.config.ts`: `VERCEL_DEPLOYMENT_ID`, else a build timestamp) changes
+  the bytes in every build, which is how browsers notice an update.
+- **Updates never interrupt:** a new version waits until every LingoCat tab is closed, then deletes the older caches.
+  There is no `skipWaiting` and no reload, so learners see a release one launch late.
+- **Fetch rules:** navigations to `/` (any `?view=…`) get the cached shell first; `/_next/static/**` and `/cats/*.jpg` are
+  cache-first. Navigations carrying an auth parameter (`code`, `error`, `error_code`, `error_description`, `token_hash`,
+  `access_token`) always go to the network. Other origins (Supabase, TheCatAPI) and non-GET requests are never touched.
+- Outside production `/sw.js` is a kill switch that clears `lingocat-*` caches and unregisters, so a worker left by
+  `next start` on :3000 can't keep serving an old build to `next dev`.
+
 ## 2. Core data models
 
 ### Content (`src/types/card.ts`)
@@ -109,13 +147,15 @@ docs/superpowers/        design spec + plan for the CatSpanish look (implemented
   `lapses` are derived from it, and `easeFactor` stores FSRS difficulty.
 - A card is mastered when FSRS has it in `review` status with an interval of at least 21 days
   (`MASTERED_INTERVAL_DAYS`).
+- A card is tough (`isTough` in `srs.ts`) when `lapses >= 2` or its difficulty is above 7, and it isn't mastered.
+  `lapses` never decreases and difficulty barely does, so mastering a card is what takes it off the list.
 - `localStorage` keys: `lingocat:progress`, `lingocat:settings` (`sourceLang`, `targetLang`, `showReading`, `theme`) and
   `lingocat:sync` (`userId`, `resetEpoch`, `resetPending`). `sessionStorage` key: `lingocat:session` (active
   Learn/Quiz session, per tab).
 
 ### Session URLs & history (Story 07)
 - URL forms: `/?view=learn&level=<levelId>&pair=en-ja`, `/?view=quiz&level=<levelId>&pair=en-ja`,
-  `/?view=review&pair=en-ja` (Review All Due); Home is `/`. `src/lib/sessionUrl.ts` parses and validates them
+  `/?view=review&pair=en-ja` (Review All Due), `/?view=tough&pair=en-ja` (Tough Cats); Home is `/`. `src/lib/sessionUrl.ts` parses and validates them
   (`ConceptCard.levelId` and `PairLevel.id` carry level ids to the client) and returns a toast-ready reason for
   invalid links.
 - Only native `history.pushState`/`replaceState` and `popstate` (`src/hooks/useSessionHistory.ts`), never
@@ -124,7 +164,7 @@ docs/superpowers/        design spec + plan for the CatSpanish look (implemented
   every `popstate`. Until then the app renders the prerendered Home shell (from the server snapshot).
 - Entries we create carry `{ lingocatSession: id, fromHome: true }`. Starting a session from Home pushes. A fresh
   deep link replaces its entry with `/` and pushes the session on top, so Back always lands on Home.
-  Learn → Quiz, Quiz again and a review's Keep going (next round) replace. Card or question changes don't touch history. Exit calls `history.back()`.
+  Learn → Quiz, Quiz again and the next Review or Tough Cats round replace. Card or question changes don't touch history. Exit calls `history.back()`.
 - `sessionStorage` `lingocat:session` (`src/lib/sessionState.ts`, per tab, never synced) holds the active
   session: id, url, pairKey, kind, status (`active`/`done`) and the Learn index or the quiz queue, index,
   selected answer and results.
@@ -153,7 +193,7 @@ docs/superpowers/        design spec + plan for the CatSpanish look (implemented
 
 All of these run on the single `/` route; `LingoCatApp` switches between the `home`, `learn` and `quiz` views.
 
-- **Session URLs:** Learn, level Quiz and Review All Due show in the address bar. Reloading resumes the same card or
+- **Session URLs:** Learn, level Quiz, Review All Due and Tough Cats show in the address bar. Reloading resumes the same card or
   question, Back returns Home without a page load, and bad links go Home with a toast.
 
 - **Pick a language pair:** "I speak" and "I'm learning" dropdowns with a swap button, in a card that straddles
@@ -171,6 +211,11 @@ All of these run on the single `/` route; `LingoCatApp` switches between the `ho
   first (`takeReviewBatch` in `srs.ts`). Its summary offers **Keep going · Review next n (N remaining)** while cards
   are still due (counted from the store snapshot), or **All caught up!** with a green **Back to path**. The next
   round replaces the finished history entry, so Back still lands on Home; a reload resumes the stored round.
+- **Tough Cats (Story 12):** Home's **Tough Cats (N)** button (disabled **No tough cats!** at 0) drills the pair's tough
+  cards, most lapses then highest difficulty first (`getToughCardIds`), 10 per round. It is cramming: `QuizSession`'s
+  `cram` prop shows a "Cram Mode · Ungraded" badge, never calls `onGrade`, and re-asks every miss until it is answered
+  right; its results are stored with null dates. Because drilling never changes the ranking, **Keep going** continues
+  after the round's last-ranked card (`takeToughBatch`) and **Cram again** starts over from the top, as does Home.
 - **Vocabulary gallery (Story 11):** each level card has **Vocabulary (n)**, which opens a native `<dialog>`
   (`VocabularyGallery`; a slide-over on phones, a centred panel on `sm+`) listing the level's cards for the pair with
   a thumbnail, phrase, reading aid, translation and stage pill (`getCardStage` in `srs.ts`: New, Learning, Review,
@@ -195,6 +240,14 @@ All of these run on the single `/` route; `LingoCatApp` switches between the `ho
 - **Account (optional):** sign in with Google or an emailed link (PKCE, client-only) from the header's account
   menu. A device that has never synced adopts its guest progress into the first account. Signing in to a
   different account replaces local progress. Sign-out waits up to 4 s for unsent changes to upload first.
+- **Install (Story 13):** an **Install App** pill at the end of Home's "Your path" row (which always reserves its height).
+  `InstallPromptStore` holds Chromium's `beforeinstallprompt` event and the pill opens the browser's dialog; on iOS, which
+  has no such event, it opens "Tap Share → Add to Home Screen". Hidden when already installed, and it exists only on Home.
+- **Safe areas (Story 13):** `--safe-top/right/bottom/left` in `globals.css` hold the `env(safe-area-inset-*)` values. Blue
+  bands and the progress bar bleed to the screen edges (`band-bleed-margin`, `band-bleed-left`) while text and controls stay
+  inside (`px-safe`, body padding). With zero insets nothing moves.
+  The progress bar sits on the bottom edge and is 60% of the bottom inset tall (at least 8px), so rounded corners don't
+  hide early progress and no empty strip shows under it.
 - **Photo curation (developer only):** `npm run catapi -- curate` writes picked photos into `content/levels/*.json`;
   `npm run catapi -- download` then fetches, resizes (<= 800px, mozjpeg, <= 120KB) and writes `public/cats/` +
   `sources.json` (Story 10), pruning entries and JPEGs of removed concepts. `cards.test.ts` fails CI on a missing, oversized, orphaned or stale photo.
@@ -204,8 +257,7 @@ All of these run on the single `/` route; `LingoCatApp` switches between the `ho
 ### Content
 - Korean (`ko`) has no translation files, so every pair involving Korean is empty.
 - `es` and `vi` have phrases only for Greetings. Travel and Cafe exist as title-only "Coming soon" files.
-- Photos the browser has never fetched still need the network; precaching `/cats/*` offline waits for Story 13 (PWA).
-  Many TheCatAPI originals are only ~500px wide, so they look soft on high-DPI phones.
+- Many TheCatAPI originals are only ~500px wide, so they look soft on high-DPI phones.
 
 ### Product
 - Chromium may skip a history entry pushed without a user gesture, so after a fresh deep link, pressing Back
@@ -213,27 +265,34 @@ All of these run on the single `/` route; `LingoCatApp` switches between the `ho
   grade the same card once.
 - Grading is right/wrong only. `gradeAnswer(correct, usedHint)` supports `Hard`, but no hint feature passes it.
 - Settings (pair, furigana toggle, theme) are per device and never synced, by design.
+- Story 13 was checked by hand on an iPhone (installed app, offline), but not on a real Android device; the automated
+  tests run in Chromium only.
+- iOS is expected to give Home Screen apps storage separate from Safari, so a guest's progress doesn't move into the
+  installed app (the install popover says so). Magic links open in Safari, where the app's PKCE verifier isn't, so signing
+  in inside the installed iOS app needs Google.
+- iOS shows no custom splash image: that needs one `apple-touch-startup-image` per device size. Android builds its splash
+  from the manifest.
+- A first visit downloads every cat photo in the background (under 4MB), also on mobile data.
 
 ### Data model
-- `easeFactor`, `intervalDays` and `lapses` duplicate or rename FSRS state. They are kept for the schema in
-  `CLAUDE.md` and must stay consistent with `fsrs`.
+- `easeFactor`, `intervalDays` and `lapses` duplicate or rename FSRS state. They are part of
+  `UserPairProgress` in `src/types/card.ts` and must stay consistent with `fsrs`.
 - The `Database` type in `supabaseClient.ts` is hand-written and must be updated by hand with each migration.
 - Concept ids carry a fixed `-cat-01` suffix, and renaming a slug silently resets that card's progress.
 - The 4–12 level size is enforced only by a test, not by `content.ts`, so `next build` accepts other sizes.
 
 ### Agent workflow
 - The `run-story` skill (it replaced `next-story`; `/run-story <n>` runs Story n, otherwise the highest-priority
-  unchecked one by its `Priority` field) works from `.ai/BOARD.md` (Stories 01–07, 10, 11, 15, 16 and 17 shipped; 08, 09,
-  12–14 and 18–22 queued). It branches `story/<slug>` from `dev`, runs a contract Task first when Tasks share types,
-  then the `implementer` agent per Task, loops `test-runner` (+ local `db:reset`/`db:verify` for sync SQL) +
-  `code-reviewer` (Opus for sync/DB diffs) (+ `ui-verifier` when UI files change) up to 3 times with its round saved
+  unchecked one by its `Priority` field) works from `.ai/BOARD.md` (open Stories 08, 09, 14 and 18–22; shipped ones
+  are archived in `.ai/SHIPPED.md`). It branches `story/<slug>` from `dev`, runs a contract Task first when Tasks share types,
+  then the `implementer` agent per Task, loops its own checks (`tsc`, lint, Vitest, format, + local
+  `db:reset`/`db:verify` for sync SQL), then `code-reviewer` (Opus for sync/DB diffs) (+ `ui-verifier` when UI files change) up to 3 times with its round saved
   in git-ignored `.ai/.run-state.json`, stops for approval of any `supabase/migrations/` change, commits, and asks
   before opening a PR into `dev`. Agents live in `.claude/agents/`; the full write-up is `.ai/WORKFLOW.md`.
 - `.ai/` and `.claude/` are committed (`.claude/settings.local.json` is ignored by the repo's `.gitignore`).
 
 ### Leftovers
 - `public/` still holds unused create-next-app SVGs (`file`, `globe`, `next`, `vercel`, `window`).
-- `next.config.ts` still has the `/* config options here */` placeholder comment.
 - `docs/superpowers/plans/` has unchecked boxes even though that plan has been carried out.
 
 ### Infrastructure
