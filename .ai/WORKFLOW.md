@@ -61,7 +61,7 @@ one-line fixes between tasks.
 
 | Agent           | Model                    | Role                                                                                                                     | What it returns                  |
 | --------------- | ------------------------ | ------------------------------------------------------------------------------------------------------------------------ | -------------------------------- |
-| `implementer`   | Same as the main session | Writes the test first, edits only its assigned files, never edits `BOARD.md`, runs `tsc` and Playwright only when running alone, updates its own E2E spec when the UI changes | `DONE` or `BLOCKED`              |
+| `implementer`   | Opus for contract, sync, DB, store, SRS and shared-type Tasks and all review fixes; sonnet for the rest (on trial from Story 08) | Writes the test first, edits only its assigned files, never edits `BOARD.md`, runs `tsc` and Playwright only when running alone, updates its own E2E spec when the UI changes | `DONE` or `BLOCKED`              |
 | `code-reviewer` | sonnet (Opus for sync/DB diffs) | Never edits or runs tests. Reviews the diff and new files against the Story's criteria and the project rules (below)              | `APPROVED` or `CHANGES_REQUIRED` |
 | `ui-verifier`   | sonnet                   | Runs the full Playwright suite once (it includes the Story's specs) against a production build, with a long timeout so no `next start` is left on :3100; flags listed views with no test. Never edits app code | `PASS` or `FAIL`                 |
 
