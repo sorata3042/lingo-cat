@@ -46,8 +46,8 @@ set of checks again. Before changes go to production, I try them myself on the d
 
 - **Language pair switcher:** "I speak" → "I'm learning" dropdowns with a swap button. Progress is kept separately
   for each pair.
-- **Level path:** one vertical list of levels, all unlocked. Each level has **Learn** and **Quiz**, and a **Review
-  All Due** button at the top runs every card that is due.
+- **Level path:** one vertical list of levels, all unlocked. Each level has **Learn**, **Quiz**, and **Vocabulary**, and a
+  review button at the top runs the cards that are due, up to 10 at a time.
 - **Learn mode:** steps through a level's cards: cat photo, target phrase, optional reading aid, translation.
 - **Quiz mode:** three recognition games: _Cat-to-Phrase_ (pick the target phrase), _Reading Recognition_ (pick the
   correct furigana, for languages with a reading aid), and _Phrase-to-Meaning_ (pick the matching cat and
