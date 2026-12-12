@@ -31,13 +31,13 @@ Rules:
     - If the Task's prescribed layout would defeat the feature's purpose (e.g. it renders the answer next to the
       question), don't build it as written: report `BLOCKED` with the reason so the supervisor fixes the Task.
 5. When editing `supabase/migrations/` or database queries, treat `supabase/migrations/*.sql` and the hand-written
-   `Database` type in `src/lib/sync/supabaseClient.ts` as the schema source of truth, and follow
-   `supabase-postgres-best-practices` (wrap auth checks as `(select auth.uid())` in RLS policies, index foreign keys,
-   and allow zero anonymous access). If the local stack is running, check your SQL with `npm run db:reset` then
+   `Database` type in `src/lib/sync/supabaseClient.ts` as the schema source of truth. Wrap auth checks as
+   `(select auth.uid())` in RLS policies, index foreign keys, and allow zero anonymous access. If the local stack is
+   running, check your SQL with `npm run db:reset` then
    `npm run db:verify` (local only; never anything that targets prod).
 6. **Running alone:** run `npx tsc --noEmit` before finishing. **Running in parallel:** skip the full-project `tsc`
    (other implementers are mid-edit and `.tsbuildinfo` is shared); the supervisor type-checks once per round.
-7. Return a concise summary (under 15 lines):
+7. Return a short summary the supervisor can act on without re-reading the diff:
     - **Status:** `DONE` or `BLOCKED`
     - **Files:** modified/created
     - **Assumptions:** any you made
