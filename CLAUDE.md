@@ -114,6 +114,8 @@ Support 3 visual/reading recognition mini-games (no audio, handwriting, or romaj
 2. **Reading Recognition (When `readingText` exists, e.g., Japanese Kanji):** Show the target phrase without `readingText`; choose the correct reading from 4 options (using `readingDistractors`). Fallback to **Phrase-to-Meaning Match** if the target language has no `readingText`.
 3. **Phrase-to-Meaning Match:** Show the target phrase (respecting the global reading toggle); user selects the matching cat image + source language translation from 4 options.
 
+**Cat Paw hint** (`H`): on graded first tries only, removes two random wrong options; a correct answer is then graded `Hard`. Never offer it on ungraded questions (retries, Tough Cats, inspector practice), and never let it hint at which remaining option is right.
+
 **Tough Cats** (`/?view=tough`) drills the pair's hardest unmastered cards with the same mini-games. It is **ungraded**: it must never call `onGrade` or change the review schedule (`cram` prop in `QuizSession.tsx`, card picking in `srs.ts`).
 
 ### 4. Content (`content/`)
@@ -128,6 +130,6 @@ Support 3 visual/reading recognition mini-games (no audio, handwriting, or romaj
 - Keep components modular under `src/components/` (`LanguageSwitcher.tsx`, `LevelPath.tsx`, `LearnSession.tsx`, `QuizSession.tsx`).
 - Isolate all SRS scheduling logic in `src/lib/srs.ts` with pure, unit-testable functions; keep pair resolution in `src/lib/pair.ts` and quiz generation in `src/lib/quiz.ts` (also pure, with injected randomness).
 - Keep sync in `src/lib/sync/`: pure merge rules in `merge.ts`, backend access only behind the `RemoteSyncApi` interface (`remote.ts`; Supabase implementation in `supabaseRemote.ts`) and persisted bookkeeping behind `SyncMetaStore` (`syncMeta.ts`), so `syncEngine.ts` is tested with in-memory fakes.
-- Support full keyboard navigation (`1`–`4` for answers, `Enter` to advance, `F` to toggle reading aid, `Esc` to exit a session).
+- Support full keyboard navigation (`1`–`4` for answers, `H` for a quiz hint, `Enter` to advance, `F` to toggle reading aid, `Esc` to exit a session).
 - Format with Prettier (4-space indents) before committing.
 - Ensure zero TypeScript `any` types, zero romaji anywhere in the codebase, and clean, mobile-first responsive styling.

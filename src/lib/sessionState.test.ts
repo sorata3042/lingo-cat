@@ -290,6 +290,110 @@ describe('loadPersistedSession validation', () => {
     });
 });
 
+describe('Cat Paw hint', () => {
+    /** A quiz on a 4-option first-try question whose hint removed two wrong options; a retry is queued last. */
+    function hintedState(answer: 'open' | 'correct' | 'wrong' = 'open'): QuizProgressState {
+        const [hello, thanks] = POOL;
+        const question = buildQuestion(thanks, 'match', POOL, seeded(3));
+        expect(question.options).toHaveLength(4);
+        const [standing, ...eliminated] = [0, 1, 2, 3].filter((i) => i !== question.correctIndex);
+        return {
+            queue: [
+                buildQuestion(hello, 'match', POOL, seeded(4)),
+                question,
+                buildQuestion(hello, 'match', POOL, seeded(5), true),
+            ],
+            index: 1,
+            selected: { open: null, correct: question.correctIndex, wrong: standing }[answer],
+            results: [],
+            hint: { eliminated },
+        };
+    }
+
+    function load(quiz: unknown): PersistedSession | null {
+        return roundTrip({ ...quizSession(), quiz });
+    }
+
+    it.each(['open', 'correct', 'wrong'] as const)('survives save, load and refresh (%s)', (answer) => {
+        const state = hintedState(answer);
+        const restored = load(state)?.quiz;
+        expect(restored).toEqual(state);
+        expect(restored && refreshQuizState(restored, POOL)).toEqual(state);
+    });
+
+    it('accepts a session stored without a hint', () => {
+        const state = hintedState();
+        delete state.hint;
+        const restored = load(state)?.quiz;
+        expect(restored).toEqual(state);
+        expect(restored).not.toHaveProperty('hint');
+        expect(restored && refreshQuizState(restored, POOL)).not.toHaveProperty('hint');
+    });
+
+    it('expects one eliminated option when the question has three', () => {
+        const state = hintedState();
+        const question = state.queue[1];
+        const dropped = question.correctIndex === 3 ? 0 : 3;
+        question.options.splice(dropped, 1);
+        if (dropped < question.correctIndex) question.correctIndex -= 1;
+        const wrong = [0, 1, 2].filter((i) => i !== question.correctIndex);
+        expect(load({ ...state, hint: { eliminated: [wrong[0]] } })).not.toBeNull();
+        expect(load({ ...state, hint: { eliminated: wrong } })).toBeNull();
+    });
+
+    it.each<[string, (s: QuizProgressState, eliminated: number[]) => unknown]>([
+        ['a null hint', () => null],
+        ['a non-object hint', () => true],
+        ['an array hint', (_, eliminated) => eliminated],
+        ['no eliminated list', () => ({})],
+        ['a non-array eliminated list', () => ({ eliminated: '01' })],
+        ['nothing eliminated', () => ({ eliminated: [] })],
+        ['too few eliminated', (_, [a]) => ({ eliminated: [a] })],
+        [
+            'every wrong option eliminated',
+            (s) => ({ eliminated: [0, 1, 2, 3].filter((i) => i !== s.queue[1].correctIndex) }),
+        ],
+        ['the same option twice', (_, [a]) => ({ eliminated: [a, a] })],
+        ['the correct option eliminated', (s, [a]) => ({ eliminated: [a, s.queue[1].correctIndex] })],
+        ['an index past the options', (_, [a]) => ({ eliminated: [a, 4] })],
+        ['a negative index', (_, [a]) => ({ eliminated: [-1, a] })],
+        ['a fractional index', (_, [a]) => ({ eliminated: [a, 0.5] })],
+        ['a string index', (_, [a, b]) => ({ eliminated: [a, String(b)] })],
+    ])('rejects %s, open or answered', (_, makeHint) => {
+        for (const answer of ['open', 'correct'] as const) {
+            const state = hintedState(answer);
+            expect(load({ ...state, hint: makeHint(state, state.hint?.eliminated ?? []) })).toBeNull();
+        }
+    });
+
+    it('rejects an eliminated option as the picked one', () => {
+        const state = hintedState();
+        expect(load({ ...state, selected: state.hint?.eliminated[0] })).toBeNull();
+    });
+
+    it('rejects a hint on a retry', () => {
+        const state = hintedState();
+        state.queue[1].isRetry = true;
+        expect(load(state)).toBeNull();
+    });
+
+    it('rejects a hint on a finished quiz', () => {
+        const state = hintedState();
+        expect(load({ ...state, index: state.queue.length })).toBeNull();
+    });
+
+    it('rejects a hint on a question with too few options to eliminate any', () => {
+        const state = hintedState();
+        const question = state.queue[1];
+        const correct = question.options[question.correctIndex];
+        const other = question.options[(question.correctIndex + 1) % 4];
+        state.queue[1] = { ...question, options: [correct, other], correctIndex: 0 };
+        expect(load({ ...state, hint: undefined })).not.toBeNull();
+        expect(load({ ...state, hint: { eliminated: [] } })).toBeNull();
+        expect(load({ ...state, hint: { eliminated: [1] } })).toBeNull();
+    });
+});
+
 describe('refreshQuizState', () => {
     const [hello, thanks, hungry] = POOL;
 

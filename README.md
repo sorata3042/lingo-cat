@@ -52,6 +52,8 @@ set of checks again. Before changes go to production, I try them myself on the d
 - **Quiz mode:** three recognition games: _Cat-to-Phrase_ (pick the target phrase), _Reading Recognition_ (pick the
   correct furigana, for languages with a reading aid), and _Phrase-to-Meaning_ (pick the matching cat and
   translation).
+- **Cat Paw hint:** stuck on a quiz question? Remove two wrong answers. If you then get it right, the card counts as
+  `Hard`, so it comes back sooner than a clean answer would.
 - **Stats bar:** cards due for review and mastered cards (for the active pair).
 - **Tough Cats:** an extra drill of your hardest cards, meaning ones you've forgotten at least twice or that FSRS rates
   as difficult. It's ungraded, so practicing never changes your review schedule.
@@ -67,6 +69,7 @@ set of checks again. Before changes go to production, I try them myself on the d
 | Key       | Action                               |
 | --------- | ------------------------------------ |
 | `1` – `4` | Choose a quiz answer                 |
+| `H`       | Cat Paw hint (quiz)                  |
 | `Enter`   | Next card / continue                 |
 | `F`       | Show or hide furigana / reading aids |
 | `Esc`     | Leave the current session            |

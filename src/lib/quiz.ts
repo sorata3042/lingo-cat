@@ -43,6 +43,9 @@ export type Rng = () => number;
 
 const OPTION_COUNT = 4;
 
+/** Most wrong options one Cat Paw hint removes. */
+const MAX_HINT_ELIMINATIONS = 2;
+
 /** Reading quizzes need a reading that differs from the written form (e.g. kanji). */
 export function supportsReadingQuiz(card: PairCard): boolean {
     return readingAid(card.target) !== null;
@@ -146,6 +149,19 @@ export function buildQuestion(
     }
 
     return assemble(card, 'match', targetOption(card), others.map(targetOption), rng, isRetry);
+}
+
+/** How many wrong options a hint removes: up to two, always leaving the answer and at least one distractor. */
+export function hintEliminationCount(question: QuizQuestion): number {
+    return Math.min(MAX_HINT_ELIMINATIONS, Math.max(0, question.options.length - 2));
+}
+
+/** Random wrong options for a hint to remove, as ascending option indices (never the correct one). */
+export function pickEliminatedOptions(question: QuizQuestion, rng: Rng): number[] {
+    const wrong = question.options.map((_, i) => i).filter((i) => i !== question.correctIndex);
+    return shuffle(wrong, rng)
+        .slice(0, hintEliminationCount(question))
+        .sort((a, b) => a - b);
 }
 
 /** One question per card, rotating through the three mini-games. */

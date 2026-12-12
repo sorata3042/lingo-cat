@@ -18,6 +18,8 @@ interface AnswerOptionsProps {
     selected: number | null;
     onChoose: (optionIndex: number) => void;
     showReading: boolean;
+    /** Indices removed by a Cat Paw hint: disabled, dimmed and ignored. Absent in the inspector's practice check. */
+    eliminated?: readonly number[];
 }
 
 /**
@@ -26,7 +28,7 @@ interface AnswerOptionsProps {
  * translations. Once answered, the right option turns green and a wrong pick rose. Keys `1`–`4` are
  * handled by the caller.
  */
-export function AnswerOptions({ question, selected, onChoose, showReading }: AnswerOptionsProps) {
+export function AnswerOptions({ question, selected, onChoose, showReading, eliminated }: AnswerOptionsProps) {
     const answered = selected !== null;
     const isImageGrid = question.mode === 'meaning';
 
@@ -51,17 +53,20 @@ export function AnswerOptions({ question, selected, onChoose, showReading }: Ans
                     ) : (
                         i + 1
                     );
+                const removed = eliminated?.includes(i) ?? false;
                 const common = {
                     type: 'button',
                     onClick: () => onChoose(i),
-                    disabled: answered,
-                    'aria-label': `Option ${i + 1}: ${option.text}`,
+                    disabled: answered || removed,
+                    'aria-label': `Option ${i + 1}: ${option.text}${removed ? ' (removed by Cat Paw hint)' : ''}`,
+                    'data-removed': removed ? 'true' : undefined,
                     'data-correct': answered && isAnswer ? 'true' : undefined,
                 } as const;
 
                 if (isImageGrid) {
                     let ring = 'hover:ring-4 hover:ring-blue-300';
-                    if (answered && isAnswer) ring = 'ring-4 ring-green-500';
+                    if (removed) ring = 'opacity-30 grayscale';
+                    else if (answered && isAnswer) ring = 'ring-4 ring-green-500';
                     else if (answered && isPicked) ring = 'animate-wiggle ring-4 ring-rose-500';
                     else if (answered) ring = 'opacity-50';
                     return (
@@ -79,7 +84,8 @@ export function AnswerOptions({ question, selected, onChoose, showReading }: Ans
                 }
 
                 let state = ANSWER_IDLE;
-                if (answered && isAnswer) state = ANSWER_CORRECT;
+                if (removed) state = `${ANSWER_IDLE} border-dashed opacity-30 line-through`;
+                else if (answered && isAnswer) state = ANSWER_CORRECT;
                 else if (answered && isPicked) state = ANSWER_WRONG;
                 else if (answered) state = `${ANSWER_IDLE} opacity-50`;
                 return (

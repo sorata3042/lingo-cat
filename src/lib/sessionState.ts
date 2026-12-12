@@ -8,7 +8,7 @@ import { isLanguageCode } from '@/data/languages';
 import type { LanguageCode, LocalizedPhrase, PairKey } from '@/types/card';
 
 import { readingAid, type PairCard } from './pair';
-import type { QuizMode, QuizOption, QuizQuestion } from './quiz';
+import { hintEliminationCount, type QuizMode, type QuizOption, type QuizQuestion } from './quiz';
 import { isPairKey } from './storage';
 
 export const SESSION_STORAGE_KEY = 'lingocat:session';
@@ -29,6 +29,12 @@ export interface QuizResult {
     reviewedAt: string | null;
 }
 
+/** A used Cat Paw hint. */
+export interface QuizHint {
+    /** Indices of the wrong options it removed. */
+    eliminated: number[];
+}
+
 export interface QuizProgressState {
     queue: QuizQuestion[];
     /** Current question; `queue.length` means the quiz is finished. */
@@ -36,6 +42,8 @@ export interface QuizProgressState {
     /** Picked option of the current question, or null while unanswered. */
     selected: number | null;
     results: QuizResult[];
+    /** Present iff the hint was used on the current question; kept once it is answered. */
+    hint?: QuizHint;
 }
 
 export interface PersistedSession {
@@ -168,16 +176,31 @@ function isLearnProgressState(value: unknown): value is LearnProgressState {
     return isRecord(value) && isIndex(value.index) && typeof value.finished === 'boolean';
 }
 
+/** A hint that `question` could have produced: first try only, and exactly as many wrong options as a hint removes. */
+function isQuizHint(value: unknown, question: QuizQuestion): value is QuizHint {
+    if (question.isRetry || !isRecord(value) || !Array.isArray(value.eliminated)) return false;
+    const eliminated: unknown[] = value.eliminated;
+    const count = hintEliminationCount(question);
+    return (
+        count > 0 &&
+        eliminated.length === count &&
+        new Set(eliminated).size === count &&
+        eliminated.every((i) => isIndex(i) && i < question.options.length && i !== question.correctIndex)
+    );
+}
+
 function isQuizProgressState(value: unknown, ctx: ValidationContext): value is QuizProgressState {
     if (!isRecord(value)) return false;
-    const { queue, index, selected, results } = value;
+    const { queue, index, selected, results, hint } = value;
     if (!Array.isArray(queue) || queue.length === 0 || !queue.every((q) => isQuizQuestion(q, ctx))) return false;
     if (!Array.isArray(results) || !results.every((r) => isQuizResult(r, ctx))) return false;
     if (!isIndex(index) || index > queue.length) return false;
-    if (selected === null) return true;
-    // A finished quiz (index === queue.length) has no current question to have picked from.
+    // A finished quiz (index === queue.length) has no current question to have picked from or used a hint on.
     const current: QuizQuestion | undefined = queue[index];
-    return current !== undefined && isIndex(selected) && selected < current.options.length;
+    if (hint !== undefined && (current === undefined || !isQuizHint(hint, current))) return false;
+    if (selected === null) return true;
+    if (current === undefined || !isIndex(selected) || selected >= current.options.length) return false;
+    return hint === undefined || !hint.eliminated.includes(selected);
 }
 
 function parseSession(value: unknown, validCardIds: ReadonlySet<string>): PersistedSession | null {

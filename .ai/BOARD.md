@@ -10,22 +10,6 @@ This file lists open work only. Shipped Stories, with their acceptance criteria 
 
 ## Upcoming Stories
 
-- [ ] **Story 08: Quiz Hint System ("Cat Paw") & FSRS "Hard" Grade Integration**
-  - **Priority**: P1
-  - **User Goal**: As a learner struggling to recall a phrase during a quiz, I want to use a "Cat Paw" hint to eliminate half the choices so that I can narrow down the answer without giving up on the card. The system will record my answer as `Hard` in FSRS so I review it sooner without treating a partial recall as a full lapse.
-  - **Acceptance Criteria**:
-    - A "Cat Paw" hint button (icon + `H` hotkey) appears in the quiz UI across all three game modes (`match`, `reading`, and `meaning`) on first-try (graded) questions, and is hidden on ungraded `"Second chance"` (`isRetry`) retries.
-    - Activating the hint eliminates/disables two randomly chosen incorrect options in every mode (leaving 1 distractor and the correct answer), disabling both click and number hotkeys `1`–`4` for those eliminated options; in Phrase-to-Meaning (`meaning`), the two eliminated cat image tiles are visually dimmed.
-    - Answering correctly after using a hint invokes `gradeAnswer(true, true)` (`src/lib/srs.ts`), grading the card as FSRS `Grade.Hard` instead of `Good`.
-    - Answering incorrectly after using a hint still invokes `gradeAnswer(false, true)`, grading the card as FSRS `Grade.Again` (recording a lapse if learned and queuing an ungraded retry).
-    - Post-answer feedback displays a distinct `"Claw-sisted! (Marked as Hard)"` tag alongside the calculated next review interval.
-    - `QuizProgressState` (`src/lib/sessionState.ts`) persists the active question's `hintUsed` flag and eliminated option indices so reloading mid-question preserves the 50/50 state and `Hard` grading penalty.
-  - **Edge Cases**:
-    - Calling the hint repeatedly in the same turn (via click or `H`) is a no-op once activated.
-    - Using a hint on a brand-new card (repetition 0) calculates a valid FSRS `Hard` interval without `NaN` or negative values.
-    - If a level/pair has fewer than 4 total options (e.g., a partial translation set), the hint eliminates at most `Math.max(0, options.length - 2)` distractors so the correct answer and at least one distractor remain.
-    - Screen readers announce the hint reduction via an `aria-live="polite"` region without stealing keyboard focus from remaining active answer buttons.
-
 - [ ] **Story 09: Complete 5-Language Matrix (Korean Launch & ES/VI Expansion)**
   - **Priority**: P1
   - **User Goal**: As a multi-language learner, I want complete vocabulary sets for Korean, Spanish, and Vietnamese across all levels so that I can study any pairwise combination of the 5 supported languages. I want authentic conversational phrases with native scripts and localized level titles without encountering "Coming soon" placeholders.
