@@ -26,7 +26,7 @@ npm run test:e2e             # Playwright E2E (tests/e2e/, desktop + mobile Chro
 npm run format               # Prettier write (format:check to verify)
 npm run catapi -- curate     # cat photo curation UI on http://localhost:4321 (needs THECATAPI_KEY in .env.local)
 npm run catapi -- download   # after curating: write public/cats/<id>.jpg (≤ 120KB) + sources.json; [--force] [--only <slug>]
-npm run icons                # render the PWA icons (public/icons/, src/app/apple-icon.png) from scripts/pwa-icons/cat.svg
+npm run icons                # render the PWA icons (public/icons/, src/app/apple-icon.png) from the photo scripts/pwa-icons/cat.jpg
 npm run db:start             # local Supabase stack (Docker must be running); applies supabase/migrations in order
 npm run db:stop              # stop the local stack
 npm run db:reset             # supabase db reset: wipe the local DB and re-apply supabase/migrations in order

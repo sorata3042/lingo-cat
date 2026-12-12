@@ -46,7 +46,8 @@ public/cats/             committed pre-sized photos <concept id>.jpg (<= 120KB e
 public/icons/            PWA icons (192, 512, maskable 512), written by `npm run icons`
 scripts/                 catapi.mts + catapi/ (photo curation UI, `download`, pure imageAsset.mts); verify-sync-db.mts (`db:verify`,
                          `db:verify:prod`); local-env.mts (`db:env`) + localEnv.ts (pure helpers, e.g. isLocalHost);
-                         pwa-icons.mts + pwa-icons/cat.svg (`npm run icons`: renders every app icon with sharp)
+                         pwa-icons.mts + pwa-icons/cat.jpg (`npm run icons`: crops and brightens the owner's cat
+                         photo into every app icon with sharp)
 tests/e2e/               Playwright specs (home, learn/quiz flow, session URL/history); fixtures.ts fails any
                          spec on a pageerror or console error. playwright.config.ts runs them on desktop +
                          mobile Chromium against `next build` + `next start -p 3100` (guest-only), with service
