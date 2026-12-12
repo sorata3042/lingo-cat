@@ -245,6 +245,8 @@ All of these run on the single `/` route; `LingoCatApp` switches between the `ho
 - **Safe areas (Story 13):** `--safe-top/right/bottom/left` in `globals.css` hold the `env(safe-area-inset-*)` values. Blue
   bands and the progress bar bleed to the screen edges (`band-bleed-margin`, `band-bleed-left`) while text and controls stay
   inside (`px-safe`, body padding). With zero insets nothing moves.
+  The progress bar sits on the bottom edge and is 60% of the bottom inset tall (at least 8px), so rounded corners don't
+  hide early progress and no empty strip shows under it.
 - **Photo curation (developer only):** `npm run catapi -- curate` writes picked photos into `content/levels/*.json`;
   `npm run catapi -- download` then fetches, resizes (<= 800px, mozjpeg, <= 120KB) and writes `public/cats/` +
   `sources.json` (Story 10), pruning entries and JPEGs of removed concepts. `cards.test.ts` fails CI on a missing, oversized, orphaned or stale photo.
@@ -262,7 +264,8 @@ All of these run on the single `/` route; `LingoCatApp` switches between the `ho
   grade the same card once.
 - Grading is right/wrong only. `gradeAnswer(correct, usedHint)` supports `Hard`, but no hint feature passes it.
 - Settings (pair, furigana toggle, theme) are per device and never synced, by design.
-- Story 13 was tested in Chromium only (emulated phones), not on a real iPhone or Android device.
+- Story 13 was checked by hand on an iPhone (installed app, offline), but not on a real Android device; the automated
+  tests run in Chromium only.
 - iOS is expected to give Home Screen apps storage separate from Safari, so a guest's progress doesn't move into the
   installed app (the install popover says so). Magic links open in Safari, where the app's PKCE verifier isn't, so signing
   in inside the installed iOS app needs Google.
