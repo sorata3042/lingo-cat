@@ -6,6 +6,8 @@ import { buildPairSyllabus, readingAid, type PairCard } from './pair';
 import {
     buildQuestion,
     buildQuiz,
+    hintEliminationCount,
+    pickEliminatedOptions,
     shuffle,
     supportsReadingQuiz,
     type QuizMode,
@@ -161,6 +163,54 @@ describe('buildQuestion', () => {
         const q = buildQuestion(tiny[0], 'match', tiny, seeded(1));
         expect(q.options).toHaveLength(2);
         expect(q.options[q.correctIndex].text).toBe(tiny[0].target.text);
+    });
+});
+
+describe('Cat Paw hint', () => {
+    /** A question cut down to `count` options, with the correct one at `correctIndex`. */
+    function questionWith(count: number, correctIndex = 0): QuizQuestion {
+        const base = buildQuestion(enJa[0], 'match', enJa, seeded(1));
+        const wrong = base.options.filter((_, i) => i !== base.correctIndex);
+        const options = wrong.slice(0, count - 1);
+        options.splice(correctIndex, 0, base.options[base.correctIndex]);
+        expect(options).toHaveLength(count);
+        return { ...base, options, correctIndex };
+    }
+
+    it.each([
+        [4, 2],
+        [3, 1],
+        [2, 0],
+        [1, 0],
+    ])('with %i options eliminates %i, so the answer keeps a distractor', (count, eliminated) => {
+        for (let correctIndex = 0; correctIndex < count; correctIndex += 1) {
+            const question = questionWith(count, correctIndex);
+            expect(hintEliminationCount(question)).toBe(eliminated);
+            for (const seed of SEEDS) {
+                const picked = pickEliminatedOptions(question, seeded(seed));
+                expect(picked).toHaveLength(eliminated);
+                expect(new Set(picked).size).toBe(eliminated);
+                expect(picked).toEqual([...picked].sort((a, b) => a - b));
+                expect(picked).not.toContain(correctIndex);
+                expect(picked.every((i) => Number.isInteger(i) && i >= 0 && i < count)).toBe(true);
+            }
+        }
+    });
+
+    it.each([0, 1, 2, 3])('can leave any wrong option standing when the answer is option %i', (correctIndex) => {
+        const question = questionWith(4, correctIndex);
+        const wrong = [0, 1, 2, 3].filter((i) => i !== correctIndex);
+        const picks = SEEDS.map((seed) => pickEliminatedOptions(question, seeded(seed)));
+        expect(new Set(picks.flat())).toEqual(new Set(wrong));
+        const standing = picks.map((picked) => wrong.find((i) => !picked.includes(i)));
+        expect(new Set(standing)).toEqual(new Set(wrong));
+    });
+
+    it('is reproducible for the same seed and leaves the question untouched', () => {
+        const question = questionWith(4, 2);
+        const snapshot = structuredClone(question);
+        expect(pickEliminatedOptions(question, seeded(5))).toEqual(pickEliminatedOptions(question, seeded(5)));
+        expect(question).toEqual(snapshot);
     });
 });
 

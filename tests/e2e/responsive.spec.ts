@@ -97,6 +97,17 @@ function allToughProgress(): string {
     return JSON.stringify(Object.fromEntries(entries));
 }
 
+/** Answer the open question right (hint or not) with the correct index kept in the stored session; doesn't advance. */
+async function answerStoredQuestionRight(page: Page): Promise<void> {
+    const correctIndex = await page.evaluate(() => {
+        const session = JSON.parse(window.sessionStorage.getItem('lingocat:session') ?? '{}') as {
+            quiz: { index: number; queue: { correctIndex: number }[] };
+        };
+        return session.quiz.queue[session.quiz.index].correctIndex;
+    });
+    await page.getByRole('group', { name: 'Answer options' }).getByRole('button').nth(correctIndex).click();
+}
+
 /** Answer the open cram question right, using the correct index kept in the stored session, then advance. */
 async function answerCramQuestionRight(page: Page): Promise<void> {
     const correctIndex = await page.evaluate(() => {
@@ -244,15 +255,38 @@ for (const viewport of VIEWPORTS) {
         // Quiz: modes rotate per question, so a stacked-answer question and the photo grid both come up early.
         await levelCard(page, LEVEL_1).getByRole('button', { name: 'Quiz' }).click();
         const firstOption = page.getByRole('button', { name: /^Option 1:/ });
-        const pending = new Set(['quiz-choices', 'quiz-photos']);
-        for (let question = 0; question < 8 && pending.size > 0; question++) {
+        // Each layout is checked plain, then with a Cat Paw hint used (and, once, the "Claw-sisted!" feedback).
+        const pending = new Set(['quiz-choices', 'quiz-photos', 'quiz-hint-choices', 'quiz-hint-photos']);
+        let clawChecked = false;
+        for (let question = 0; question < 12 && (pending.size > 0 || !clawChecked); question++) {
             await expect(firstOption).toBeVisible();
             const photos = (await page.getByText('Phrase-to-Meaning Match', { exact: true }).count()) > 0;
             const state = photos ? 'quiz-photos' : 'quiz-choices';
             if (pending.delete(state)) await checkState(page, viewport, state, body, touch);
-            await firstOption.click();
+            const hintState = photos ? 'quiz-hint-photos' : 'quiz-hint-choices';
+            if (pending.delete(hintState)) {
+                await page.getByRole('button', { name: /^Cat Paw hint/ }).click();
+                await expect(
+                    page.getByRole('group', { name: 'Answer options' }).getByRole('button', { disabled: false }),
+                ).toHaveCount(2);
+                await checkState(page, viewport, hintState, body, touch);
+                await answerStoredQuestionRight(page);
+                await expect(page.getByText('Claw-sisted! (Marked as Hard)')).toBeVisible();
+                if (!clawChecked) {
+                    clawChecked = true;
+                    await checkState(page, viewport, 'quiz-claw-sisted', body, touch);
+                }
+            } else {
+                // Option 1 may be gone after a hint, so click one that is still enabled.
+                await page
+                    .getByRole('group', { name: 'Answer options' })
+                    .getByRole('button', { disabled: false })
+                    .first()
+                    .click();
+            }
             await page.getByRole('button', { name: /^Got it/ }).click();
         }
+        expect(clawChecked, 'claw-sisted feedback never shown').toBe(true);
         expect(pending, 'quiz states never shown').toEqual(new Set());
 
         await finishQuiz(page);

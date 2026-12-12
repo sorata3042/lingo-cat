@@ -1,14 +1,20 @@
 'use client';
 
-import { CircleCheck, CircleX, RotateCcw, Sparkles } from 'lucide-react';
+import { CircleCheck, CircleX, PawPrint, RotateCcw, Sparkles } from 'lucide-react';
 import { useRef, useState, type ReactNode } from 'react';
 
 import { getLanguage } from '@/data/languages';
 import { useHotkeys } from '@/hooks/useHotkeys';
 import { useScrollToTop } from '@/hooks/useScrollToTop';
 import { readingAid, type PairCard } from '@/lib/pair';
-import { buildQuestion, QUIZ_MODE_LABELS, type QuizQuestion } from '@/lib/quiz';
-import { quizFirstTryTotal, type QuizProgressState, type QuizResult } from '@/lib/sessionState';
+import {
+    buildQuestion,
+    hintEliminationCount,
+    pickEliminatedOptions,
+    QUIZ_MODE_LABELS,
+    type QuizQuestion,
+} from '@/lib/quiz';
+import { quizFirstTryTotal, type QuizHint, type QuizProgressState, type QuizResult } from '@/lib/sessionState';
 import { formatInterval, gradeAnswer, REVIEW_BATCH_SIZE, type Grade } from '@/lib/srs';
 import type { UserPairProgress } from '@/types/card';
 
@@ -21,6 +27,10 @@ import { SessionHeader } from './SessionHeader';
 const GOT_IT =
     'inline-flex items-center gap-2 rounded-md border-b-4 border-green-800 bg-green-600 px-8 py-3 text-xl font-bold text-white transition hover:bg-green-700 active:translate-y-px focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-green-200 dark:focus-visible:ring-green-400/50';
 const CRAM_BADGE = 'Cram Mode · Ungraded';
+const HINT_BUTTON =
+    'inline-flex items-center gap-1.5 min-h-8 rounded-full border px-3 py-1 text-xs font-bold uppercase tracking-wide transition pointer-coarse:min-h-11 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-white/60';
+const HINT_AVAILABLE = 'border-yellow-500 bg-yellow-300 text-blue-950 hover:bg-yellow-200';
+const HINT_USED = 'cursor-default border-white/40 bg-white/15 text-white';
 const TEXT_LINK =
     'rounded-md px-3 py-2 text-sm font-semibold text-ink/60 transition pointer-coarse:min-h-11 hover:text-ink focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-200 dark:focus-visible:ring-blue-400/40';
 
@@ -82,6 +92,11 @@ export function QuizSession({
         initialState && initialState.selected !== null ? initialState.index : null,
     );
 
+    // The Cat Paw hint of the open question (kept once it is answered). Held in a ref too, updated synchronously,
+    // so `H` followed at once by a number key can neither grade `Good` nor pick a removed option. Never in cram.
+    const [hint, setHint] = useState<QuizHint | undefined>(() => (cram ? undefined : initialState?.hint));
+    const hintRef = useRef<QuizHint | undefined>(hint);
+
     const finished = index >= queue.length;
     const question = finished ? null : queue[index];
     const answered = selected !== null;
@@ -93,7 +108,9 @@ export function QuizSession({
         if (!question || answered || answeredIndex.current === index || optionIndex >= question.options.length) {
             return;
         }
+        if (hintRef.current?.eliminated.includes(optionIndex)) return;
         answeredIndex.current = index;
+        const usedHint = hintRef.current;
         const correct = optionIndex === question.correctIndex;
         let nextQueue = queue;
         let nextResults = results;
@@ -107,7 +124,7 @@ export function QuizSession({
                 nextQueue = [...queue, buildQuestion(question.card, question.mode, pool, Math.random, true)];
             }
         } else if (!question.isRetry) {
-            const progress = onGrade(question.card.id, gradeAnswer(correct));
+            const progress = onGrade(question.card.id, gradeAnswer(correct, usedHint !== undefined));
             nextResults = [
                 ...results,
                 { card: question.card, correct, nextDue: progress.dueDate, reviewedAt: progress.lastReviewedAt },
@@ -121,18 +138,39 @@ export function QuizSession({
         setSelected(optionIndex);
         setResults(nextResults);
         setQueue(nextQueue);
-        onStateChange?.({ queue: nextQueue, index, selected: optionIndex, results: nextResults });
+        onStateChange?.({
+            queue: nextQueue,
+            index,
+            selected: optionIndex,
+            results: nextResults,
+            ...(usedHint && { hint: usedHint }),
+        });
     };
 
     const advance = () => {
         if (!answered) return;
         // Absolute (not functional) update: a stale double call lands on the same question.
+        hintRef.current = undefined;
+        setHint(undefined);
         setSelected(null);
         setIndex(index + 1);
         onStateChange?.({ queue, index: index + 1, selected: null, results });
     };
 
+    // Eliminates wrong options once, on a graded first try. Persisted at once so a reload keeps the 50/50 state.
+    const applyHint = () => {
+        if (!question || cram || question.isRetry || answered || answeredIndex.current === index) return;
+        if (hintRef.current) return;
+        const eliminated = pickEliminatedOptions(question, Math.random);
+        if (eliminated.length === 0) return;
+        const next = { eliminated };
+        hintRef.current = next;
+        setHint(next);
+        onStateChange?.({ queue, index, selected: null, results, hint: next });
+    };
+
     useHotkeys({
+        h: applyHint,
         '1': () => choose(0),
         '2': () => choose(1),
         '3': () => choose(2),
@@ -182,9 +220,42 @@ export function QuizSession({
     const isCorrect = answered && selected === question.correctIndex;
     const isImageGrid = question.mode === 'meaning';
 
+    // Graded first tries with something to remove. After a plain answer the button stays as invisible spacing, so
+    // the band doesn't shift while the feedback shows.
+    const hintOffered = !cram && !question.isRetry && hintEliminationCount(question) > 0;
+    const removedLabel = hint ? describeRemoved(hint.eliminated) : '';
+    const removedCount = hintEliminationCount(question);
+    const clawsisted = isCorrect && hint !== undefined && !question.isRetry;
+    const lastResult = results.at(-1);
+    const nextReview =
+        clawsisted && lastResult?.nextDue && lastResult.reviewedAt
+            ? formatInterval(lastResult.nextDue, new Date(lastResult.reviewedAt))
+            : null;
+
     const chips = (
         <div className="flex flex-wrap items-center justify-center gap-2 text-xs font-bold uppercase tracking-wide">
             <span className="rounded-full bg-white px-2.5 py-1 text-blue-700">{QUIZ_MODE_LABELS[question.mode]}</span>
+            {hintOffered && (
+                <button
+                    type="button"
+                    onClick={applyHint}
+                    aria-disabled={hint ? true : undefined}
+                    aria-label={
+                        hint
+                            ? `Cat Paw used: ${removedLabel} removed, the card will be marked Hard if you get it right`
+                            : `Cat Paw hint: removes ${removedCount === 1 ? '1 wrong answer' : `${removedCount} wrong answers`}, marks the card Hard`
+                    }
+                    className={`${HINT_BUTTON} ${hint ? HINT_USED : HINT_AVAILABLE} ${answered && !hint ? 'invisible' : ''}`}
+                >
+                    <PawPrint size={14} aria-hidden />
+                    {hint ? 'Cat Paw used' : 'Cat Paw hint'}
+                    {!hint && (
+                        <kbd className="hidden min-w-[1.5rem] items-center justify-center rounded-md border border-blue-900/30 bg-blue-900/10 px-1.5 py-0.5 font-mono text-[11px] font-semibold text-blue-950 sm:inline-flex">
+                            H
+                        </kbd>
+                    )}
+                </button>
+            )}
             {question.isRetry && (
                 <span className="rounded-full bg-yellow-300 px-2.5 py-1 text-blue-900">
                     {cram ? 'Try again' : 'Second chance'}
@@ -206,6 +277,9 @@ export function QuizSession({
     return (
         <div className="flex flex-col">
             {renderHeader(bandContent, !isImageGrid)}
+            <div aria-live="polite" className="sr-only">
+                {hint ? `Cat Paw hint: ${removedLabel} removed.` : ''}
+            </div>
 
             <section
                 key={`${index}:${question.key}`}
@@ -213,7 +287,13 @@ export function QuizSession({
             >
                 {!isImageGrid && <QuestionPrompt question={question} />}
 
-                <AnswerOptions question={question} selected={selected} onChoose={choose} showReading={showReading} />
+                <AnswerOptions
+                    question={question}
+                    selected={selected}
+                    onChoose={choose}
+                    showReading={showReading}
+                    eliminated={hint?.eliminated}
+                />
 
                 {answered && (
                     <div role="status" className="animate-pop-in flex flex-col items-center gap-4 text-center">
@@ -222,6 +302,15 @@ export function QuizSession({
                         >
                             {isCorrect ? 'Purr-fect!' : 'Not quite!'}
                         </p>
+                        {clawsisted && (
+                            <p className="flex flex-col items-center gap-1 text-sm font-semibold text-ink/70">
+                                <span className="inline-flex items-center gap-1.5 rounded-full border border-yellow-500 bg-yellow-300 px-3 py-1 text-xs font-bold text-blue-950">
+                                    <PawPrint size={14} aria-hidden />
+                                    Claw-sisted! (Marked as Hard)
+                                </span>
+                                {nextReview && <span>Next review {nextReview}</span>}
+                            </p>
+                        )}
                         {!isCorrect && (
                             <PhraseDisplay
                                 phrase={card.target}
@@ -240,11 +329,23 @@ export function QuizSession({
                 {!answered && (
                     <p className="hidden text-center text-xs text-ink/50 sm:block dark:text-ink/60">
                         Press <Kbd>1</Kbd>–<Kbd>4</Kbd> to answer
+                        {hintOffered && !hint && (
+                            <>
+                                {' '}
+                                or <Kbd>H</Kbd> for a Cat Paw hint
+                            </>
+                        )}
                     </p>
                 )}
             </section>
         </div>
     );
+}
+
+/** "option 2", "options 2 and 4": the 1-based numbers of the removed options. */
+function describeRemoved(eliminated: readonly number[]): string {
+    const numbers = eliminated.map((i) => i + 1);
+    return numbers.length === 1 ? `option ${numbers[0]}` : `options ${numbers.join(' and ')}`;
 }
 
 /** Photo (straddling the band) plus the question text for the Cat-to-Phrase and Reading Recognition modes. */

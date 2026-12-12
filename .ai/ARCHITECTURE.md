@@ -167,7 +167,7 @@ docs/superpowers/        design spec + plan for the CatSpanish look (implemented
   Learn → Quiz, Quiz again and the next Review or Tough Cats round replace. Card or question changes don't touch history. Exit calls `history.back()`.
 - `sessionStorage` `lingocat:session` (`src/lib/sessionState.ts`, per tab, never synced) holds the active
   session: id, url, pairKey, kind, status (`active`/`done`) and the Learn index or the quiz queue, index,
-  selected answer and results.
+  selected answer, results and the used hint (`hint.eliminated`, only while its question is current).
   - It is written in the same handler that grades, so a reload never re-grades.
   - A restored quiz is re-bound to current content (`refreshQuizState`). Stale or tampered data goes Home silently.
   - A quiz that reaches its summary is marked `done`. A `done`, missing or mismatched session on reload or
@@ -207,6 +207,10 @@ All of these run on the single `/` route; `LingoCatApp` switches between the `ho
 - **Quiz:** a level quiz or a review of all due cards. It mixes three games: Cat-to-Phrase; Reading Recognition
   (only for cards whose reading differs from the text); and Phrase-to-Meaning. A correct answer grades the card
   FSRS `Good` and a wrong one `Again`. A level quiz ends with "Quiz again".
+- **Cat Paw hint (Story 08):** on graded first tries in all three games, the band's **Cat Paw hint** button (or `H`) removes two
+  random wrong options (`pickEliminatedOptions` in `quiz.ts`; always leaving the answer and one distractor). A correct
+  answer is then graded FSRS `Hard` and shows "Claw-sisted! (Marked as Hard)" with the next interval; a wrong one is still
+  `Again`. Not offered on retries, in Tough Cats, in the inspector's practice, or when only two options exist.
 - **Review rounds (Story 17):** Review takes at most `REVIEW_BATCH_SIZE` (10) due cards per round, most overdue
   first (`takeReviewBatch` in `srs.ts`). Its summary offers **Keep going · Review next n (N remaining)** while cards
   are still due (counted from the store snapshot), or **All caught up!** with a green **Back to path**. The next
@@ -234,7 +238,7 @@ All of these run on the single `/` route; `LingoCatApp` switches between the `ho
   hydration `ThemeSync` applies changes, follows the OS live while `'system'`, and picks up other tabs via the
   store's `storage` reload. Styling uses the class-based `dark:` variant and flipping tokens in `globals.css`:
   `ink` (text), `canvas` (page) and `surface` (cards).
-- **Keyboard:** `1`–`4` answer, `Enter` advances, `←`/`→` move through Learn, `Esc` exits a session.
+- **Keyboard:** `1`–`4` answer, `H` uses the hint, `Enter` advances, `←`/`→` move through Learn, `Esc` exits a session.
 - **Reset progress:** asks for confirmation first. While signed in it also clears the account through the
   reset epoch; a reset made offline is kept as `resetPending` and sent before any other sync step.
 - **Account (optional):** sign in with Google or an emailed link (PKCE, client-only) from the header's account
@@ -263,7 +267,7 @@ All of these run on the single `/` route; `LingoCatApp` switches between the `ho
 - Chromium may skip a history entry pushed without a user gesture, so after a fresh deep link, pressing Back
   before touching the page can leave the site. Two tabs created by "Duplicate tab" share one session id and can each
   grade the same card once.
-- Grading is right/wrong only. `gradeAnswer(correct, usedHint)` supports `Hard`, but no hint feature passes it.
+- Grading is `Again`, `Good`, or `Hard` after a hint; nothing grades `Easy`.
 - Settings (pair, furigana toggle, theme) are per device and never synced, by design.
 - Story 13 was checked by hand on an iPhone (installed app, offline), but not on a real Android device; the automated
   tests run in Chromium only.
@@ -283,7 +287,7 @@ All of these run on the single `/` route; `LingoCatApp` switches between the `ho
 
 ### Agent workflow
 - The `run-story` skill (it replaced `next-story`; `/run-story <n>` runs Story n, otherwise the highest-priority
-  unchecked one by its `Priority` field) works from `.ai/BOARD.md` (open Stories 08, 09, 14 and 18–22; shipped ones
+  unchecked one by its `Priority` field) works from `.ai/BOARD.md` (open Stories 09, 14 and 18–22; shipped ones
   are archived in `.ai/SHIPPED.md`). It branches `story/<slug>` from `dev`, runs a contract Task first when Tasks share types,
   then the `implementer` agent per Task, loops its own checks (`tsc`, lint, Vitest, format, + local
   `db:reset`/`db:verify` for sync SQL), then `code-reviewer` (Opus for sync/DB diffs) (+ `ui-verifier` when UI files change) up to 3 times with its round saved

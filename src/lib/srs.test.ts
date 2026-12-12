@@ -155,6 +155,33 @@ describe('gradeAnswer', () => {
     });
 });
 
+describe('Hard grade (a correct answer after a hint)', () => {
+    it('schedules a brand-new card at a valid future date', () => {
+        for (const previous of [undefined, createProgress(PAIR, CARD, T0)]) {
+            const hard = reviewProgress(PAIR, CARD, previous, gradeAnswer(true, true), T0);
+            expect(Number.isFinite(hard.intervalDays)).toBe(true);
+            expect(hard.intervalDays).toBeGreaterThan(0);
+            expect(new Date(hard.dueDate).getTime()).toBeGreaterThan(T0.getTime());
+            expect(hard.repetitions).toBe(1);
+            expect(hard.lapses).toBe(0);
+            const numbers = Object.values(hard.fsrs).filter((value) => typeof value === 'number');
+            expect(numbers.length).toBeGreaterThan(0);
+            expect(numbers.every(Number.isFinite)).toBe(true);
+        }
+    });
+
+    it('brings a learned card back sooner than Good, without a lapse', () => {
+        const learned = graduate();
+        const now = new Date(learned.dueDate);
+        const hard = reviewProgress(PAIR, CARD, learned, gradeAnswer(true, true), now);
+        const good = reviewProgress(PAIR, CARD, learned, gradeAnswer(true), now);
+        expect(new Date(hard.dueDate).getTime()).toBeGreaterThan(now.getTime());
+        expect(new Date(hard.dueDate).getTime()).toBeLessThan(new Date(good.dueDate).getTime());
+        expect(hard.lapses).toBe(learned.lapses);
+        expect(hard.fsrs.scheduleStatus).toBe('review');
+    });
+});
+
 describe('isMastered', () => {
     const learned = graduate();
 
