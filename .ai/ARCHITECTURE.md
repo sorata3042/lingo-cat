@@ -44,7 +44,7 @@ tests/e2e/               Playwright specs (home, learn/quiz flow, session URL/hi
 .github/workflows/ci.yml CI on PRs and pushes to main/dev: `check` (lint, tsc, tests, format), `e2e` (Playwright) and `db`
                          (local Supabase with Postgres + Auth only, then `npm run db:verify`)
 docs/superpowers/        design spec + plan for the CatSpanish look (implemented)
-.claude/                 project agents (implementer, test-runner, code-reviewer, ui-verifier), run-story skill,
+.claude/                 project agents (implementer, code-reviewer, ui-verifier), run-story skill,
                          format-on-edit hook
 ```
 
@@ -225,8 +225,8 @@ All of these run on the single `/` route; `LingoCatApp` switches between the `ho
 - The `run-story` skill (it replaced `next-story`; `/run-story <n>` runs Story n, otherwise the highest-priority
   unchecked one by its `Priority` field) works from `.ai/BOARD.md` (Stories 01–07, 10, 11, 15, 16 and 17 shipped; 08, 09,
   12–14 and 18–22 queued). It branches `story/<slug>` from `dev`, runs a contract Task first when Tasks share types,
-  then the `implementer` agent per Task, loops `test-runner` (+ local `db:reset`/`db:verify` for sync SQL) +
-  `code-reviewer` (Opus for sync/DB diffs) (+ `ui-verifier` when UI files change) up to 3 times with its round saved
+  then the `implementer` agent per Task, loops its own checks (`tsc`, lint, Vitest, format, + local
+  `db:reset`/`db:verify` for sync SQL), then `code-reviewer` (Opus for sync/DB diffs) (+ `ui-verifier` when UI files change) up to 3 times with its round saved
   in git-ignored `.ai/.run-state.json`, stops for approval of any `supabase/migrations/` change, commits, and asks
   before opening a PR into `dev`. Agents live in `.claude/agents/`; the full write-up is `.ai/WORKFLOW.md`.
 - `.ai/` and `.claude/` are committed (`.claude/settings.local.json` is ignored by the repo's `.gitignore`).

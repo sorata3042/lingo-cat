@@ -1,7 +1,7 @@
 # LingoCat Agent Workflow & Harness
 
 LingoCat is built with a story-driven workflow. A planning board in `.ai/` feeds one Claude Code skill (`/run-story`),
-which hands the work to four subagents in `.claude/`. Git branches, CI and Vercel deploys sit around that.
+which hands the work to three subagents in `.claude/`. Git branches, CI and Vercel deploys sit around that.
 
 ---
 
@@ -29,13 +29,15 @@ one-line fixes between tasks.
     - **E2E specs per Task:** a UI Task adds its own `tests/e2e/story-<NN>-<topic>.spec.ts`, so parallel UI Tasks
       never share a spec file.
 2. **Implement.** One `implementer` subagent runs per Task, the contract Task first. The rest only run in parallel
-   when they touch no common files; parallel implementers skip the full-project `tsc`. Finished Tasks get checked off
+   when they touch no common files; parallel implementers skip the full-project `tsc` and Playwright. Finished Tasks get checked off
    on the board. If a Task comes back `BLOCKED`, the supervisor re-scopes it or stops and asks you.
 3. **Test and review loop, up to 3 rounds.** Each round's number and open findings are saved to
    `.ai/.run-state.json` (git-ignored), so the loop resumes in place after compaction.
-    - `test-runner` and `code-reviewer` run in parallel, plus `ui-verifier` when UI files changed.
-    - When migrations or `src/lib/sync/` changed, `test-runner` also runs `npm run db:reset` + `npm run db:verify`
-      against the local stack.
+    - The supervisor first runs `tsc`, lint, Vitest and `format:check` itself (the same checks as CI's `check` job).
+      When migrations or `src/lib/sync/` changed, it also runs `npm run db:reset` + `npm run db:verify` against the
+      local stack. If anything fails, it goes straight to fixing and skips the agents for that round.
+    - Once those pass, `code-reviewer` runs, in parallel with `ui-verifier` when UI files changed. Only
+      `ui-verifier` runs Playwright: two runs at once share port 3100 and `test-results/` and break each other.
     - `code-reviewer` is upgraded to Opus when the diff touches `src/lib/sync/`, `supabase/`, `store.ts` or
       `storage.ts`.
     - `ui-verifier` gets the Story's own spec files and changed views.
@@ -48,7 +50,8 @@ one-line fixes between tasks.
     - It updates `ARCHITECTURE.md` if tables, sync behavior or core views changed, then checks the Story off and
       moves it into the Shipped section of `BOARD.md`.
     - It checks that nothing secret or generated is staged (`.env*`, credentials, `.claude/settings.local.json`,
-      Playwright output), deletes the run state, then commits `feat(story): <title>`.
+      Playwright output), deletes the run state, then commits `feat(<area>): <title>` with a
+      `Story: NN` footer.
     - It asks before pushing and opening a PR into `dev` (`gh pr create --base dev`), then reminds you to run
       `/clear`.
 
@@ -56,9 +59,8 @@ one-line fixes between tasks.
 
 | Agent           | Model                    | Role                                                                                                                     | What it returns                  |
 | --------------- | ------------------------ | ------------------------------------------------------------------------------------------------------------------------ | -------------------------------- |
-| `implementer`   | Same as the main session | Writes the test first, edits only its assigned files, never edits `BOARD.md`, runs `tsc` only when running alone, updates its own E2E spec when the UI changes | `DONE` or `BLOCKED`              |
-| `test-runner`   | haiku                    | Runs `tsc --noEmit` and Vitest (plus local `db:reset` + `db:verify` when sync SQL changed), quotes failures as-is    | `PASS` or `FAIL`, plus a DB line |
-| `code-reviewer` | sonnet (Opus for sync/DB diffs), read-only | Reviews the diff and new files against the Story's criteria and the project rules (below)              | `APPROVED` or `CHANGES_REQUIRED` |
+| `implementer`   | Same as the main session | Writes the test first, edits only its assigned files, never edits `BOARD.md`, runs `tsc` and Playwright only when running alone, updates its own E2E spec when the UI changes | `DONE` or `BLOCKED`              |
+| `code-reviewer` | sonnet (Opus for sync/DB diffs) | Never edits or runs tests. Reviews the diff and new files against the Story's criteria and the project rules (below)              | `APPROVED` or `CHANGES_REQUIRED` |
 | `ui-verifier`   | sonnet                   | Runs the full Playwright suite once (it includes the Story's specs) against a production build, with a long timeout so no `next start` is left on :3100; flags listed views with no test. Never edits app code | `PASS` or `FAIL`                 |
 
 The project rules `code-reviewer` enforces are:
@@ -78,7 +80,7 @@ The project rules `code-reviewer` enforces are:
 - Allowed without asking: tests, `tsc`, lint, format, Playwright, `git status`/`diff`/`add`/`commit`, read-only
   Supabase commands (`status`, `migration list`, `db diff`), and the local-only `npm run db:reset` and
   `npm run db:verify` (exact matches, so `db:verify:prod` isn't covered).
-- Denied: reading or editing `.env*`, `git push --force`, `rm -rf`, `supabase db push`/`db reset`/`link`, and
+- Denied: reading or editing `.env*`, force pushes (`--force`, `-f` or a `+ref`, anywhere in `git push`), `rm -rf`, `supabase db push`/`db reset`/`link`, and
   `npm run db:verify:prod`.
 - `.claude/settings.local.json` holds per-machine extras and is git-ignored.
 
