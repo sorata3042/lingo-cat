@@ -12,16 +12,21 @@ import {
     getCardStage,
     getDueCardIds,
     getPairProgress,
+    getToughCardIds,
     Grade,
     gradeAnswer,
     isDue,
     isMastered,
+    isTough,
     MASTERED_INTERVAL_DAYS,
     REVIEW_BATCH_SIZE,
     reviewProgress,
     serializeFsrsCard,
     summarizeCards,
     takeReviewBatch,
+    takeToughBatch,
+    TOUGH_MIN_DIFFICULTY,
+    TOUGH_MIN_LAPSES,
 } from './srs';
 
 const PAIR: PairKey = 'en->ja';
@@ -258,6 +263,164 @@ describe('takeReviewBatch', () => {
 
         const small = ids(3);
         expect(takeReviewBatch(small)).not.toBe(small);
+    });
+});
+
+/** A tracked, unmastered card with the given lapses and difficulty. */
+function rated(cardId: string, lapses: number, easeFactor: number, pairKey: PairKey = PAIR): UserPairProgress {
+    return { ...createProgress(pairKey, cardId, T0), repetitions: 5, lapses, easeFactor };
+}
+
+describe('isTough', () => {
+    it('uses the documented thresholds', () => {
+        expect(TOUGH_MIN_LAPSES).toBe(2);
+        expect(TOUGH_MIN_DIFFICULTY).toBe(7);
+    });
+
+    it.each<[number, number, boolean]>([
+        [0, 5, false],
+        [1, 5, false],
+        [2, 5, true],
+        [3, 1, true],
+        [0, 7, false],
+        [0, 7.01, true],
+        [1, 7, false],
+        [2, 7.01, true],
+    ])('%d lapses at difficulty %d -> %s', (lapses, easeFactor, expected) => {
+        expect(isTough(rated(CARD, lapses, easeFactor))).toBe(expected);
+    });
+
+    it('excludes mastered cards, and only those', () => {
+        const leech = { ...graduate(), lapses: 4, easeFactor: 9 };
+        expect(isTough({ ...leech, intervalDays: MASTERED_INTERVAL_DAYS })).toBe(false);
+        expect(isTough({ ...leech, intervalDays: MASTERED_INTERVAL_DAYS - 0.01 })).toBe(true);
+    });
+
+    it.each([Number.NaN, Number.POSITIVE_INFINITY, Number.NEGATIVE_INFINITY])(
+        'counts a corrupted number (%s) as 0',
+        (bad) => {
+            expect(isTough(rated(CARD, bad, bad))).toBe(false);
+            expect(isTough(rated(CARD, 2, bad))).toBe(true);
+            expect(isTough(rated(CARD, bad, 8))).toBe(true);
+        },
+    );
+
+    it('lets a leech leave the list after enough correct scheduled reviews', () => {
+        const review = (p: UserPairProgress, grade: Grade) => reviewProgress(PAIR, CARD, p, grade, new Date(p.dueDate));
+        let progress = graduate();
+        for (let i = 0; i < 30 && progress.lapses < TOUGH_MIN_LAPSES; i += 1) {
+            progress = review(progress, progress.fsrs.scheduleStatus === 'review' ? Grade.Again : Grade.Good);
+        }
+        expect(isTough(progress)).toBe(true);
+
+        for (let i = 0; i < 30 && isTough(progress); i += 1) progress = review(progress, Grade.Good);
+        expect(isTough(progress)).toBe(false);
+        expect(isMastered(progress)).toBe(true);
+        expect(progress.lapses).toBe(TOUGH_MIN_LAPSES);
+    });
+});
+
+describe('getToughCardIds', () => {
+    it('ranks by lapses, then difficulty, then input order', () => {
+        const progress = progressMap(
+            rated('tie-1', 2, 6),
+            rated('hard', 0, 9.5),
+            rated('easier', 2, 5),
+            rated('worst', 5, 3),
+            rated('tie-2', 2, 6),
+            rated('fine', 1, 7),
+        );
+        const cardIds = ['hard', 'fine', 'easier', 'tie-2', 'tie-1', 'worst'];
+        expect(getToughCardIds(progress, PAIR, cardIds)).toEqual(['worst', 'tie-2', 'tie-1', 'easier', 'hard']);
+    });
+
+    it('skips untracked cards, cards left out of `cardIds`, and other pairs', () => {
+        const progress = progressMap(rated('a', 3, 5), rated('b', 3, 5), rated('c', 3, 5, 'vi->ja'));
+        expect(getToughCardIds(progress, PAIR, ['a', 'c', 'untracked'])).toEqual(['a']);
+        expect(getToughCardIds(progress, 'vi->ja', ['a', 'b', 'c'])).toEqual(['c']);
+        expect(getToughCardIds({}, PAIR, ['a'])).toEqual([]);
+    });
+
+    it('skips mastered cards', () => {
+        const mastered = { ...graduate(), cardId: 'm', lapses: 9, intervalDays: MASTERED_INTERVAL_DAYS };
+        expect(getToughCardIds(progressMap(mastered, rated('a', 2, 5)), PAIR, ['m', 'a'])).toEqual(['a']);
+    });
+
+    it('ranks corrupted numbers as 0', () => {
+        const progress = progressMap(
+            rated('nan-lapses', Number.NaN, 8),
+            rated('nan-difficulty', 2, Number.NaN),
+            rated('both-fine', 2, 5),
+            rated('infinite', Number.POSITIVE_INFINITY, 7.5),
+        );
+        expect(getToughCardIds(progress, PAIR, ['infinite', 'nan-lapses', 'nan-difficulty', 'both-fine'])).toEqual([
+            'both-fine',
+            'nan-difficulty',
+            'nan-lapses',
+            'infinite',
+        ]);
+    });
+
+    it('does not mutate its input', () => {
+        const cardIds = ['a', 'b'];
+        getToughCardIds(progressMap(rated('a', 2, 5), rated('b', 3, 5)), PAIR, cardIds);
+        expect(cardIds).toEqual(['a', 'b']);
+    });
+});
+
+describe('takeToughBatch', () => {
+    /** Ids ranked `from`..`to` (1-based, inclusive). */
+    const ranked = (from: number, to: number) => Array.from({ length: to - from + 1 }, (_, i) => `card-${from + i}`);
+
+    it.each<[number, number, number]>([
+        [0, 0, 0],
+        [3, 3, 0],
+        [10, 10, 0],
+        [15, 10, 5],
+        [25, 10, 15],
+    ])('starts a first round of %d tough cards with the %d worst (%d left)', (total, size, remaining) => {
+        expect(takeToughBatch(ranked(1, total))).toEqual({ cardIds: ranked(1, size), remaining });
+    });
+
+    it('continues after the previous round, then starts over from the top', () => {
+        const ids = ranked(1, 25);
+        const second = takeToughBatch(ids, ranked(1, 10));
+        expect(second).toEqual({ cardIds: ranked(11, 20), remaining: 5 });
+        const third = takeToughBatch(ids, second.cardIds);
+        expect(third).toEqual({ cardIds: ranked(21, 25), remaining: 0 });
+        expect(takeToughBatch(ids, third.cardIds)).toEqual({ cardIds: ranked(1, 10), remaining: 15 });
+    });
+
+    it('serves 15 tough cards as 10, then 5, then the top 10 again', () => {
+        const ids = ranked(1, 15);
+        expect(takeToughBatch(ids, ranked(1, 10))).toEqual({ cardIds: ranked(11, 15), remaining: 0 });
+        expect(takeToughBatch(ids, ranked(11, 15))).toEqual({ cardIds: ranked(1, 10), remaining: 5 });
+    });
+
+    it.each([3, 10])('repeats the same %d cards when they fit in one round', (total) => {
+        const ids = ranked(1, total);
+        expect(takeToughBatch(ids, ids)).toEqual({ cardIds: ids, remaining: 0 });
+    });
+
+    it('continues from the lowest-ranked previous card, whatever order the round was played in', () => {
+        expect(takeToughBatch(ranked(1, 15), ranked(1, 10).reverse())).toEqual({
+            cardIds: ranked(11, 15),
+            remaining: 0,
+        });
+    });
+
+    it('ignores previous cards that are no longer tough', () => {
+        const ids = ranked(1, 15);
+        expect(takeToughBatch(ids, ['gone'])).toEqual({ cardIds: ranked(1, 10), remaining: 5 });
+        expect(takeToughBatch(ids, [...ranked(1, 4), 'gone'])).toEqual({ cardIds: ranked(5, 14), remaining: 1 });
+        expect(takeToughBatch([], ranked(1, 10))).toEqual({ cardIds: [], remaining: 0 });
+    });
+
+    it('never mutates the input and returns a new array', () => {
+        const ids = ranked(1, 3);
+        const batch = takeToughBatch(ids);
+        expect(batch.cardIds).not.toBe(ids);
+        expect(ids).toEqual(ranked(1, 3));
     });
 });
 
