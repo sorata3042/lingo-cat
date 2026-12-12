@@ -12,8 +12,8 @@ Rules:
 
 1. Read `.ai/ARCHITECTURE.md` first (`CLAUDE.md` is already in your context).
 2. Follow TDD when adding or changing logic: write or update the targeted Vitest test, run
-   `npx vitest run <test-file>`, and verify it passes. If Vitest itself crashes on startup under Node 26 (a loader
-   error, not a failing test), rerun it with `--pool=vmThreads`.
+   `cd "$PWD" && npx vitest run <test-file>`, and verify it passes (the `cd` avoids the Vitest drive-letter crash
+   described under Commands in `CLAUDE.md`).
 3. Stay strictly inside the assigned file scope, and do NOT edit `.ai/BOARD.md` or `.ai/.run-state.json`. If the Task
    cannot be done without touching another file (including a shared type or interface owned by the contract Task),
    stop and report `BLOCKED` with the file and the reason.

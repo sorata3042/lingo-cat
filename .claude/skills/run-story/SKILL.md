@@ -39,8 +39,8 @@ At the start of every round, write `.ai/.run-state.json` (git-ignored; re-inject
 
 Repeat up to **3 times**:
 1. **Run the checks yourself** (no subagent; about 15 seconds), in one Bash call that reports every result even when an earlier one fails. These are the same four checks as CI's `check` job:
-`npx tsc --noEmit; echo "TSC=$?"; npm run lint; echo "LINT=$?"; npm test; echo "TEST=$?"; npm run format:check; echo "FORMAT=$?"`
-- If Vitest itself crashes on startup under Node 26 (a loader error, not a failing test), rerun it as `npx vitest run --pool=vmThreads` and use that result.
+`cd "$PWD"; npx tsc --noEmit; echo "TSC=$?"; npm run lint; echo "LINT=$?"; npm test; echo "TEST=$?"; npm run format:check; echo "FORMAT=$?"`
+- Keep the leading `cd "$PWD"`: it works around the Vitest drive-letter crash described under Commands in `CLAUDE.md`. "no tests" is a failure, never a pass.
 - If only `FORMAT` failed, run `npm run format` (safe here: no implementer is editing) and continue.
 - **Database:** only if `supabase/migrations/` or `src/lib/sync/` changed, also run `npm run db:reset`, then `npm run db:verify` (local stack only). If the local stack isn't running, don't work around it: record `DB: SKIPPED` with the reason and tell the user in the Phase 4 summary.
 - If any check fails, skip step 2 and go to step 4 with the raw failures as findings. Don't spend a review or an E2E run on code that doesn't pass.

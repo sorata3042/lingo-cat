@@ -46,6 +46,7 @@ npm run db:verify:prod       # same against prod (.env.prod.local; verified TLS 
   - Merges: squash-merge feature/Story PRs into `dev` (the PR title, in the same format, becomes the commit); use a regular merge commit for `dev` → `main`.
 - **CI** (`.github/workflows/ci.yml`, on PRs and pushes to `main`/`dev`): job `check` (Node 26: `npm ci`, lint, `tsc --noEmit`, `npm test`, `format:check`), job `db` (local Supabase with only Postgres + Auth, then `npm run db:verify`), and job `e2e` (Chromium, then `npm run test:e2e`; uploads the Playwright report on failure).
 - **Migration flow:** add a timestamped file to `supabase/migrations/` → `npm run db:reset` + `npm run db:verify` locally (CI's `db` job runs the same) → merge → apply to prod (SQL editor or `npx supabase db push --remote=<prod db url>`; plain `db push` targets the local stack) → `npm run db:verify:prod`. `db:verify` refuses non-local URLs and `db:verify:prod` local ones; if `db:verify` refuses a stale prod `.env.development.local`, rerun `npm run db:env`.
+- **Vitest on Windows:** if every file fails with "no tests" / "failed to find the runner", the shell started in a lowercase `c:\` folder (VS Code does this). Run `cd "$PWD" && npm test` in Git Bash, which restores the uppercase drive letter.
 - `@/` aliases `src/` in both Next and Vitest.
 
 ## Runtime Architecture (big picture)
