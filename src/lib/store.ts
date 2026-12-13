@@ -126,6 +126,10 @@ export class LingoCatStore {
         this.updateSettings({ showReading: !this.getSnapshot().settings.showReading });
     };
 
+    toggleSoundEffects = (): void => {
+        this.updateSettings({ soundEffects: !this.getSnapshot().settings.soundEffects });
+    };
+
     /** Per-device appearance; like all settings it is never synced (no `notifyChange`). */
     setTheme = (theme: ThemeSetting): void => {
         this.updateSettings({ theme });

@@ -159,6 +159,11 @@ export function isMastered(progress: UserPairProgress): boolean {
     return progress.fsrs.scheduleStatus === 'review' && progress.intervalDays >= MASTERED_INTERVAL_DAYS;
 }
 
+/** True when the answer that turned `before` into `after` is what got the card mastered. */
+export function isNewlyMastered(before: UserPairProgress | undefined, after: UserPairProgress): boolean {
+    return isMastered(after) && (before === undefined || !isMastered(before));
+}
+
 /** IDs of the pair's tracked cards that are due, most overdue first. */
 export function getDueCardIds(
     progress: ProgressMap,

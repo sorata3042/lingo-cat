@@ -82,7 +82,13 @@ describe('LocalStorageRepository', () => {
 
     it('round-trips progress and settings', () => {
         const progress = { 'vi->ja:hello-cat-01': createProgress('vi->ja', 'hello-cat-01', T0) };
-        const settings = { showReading: false, sourceLang: 'vi', targetLang: 'es', theme: 'dark' } as const;
+        const settings = {
+            showReading: false,
+            sourceLang: 'vi',
+            targetLang: 'es',
+            theme: 'dark',
+            soundEffects: true,
+        } as const;
         repo.saveProgress(progress);
         repo.saveSettings(settings);
 
@@ -115,6 +121,7 @@ describe('LocalStorageRepository', () => {
             sourceLang: 'en',
             targetLang: 'ko',
             theme: 'system',
+            soundEffects: false,
         });
     });
 
@@ -145,6 +152,36 @@ describe('LocalStorageRepository', () => {
             store('lingocat:settings', { ...DEFAULT_SETTINGS, theme });
             expect(repo.loadSettings()).toEqual({ ...DEFAULT_SETTINGS, theme });
         }
+    });
+
+    it('defaults sound effects to off, also for settings stored before they existed', () => {
+        expect(DEFAULT_SETTINGS.soundEffects).toBe(false);
+        store('lingocat:settings', { showReading: false, sourceLang: 'vi', targetLang: 'es', theme: 'dark' });
+        expect(repo.loadSettings()).toEqual({
+            showReading: false,
+            sourceLang: 'vi',
+            targetLang: 'es',
+            theme: 'dark',
+            soundEffects: false,
+        });
+    });
+
+    it('turns non-boolean sound effects off and keeps a valid choice', () => {
+        for (const soundEffects of ['true', 1, null, [true], { on: true }]) {
+            store('lingocat:settings', { ...DEFAULT_SETTINGS, soundEffects });
+            expect(repo.loadSettings().soundEffects).toBe(false);
+        }
+        for (const soundEffects of [true, false]) {
+            store('lingocat:settings', { ...DEFAULT_SETTINGS, soundEffects });
+            expect(repo.loadSettings()).toEqual({ ...DEFAULT_SETTINGS, soundEffects });
+        }
+    });
+
+    it('validates sound effects when resetting a same-language pair too', () => {
+        store('lingocat:settings', { ...DEFAULT_SETTINGS, sourceLang: 'ja', soundEffects: true });
+        expect(repo.loadSettings()).toEqual({ ...DEFAULT_SETTINGS, soundEffects: true });
+        store('lingocat:settings', { ...DEFAULT_SETTINGS, sourceLang: 'ja', soundEffects: 'yes' });
+        expect(repo.loadSettings()).toEqual(DEFAULT_SETTINGS);
     });
 
     it('stores settings under the key the pre-paint theme script reads', () => {

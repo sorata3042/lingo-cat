@@ -5,6 +5,7 @@ import { useState } from 'react';
 
 import { useHotkeys } from '@/hooks/useHotkeys';
 import { useScrollToTop } from '@/hooks/useScrollToTop';
+import { useSessionFeedback } from '@/hooks/useSessionFeedback';
 import type { PairLevel } from '@/lib/pair';
 import type { LearnProgressState } from '@/lib/sessionState';
 
@@ -23,6 +24,8 @@ interface LearnSessionProps {
     showReading: boolean;
     readingLabel: string | null;
     onToggleReading: () => void;
+    /** Whether opt-in UI sound effects are on. */
+    soundEffects: boolean;
     /** Called once per card after the learner has seen it. */
     onCardsSeen: (cardIds: string[]) => void;
     onStartQuiz: () => void;
@@ -39,6 +42,7 @@ export function LearnSession({
     showReading,
     readingLabel,
     onToggleReading,
+    soundEffects,
     onCardsSeen,
     onStartQuiz,
     onExit,
@@ -48,6 +52,7 @@ export function LearnSession({
     const cards = level.cards;
     const [index, setIndex] = useState(() => clampIndex(initialState?.index ?? 0, cards.length));
     const [finished, setFinished] = useState(() => initialState?.finished ?? false);
+    const feedback = useSessionFeedback(soundEffects);
     const card = cards[index];
     const isLast = index === cards.length - 1;
 
@@ -63,6 +68,8 @@ export function LearnSession({
             return;
         }
         onCardsSeen([card.id]);
+        // Only the last card's Got it opens the learned screen; leaving that screen plays nothing.
+        if (isLast) feedback.complete(false);
         update(isLast ? { index, finished: true } : { index: index + 1, finished: false });
     };
 

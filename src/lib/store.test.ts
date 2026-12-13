@@ -32,7 +32,13 @@ function setup(settings?: AppSettings) {
 
 describe('LingoCatStore theme actions', () => {
     it('setTheme updates the snapshot and persists the full settings', () => {
-        const initial: AppSettings = { showReading: false, sourceLang: 'vi', targetLang: 'es', theme: 'system' };
+        const initial: AppSettings = {
+            showReading: false,
+            sourceLang: 'vi',
+            targetLang: 'es',
+            theme: 'system',
+            soundEffects: true,
+        };
         const { repo, store } = setup(initial);
 
         store.setTheme('dark');
@@ -74,5 +80,26 @@ describe('LingoCatStore theme actions', () => {
         store.swapLanguages();
         store.toggleShowReading();
         expect(store.getSnapshot().settings).toMatchObject({ sourceLang: 'ja', targetLang: 'en', theme: 'dark' });
+    });
+});
+
+describe('LingoCatStore.toggleSoundEffects', () => {
+    it('flips the setting, persists it and leaves the others alone', () => {
+        const initial: AppSettings = { ...DEFAULT_SETTINGS, showReading: false, theme: 'dark' };
+        const { repo, store } = setup(initial);
+
+        store.toggleSoundEffects();
+        expect(store.getSnapshot().settings).toEqual({ ...initial, soundEffects: true });
+        expect(new LingoCatStore(repo).getSnapshot().settings.soundEffects).toBe(true);
+
+        store.toggleSoundEffects();
+        expect(store.getSnapshot().settings).toEqual(initial);
+        expect(repo.savedSettings.map((s) => s.soundEffects)).toEqual([true, false]);
+    });
+
+    it('is never reported to sync (settings stay per device)', () => {
+        const { store, changes } = setup();
+        store.toggleSoundEffects();
+        expect(changes).toEqual([]);
     });
 });

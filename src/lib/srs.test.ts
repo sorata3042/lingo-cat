@@ -17,6 +17,7 @@ import {
     gradeAnswer,
     isDue,
     isMastered,
+    isNewlyMastered,
     isTough,
     MASTERED_INTERVAL_DAYS,
     REVIEW_BATCH_SIZE,
@@ -193,6 +194,35 @@ describe('isMastered', () => {
     it('is false for cards that are not in review, whatever the interval', () => {
         const relearning = { ...learned.fsrs, scheduleStatus: 'learning' as const };
         expect(isMastered({ ...learned, intervalDays: 100, fsrs: relearning })).toBe(false);
+    });
+});
+
+describe('isNewlyMastered', () => {
+    const learned = graduate();
+    const below = { ...learned, intervalDays: MASTERED_INTERVAL_DAYS - 1 };
+    const mastered = { ...learned, intervalDays: MASTERED_INTERVAL_DAYS };
+
+    it('is true only when the answer crosses into mastered', () => {
+        expect(isNewlyMastered(below, mastered)).toBe(true);
+        expect(isNewlyMastered(mastered, mastered)).toBe(false);
+        expect(isNewlyMastered(below, below)).toBe(false);
+        expect(isNewlyMastered(mastered, below)).toBe(false);
+    });
+
+    it('treats a card with no progress yet as not mastered', () => {
+        expect(isNewlyMastered(undefined, mastered)).toBe(true);
+        expect(isNewlyMastered(undefined, below)).toBe(false);
+    });
+
+    it('happens once while a card is always answered correctly', () => {
+        let progress = learned;
+        let crossings = 0;
+        for (let i = 0; i < 20; i += 1) {
+            const after = reviewProgress(PAIR, CARD, progress, Grade.Good, new Date(progress.dueDate));
+            if (isNewlyMastered(progress, after)) crossings += 1;
+            progress = after;
+        }
+        expect(crossings).toBe(1);
     });
 });
 
