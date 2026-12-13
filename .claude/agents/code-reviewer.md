@@ -36,8 +36,9 @@ finding with the input that triggers it.
     - **Single-route views:** `/` stays static. View switches in `LingoCatApp` (`home`, `learn`, `quiz`) clean up
       their state, and sessions are mirrored in the URL only through `history.pushState`/`replaceState` +
       `popstate` (`useSessionHistory.ts`, `sessionUrl.ts`), never `useSearchParams` or router navigation.
-5. Audit any SQL migrations, RLS policies, or Supabase client queries against `supabase/migrations/*.sql`,
-   `supabase-postgres-best-practices`, and Lingo Cat's offline `merge_progress` sync invariants.
+5. Audit any SQL migrations, RLS policies, or Supabase client queries against `supabase/migrations/*.sql`, these Postgres
+   rules (auth checks wrapped as `(select auth.uid())`, foreign keys indexed, zero anonymous access), and Lingo Cat's
+   offline `merge_progress` sync invariants.
 6. Ignore formatting/style handled by linters.
 
 Return strictly:
