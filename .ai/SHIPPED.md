@@ -255,6 +255,7 @@ the current design: for how the app works today, read [`ARCHITECTURE.md`](ARCHIT
   - **Edge Cases**:
     - Desktop browsers and iOS Safari (where `navigator.vibrate` is undefined or blocked) fail silently with zero console errors.
     - Fast-advancing (`Enter`) or hitting browser Back from the summary screen immediately cancels any celebration/sound timers without leaked state or Web Audio contexts.
+  - **Changed after review** (owner's decision, 2026-12-13): vibration was removed entirely (the haptics criterion, `haptics.ts` and its tests), and the "newly mastered" tile is hidden when it is 0. The criteria, decisions and Tasks here keep their original text.
   - **Design decisions** (from grooming):
     - Stats and the streak count first tries only (`QuizResult[]`), never retries. "Newly mastered" = not mastered before this answer, mastered after it. Tough Cats (cram) is ungraded: its summary shows no "newly mastered" metric and never celebrates, but still gets haptics/sounds.
     - Whether to celebrate is decided **once**, in the `advance` handler that opens the summary (not derived in render): `reviewRemaining` changes by itself later (clock tick, sync), which must neither start nor stop a celebration.

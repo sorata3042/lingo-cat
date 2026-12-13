@@ -25,7 +25,7 @@ export function SoundToggle({ enabled, onToggle }: SoundToggleProps) {
     useEffect(() => dispose, [dispose]);
 
     const handleClick = () => {
-        // `enabled` is still the old value here: turning on previews the chime (sound only, no vibration).
+        // `enabled` is still the old value here: turning on previews the chime.
         if (!enabled) {
             playerRef.current ??= new SoundPlayer();
             playerRef.current.play('correct');

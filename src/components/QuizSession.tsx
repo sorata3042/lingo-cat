@@ -49,7 +49,7 @@ interface QuizSessionProps {
     onToggleReading: () => void;
     /** Grades one answer; newlyMastered is true when that answer is what got the card mastered. */
     onGrade: (cardId: string, grade: Grade) => { progress: UserPairProgress; newlyMastered: boolean };
-    /** UI sound effects setting (haptics always fire where supported). */
+    /** Whether opt-in UI sound effects are on. */
     soundEffects: boolean;
     /** Level quiz: "Quiz again". Review/cram round: "Keep going" into the next round (all replace the history entry). */
     onRestart: () => void;

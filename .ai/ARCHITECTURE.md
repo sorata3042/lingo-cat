@@ -30,11 +30,11 @@ src/components/          LingoCatApp (view switcher), AppHeader, LanguageSwitche
                          SoundToggle
 src/data/                content.ts (load + validate), cards.ts (server-only LEVELS/CONCEPTS), languages.ts
 src/hooks/               useLingoCat, useAccount (both useSyncExternalStore), useHotkeys, useSessionHistory,
-                         useInstallPrompt, useSessionFeedback (haptics + sounds of a session)
+                         useInstallPrompt, useSessionFeedback (sounds of a session)
 src/lib/                 pure logic: srs.ts, quiz.ts, pair.ts, sessionUrl.ts (URL codec), sessionState.ts
                          (persisted session); storage.ts + store.ts (client state); theme.ts (theme resolve/apply + pre-paint script);
                          catApi.ts + catImages.ts (TheCatAPI photo lookup, 'use cache'); installPrompt.ts (install
-                         pill state); sessionStats.ts (summary metrics, celebration rule); haptics.ts and
+                         pill state); sessionStats.ts (summary metrics, celebration rule);
                          soundEffects.ts (Web Audio `SoundPlayer`, no audio files)
 src/lib/sync/            merge.ts (pure) + mergeRuleCases.ts, syncEngine.ts, account.ts (auth + engine),
                          remote.ts/supabaseRemote.ts, syncMeta.ts, supabaseClient.ts (hand-written Database type)
@@ -223,13 +223,12 @@ All of these run on the single `/` route; `LingoCatApp` switches between the `ho
   right; its results are stored with null dates. Because drilling never changes the ranking, **Keep going** continues
   after the round's last-ranked card (`takeToughBatch`) and **Cram again** starts over from the top, as does Home.
 - **Session summary & celebration (Story 14):** every quiz summary shows cards reviewed, first-try accuracy, the best
-  in-session run ("5 in a row") and newly mastered cards (`getSessionStats`, first tries only; Tough Cats has no mastered
-  metric). `onGrade` compares the card before and after grading (`isNewlyMastered`), and the result keeps
+  in-session run ("5 in a row") and newly mastered cards (`getSessionStats`, first tries only; the mastered
+  tile is hidden at 0 and in Tough Cats). `onGrade` compares the card before and after grading (`isNewlyMastered`), and the result keeps
   `newlyMastered` in the stored session. `shouldCelebrate` runs once, in the handler that opens the summary: a level quiz
   with a new mastery or a perfect first try, or a Review that leaves nothing due, gets a paw badge and `PawCelebration`
   (a click-through layer that unmounts on its own `animationend`; only the badge with reduced motion).
-- **Haptics & sounds (Story 14):** `useSessionFeedback` vibrates on right answers and at the end of a Quiz or Learn session
-  where `navigator.vibrate` exists. Sounds are opt-in (**Sound effects** in Home's footer, per device) and synthesized, with
+- **Sounds (Story 14):** `useSessionFeedback` chimes on right answers and at the end of a Quiz or Learn session. Sounds are opt-in (**Sound effects** in Home's footer, per device) and synthesized, with
   one `AudioContext` per session, opened on the first sound and closed when the session unmounts or the setting turns off.
 - **Vocabulary gallery (Story 11):** each level card has **Vocabulary (n)**, which opens a native `<dialog>`
   (`VocabularyGallery`; a slide-over on phones, a centred panel on `sm+`) listing the level's cards for the pair with
@@ -282,8 +281,7 @@ All of these run on the single `/` route; `LingoCatApp` switches between the `ho
 - Settings (pair, furigana toggle, theme) are per device and never synced, by design.
 - Story 13 was checked by hand on an iPhone (installed app, offline), but not on a real Android device; the automated
   tests run in Chromium only.
-- Story 14's sounds and vibrations are only tested with fakes and in Chromium, not by ear or on real phones. iOS Safari
-  has no `navigator.vibrate`, so iPhones get no haptics.
+- Story 14's sounds are only tested with fakes and in Chromium, not by ear or on real phones.
 - iOS is expected to give Home Screen apps storage separate from Safari, so a guest's progress doesn't move into the
   installed app (the install popover says so). Magic links open in Safari, where the app's PKCE verifier isn't, so signing
   in inside the installed iOS app needs Google.

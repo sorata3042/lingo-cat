@@ -89,36 +89,26 @@ const seedCards = (page: Page, cards: readonly Seed[]) => seedStorage(page, PROG
 const seedSounds = (page: Page) => seedStorage(page, SETTINGS_KEY, JSON.stringify({ soundEffects: true }));
 
 type TestWindow = Window & {
-    __vibrate: unknown[];
     __audio: { created: number; closed: number };
+    __tones: number;
     __pawLayers: number;
 };
 
-/** Records every `navigator.vibrate` call (as `window.__vibrate`). */
-async function recordVibrate(page: Page): Promise<void> {
-    await page.addInitScript(() => {
-        const calls: unknown[] = [];
-        (window as unknown as TestWindow).__vibrate = calls;
-        Object.defineProperty(navigator, 'vibrate', {
-            configurable: true,
-            value: (pattern: unknown) => {
-                calls.push(pattern);
-                return true;
-            },
-        });
-    });
-}
-
-/** Counts created and closed AudioContexts (as `window.__audio`). */
+/** Counts created and closed AudioContexts (as `window.__audio`) and the tones played (as `window.__tones`). */
 async function recordAudio(page: Page): Promise<void> {
     await page.addInitScript(() => {
         const w = window as unknown as TestWindow;
         w.__audio = { created: 0, closed: 0 };
+        w.__tones = 0;
         const Original = window.AudioContext;
         class Tracked extends Original {
             constructor(options?: AudioContextOptions) {
                 super(options);
                 w.__audio.created += 1;
+            }
+            createOscillator(): OscillatorNode {
+                w.__tones += 1;
+                return super.createOscillator();
             }
             close(): Promise<void> {
                 w.__audio.closed += 1;
@@ -145,8 +135,12 @@ async function recordPawLayers(page: Page): Promise<void> {
 }
 
 const pawLayersMounted = (page: Page) => page.evaluate(() => (window as unknown as TestWindow).__pawLayers);
-const vibrateCalls = (page: Page) => page.evaluate(() => (window as unknown as TestWindow).__vibrate);
 const audioCounts = (page: Page) => page.evaluate(() => (window as unknown as TestWindow).__audio);
+const tonesPlayed = (page: Page) => page.evaluate(() => (window as unknown as TestWindow).__tones);
+
+/** Tones per effect (src/lib/soundEffects.ts). */
+const CORRECT_TONES = 2;
+const COMPLETE_TONES = 3;
 
 interface StoredQuestion {
     card: { id: string };
@@ -230,8 +224,7 @@ async function captureCelebration(page: Page, name: string): Promise<void> {
 }
 
 test.describe('Session celebrations', () => {
-    test('a perfect level quiz celebrates, vibrates and the layer removes itself', async ({ page }) => {
-        await recordVibrate(page);
+    test('a perfect level quiz celebrates and the layer removes itself', async ({ page }) => {
         await recordAudio(page);
         await recordPawLayers(page);
         await startLevelQuiz(page);
@@ -245,8 +238,6 @@ test.describe('Session celebrations', () => {
         await expect(badge(page)).toBeVisible();
         await captureState(page, 'story-14-summary-celebrated');
 
-        // 8 right answers, then the double pulse once.
-        expect(await vibrateCalls(page)).toEqual([...Array<number>(8).fill(10), [20, 60, 20]]);
         // Sounds are off by default: no audio context at all.
         expect(await audioCounts(page)).toEqual({ created: 0, closed: 0 });
     });
@@ -374,18 +365,9 @@ test.describe('Session celebrations', () => {
         }
     });
 
-    test('an imperfect quiz without a new mastery does not celebrate; only right answers buzz', async ({ page }) => {
-        await recordVibrate(page);
+    test('an imperfect quiz without a new mastery does not celebrate', async ({ page }) => {
         await startLevelQuiz(page);
-        await answer(page, true);
-        expect(await vibrateCalls(page)).toEqual([10]);
-        await page.getByRole('button', { name: /^Got it/ }).click();
-        await answer(page, false);
-        expect(await vibrateCalls(page)).toEqual([10]);
-        await page.getByRole('button', { name: /^Got it/ }).click();
-        await playToSummary(page);
-        // 7 right first tries plus the missed card's right retry, then the double pulse.
-        expect(await vibrateCalls(page)).toEqual([...Array<number>(8).fill(10), [20, 60, 20]]);
+        await playToSummary(page, (firstTry) => firstTry === 1);
         await expect(page.getByRole('heading', { name: 'Quiz complete!' })).toBeVisible();
         await expect(badge(page)).toHaveCount(0);
         await expect(pawLayer(page)).toHaveCount(0);
@@ -399,7 +381,8 @@ test.describe('Session celebrations', () => {
         await expect(group).toContainText(/8\s*cards reviewed/);
         await expect(group).toContainText(/88%\s*first try/);
         await expect(group).toContainText(/5\s*in a row/);
-        await expect(group).toContainText(/0\s*newly mastered/);
+        // Nothing newly mastered: no discouraging "0" tile.
+        await expect(group).not.toContainText('newly mastered');
         await expect(page.getByText('7 of 8 correct on the first try')).toBeVisible();
     });
 
@@ -452,8 +435,7 @@ test.describe('Session celebrations', () => {
         await expect(pawLayer(page)).toHaveCount(0);
     });
 
-    test('Tough Cats never celebrates, has no mastered metric, but still buzzes', async ({ page }) => {
-        await recordVibrate(page);
+    test('Tough Cats never celebrates, and has no mastered metric', async ({ page }) => {
         await seedCards(
             page,
             SLUGS.slice(0, 10).map((slug, i) => ({ slug, dueInDays: 30, lapses: 40 - i })),
@@ -467,8 +449,6 @@ test.describe('Session celebrations', () => {
         await expect(stats(page)).toContainText('cards practiced');
         await expect(stats(page)).not.toContainText('newly mastered');
         await expect(page.getByText('Mastered', { exact: true })).toHaveCount(0);
-        const calls = await vibrateCalls(page);
-        expect(calls.at(-1)).toEqual([20, 60, 20]);
         await captureState(page, 'story-14-summary-cram');
     });
 
@@ -486,7 +466,6 @@ test.describe('Session celebrations', () => {
     });
 
     test('reloading on the last answered question still celebrates once', async ({ page }) => {
-        await recordVibrate(page);
         await recordPawLayers(page);
         await startLevelQuiz(page);
         for (let question = 0; question < 7; question++) {
@@ -495,43 +474,43 @@ test.describe('Session celebrations', () => {
         }
         await answer(page, true);
 
-        await page.reload(); // the recorders start over too
+        await page.reload(); // the recorder starts over too
         await expect(page.getByRole('button', { name: /^Got it/ })).toBeVisible();
         await page.keyboard.press('Enter');
         await expect(pawLayer(page)).toBeVisible();
         await expect(page.getByRole('heading', { name: 'Flawless, cool cat!' })).toBeVisible();
         await expect(pawLayer(page)).toHaveCount(0);
-        expect(await vibrateCalls(page)).toEqual([[20, 60, 20]]);
         expect(await pawLayersMounted(page)).toBe(1);
-    });
-
-    test('a missing navigator.vibrate fails silently', async ({ page }) => {
-        await page.addInitScript(() => {
-            Reflect.deleteProperty(Navigator.prototype, 'vibrate');
-        });
-        await startLevelQuiz(page);
-        expect(await page.evaluate(() => 'vibrate' in navigator)).toBe(false);
-        await playToSummary(page);
-        await expect(badge(page)).toBeVisible();
-        // Runtime errors on the page fail the test through the shared fixture.
-    });
-
-    test('Learn buzzes the double pulse only when the last card opens the learned screen', async ({ page }) => {
-        await recordVibrate(page);
-        await gotoHome(page);
-        await levelCard(page, LEVEL_1).getByRole('button', { name: 'Learn (8)' }).click();
-        for (let card = 0; card < 7; card++) await page.getByRole('button', { name: /^Got it/ }).click();
-        expect(await vibrateCalls(page)).toEqual([]);
-        await page.getByRole('button', { name: /^Got it/ }).click();
-        await expect(page.getByRole('heading', { name: /learned!$/ })).toBeVisible();
-        expect(await vibrateCalls(page)).toEqual([[20, 60, 20]]);
-        await page.getByRole('button', { name: 'Back to path' }).click();
-        await expectHome(page);
-        expect(await vibrateCalls(page)).toEqual([[20, 60, 20]]);
     });
 });
 
 test.describe('Sound effects', () => {
+    test('only right answers chime', async ({ page }) => {
+        await seedSounds(page);
+        await recordAudio(page);
+        await startLevelQuiz(page);
+        await answer(page, true);
+        await expect.poll(() => tonesPlayed(page)).toBe(CORRECT_TONES);
+        await page.getByRole('button', { name: /^Got it/ }).click();
+        await answer(page, false);
+        await page.getByRole('button', { name: /^Got it/ }).click();
+        await answer(page, true);
+        // Had the wrong answer played anything, this would be higher.
+        await expect.poll(() => tonesPlayed(page)).toBe(2 * CORRECT_TONES);
+    });
+
+    test('Learn chimes only when the last card opens the learned screen', async ({ page }) => {
+        await seedSounds(page);
+        await recordAudio(page);
+        await gotoHome(page);
+        await levelCard(page, LEVEL_1).getByRole('button', { name: 'Learn (8)' }).click();
+        for (let card = 0; card < 7; card++) await page.getByRole('button', { name: /^Got it/ }).click();
+        expect(await audioCounts(page)).toEqual({ created: 0, closed: 0 });
+        await page.getByRole('button', { name: /^Got it/ }).click();
+        await expect(page.getByRole('heading', { name: /learned!$/ })).toBeVisible();
+        await expect.poll(() => tonesPlayed(page)).toBe(COMPLETE_TONES);
+    });
+
     test('with sounds on, an audio context is made and closed when leaving the summary with Enter', async ({
         page,
     }) => {

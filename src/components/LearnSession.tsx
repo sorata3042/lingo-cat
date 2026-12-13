@@ -24,7 +24,7 @@ interface LearnSessionProps {
     showReading: boolean;
     readingLabel: string | null;
     onToggleReading: () => void;
-    /** UI sound effects setting (haptics always fire where supported). */
+    /** Whether opt-in UI sound effects are on. */
     soundEffects: boolean;
     /** Called once per card after the learner has seen it. */
     onCardsSeen: (cardIds: string[]) => void;

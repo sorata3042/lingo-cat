@@ -2,7 +2,6 @@
 
 import { useCallback, useEffect, useRef } from 'react';
 
-import { vibrateComplete, vibrateCorrect } from '@/lib/haptics';
 import { SoundPlayer } from '@/lib/soundEffects';
 
 export interface SessionFeedback {
@@ -13,7 +12,7 @@ export interface SessionFeedback {
 }
 
 /**
- * Haptics always, plus synthesized sounds when `soundEffects` is on. The AudioContext is created on the first
+ * Synthesized sounds for a session, silent unless `soundEffects` is on. The AudioContext is created on the first
  * sound and closed on unmount or when the setting turns off.
  */
 export function useSessionFeedback(soundEffects: boolean): SessionFeedback {
@@ -41,13 +40,11 @@ export function useSessionFeedback(soundEffects: boolean): SessionFeedback {
     );
 
     const correct = useCallback(() => {
-        vibrateCorrect();
         play('correct');
     }, [play]);
 
     const complete = useCallback(
         (celebrate: boolean) => {
-            vibrateComplete();
             play(celebrate ? 'celebrate' : 'complete');
         },
         [play],

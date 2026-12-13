@@ -20,7 +20,10 @@ function Tile({ value, label }: TileProps) {
     );
 }
 
-/** Compact one-row summary of a finished session. Zeros stay neutral: no colour changes for a bad run. */
+/**
+ * Compact one-row summary of a finished session. Zeros stay neutral: no colour changes for a bad run. The mastered
+ * tile only shows when there's something to celebrate: mastery takes weeks, so a new learner would always see 0.
+ */
 export function SessionStatsGrid({ stats, graded }: SessionStatsGridProps) {
     return (
         <div role="group" aria-label="Session stats" className="flex w-full max-w-md gap-2">
@@ -38,7 +41,7 @@ export function SessionStatsGrid({ stats, graded }: SessionStatsGridProps) {
             />
             <Tile value={`${stats.accuracy}%`} label="first try" />
             <Tile value={String(stats.bestStreak)} label="in a row" />
-            {graded && <Tile value={String(stats.newlyMastered)} label="newly mastered" />}
+            {graded && stats.newlyMastered > 0 && <Tile value={String(stats.newlyMastered)} label="newly mastered" />}
         </div>
     );
 }
