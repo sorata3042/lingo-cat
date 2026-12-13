@@ -169,6 +169,33 @@ describe('save / load / clear', () => {
         expect(refreshed).toEqual(cram.quiz);
     });
 
+    it.each([true, false])('round-trips and refreshes a result with newlyMastered: %s', (newlyMastered) => {
+        const quiz = quizState();
+        const session: PersistedSession = {
+            ...quizSession(),
+            quiz: { ...quiz, results: quiz.results.map((r) => ({ ...r, correct: true, newlyMastered })) },
+        };
+        const restored = roundTrip(session);
+        expect(restored).toEqual(session);
+        const refreshed = restored?.quiz ? refreshQuizState(restored.quiz, POOL) : null;
+        expect(refreshed?.results[0].newlyMastered).toBe(newlyMastered);
+    });
+
+    it('restores a result stored without newlyMastered, without adding it', () => {
+        const restored = roundTrip(quizSession());
+        expect(restored?.quiz?.results).toHaveLength(1);
+        expect(restored?.quiz?.results[0]).not.toHaveProperty('newlyMastered');
+    });
+
+    it('accepts newlyMastered: false on wrong and ungraded results', () => {
+        const wrong = plainQuiz();
+        wrong.quiz.results[0].newlyMastered = false;
+        expect(roundTrip(wrong)).not.toBeNull();
+        const ungraded = plainQuiz();
+        Object.assign(ungraded.quiz.results[0], { nextDue: null, reviewedAt: null, newlyMastered: false });
+        expect(roundTrip(ungraded)).not.toBeNull();
+    });
+
     it('clears the stored session', () => {
         const storage = new MemoryStorage();
         savePersistedSession(storage, learnSession());
@@ -276,6 +303,25 @@ describe('loadPersistedSession validation', () => {
             },
         ],
         ['result with non-boolean correct', (s) => (s.quiz.results[0].correct = 1)],
+        [
+            'result with non-boolean newlyMastered',
+            (s) => Object.assign(s.quiz.results[0], { correct: true, newlyMastered: 'yes' }),
+        ],
+        [
+            'result with null newlyMastered',
+            (s) => Object.assign(s.quiz.results[0], { correct: true, newlyMastered: null }),
+        ],
+        ['wrong result marked newly mastered', (s) => (s.quiz.results[0].newlyMastered = true)],
+        [
+            'ungraded result marked newly mastered',
+            (s) =>
+                Object.assign(s.quiz.results[0], {
+                    correct: true,
+                    nextDue: null,
+                    reviewedAt: null,
+                    newlyMastered: true,
+                }),
+        ],
     ])('rejects a quiz session with %s', (_, mutate) => {
         const session = plainQuiz();
         mutate(session);

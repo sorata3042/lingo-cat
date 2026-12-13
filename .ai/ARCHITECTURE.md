@@ -2,7 +2,7 @@
 
 Cat-photo flashcards with FSRS spaced repetition for any pair of `en`, `ja`, `es`, `ko`, `vi`. Installable as an app and
 fully usable offline (service worker + `localStorage`), with optional account sync through Supabase. Rules and conventions are in `CLAUDE.md`; this file is
-a map of what exists today (2026-12-12). Update it when the schema, routes or user flows change.
+a map of what exists today (2026-12-13). Update it when the schema, routes or user flows change.
 
 ## 1. Tech stack & folder structure
 
@@ -26,14 +26,16 @@ src/components/          LingoCatApp (view switcher), AppHeader, LanguageSwitche
                          LearnSession, QuizSession, SessionHeader, PhraseDisplay, ReadingToggle, CatImage,
                          AccountMenu, SignInDialog, Kbd, Toast, ThemeSwitcher, ThemeSync (theme applier + theme-color meta),
                          VocabularyGallery (per-level card dialog) + CardInspector (card details, StagePill, practice),
-                         InstallPill, ServiceWorkerRegistration
+                         InstallPill, ServiceWorkerRegistration, SessionStatsGrid + PawCelebration (quiz summary),
+                         SoundToggle
 src/data/                content.ts (load + validate), cards.ts (server-only LEVELS/CONCEPTS), languages.ts
 src/hooks/               useLingoCat, useAccount (both useSyncExternalStore), useHotkeys, useSessionHistory,
-                         useInstallPrompt
+                         useInstallPrompt, useSessionFeedback (haptics + sounds of a session)
 src/lib/                 pure logic: srs.ts, quiz.ts, pair.ts, sessionUrl.ts (URL codec), sessionState.ts
                          (persisted session); storage.ts + store.ts (client state); theme.ts (theme resolve/apply + pre-paint script);
                          catApi.ts + catImages.ts (TheCatAPI photo lookup, 'use cache'); installPrompt.ts (install
-                         pill state)
+                         pill state); sessionStats.ts (summary metrics, celebration rule); haptics.ts and
+                         soundEffects.ts (Web Audio `SoundPlayer`, no audio files)
 src/lib/sync/            merge.ts (pure) + mergeRuleCases.ts, syncEngine.ts, account.ts (auth + engine),
                          remote.ts/supabaseRemote.ts, syncMeta.ts, supabaseClient.ts (hand-written Database type)
 src/types/card.ts        all shared data types
@@ -149,7 +151,7 @@ docs/superpowers/        design spec + plan for the CatSpanish look (implemented
   (`MASTERED_INTERVAL_DAYS`).
 - A card is tough (`isTough` in `srs.ts`) when `lapses >= 2` or its difficulty is above 7, and it isn't mastered.
   `lapses` never decreases and difficulty barely does, so mastering a card is what takes it off the list.
-- `localStorage` keys: `lingocat:progress`, `lingocat:settings` (`sourceLang`, `targetLang`, `showReading`, `theme`) and
+- `localStorage` keys: `lingocat:progress`, `lingocat:settings` (`sourceLang`, `targetLang`, `showReading`, `theme`, `soundEffects`) and
   `lingocat:sync` (`userId`, `resetEpoch`, `resetPending`). `sessionStorage` key: `lingocat:session` (active
   Learn/Quiz session, per tab).
 
@@ -220,6 +222,15 @@ All of these run on the single `/` route; `LingoCatApp` switches between the `ho
   `cram` prop shows a "Cram Mode · Ungraded" badge, never calls `onGrade`, and re-asks every miss until it is answered
   right; its results are stored with null dates. Because drilling never changes the ranking, **Keep going** continues
   after the round's last-ranked card (`takeToughBatch`) and **Cram again** starts over from the top, as does Home.
+- **Session summary & celebration (Story 14):** every quiz summary shows cards reviewed, first-try accuracy, the best
+  in-session run ("5 in a row") and newly mastered cards (`getSessionStats`, first tries only; Tough Cats has no mastered
+  metric). `onGrade` compares the card before and after grading (`isNewlyMastered`), and the result keeps
+  `newlyMastered` in the stored session. `shouldCelebrate` runs once, in the handler that opens the summary: a level quiz
+  with a new mastery or a perfect first try, or a Review that leaves nothing due, gets a paw badge and `PawCelebration`
+  (a click-through layer that unmounts on its own `animationend`; only the badge with reduced motion).
+- **Haptics & sounds (Story 14):** `useSessionFeedback` vibrates on right answers and at the end of a Quiz or Learn session
+  where `navigator.vibrate` exists. Sounds are opt-in (**Sound effects** in Home's footer, per device) and synthesized, with
+  one `AudioContext` per session, opened on the first sound and closed when the session unmounts or the setting turns off.
 - **Vocabulary gallery (Story 11):** each level card has **Vocabulary (n)**, which opens a native `<dialog>`
   (`VocabularyGallery`; a slide-over on phones, a centred panel on `sm+`) listing the level's cards for the pair with
   a thumbnail, phrase, reading aid, translation and stage pill (`getCardStage` in `srs.ts`: New, Learning, Review,
@@ -271,6 +282,8 @@ All of these run on the single `/` route; `LingoCatApp` switches between the `ho
 - Settings (pair, furigana toggle, theme) are per device and never synced, by design.
 - Story 13 was checked by hand on an iPhone (installed app, offline), but not on a real Android device; the automated
   tests run in Chromium only.
+- Story 14's sounds and vibrations are only tested with fakes and in Chromium, not by ear or on real phones. iOS Safari
+  has no `navigator.vibrate`, so iPhones get no haptics.
 - iOS is expected to give Home Screen apps storage separate from Safari, so a guest's progress doesn't move into the
   installed app (the install popover says so). Magic links open in Safari, where the app's PKCE verifier isn't, so signing
   in inside the installed iOS app needs Google.
@@ -287,7 +300,7 @@ All of these run on the single `/` route; `LingoCatApp` switches between the `ho
 
 ### Agent workflow
 - The `run-story` skill (it replaced `next-story`; `/run-story <n>` runs Story n, otherwise the highest-priority
-  unchecked one by its `Priority` field) works from `.ai/BOARD.md` (open Stories 09, 14 and 18–22; shipped ones
+  unchecked one by its `Priority` field) works from `.ai/BOARD.md` (open Stories 09 and 18–22; shipped ones
   are archived in `.ai/SHIPPED.md`). It branches `story/<slug>` from `dev`, runs a contract Task first when Tasks share types,
   then the `implementer` agent per Task, loops its own checks (`tsc`, lint, Vitest, format, + local
   `db:reset`/`db:verify` for sync SQL), then `code-reviewer` (Opus for sync/DB diffs) (+ `ui-verifier` when UI files change) up to 3 times with its round saved
