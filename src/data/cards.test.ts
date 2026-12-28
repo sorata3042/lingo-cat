@@ -184,13 +184,19 @@ describe('Japanese readings', () => {
         }
     });
 
-    it('gives each phrase three distinct kana distractors that differ from the answer', () => {
-        for (const [id, phrase] of phrases('ja')) {
+    it('gives each phrase with a reading aid three distinct kana distractors that differ from the answer', () => {
+        for (const [id, phrase] of phrases('ja').filter(([, p]) => readingAid(p) !== null)) {
             const distractors = phrase.readingDistractors ?? [];
             expect(distractors, id).toHaveLength(3);
             expect(new Set(distractors).size, id).toBe(3);
             expect(distractors, id).not.toContain(phrase.readingText);
             for (const d of distractors) expect(d, id).toMatch(KANA_ONLY);
+        }
+    });
+
+    it('gives no distractors to phrases without a reading aid, where they are never shown', () => {
+        for (const [id, phrase] of phrases('ja').filter(([, p]) => readingAid(p) === null)) {
+            expect(phrase.readingDistractors ?? [], id).toEqual([]);
         }
     });
 

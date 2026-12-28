@@ -98,7 +98,8 @@ docs/superpowers/        design spec + plan for the CatSpanish look (implemented
 ### Runtime data flow
 
 1. At build time, `src/data/content.ts` reads `content/` and throws a `ContentError` naming the file if it is
-   invalid. `page.tsx` passes the concepts to `LingoCatApp`, plus TheCatAPI photo URLs from
+   invalid, including a text repeated within one language and reading distractors on a phrase with no reading aid.
+   `page.tsx` passes the concepts to `LingoCatApp`, plus TheCatAPI photo URLs from
    `getCatImageFallbacks` (`'use cache'`: `cacheLife('max')` when every lookup succeeds, `'minutes'` otherwise).
    Cards show the committed `public/cats/<id>.jpg`; that TheCatAPI URL (loaded straight from `cdn2.thecatapi.com`)
    and then a placeholder are only fallbacks. `images.unoptimized` is on globally, so Vercel Image Optimization is
@@ -298,7 +299,7 @@ All of these run on the single `/` route; `LingoCatApp` switches between the `ho
 
 ### Agent workflow
 - The `run-story` skill (it replaced `next-story`; `/run-story <n>` runs Story n, otherwise the highest-priority
-  unchecked one by its `Priority` field) works from `.ai/BOARD.md` (open Stories 09, 19 and 21–31; Stories 18 and 20 sit
+  unchecked one by its `Priority` field) works from `.ai/BOARD.md` (open Stories 09, 19, 21–24 and 26–31; Stories 18 and 20 sit
   without checkboxes under "Owner-driven & On Hold" so it never picks them on its own; shipped ones are archived in
   `.ai/SHIPPED.md`). It branches `story/<slug>` from `dev`, runs a contract Task first when Tasks share types,
   then the `implementer` agent per Task, loops its own checks (`tsc`, lint, Vitest, format, + local

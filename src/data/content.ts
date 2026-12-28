@@ -14,6 +14,10 @@
  * partial translations simply show fewer cards. Slugs are unique across levels,
  * since a card's id (and its saved progress) comes from the slug alone.
  *
+ * Two mistakes that would silently weaken quizzes are rejected too: two concepts
+ * with the same text in one language (a quiz drops the duplicate option), and
+ * reading distractors on a phrase with no reading aid (they are never shown).
+ *
  * Invalid content throws a `ContentError` naming the file, so `next build` and
  * the tests fail fast instead of shipping a broken path.
  *
@@ -109,6 +113,14 @@ function phrase(value: unknown, where: string): LocalizedPhrase {
             throw new ContentError(`${where}.readingDistractors`, 'expected an array of strings');
         }
         result.readingDistractors = raw.readingDistractors.map((d, i) => text(d, `${where}.readingDistractors[${i}]`));
+    }
+    // The same condition as `readingAid` in src/lib/pair.ts, which can't be imported here.
+    const hasReadingAid = result.readingText !== undefined && result.readingText !== result.text;
+    if (result.readingDistractors?.length && !hasReadingAid) {
+        throw new ContentError(
+            `${where}.readingDistractors`,
+            'never shown without a readingText that differs from text; remove them',
+        );
     }
     return result;
 }
@@ -209,6 +221,15 @@ export function buildContent({ levels: levelsJson, levelFiles, translationFiles 
         }
     }
 
+    // Where each text was first used, per language. A quiz drops options with the same text, across levels too.
+    const usedTexts = new Map<string, string>();
+    const claimText = (lang: LanguageCode, value: string, where: string) => {
+        const key = `${lang}:${value.trim().normalize('NFC')}`;
+        const earlier = usedTexts.get(key);
+        if (earlier) throw new ContentError(where, `text "${value}" is already used by ${earlier}`);
+        usedTexts.set(key, where);
+    };
+
     const levels: LevelInfo[] = [];
     const concepts: ConceptCard[] = [];
     base.forEach((entry, index) => {
@@ -217,11 +238,17 @@ export function buildContent({ levels: levelsJson, levelFiles, translationFiles 
         const title: Partial<Record<LanguageCode, string>> = { en: entry.title };
         for (const lang of TRANSLATED) if (translated[lang]) title[lang] = translated[lang];
 
-        const conceptIds = entry.concepts.map(({ slug, text: en, photo: picked }) => {
+        const conceptIds = entry.concepts.map(({ slug, text: en, photo: picked }, i) => {
             const id = conceptIdFor(slug);
             const others = phrases.get(slug) ?? {};
             const translations: ConceptCard['translations'] = { en: { text: en } };
-            for (const lang of TRANSLATED) if (others[lang]) translations[lang] = others[lang];
+            claimText('en', en, `${levelPath(entry.id)} concepts[${i}] (${slug})`);
+            for (const lang of TRANSLATED) {
+                const localized = others[lang];
+                if (!localized) continue;
+                claimText(lang, localized.text, `${translationPath(lang, entry.id)} phrases.${slug}`);
+                translations[lang] = localized;
+            }
             concepts.push({
                 id,
                 level,
