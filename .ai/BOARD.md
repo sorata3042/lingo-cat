@@ -52,12 +52,12 @@ This file lists open work only. Shipped Stories, with their acceptance criteria 
 
 - [ ] **Story 22: Engineering Housekeeping & Storage Error Notices**
   - **Priority**: P3
-  - **User Goal**: As the maintainer, I want generated database types and visible storage/sync errors so failures never fail silently, and I want leftover template files and minor schema debt cleaned up.
+  - **User Goal**: As the maintainer, I want generated database types and visible storage/sync errors so failures never fail silently, and I want leftover template files and minor content-rule debt cleaned up.
   - **Acceptance Criteria**:
     - Replace the hand-written `Database` type in `src/lib/sync/supabaseClient.ts` with types generated from the local stack (`npx supabase gen types typescript --local`) plus a check, run in CI's `db` job (the `check` job has no Docker), that keeps it in sync with `supabase/migrations/`. Keep `merge_progress`'s `entries` typed as `UserPairProgress[]` at the call site (generated types say `Json`).
     - Surface terminal sync/storage errors (`LC413` 20k row cap, `QuotaExceededError` in `writeJson` in `storage.ts`, `sessionState.ts` writes) via `Toast` or `AccountMenu` status text instead of swallowing them; the account menu shows "error" today but not why.
     - Enforce the 4–12 card level size rule inside `src/data/content.ts` (if intended as a hard invariant) or document flexible sizing cleanly; remove unused `create-next-app` SVGs in `public/` (`file`, `globe`, `next`, `vercel`, `window`) and placeholder comments in `next.config.ts`.
-    - Document in `.ai/ARCHITECTURE.md` that Supabase's default mailer only sends to the project's own team members (2 emails/hour), so magic links only reach the owner; others use Google. Custom SMTP is out of scope while there is no public launch.
+    - Custom SMTP is out of scope while there is no public launch (the default mailer's limits are documented in `.ai/ARCHITECTURE.md`).
   - **Edge Cases**:
     - `localStorage` full during a quiz review: app warns the user with a toast before leaving the session rather than silently dropping the review.
     - Generated DB types match strict TypeScript checks without requiring a running Docker daemon during `npm run build` / `check` CI job.
