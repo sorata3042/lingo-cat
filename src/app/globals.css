@@ -85,6 +85,37 @@ body {
     }
 }
 
+@keyframes paw-pop {
+    0% {
+        opacity: 0;
+        transform: translateY(12px) rotate(var(--paw-r)) scale(0.3);
+    }
+    22% {
+        opacity: 1;
+        transform: translateY(0) rotate(var(--paw-r)) scale(1.15);
+    }
+    36% {
+        transform: translateY(-4px) rotate(var(--paw-r)) scale(1);
+    }
+    72% {
+        opacity: 1;
+    }
+    100% {
+        opacity: 0;
+        transform: translateY(-28px) rotate(var(--paw-r)) scale(0.95);
+    }
+}
+
+/* Runs as long as the last paw; the layer's own animationend tells the component to unmount. */
+@keyframes paw-layer {
+    from {
+        opacity: 1;
+    }
+    to {
+        opacity: 0.999;
+    }
+}
+
 @utility band-texture {
     background-image: repeating-linear-gradient(
         45deg,
@@ -121,6 +152,14 @@ body {
 
 @utility animate-wiggle {
     animation: wiggle 300ms ease-in-out 1;
+}
+
+@utility animate-paw-pop {
+    animation: paw-pop 900ms ease-out both;
+}
+
+@utility animate-paw-layer {
+    animation: paw-layer 1800ms linear 1 both;
 }
 
 @media (prefers-reduced-motion: reduce) {

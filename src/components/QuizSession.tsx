@@ -6,6 +6,7 @@ import { useRef, useState, type ReactNode } from 'react';
 import { getLanguage } from '@/data/languages';
 import { useHotkeys } from '@/hooks/useHotkeys';
 import { useScrollToTop } from '@/hooks/useScrollToTop';
+import { useSessionFeedback } from '@/hooks/useSessionFeedback';
 import { readingAid, type PairCard } from '@/lib/pair';
 import {
     buildQuestion,
@@ -14,6 +15,7 @@ import {
     QUIZ_MODE_LABELS,
     type QuizQuestion,
 } from '@/lib/quiz';
+import { getSessionStats, shouldCelebrate } from '@/lib/sessionStats';
 import { quizFirstTryTotal, type QuizHint, type QuizProgressState, type QuizResult } from '@/lib/sessionState';
 import { formatInterval, gradeAnswer, REVIEW_BATCH_SIZE, type Grade } from '@/lib/srs';
 import type { UserPairProgress } from '@/types/card';
@@ -21,8 +23,10 @@ import type { UserPairProgress } from '@/types/card';
 import { AnswerOptions } from './AnswerOptions';
 import { CatImage } from './CatImage';
 import { Kbd } from './Kbd';
+import { PawCelebration } from './PawCelebration';
 import { PhraseDisplay } from './PhraseDisplay';
 import { SessionHeader } from './SessionHeader';
+import { SessionStatsGrid } from './SessionStatsGrid';
 
 const GOT_IT =
     'inline-flex items-center gap-2 rounded-md border-b-4 border-green-800 bg-green-600 px-8 py-3 text-xl font-bold text-white transition hover:bg-green-700 active:translate-y-px focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-green-200 dark:focus-visible:ring-green-400/50';
@@ -43,7 +47,10 @@ interface QuizSessionProps {
     showReading: boolean;
     readingLabel: string | null;
     onToggleReading: () => void;
-    onGrade: (cardId: string, grade: Grade) => UserPairProgress;
+    /** Grades one answer; newlyMastered is true when that answer is what got the card mastered. */
+    onGrade: (cardId: string, grade: Grade) => { progress: UserPairProgress; newlyMastered: boolean };
+    /** Whether opt-in UI sound effects are on. */
+    soundEffects: boolean;
     /** Level quiz: "Quiz again". Review/cram round: "Keep going" into the next round (all replace the history entry). */
     onRestart: () => void;
     onExit: () => void;
@@ -75,6 +82,7 @@ export function QuizSession({
     readingLabel,
     onToggleReading,
     onGrade,
+    soundEffects,
     onRestart,
     onExit,
     reviewRemaining,
@@ -97,6 +105,13 @@ export function QuizSession({
     const [hint, setHint] = useState<QuizHint | undefined>(() => (cram ? undefined : initialState?.hint));
     const hintRef = useRef<QuizHint | undefined>(hint);
 
+    const feedback = useSessionFeedback(soundEffects);
+    // Decided once, in the advance that opens the summary (never derived in render: reviewRemaining changes by
+    // itself later). celebrated marks the summary for as long as it lasts; pawsShowing is the animated layer.
+    const [celebrated, setCelebrated] = useState(false);
+    const [pawsShowing, setPawsShowing] = useState(false);
+    const summaryOpened = useRef(false);
+
     const finished = index >= queue.length;
     const question = finished ? null : queue[index];
     const answered = selected !== null;
@@ -112,6 +127,7 @@ export function QuizSession({
         answeredIndex.current = index;
         const usedHint = hintRef.current;
         const correct = optionIndex === question.correctIndex;
+        if (correct) feedback.correct();
         let nextQueue = queue;
         let nextResults = results;
 
@@ -124,10 +140,16 @@ export function QuizSession({
                 nextQueue = [...queue, buildQuestion(question.card, question.mode, pool, Math.random, true)];
             }
         } else if (!question.isRetry) {
-            const progress = onGrade(question.card.id, gradeAnswer(correct, usedHint !== undefined));
+            const { progress, newlyMastered } = onGrade(question.card.id, gradeAnswer(correct, usedHint !== undefined));
             nextResults = [
                 ...results,
-                { card: question.card, correct, nextDue: progress.dueDate, reviewedAt: progress.lastReviewedAt },
+                {
+                    card: question.card,
+                    correct,
+                    nextDue: progress.dueDate,
+                    reviewedAt: progress.lastReviewedAt,
+                    ...(correct && newlyMastered && { newlyMastered: true }),
+                },
             ];
             if (!correct) {
                 // Ask missed cards once more at the end of the session (ungraded).
@@ -149,6 +171,21 @@ export function QuizSession({
 
     const advance = () => {
         if (!answered) return;
+        if (index + 1 >= queue.length && !summaryOpened.current) {
+            // A stale double call must not fire the feedback twice.
+            summaryOpened.current = true;
+            const celebrate = shouldCelebrate(
+                getSessionStats(results),
+                cram
+                    ? { kind: 'cram' }
+                    : reviewRemaining !== undefined
+                      ? { kind: 'review', remaining: reviewRemaining }
+                      : { kind: 'level' },
+            );
+            setCelebrated(celebrate);
+            setPawsShowing(celebrate);
+            feedback.complete(celebrate);
+        }
         // Absolute (not functional) update: a stale double call lands on the same question.
         hintRef.current = undefined;
         setHint(undefined);
@@ -211,7 +248,9 @@ export function QuizSession({
                     onExit={onExit}
                     reviewRemaining={reviewRemaining}
                     cram={cram}
+                    celebrated={celebrated}
                 />
+                {pawsShowing && <PawCelebration onDone={() => setPawsShowing(false)} />}
             </div>
         );
     }
@@ -402,6 +441,7 @@ interface QuizSummaryProps {
     onExit: () => void;
     reviewRemaining?: number;
     cram?: { remaining: number };
+    celebrated: boolean;
 }
 
 function QuizSummary({
@@ -413,17 +453,27 @@ function QuizSummary({
     onExit,
     reviewRemaining,
     cram,
+    celebrated,
 }: QuizSummaryProps) {
     const cramBatch = cram ? Math.min(REVIEW_BATCH_SIZE, cram.remaining) : 0;
     const correct = results.filter((r) => r.correct).length;
     const perfect = total > 0 && correct === total;
+    const stats = getSessionStats(results);
     const reference = new Date(results.at(-1)?.reviewedAt ?? 0);
 
     return (
         <>
             {header(
                 <div className="animate-pop-in flex flex-col items-center gap-1 text-center">
-                    <h2 className="text-2xl font-extrabold text-white">
+                    <h2 className="flex items-center justify-center gap-2 text-2xl font-extrabold text-white">
+                        {celebrated && (
+                            <PawPrint
+                                data-testid="celebration-badge"
+                                size={26}
+                                aria-hidden
+                                className="shrink-0 fill-yellow-300 text-yellow-300"
+                            />
+                        )}
                         {perfect ? 'Flawless, cool cat!' : 'Quiz complete!'}
                     </h2>
                     <p className="text-white/90">
@@ -434,8 +484,9 @@ function QuizSummary({
             )}
 
             <section className="animate-pop-in flex flex-col items-center gap-5 pt-6">
+                <SessionStatsGrid stats={stats} graded={!cram} />
                 <ul className="w-full divide-y divide-ink/10">
-                    {results.map(({ card, correct: ok, nextDue }) => {
+                    {results.map(({ card, correct: ok, nextDue, newlyMastered }) => {
                         const reading = showReading ? readingAid(card.target) : null;
                         return (
                             <li key={card.id} className="flex items-center gap-3 px-1 py-2.5">
@@ -468,10 +519,18 @@ function QuizSummary({
                                         {card.source.text}
                                     </p>
                                 </div>
-                                {!cram && nextDue !== null && (
-                                    <span className="shrink-0 text-xs text-ink/60">
-                                        Next {formatInterval(nextDue, reference)}
-                                    </span>
+                                {((!cram && nextDue !== null) || newlyMastered) && (
+                                    <div className="flex shrink-0 flex-col items-end gap-0.5 text-xs text-ink/60">
+                                        {!cram && nextDue !== null && (
+                                            <span>Next {formatInterval(nextDue, reference)}</span>
+                                        )}
+                                        {newlyMastered && (
+                                            <span className="inline-flex items-center gap-1 rounded-full bg-yellow-300 px-2 py-0.5 font-bold text-blue-950">
+                                                <PawPrint size={12} aria-hidden />
+                                                Mastered
+                                            </span>
+                                        )}
+                                    </div>
                                 )}
                             </li>
                         );

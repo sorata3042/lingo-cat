@@ -25,19 +25,6 @@ This file lists open work only. Shipped Stories, with their acceptance criteria 
     - Korean phrases maintain a consistent polite conversational register (`해요체`) across all levels to avoid jarring tone shifts.
     - Swapping source and target (`ko->ja` to `ja->ko`) resolves Japanese furigana when learning `ja`, hides the reading toggle when learning `ko`/`es`/`vi`/`en`, and preserves independent pair schedules.
 
-- [ ] **Story 14: Session Completion Celebrations, Haptics & Delightful Polish**
-  - **Priority**: P3
-  - **User Goal**: As a learner finishing a study session, I want delightful visual micro-celebrations and tactile haptic feedback so that every completed level and review milestone feels rewarding. I want clear session summaries showing my accuracy and mastered progress so I feel motivated to keep studying.
-  - **Acceptance Criteria**:
-    - Completing a level quiz (`>= 1` mastered or 100% first-try) or clearing all due reviews triggers a lightweight CSS/SVG paw-print celebration on the summary screen.
-    - Subtle haptic feedback (`navigator.vibrate?.(10)` on correct answer, short double-pulse on session completion) fires on supported mobile browsers.
-    - Quiz summary displays clear, calm session metrics: cards reviewed, first-try accuracy percentage, best in-session answer streak (e.g., `"5 in a row"` — no daily streak/guilt counters, consistent with commit `36d189f`), and cards newly graduated to `"Mastered"`.
-    - Optional UI sound-effects toggle (`soundEffects: boolean`, defaulting to `false`) added to `AppSettings` (`src/lib/storage.ts`) for soft chime/purr feedback, with `CLAUDE.md` updated to clarify UI sound effects vs. zero spoken audio.
-    - JS particle timers/celebration effects check `window.matchMedia('(prefers-reduced-motion: reduce)')` in addition to the existing global `@media (prefers-reduced-motion: reduce)` rule in `src/app/globals.css`.
-  - **Edge Cases**:
-    - Desktop browsers and iOS Safari (where `navigator.vibrate` is undefined or blocked) fail silently with zero console errors.
-    - Fast-advancing (`Enter`) or hitting browser Back from the summary screen immediately cancels any celebration/sound timers without leaked state or Web Audio contexts.
-
 - [ ] **Story 18: Tap-to-Listen Pronunciation (Web Speech API)**
   - **Priority**: P1
   - **User Goal**: As a learner studying tonal or unfamiliar scripts like Vietnamese, Japanese, or Korean, I want to tap a speaker button on a phrase to hear how it sounds. Using built-in browser speech keeps the app fast and zero-backend while staying quiet unless I ask to listen.

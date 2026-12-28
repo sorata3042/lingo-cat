@@ -29,6 +29,8 @@ export interface AppSettings {
     targetLang: LanguageCode;
     /** Appearance: follow the OS, or force light / dark (per device, never synced). */
     theme: ThemeSetting;
+    /** Play soft UI sounds in sessions (per device, never synced). */
+    soundEffects: boolean;
 }
 
 export const DEFAULT_SETTINGS: AppSettings = {
@@ -36,6 +38,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
     sourceLang: 'en',
     targetLang: 'ja',
     theme: 'system',
+    soundEffects: false,
 };
 
 export interface LingoCatRepository {
@@ -114,10 +117,17 @@ function parseSettings(value: unknown): AppSettings {
     const sourceLang = isLanguageCode(value.sourceLang) ? value.sourceLang : DEFAULT_SETTINGS.sourceLang;
     const targetLang = isLanguageCode(value.targetLang) ? value.targetLang : DEFAULT_SETTINGS.targetLang;
     const theme = isThemeSetting(value.theme) ? value.theme : DEFAULT_SETTINGS.theme;
+    const soundEffects = typeof value.soundEffects === 'boolean' ? value.soundEffects : DEFAULT_SETTINGS.soundEffects;
     if (sourceLang === targetLang) {
-        return { showReading, sourceLang: DEFAULT_SETTINGS.sourceLang, targetLang: DEFAULT_SETTINGS.targetLang, theme };
+        return {
+            showReading,
+            sourceLang: DEFAULT_SETTINGS.sourceLang,
+            targetLang: DEFAULT_SETTINGS.targetLang,
+            theme,
+            soundEffects,
+        };
     }
-    return { showReading, sourceLang, targetLang, theme };
+    return { showReading, sourceLang, targetLang, theme, soundEffects };
 }
 
 function parseProgress(value: unknown): ProgressMap {

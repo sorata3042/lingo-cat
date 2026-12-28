@@ -97,6 +97,35 @@ function allToughProgress(): string {
     return JSON.stringify(Object.fromEntries(entries));
 }
 
+/** `lingocat:progress` JSON with "hello" overdue and strong enough that one right answer takes it past 21 days. */
+function masteryCrossingProgress(): string {
+    const now = Date.now();
+    const reviewed = new Date(now - 12 * 86_400_000).toISOString();
+    const due = new Date(now - 2 * 86_400_000).toISOString();
+    return JSON.stringify({
+        'en->ja:hello-cat-01': {
+            pairKey: 'en->ja',
+            cardId: 'hello-cat-01',
+            dueDate: due,
+            intervalDays: 10,
+            easeFactor: 5,
+            repetitions: 3,
+            lastReviewedAt: reviewed,
+            lapses: 0,
+            fsrs: {
+                stability: 5,
+                stabilityFast: 5,
+                difficulty: 5,
+                state: 2,
+                scheduleStatus: 'review',
+                learningStep: 0,
+                dueAt: due,
+                lastReviewAt: reviewed,
+            },
+        },
+    });
+}
+
 /** Answer the open question right (hint or not) with the correct index kept in the stored session; doesn't advance. */
 async function answerStoredQuestionRight(page: Page): Promise<void> {
     const correctIndex = await page.evaluate(() => {
@@ -205,6 +234,8 @@ test.describe('iOS install popover', () => {
 
 for (const viewport of VIEWPORTS) {
     test(`layout at ${viewport.name} ${viewport.width}×${viewport.height}`, async ({ page }, testInfo) => {
+        // The walk covers every view and state, so it outgrows the 30s default on a loaded machine.
+        test.setTimeout(90_000);
         test.skip(
             testInfo.project.name === 'mobile' && !viewport.mobile,
             'desktop sizes only run in the desktop project',
@@ -312,5 +343,22 @@ for (const viewport of VIEWPORTS) {
         await expect(quizSummary(page)).toBeVisible();
         await expect(page.getByRole('button', { name: /^Keep going · Next 10 tough cats \(14 more\)/ })).toBeVisible();
         await checkState(page, viewport, 'cram-summary', body, touch);
+
+        // A celebrated summary: all four stats, the paw badge and a "Mastered" row (checked once the paws are gone).
+        await page.evaluate(
+            (progress) => window.localStorage.setItem('lingocat:progress', progress),
+            masteryCrossingProgress(),
+        );
+        await page.goto('/');
+        await expectHome(page);
+        await levelCard(page, LEVEL_1).getByRole('button', { name: 'Quiz' }).click();
+        await expect(firstOption).toBeVisible();
+        for (let step = 0; step < 8; step++) await answerCramQuestionRight(page);
+        await expect(page.getByRole('heading', { name: 'Flawless, cool cat!' })).toBeVisible();
+        await expect(page.getByTestId('celebration-badge')).toBeVisible();
+        await expect(page.getByText('Mastered', { exact: true })).toBeVisible();
+        await expect(page.getByTestId('paw-celebration')).toHaveCount(0, { timeout: 10_000 });
+        await expect(page.getByRole('group', { name: 'Session stats' })).toContainText(/1\s*newly mastered/);
+        await checkState(page, viewport, 'celebrated-summary', body, touch);
     });
 }

@@ -40,7 +40,9 @@ import {
 import { parseSessionUrl, sessionUrl, type SessionRoute } from '@/lib/sessionUrl';
 import {
     getDueCardIds,
+    getPairProgress,
     getToughCardIds,
+    isNewlyMastered,
     REVIEW_BATCH_SIZE,
     summarizeCards,
     takeReviewBatch,
@@ -56,6 +58,7 @@ import { LearnSession } from './LearnSession';
 import { ComingSoonBadge, LevelPath } from './LevelPath';
 import { QuizSession } from './QuizSession';
 import { ReadingToggle } from './ReadingToggle';
+import { SoundToggle } from './SoundToggle';
 import { StatsBar } from './StatsBar';
 import { Toast } from './Toast';
 import { VocabularyGallery } from './VocabularyGallery';
@@ -475,6 +478,7 @@ export function LingoCatApp({ concepts }: { concepts: readonly ConceptCard[] }) 
                     showReading={settings.showReading}
                     readingLabel={session.readingLabel}
                     onToggleReading={store.toggleShowReading}
+                    soundEffects={settings.soundEffects}
                     onCardsSeen={(ids) => store.introduceCards(session.pairKey, ids)}
                     onStartQuiz={() => continueWith({ view: 'quiz', levelId: level.id, pair: session.route.pair })}
                     onExit={() => exitSession()}
@@ -513,7 +517,12 @@ export function LingoCatApp({ concepts }: { concepts: readonly ConceptCard[] }) 
                     showReading={settings.showReading}
                     readingLabel={session.readingLabel}
                     onToggleReading={store.toggleShowReading}
-                    onGrade={(cardId, grade) => store.recordReview(session.pairKey, cardId, grade)}
+                    soundEffects={settings.soundEffects}
+                    onGrade={(cardId, grade) => {
+                        const before = getPairProgress(store.getSnapshot().progress, session.pairKey, cardId);
+                        const progress = store.recordReview(session.pairKey, cardId, grade);
+                        return { progress, newlyMastered: isNewlyMastered(before, progress) };
+                    }}
                     onRestart={() => continueWith(session.route, firstTryIds(view.questions))}
                     onExit={() => exitSession()}
                     reviewRemaining={reviewRemaining}
@@ -657,36 +666,39 @@ export function LingoCatApp({ concepts }: { concepts: readonly ConceptCard[] }) 
                         <Kbd>Esc</Kbd> exit
                     </span>
                 </p>
-                {confirmReset ? (
-                    <span className="flex items-center gap-2">
-                        Erase progress for all pairs?
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+                    <SoundToggle enabled={settings.soundEffects} onToggle={store.toggleSoundEffects} />
+                    {confirmReset ? (
+                        <span className="flex flex-wrap items-center gap-2">
+                            Erase progress for all pairs?
+                            <button
+                                type="button"
+                                onClick={() => {
+                                    store.resetProgress();
+                                    setConfirmReset(false);
+                                }}
+                                className="rounded-full bg-rose-500 px-3 py-1 font-semibold text-white hover:bg-rose-600"
+                            >
+                                Yes, reset
+                            </button>
+                            <button
+                                type="button"
+                                onClick={() => setConfirmReset(false)}
+                                className="rounded-full px-3 py-1 font-semibold hover:bg-ink/5"
+                            >
+                                Cancel
+                            </button>
+                        </span>
+                    ) : (
                         <button
                             type="button"
-                            onClick={() => {
-                                store.resetProgress();
-                                setConfirmReset(false);
-                            }}
-                            className="rounded-full bg-rose-500 px-3 py-1 font-semibold text-white hover:bg-rose-600"
+                            onClick={() => setConfirmReset(true)}
+                            className="inline-flex items-center gap-1.5 self-start rounded-full px-2 py-1 pointer-coarse:min-h-11 pointer-coarse:px-3 hover:bg-ink/5 hover:text-ink sm:self-auto"
                         >
-                            Yes, reset
+                            <RotateCcw size={13} aria-hidden /> Reset progress
                         </button>
-                        <button
-                            type="button"
-                            onClick={() => setConfirmReset(false)}
-                            className="rounded-full px-3 py-1 font-semibold hover:bg-ink/5"
-                        >
-                            Cancel
-                        </button>
-                    </span>
-                ) : (
-                    <button
-                        type="button"
-                        onClick={() => setConfirmReset(true)}
-                        className="inline-flex items-center gap-1.5 self-start rounded-full px-2 py-1 pointer-coarse:min-h-11 pointer-coarse:px-3 hover:bg-ink/5 hover:text-ink sm:self-auto"
-                    >
-                        <RotateCcw size={13} aria-hidden /> Reset progress
-                    </button>
-                )}
+                    )}
+                </div>
             </footer>
 
             {toast && <Toast key={toast.id} message={toast.message} onDismiss={() => setToast(null)} />}

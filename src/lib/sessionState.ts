@@ -27,6 +27,8 @@ export interface QuizResult {
     correct: boolean;
     nextDue: string | null;
     reviewedAt: string | null;
+    /** This answer got the card mastered; only ever true for a correct, graded answer. */
+    newlyMastered?: boolean;
 }
 
 /** A used Cat Paw hint. */
@@ -166,9 +168,20 @@ function hasReviewDates(value: UnknownRecord): boolean {
     return (nextDue === null && reviewedAt === null) || (isIsoDate(nextDue) && isIsoDate(reviewedAt));
 }
 
+/** Absent or a boolean, and true only where an answer can master a card: correct and graded. */
+function hasValidMasteredFlag(value: UnknownRecord): boolean {
+    const { newlyMastered, correct, reviewedAt } = value;
+    if (newlyMastered === true) return correct === true && reviewedAt !== null;
+    return newlyMastered === undefined || newlyMastered === false;
+}
+
 function isQuizResult(value: unknown, ctx: ValidationContext): value is QuizResult {
     return (
-        isRecord(value) && isPairCard(value.card, ctx) && typeof value.correct === 'boolean' && hasReviewDates(value)
+        isRecord(value) &&
+        isPairCard(value.card, ctx) &&
+        typeof value.correct === 'boolean' &&
+        hasReviewDates(value) &&
+        hasValidMasteredFlag(value)
     );
 }
 
