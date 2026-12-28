@@ -298,8 +298,9 @@ All of these run on the single `/` route; `LingoCatApp` switches between the `ho
 
 ### Agent workflow
 - The `run-story` skill (it replaced `next-story`; `/run-story <n>` runs Story n, otherwise the highest-priority
-  unchecked one by its `Priority` field) works from `.ai/BOARD.md` (open Stories 09 and 18–22; shipped ones
-  are archived in `.ai/SHIPPED.md`). It branches `story/<slug>` from `dev`, runs a contract Task first when Tasks share types,
+  unchecked one by its `Priority` field) works from `.ai/BOARD.md` (open Stories 09, 19 and 21–31; Stories 18 and 20 sit
+  without checkboxes under "Owner-driven & On Hold" so it never picks them on its own; shipped ones are archived in
+  `.ai/SHIPPED.md`). It branches `story/<slug>` from `dev`, runs a contract Task first when Tasks share types,
   then the `implementer` agent per Task, loops its own checks (`tsc`, lint, Vitest, format, + local
   `db:reset`/`db:verify` for sync SQL), then `code-reviewer` (Opus for sync/DB diffs) (+ `ui-verifier` when UI files change) up to 3 times with its round saved
   in git-ignored `.ai/.run-state.json`, stops for approval of any `supabase/migrations/` change, commits, and asks
@@ -313,7 +314,9 @@ All of these run on the single `/` route; `LingoCatApp` switches between the `ho
 ### Infrastructure
 - The CSP allows `'unsafe-inline'` scripts, because nonces would make `/` dynamic. `connect-src` is the main
   protection.
-- Supabase's built-in mailer is rate-limited to a few emails per hour. Set up custom SMTP before wider use.
+- Supabase's built-in mailer only sends to the project's own team members, at 2 emails per hour, so magic links
+  only reach the owner; anyone else signs in with Google. Custom SMTP would fix it, but isn't needed while
+  LingoCat is a personal project.
 - Previews are guest-only only because the Marketplace Supabase store is connected to Production + Development and
   not Preview (set with `vercel integration resource connect … -e production -e development`, not enforced in code;
   a reconnect re-adds every store var, including server-only secrets, to Production until they are
