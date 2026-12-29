@@ -86,6 +86,94 @@ describe('buildContent', () => {
         expect(concepts[2].translations.ja).toEqual({ text: 'コーヒー' });
     });
 
+    it('allows the same text in two languages', () => {
+        const { concepts } = build({
+            translationFiles: { es: { cafe: translation({ coffee: { text: 'Hello' } }) } },
+        });
+        expect(concepts[2].translations.es).toEqual({ text: 'Hello' });
+    });
+
+    it('allows an empty distractor list without a reading aid', () => {
+        const { concepts } = build({
+            translationFiles: { ja: { cafe: translation({ coffee: { text: 'コーヒー', readingDistractors: [] } }) } },
+        });
+        expect(concepts[2].translations.ja).toEqual({ text: 'コーヒー', readingDistractors: [] });
+    });
+
+    it('outputs texts as written, without trimming or normalising them', () => {
+        const written = ' Cafe\u0301 ';
+        const { concepts } = build({
+            levelFiles: { ...BASE.levelFiles, cafe: level('Cafe', [en('coffee', written)]) },
+        });
+        expect(concepts[2].translations.en?.text).toBe(written);
+    });
+
+    it.each<[string, Partial<ContentFiles>, string]>([
+        [
+            'within a level',
+            {
+                translationFiles: {
+                    ja: { greetings: translation({ hello: NEKO, 'thank-you': { text: '猫' } }) },
+                },
+            },
+            'translations/ja/greetings.json phrases.thank-you: text "猫" is already used by ' +
+                'translations/ja/greetings.json phrases.hello',
+        ],
+        [
+            'across levels',
+            {
+                translationFiles: {
+                    ja: {
+                        greetings: translation({ hello: NEKO }),
+                        cafe: translation({ coffee: { text: '猫' } }),
+                    },
+                },
+            },
+            'translations/ja/cafe.json phrases.coffee: text "猫" is already used by ' +
+                'translations/ja/greetings.json phrases.hello',
+        ],
+        [
+            'in English',
+            { levelFiles: { ...BASE.levelFiles, cafe: level('Cafe', [en('coffee', 'Hello')]) } },
+            'levels/cafe.json concepts[0] (coffee): text "Hello" is already used by ' +
+                'levels/greetings.json concepts[0] (hello)',
+        ],
+        [
+            'differing only in surrounding spaces',
+            { levelFiles: { ...BASE.levelFiles, cafe: level('Cafe', [en('coffee', ' Hello ')]) } },
+            'is already used by levels/greetings.json concepts[0] (hello)',
+        ],
+        [
+            'differing only in Unicode normalisation',
+            {
+                translationFiles: {
+                    ja: {
+                        greetings: translation({ hello: { text: '\u304C' } }),
+                        cafe: translation({ coffee: { text: '\u304B\u3099' } }),
+                    },
+                },
+            },
+            'is already used by translations/ja/greetings.json phrases.hello',
+        ],
+    ])('rejects a duplicate text %s, naming both concepts', (_name, changes, message) => {
+        expect(() => build(changes)).toThrow(ContentError);
+        expect(() => build(changes)).toThrow(message);
+    });
+
+    it.each<[string, Record<string, unknown>]>([
+        ['a missing', {}],
+        ['a null', { readingText: null }],
+        ['an equal', { readingText: 'コーヒー' }],
+    ])('rejects distractors with %s reading', (_name, reading) => {
+        const coffee = { text: 'コーヒー', ...reading, readingDistractors: ['こーひい'] };
+        const changes: Partial<ContentFiles> = { translationFiles: { ja: { cafe: translation({ coffee }) } } };
+        expect(() => build(changes)).toThrow(ContentError);
+        expect(() => build(changes)).toThrow(
+            'translations/ja/cafe.json phrases.coffee.readingDistractors: never shown',
+        );
+        expect(() => build(changes)).toThrow('remove them');
+    });
+
     it.each<[string, Partial<ContentFiles>, string]>([
         ['an empty path', { levels: order() }, 'non-empty array of level ids'],
         ['a duplicate level id', { levels: order('greetings', 'greetings') }, 'duplicate level id'],

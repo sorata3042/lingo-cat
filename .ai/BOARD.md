@@ -83,18 +83,6 @@ This file lists open work only. Shipped Stories, with their acceptance criteria 
     - Pairs with zero progress show no chip, so a new learner sees a clean Home screen.
     - If Story 27 redesigns Home first, build this into the new layout.
 
-- [ ] **Story 25: Japanese Content Checks & Reading Distractor Fix**
-  - **Priority**: P1 (#1)
-  - **User Goal**: As the owner writing Japanese content by hand, I want the build to catch content mistakes that silently weaken quizzes, so that a growing syllabus stays trustworthy without manual re-checking.
-  - **Acceptance Criteria**:
-    - Fix `spicy` in `content/translations/ja/cafe.json`: its distractor `つらい` is also a valid reading of `辛い` ("painful"), so a learner can be marked wrong for a correct reading. The owner picks the replacement look-alike.
-    - Content validation fails when two concepts in the same language share the same `text`: `assemble` in `quiz.ts` drops options with duplicate text, so such a quiz silently has fewer than 4 options.
-    - Content validation fails when a phrase has `readingDistractors` but no reading aid (`readingText` equal to `text`): they are never shown (`readingAid` in `pair.ts` returns `null`). Remove the existing unused ones from the kana-only phrases.
-    - `content/schema/translation.schema.json` describes the authoring rules editors should follow: a reading distractor must be a look-alike that is not another valid reading of the text, and a different word (e.g. `わかります` for `分かりません`) is allowed only as a deliberate confusion.
-  - **Edge Cases**:
-    - Duplicate checks compare per language and across all levels, since distractors are drawn from other levels too.
-    - Each `ContentError` names the file and the slug so the owner can fix it straight away.
-
 - [ ] **Story 26: Per-Kanji Furigana**
   - **Priority**: P1 (#2)
   - **User Goal**: As a beginner reading Japanese, I want each kanji's reading shown right above it rather than one hiragana string above the whole phrase, so I learn which kana belong to which kanji. The format should be settled before the syllabus grows, so the owner fills it in as they write.

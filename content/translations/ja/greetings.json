@@ -4,28 +4,23 @@
     "phrases": {
         "hello": {
             "text": "こんにちは",
-            "readingText": "こんにちは",
-            "readingDistractors": ["こんにちわ", "こんいちは", "こんばんは"]
+            "readingText": "こんにちは"
         },
         "thank-you": {
             "text": "ありがとう",
-            "readingText": "ありがとう",
-            "readingDistractors": ["ありかとう", "ありがと", "あいがとう"]
+            "readingText": "ありがとう"
         },
         "excuse-me": {
             "text": "すみません",
-            "readingText": "すみません",
-            "readingDistractors": ["すまみせん", "しみません", "すみまさん"]
+            "readingText": "すみません"
         },
         "yes": {
             "text": "はい",
-            "readingText": "はい",
-            "readingDistractors": ["ばい", "ほい", "はえ"]
+            "readingText": "はい"
         },
         "no": {
             "text": "いいえ",
-            "readingText": "いいえ",
-            "readingDistractors": ["いえい", "いいい", "いええ"]
+            "readingText": "いいえ"
         },
         "please": {
             "text": "お願いします",
@@ -39,8 +34,7 @@
         },
         "good-morning": {
             "text": "おはようございます",
-            "readingText": "おはようございます",
-            "readingDistractors": ["おはよございます", "おはようごさいます", "おはいようございます"]
+            "readingText": "おはようございます"
         }
     }
 }

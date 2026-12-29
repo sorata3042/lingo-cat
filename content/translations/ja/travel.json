@@ -39,8 +39,7 @@
         },
         "how-much": {
             "text": "いくらですか",
-            "readingText": "いくらですか",
-            "readingDistractors": ["いくつですか", "いぐらですか", "いくらでしか"]
+            "readingText": "いくらですか"
         }
     }
 }

@@ -9,8 +9,7 @@
         },
         "coffee": {
             "text": "コーヒー",
-            "readingText": "コーヒー",
-            "readingDistractors": ["コーシー", "コヒー", "コーヒ"]
+            "readingText": "コーヒー"
         },
         "delicious": {
             "text": "美味しい！",
@@ -29,18 +28,17 @@
         },
         "menu": {
             "text": "メニュー",
-            "readingText": "メニュー",
-            "readingDistractors": ["メヌー", "メニョー", "メニュ"]
+            "readingText": "メニュー"
         },
         "spicy": {
             "text": "辛い",
             "readingText": "からい",
-            "readingDistractors": ["つらい", "しんい", "からいい"]
+            "readingDistractors": ["がらい", "しんい", "からいい"]
         },
         "delicious-fish": {
             "text": "おいしい魚",
             "readingText": "おいしいさかな",
-            "readingDistractors": ["おいしいうお", "おいしいぎょ", "おいしいさけ"]
+            "readingDistractors": ["おいしいざかな", "おいしいぎょ", "おいしいさけ"]
         }
     }
 }

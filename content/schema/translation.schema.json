@@ -25,13 +25,17 @@
             "additionalProperties": false,
             "required": ["text"],
             "properties": {
-                "text": { "description": "Native script.", "type": "string", "minLength": 1 },
+                "text": {
+                    "description": "Native script. Must be unique within the language across all levels.",
+                    "type": "string",
+                    "minLength": 1
+                },
                 "readingText": {
                     "description": "Script-specific reading aid only (e.g. hiragana for Japanese). Never romaji.",
                     "type": ["string", "null"]
                 },
                 "readingDistractors": {
-                    "description": "Look-alike readings for the Reading Recognition quiz.",
+                    "description": "Look-alike readings for the Reading Recognition quiz. Only for phrases whose reading differs from the text. Each one must be a look-alike that is not another valid reading of the text (not つらい for 辛い, nor うお for 魚). A different word (e.g. わかります for 分かりません) is allowed only as a deliberate confusion.",
                     "type": "array",
                     "items": { "type": "string", "minLength": 1 },
                     "uniqueItems": true
