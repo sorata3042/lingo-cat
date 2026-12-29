@@ -114,6 +114,8 @@ Support 3 visual/reading recognition mini-games (no audio, handwriting, or romaj
 2. **Reading Recognition (When `readingText` exists, e.g., Japanese Kanji):** Show the target phrase without `readingText`; choose the correct reading from 4 options (using `readingDistractors`). Fallback to **Phrase-to-Meaning Match** if the target language has no `readingText`.
 3. **Phrase-to-Meaning Match:** Show the target phrase (respecting the global reading toggle); user selects the matching cat image + source language translation from 4 options.
 
+**Undo** (`Z` or `Ctrl`/`Cmd`+`Z`): until the learner advances, a small link under "Got it" reopens the answered question (same options, a used hint stays used). On a graded first try the next answer replaces the first grade (`replaceReview`, computed from the card as it was before); leaving without answering again keeps it. Retries and Tough Cats never grade.
+
 **Cat Paw hint** (`H`): on graded first tries only, removes two random wrong options; a correct answer is then graded `Hard`. Never offer it on ungraded questions (retries, Tough Cats, inspector practice), and never let it hint at which remaining option is right.
 
 **Quiz summary:** shows cards reviewed, first-try %, best in-session run and, when above 0, newly mastered (first tries only, never retries). A paw celebration plays for a level quiz with at least one new mastery or a perfect first try, or a Review that clears all due; decided once when the summary opens, never for Tough Cats; respects reduced motion.
@@ -132,6 +134,6 @@ Support 3 visual/reading recognition mini-games (no audio, handwriting, or romaj
 - Keep components modular under `src/components/` (`LanguageSwitcher.tsx`, `LevelPath.tsx`, `LearnSession.tsx`, `QuizSession.tsx`).
 - Isolate all SRS scheduling logic in `src/lib/srs.ts` with pure, unit-testable functions; keep pair resolution in `src/lib/pair.ts` and quiz generation in `src/lib/quiz.ts` (also pure, with injected randomness).
 - Keep sync in `src/lib/sync/`: pure merge rules in `merge.ts`, backend access only behind the `RemoteSyncApi` interface (`remote.ts`; Supabase implementation in `supabaseRemote.ts`) and persisted bookkeeping behind `SyncMetaStore` (`syncMeta.ts`), so `syncEngine.ts` is tested with in-memory fakes.
-- Support full keyboard navigation (`1`–`4` for answers, `H` for a quiz hint, `Enter` to advance, `F` to toggle reading aid, `Esc` to exit a session).
+- Support full keyboard navigation (`1`–`4` for answers, `H` for a quiz hint, `Z` or `Ctrl`/`Cmd`+`Z` to undo an answer, `Enter` to advance, `F` to toggle reading aid, `Esc` to exit a session).
 - Format with Prettier (4-space indents) before committing.
 - Ensure zero TypeScript `any` types, zero romaji anywhere in the codebase, and clean, mobile-first responsive styling.

@@ -5,11 +5,11 @@
  * stays pure and testable; every storage call is wrapped so it never throws.
  */
 import { isLanguageCode } from '@/data/languages';
-import type { LanguageCode, LocalizedPhrase, PairKey, PhraseSegment } from '@/types/card';
+import type { LanguageCode, LocalizedPhrase, PairKey, PhraseSegment, UserPairProgress } from '@/types/card';
 
 import { readingAid, readingSegments, type PairCard } from './pair';
 import { hintEliminationCount, type QuizMode, type QuizOption, type QuizQuestion } from './quiz';
-import { isPairKey } from './storage';
+import { isPairKey, isUserPairProgress } from './storage';
 
 export const SESSION_STORAGE_KEY = 'lingocat:session';
 
@@ -37,6 +37,14 @@ export interface QuizHint {
     eliminated: number[];
 }
 
+/** The grade the current question has in the store, so an undone answer can be replaced. */
+export interface GradedAnswer {
+    /** The card before its first grade on this question; null when it was untracked. */
+    before: UserPairProgress | null;
+    /** `lastReviewedAt` of the grade now in the store. */
+    reviewedAt: string;
+}
+
 export interface QuizProgressState {
     queue: QuizQuestion[];
     /** Current question; `queue.length` means the quiz is finished. */
@@ -46,6 +54,8 @@ export interface QuizProgressState {
     results: QuizResult[];
     /** Present iff the hint was used on the current question; kept once it is answered. */
     hint?: QuizHint;
+    /** Present once the current question has been graded; kept through an undo until the learner advances. */
+    graded?: GradedAnswer;
 }
 
 export interface PersistedSession {
@@ -77,6 +87,7 @@ type UnknownRecord = Record<string, unknown>;
 
 interface ValidationContext {
     validCardIds: ReadonlySet<string>;
+    pairKey: PairKey;
     sourceLang: LanguageCode;
     targetLang: LanguageCode;
 }
@@ -220,15 +231,24 @@ function isQuizHint(value: unknown, question: QuizQuestion): value is QuizHint {
     );
 }
 
+/** A grade `question` could have been given: first try only, with the earlier progress of its own card and pair. */
+function isGradedAnswer(value: unknown, question: QuizQuestion, ctx: ValidationContext): value is GradedAnswer {
+    if (question.isRetry || !isRecord(value) || !isIsoDate(value.reviewedAt)) return false;
+    const { before } = value;
+    if (before === null) return true;
+    return isUserPairProgress(before) && before.pairKey === ctx.pairKey && before.cardId === question.card.id;
+}
+
 function isQuizProgressState(value: unknown, ctx: ValidationContext): value is QuizProgressState {
     if (!isRecord(value)) return false;
-    const { queue, index, selected, results, hint } = value;
+    const { queue, index, selected, results, hint, graded } = value;
     if (!Array.isArray(queue) || queue.length === 0 || !queue.every((q) => isQuizQuestion(q, ctx))) return false;
     if (!Array.isArray(results) || !results.every((r) => isQuizResult(r, ctx))) return false;
     if (!isIndex(index) || index > queue.length) return false;
-    // A finished quiz (index === queue.length) has no current question to have picked from or used a hint on.
+    // A finished quiz (index === queue.length) has no current question to have picked from, used a hint on or graded.
     const current: QuizQuestion | undefined = queue[index];
     if (hint !== undefined && (current === undefined || !isQuizHint(hint, current))) return false;
+    if (graded !== undefined && (current === undefined || !isGradedAnswer(graded, current, ctx))) return false;
     if (selected === null) return true;
     if (current === undefined || !isIndex(selected) || selected >= current.options.length) return false;
     return hint === undefined || !hint.eliminated.includes(selected);
@@ -242,7 +262,7 @@ function parseSession(value: unknown, validCardIds: ReadonlySet<string>): Persis
     if (!isSessionStatus(status)) return null;
 
     const [sourceLang, targetLang] = pairKey.split('->') as [LanguageCode, LanguageCode];
-    const ctx: ValidationContext = { validCardIds, sourceLang, targetLang };
+    const ctx: ValidationContext = { validCardIds, pairKey, sourceLang, targetLang };
     const base = { id, url, pairKey, status };
 
     if (kind === 'learn') {

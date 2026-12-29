@@ -66,13 +66,14 @@ set of checks again. Before changes go to production, I try them myself on the d
 
 ### Keyboard shortcuts
 
-| Key       | Action                               |
-| --------- | ------------------------------------ |
-| `1` – `4` | Choose a quiz answer                 |
-| `H`       | Cat Paw hint (quiz)                  |
-| `Enter`   | Next card / continue                 |
-| `F`       | Show or hide furigana / reading aids |
-| `Esc`     | Leave the current session            |
+| Key                        | Action                               |
+| -------------------------- | ------------------------------------ |
+| `1` – `4`                  | Choose a quiz answer                 |
+| `H`                        | Cat Paw hint (quiz)                  |
+| `Z`, or `Ctrl`/`Cmd` + `Z` | Undo a quiz answer                   |
+| `Enter`                    | Next card / continue                 |
+| `F`                        | Show or hide furigana / reading aids |
+| `Esc`                      | Leave the current session            |
 
 ### Content status
 

@@ -1,9 +1,11 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import type { ProgressMap, UserPairProgress } from '@/types/card';
 
 import { toProgressKey } from '../pair';
 import { createProgress, Grade, reviewProgress } from '../srs';
+import { DEFAULT_SETTINGS, type LingoCatRepository } from '../storage';
+import { LingoCatStore } from '../store';
 import { mergeProgress, pickWinner } from './merge';
 import { MERGE_RULE_CASES, type MergeRuleSide } from './mergeRuleCases';
 
@@ -65,6 +67,42 @@ describe('pickWinner', () => {
         const a = reviewed(T1);
         const b = { ...a };
         expect(pickWinner(a, b)).toBe(a);
+    });
+});
+
+describe('pickWinner: a replaced (undone) grade', () => {
+    function storeWith(progress: ProgressMap): LingoCatStore {
+        const repo: LingoCatRepository = {
+            keys: [],
+            loadProgress: () => progress,
+            saveProgress: () => {},
+            loadSettings: () => DEFAULT_SETTINGS,
+            saveSettings: () => {},
+        };
+        return new LingoCatStore(repo);
+    }
+
+    it.each([
+        ['an untracked card', null],
+        ['an introduced card', introduced(T0)],
+        ['a reviewed card', reviewed(T0, 3)],
+    ])('loses to its replacement, even within the same millisecond (%s)', (_, before) => {
+        vi.useFakeTimers({ now: T1 });
+        try {
+            const store = storeWith(before ? map(before) : {});
+            const undone = store.recordReview('en->ja', ID, Grade.Again);
+            const { progress: replacement } = store.replaceReview(
+                'en->ja',
+                ID,
+                { before, reviewedAt: undone.lastReviewedAt },
+                Grade.Good,
+            );
+            expect(replacement.repetitions).toBe(undone.repetitions);
+            expect(pickWinner(undone, replacement)).toBe(replacement);
+            expect(pickWinner(replacement, undone)).toBe(replacement);
+        } finally {
+            vi.useRealTimers();
+        }
     });
 });
 

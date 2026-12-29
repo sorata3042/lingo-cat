@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import type { PhraseSegment } from '@/types/card';
+import type { PhraseSegment, UserPairProgress } from '@/types/card';
 
 import type { PairCard } from './pair';
 import { buildQuestion, buildQuiz, type QuizQuestion, type Rng } from './quiz';
@@ -11,10 +11,12 @@ import {
     refreshQuizState,
     savePersistedSession,
     SESSION_STORAGE_KEY,
+    type GradedAnswer,
     type PersistedSession,
     type QuizProgressState,
     type SessionStorageLike,
 } from './sessionState';
+import { Grade, reviewProgress } from './srs';
 
 /** Deterministic PRNG (mulberry32). */
 function seeded(seed: number): Rng {
@@ -477,6 +479,75 @@ describe('Cat Paw hint', () => {
         expect(load({ ...state, hint: undefined })).not.toBeNull();
         expect(load({ ...state, hint: { eliminated: [] } })).toBeNull();
         expect(load({ ...state, hint: { eliminated: [1] } })).toBeNull();
+    });
+});
+
+describe('graded answer', () => {
+    const REVIEWED_AT = '2026-11-25T10:00:00.000Z';
+
+    function progressOf(cardId: string, pairKey: UserPairProgress['pairKey'] = 'en->ja'): UserPairProgress {
+        return reviewProgress(pairKey, cardId, undefined, Grade.Good, new Date('2026-11-20T10:00:00.000Z'));
+    }
+
+    /** `quizState()` with its current question graded; `selected: null` means the answer was undone. */
+    function gradedState(tracked: boolean, selected: number | null): QuizProgressState & { graded: GradedAnswer } {
+        const state = quizState();
+        const before = tracked ? progressOf(state.queue[state.index].card.id) : null;
+        return { ...state, selected, graded: { before, reviewedAt: REVIEWED_AT } };
+    }
+
+    function load(quiz: unknown): QuizProgressState | undefined {
+        return roundTrip({ ...quizSession(), quiz })?.quiz;
+    }
+
+    it.each([
+        ['answered, tracked before', true, 2],
+        ['answered, untracked before', false, 2],
+        ['undone, tracked before', true, null],
+        ['undone, untracked before', false, null],
+    ])('survives save, load and refresh (%s)', (_, tracked, selected) => {
+        const state = gradedState(tracked, selected);
+        const restored = load(state);
+        expect(restored).toEqual(state);
+        expect(restored && refreshQuizState(restored, POOL)).toEqual(state);
+    });
+
+    it('accepts an answer stored without it (older build)', () => {
+        const restored = load(quizState());
+        expect(restored?.selected).toBe(2);
+        expect(restored).not.toHaveProperty('graded');
+    });
+
+    it.each<[string, (graded: GradedAnswer) => unknown]>([
+        ['a null value', () => null],
+        ['a non-object', () => true],
+        ['an array', (g) => [g]],
+        ['no reviewedAt', ({ before }) => ({ before })],
+        ['a bad reviewedAt', (g) => ({ ...g, reviewedAt: 'soon' })],
+        ['a non-string reviewedAt', (g) => ({ ...g, reviewedAt: 5 })],
+        ['no before', ({ reviewedAt }) => ({ reviewedAt })],
+        ['an incomplete before', (g) => ({ ...g, before: { ...g.before, fsrs: undefined } })],
+        ['a non-numeric repetitions', (g) => ({ ...g, before: { ...g.before, repetitions: '1' } })],
+        ['the progress of another card', (g) => ({ ...g, before: progressOf('yes-cat-01') })],
+        ['the progress of another pair', (g) => ({ ...g, before: { ...g.before, pairKey: 'vi->ja' } })],
+    ])('rejects %s, answered or undone', (_, tamper) => {
+        for (const selected of [2, null]) {
+            const state = gradedState(true, selected);
+            expect(state.queue[state.index].card.id).not.toBe('yes-cat-01');
+            expect(load({ ...state, graded: tamper(state.graded) })).toBeUndefined();
+        }
+    });
+
+    it('rejects it on a retry', () => {
+        const state = gradedState(false, null);
+        const index = state.queue.findIndex((q) => q.isRetry);
+        expect(load({ ...state, index, graded: undefined })).toBeDefined();
+        expect(load({ ...state, index })).toBeUndefined();
+    });
+
+    it('rejects it on a finished quiz', () => {
+        const state = gradedState(false, null);
+        expect(load({ ...state, index: state.queue.length })).toBeUndefined();
     });
 });
 

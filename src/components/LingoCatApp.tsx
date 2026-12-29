@@ -49,7 +49,7 @@ import {
     takeToughBatch,
 } from '@/lib/srs';
 import { pairFromSettings } from '@/lib/store';
-import type { ConceptCard, LanguageCode, PairKey } from '@/types/card';
+import type { ConceptCard, LanguageCode, PairKey, UserPairProgress } from '@/types/card';
 
 import { AppHeader } from './AppHeader';
 import { InstallPill } from './InstallPill';
@@ -518,10 +518,16 @@ export function LingoCatApp({ concepts }: { concepts: readonly ConceptCard[] }) 
                     readingLabel={session.readingLabel}
                     onToggleReading={store.toggleShowReading}
                     soundEffects={settings.soundEffects}
-                    onGrade={(cardId, grade) => {
-                        const before = getPairProgress(store.getSnapshot().progress, session.pairKey, cardId);
-                        const progress = store.recordReview(session.pairKey, cardId, grade);
-                        return { progress, newlyMastered: isNewlyMastered(before, progress) };
+                    onGrade={(cardId, grade, undone) => {
+                        let before: UserPairProgress | null;
+                        let progress: UserPairProgress;
+                        if (undone) {
+                            ({ before, progress } = store.replaceReview(session.pairKey, cardId, undone, grade));
+                        } else {
+                            before = getPairProgress(store.getSnapshot().progress, session.pairKey, cardId) ?? null;
+                            progress = store.recordReview(session.pairKey, cardId, grade);
+                        }
+                        return { before, progress, newlyMastered: isNewlyMastered(before ?? undefined, progress) };
                     }}
                     onRestart={() => continueWith(session.route, firstTryIds(view.questions))}
                     onExit={() => exitSession()}
@@ -658,6 +664,9 @@ export function LingoCatApp({ concepts }: { concepts: readonly ConceptCard[] }) 
                     </span>
                     <span>
                         <Kbd>Enter</Kbd> next
+                    </span>
+                    <span>
+                        <Kbd>Z</Kbd> undo
                     </span>
                     <span>
                         <Kbd>F</Kbd> reading

@@ -1,4 +1,5 @@
 import { Check, X } from 'lucide-react';
+import type { Ref } from 'react';
 
 import { getLanguage } from '@/data/languages';
 import type { QuizOption, QuizQuestion } from '@/lib/quiz';
@@ -21,6 +22,8 @@ interface AnswerOptionsProps {
     showReading: boolean;
     /** Indices removed by a Cat Paw hint: disabled, dimmed and ignored. Absent in the inspector's practice check. */
     eliminated?: readonly number[];
+    /** The answer group itself, made focusable so the quiz can return focus to it after an Undo. */
+    groupRef?: Ref<HTMLDivElement>;
 }
 
 /**
@@ -29,19 +32,21 @@ interface AnswerOptionsProps {
  * translations. Once answered, the right option turns green and a wrong pick rose. Keys `1`–`4` are
  * handled by the caller.
  */
-export function AnswerOptions({ question, selected, onChoose, showReading, eliminated }: AnswerOptionsProps) {
+export function AnswerOptions({ question, selected, onChoose, showReading, eliminated, groupRef }: AnswerOptionsProps) {
     const answered = selected !== null;
     const isImageGrid = question.mode === 'meaning';
 
     return (
         <div
+            ref={groupRef}
+            tabIndex={groupRef ? -1 : undefined}
             role="group"
             aria-label="Answer options"
-            className={
+            className={`rounded-md focus:outline-none focus-visible:ring-4 focus-visible:ring-blue-200 dark:focus-visible:ring-blue-400/40 ${
                 isImageGrid
                     ? 'grid w-full max-w-md min-w-0 grid-cols-2 gap-3 sm:gap-4'
                     : 'mx-auto flex w-full max-w-md min-w-0 flex-col gap-3'
-            }
+            }`}
         >
             {question.options.map((option, i) => {
                 const isAnswer = i === question.correctIndex;
