@@ -14,7 +14,9 @@ test.describe('home view', () => {
         const level1 = levelCard(page, LEVEL_1);
         await expect(level1.getByRole('button', { name: 'Learn (8)' })).toBeVisible();
         await expect(level1.getByRole('button', { name: 'Quiz' })).toBeVisible();
-        await expect(page.getByRole('list', { name: 'Level path' }).getByRole('heading')).toHaveCount(3);
+        await expect(page.getByRole('heading', { name: 'Beginner 1 · ≈ JLPT N5' })).toBeVisible();
+        // Three levels, then the section's checkpoint.
+        await expect(page.getByRole('list', { name: 'Level path' }).getByRole('heading')).toHaveCount(4);
     });
 
     test('has no horizontal overflow', async ({ page }) => {

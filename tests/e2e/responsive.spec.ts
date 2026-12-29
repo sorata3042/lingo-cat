@@ -10,6 +10,7 @@ import {
     LEVEL_1,
     LEVEL_3,
     levelCard,
+    openLaterLevelsNow,
     overflowingElements,
     quizSummary,
     test,
@@ -285,6 +286,7 @@ for (const viewport of VIEWPORTS) {
         await expectHome(page);
 
         // Furigana over kanji (Level 3): the gallery rows and a Learn card. Leaving at once introduces no card.
+        await openLaterLevelsNow(page);
         await levelCard(page, LEVEL_3).getByRole('button', { name: 'Vocabulary (8)' }).click();
         const cafe = page.getByRole('dialog', { name: 'Hungry Cat Cafe' });
         await expect(cafe.locator('rt').first()).toBeVisible();
@@ -377,5 +379,61 @@ for (const viewport of VIEWPORTS) {
         await expect(page.getByTestId('paw-celebration')).toHaveCount(0, { timeout: 10_000 });
         await expect(page.getByRole('group', { name: 'Session stats' })).toContainText(/1\s*newly mastered/);
         await checkState(page, viewport, 'celebrated-summary', body, touch);
+    });
+}
+
+// The unlock order: the locked path of a fresh device, section and level test-outs, then the open checkpoint.
+for (const viewport of VIEWPORTS) {
+    test(`locked path, test-outs and checkpoint at ${viewport.name} ${viewport.width}×${viewport.height}`, async ({
+        page,
+    }, testInfo) => {
+        test.skip(
+            testInfo.project.name === 'mobile' && !viewport.mobile,
+            'desktop sizes only run in the desktop project',
+        );
+        await page.setViewportSize({ width: viewport.width, height: viewport.height });
+        const body = page.locator('body');
+        const touch = testInfo.project.name === 'mobile';
+        const answers = page.getByRole('group', { name: 'Answer options' });
+
+        await gotoHome(page);
+        // Phones show only level 1 above the fold: bring the locked cards into the shot.
+        await page.getByRole('button', { name: 'Test out of Level 3' }).scrollIntoViewIfNeeded();
+        await checkState(page, viewport, 'path-locked', body, touch);
+
+        await page.getByRole('button', { name: 'Test out of Beginner 1' }).click();
+        await expect(page.getByTestId('session-badge')).toHaveText('Test out · 12 of 15 to pass');
+        await expect(answers).toBeVisible();
+        await checkState(page, viewport, 'section-testout-question', body, touch);
+        await page.keyboard.press('Escape');
+        await expect.poll(() => new URL(page.url()).search).toBe('');
+        await expectHome(page);
+
+        await page.getByRole('button', { name: 'Test out of Level 2' }).click();
+        await expect(page.getByTestId('session-badge')).toContainText('Test out');
+        await checkState(page, viewport, 'testout-question', body, touch);
+
+        for (let step = 0; step < 8; step++) {
+            await page.getByRole('button', { name: /^Option 1:/ }).click();
+            await page.getByRole('button', { name: /^Got it/ }).click();
+        }
+        await expect(page.getByRole('heading', { name: /Not this time|You tested out/ })).toBeVisible();
+        await checkState(page, viewport, 'testout-summary', body, touch);
+
+        // Every card learned: the path with its checkpoint open, then a checkpoint question.
+        await page.evaluate(
+            (progress) => window.localStorage.setItem('lingocat:progress', progress),
+            allToughProgress(),
+        );
+        await page.goto('/');
+        await expectHome(page);
+        const checkpoint = page.getByRole('button', { name: 'Take checkpoint' });
+        await checkpoint.scrollIntoViewIfNeeded();
+        await checkState(page, viewport, 'checkpoint-open', body, touch);
+
+        await checkpoint.click();
+        await expect(page.getByText('Checkpoint · Beginner 1')).toBeVisible();
+        await expect(answers).toBeVisible();
+        await checkState(page, viewport, 'checkpoint-question', body, touch);
     });
 }

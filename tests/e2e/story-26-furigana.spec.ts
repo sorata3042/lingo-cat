@@ -8,6 +8,7 @@ import {
     gotoHome,
     LEVEL_2,
     LEVEL_3,
+    openLaterLevels,
     levelCard,
     quizSummary,
     test,
@@ -65,6 +66,7 @@ const CAFE_READINGS = [
 
 test.beforeEach(async ({ page }) => {
     await page.setViewportSize({ width: 360, height: 800 });
+    await openLaterLevels(page); // Level 3 has the furigana under test.
 });
 
 /** The kanji/reading pairs of every phrase with furigana in `scope`, by phrase. */

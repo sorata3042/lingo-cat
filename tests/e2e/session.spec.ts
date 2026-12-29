@@ -10,6 +10,7 @@ import {
     LEVEL_2,
     LEVEL_3,
     levelCard,
+    openLaterLevels,
     quizSummary,
     searchParams,
     sessionProgress,
@@ -283,6 +284,7 @@ test.describe('scroll position', () => {
     }
 
     test('a session started from further down Home opens at its top', async ({ page }) => {
+        await openLaterLevels(page);
         await gotoHome(page);
         await scrollToBottom(page);
         await levelCard(page, LEVEL_3).getByRole('button', { name: 'Learn (8)' }).click();
@@ -371,6 +373,7 @@ test.describe('session URL and history', () => {
     });
 
     test('a deep link starts the session directly', async ({ page }) => {
+        await openLaterLevels(page);
         await page.goto('/?view=quiz&level=cafe&pair=en-ja');
         await expect(page.getByRole('group', { name: 'Answer options' })).toBeVisible();
         await expect(page.getByText('Hungry Cat Cafe', { exact: false }).first()).toBeVisible();

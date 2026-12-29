@@ -1,6 +1,7 @@
 {
     "$schema": "../schema/level.schema.json",
     "title": "Hungry Cat Cafe",
+    "icon": "hot-beverage",
     "concepts": [
         {
             "slug": "water-please",

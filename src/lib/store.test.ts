@@ -215,6 +215,62 @@ describe('LingoCatStore.replaceReview', () => {
     });
 });
 
+describe('LingoCatStore.passTestOut', () => {
+    const PAIR = 'en->ja';
+    const NOW = new Date('2026-12-01T10:00:00.000Z');
+    const EARLIER = new Date('2026-11-01T10:00:00.000Z');
+    const key = (id: string) => toProgressKey(PAIR, id);
+
+    beforeEach(() => void vi.useFakeTimers({ now: NOW }));
+    afterEach(() => void vi.useRealTimers());
+
+    it('grades right answers Good and introduces the rest, in one save and one change', () => {
+        const { repo, store, changes } = setup();
+        const save = vi.spyOn(repo, 'saveProgress');
+
+        store.passTestOut(PAIR, ['a', 'b'], ['a', 'b', 'c']);
+
+        const a = reviewProgress(PAIR, 'a', undefined, Grade.Good, NOW);
+        const b = reviewProgress(PAIR, 'b', undefined, Grade.Good, NOW);
+        const c = createProgress(PAIR, 'c', NOW);
+        const expected = { [key('a')]: a, [key('b')]: b, [key('c')]: c };
+        expect(store.getSnapshot().progress).toEqual(expected);
+        expect(store.getSnapshot().now).toBe(NOW.getTime());
+        expect(repo.progress).toEqual(expected);
+        expect(save).toHaveBeenCalledTimes(1);
+        expect(changes).toEqual([{ kind: 'progress', entries: [a, b, c] }]);
+    });
+
+    it('never changes an existing entry, answered right or not, nor another pair', () => {
+        const { repo, store, changes } = setup();
+        const existing = {
+            [key('a')]: reviewProgress(PAIR, 'a', undefined, Grade.Again, EARLIER),
+            [key('b')]: createProgress(PAIR, 'b', EARLIER),
+            [toProgressKey('vi->ja', 'c')]: createProgress('vi->ja', 'c', EARLIER),
+        };
+        repo.progress = existing;
+
+        store.passTestOut(PAIR, ['a', 'c'], ['a', 'b', 'c']);
+
+        const c = reviewProgress(PAIR, 'c', undefined, Grade.Good, NOW);
+        expect(store.getSnapshot().progress).toEqual({ ...existing, [key('c')]: c });
+        expect(changes).toEqual([{ kind: 'progress', entries: [c] }]);
+    });
+
+    it('does nothing when every card already has progress', () => {
+        const { repo, store, changes } = setup();
+        repo.progress = { [key('a')]: createProgress(PAIR, 'a', EARLIER) };
+        const before = store.getSnapshot();
+        const save = vi.spyOn(repo, 'saveProgress');
+
+        store.passTestOut(PAIR, ['a'], ['a']);
+
+        expect(store.getSnapshot()).toBe(before);
+        expect(save).not.toHaveBeenCalled();
+        expect(changes).toEqual([]);
+    });
+});
+
 describe('LingoCatStore.toggleSoundEffects', () => {
     it('flips the setting, persists it and leaves the others alone', () => {
         const initial: AppSettings = { ...DEFAULT_SETTINGS, showReading: false, theme: 'dark' };

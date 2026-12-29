@@ -46,8 +46,11 @@ set of checks again. Before changes go to production, I try them myself on the d
 
 - **Language pair switcher:** "I speak" → "I'm learning" dropdowns with a swap button. Progress is kept separately
   for each pair.
-- **Level path:** one vertical list of levels, all unlocked. Each level has **Learn**, **Quiz**, and **Vocabulary**, and a
+- **Level path:** one vertical list of levels, grouped into difficulty sections with an approximate exam level (such as
+  JLPT N5). A level opens when you've learned the one before it. Each has **Learn**, **Quiz**, and **Vocabulary**, and a
   review button at the top runs the cards that are due, up to 10 at a time.
+- **Test out:** already know a locked level or section? Get at least 80% right on the first try to skip it.
+- **Checkpoints:** a mixed quiz at the end of each section, over up to 15 of its cards.
 - **Learn mode:** steps through a level's cards: cat photo, target phrase, optional reading aid, translation.
 - **Quiz mode:** three recognition games: _Cat-to-Phrase_ (pick the target phrase), _Reading Recognition_ (pick the
   correct furigana, for languages with a reading aid), and _Phrase-to-Meaning_ (pick the matching cat and
@@ -238,9 +241,10 @@ English is the required baseline; every other language is a set of translation f
 
 ```
 content/
-  levels.json                            level ids in path order: ["greetings", "travel", "cafe"]
-  levels/<level-id>.json                 English: { title, concepts: [{ slug, text, photo }, ...] }
+  levels.json                            sections in path order: [{ id, title, examLabels, levels: [<level-id>, ...] }]
+  levels/<level-id>.json                 English: { title, icon, concepts: [{ slug, text, photo }, ...] }
   translations/<lang>/<level-id>.json    one language: { title, phrases: { <slug>: { text, readingText, ... } } }
+  translations/<lang>/sections.json      optional: { titles: { <section-id>: ... } }
   schema/                                JSON Schemas (VS Code autocomplete and validation)
 ```
 
@@ -250,8 +254,10 @@ content/
   Pick its photo and download it (see [Cat photos](#cat-photos-thecatapi)); `npm test` fails until its JPEG exists.
 - **Add a language:** create `translations/<lang>/` with a file per level (`ja`, `es`, `ko`, or `vi`). A file can
   hold only a `title` and `"phrases": {}`; that level then shows "Coming soon" with a translated title.
-- **Add, reorder, or resize a level:** add `levels/<level-id>.json` and list its id in `levels.json`. A level's number
-  is its position there, and it can hold any number of concepts (the tests keep it between 4 and 12).
+- **Add, reorder, or resize a level:** add `levels/<level-id>.json` and list its id in one section of
+  `levels.json`. A level's number is its position along the whole path, and it can hold any number of concepts (the tests keep it between 4 and 12).
+- **Pick a level's icon:** use a name from `src/data/levelIcons.ts`. For a new one, add its Fluent Emoji SVG to
+  `src/assets/fluent-emoji/`, then its name to that list and to `schema/level.schema.json`.
 - **Move a concept to another level:** move its entry between level files, and its phrase between the matching
   translation files (the loader names each one to move).
 
