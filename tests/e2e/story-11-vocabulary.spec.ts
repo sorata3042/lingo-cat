@@ -20,6 +20,18 @@ const LEVEL_1_TITLE = 'Cat Greetings & Basics';
 /** "お願いします" is the Level 1 card whose furigana differs from its text. */
 const PLEASE_TEXT = 'お願いします';
 const PLEASE_READING = 'おねがいします';
+/** The reading of 願, shown right above it. */
+const PLEASE_RUBY = 'ねが';
+
+/** The furigana inside the "お願いします" phrase in `scope`. */
+function pleaseRuby(scope: Locator): Locator {
+    return scope.locator(`[data-phrase="${PLEASE_TEXT}"] rt`);
+}
+
+/** The "お願いします" card's list button: with furigana on, the phrase is no longer one run of text. */
+function pleaseButton(page: Page): Locator {
+    return cardButtons(page).filter({ has: page.locator(`[data-phrase="${PLEASE_TEXT}"]`) });
+}
 
 function vocabularyButton(page: Page, level = LEVEL_1): Locator {
     return levelCard(page, level).getByRole('button', { name: 'Vocabulary (8)' });
@@ -52,13 +64,21 @@ async function seedSettings(page: Page, settings: Record<string, string>): Promi
     );
 }
 
-/** Text and photo count of the card details, leaving out the practice question itself. */
-async function detailsOutsideQuestion(inspector: Locator): Promise<{ text: string; images: number }> {
+/**
+ * Text (without furigana, so a phrase reads as one run), furigana and photo count of the card details, leaving out
+ * the practice question itself.
+ */
+async function detailsOutsideQuestion(
+    inspector: Locator,
+): Promise<{ text: string; furigana: string[]; images: number }> {
     return inspector.evaluate((root) => {
         const copy = root.cloneNode(true);
-        if (!(copy instanceof HTMLElement)) return { text: '', images: 0 };
+        if (!(copy instanceof HTMLElement)) return { text: '', furigana: [], images: 0 };
         copy.querySelector('[aria-label="Practice question"]')?.remove();
-        return { text: copy.textContent ?? '', images: copy.querySelectorAll('img').length };
+        const readings = Array.from(copy.querySelectorAll('rt'));
+        const furigana = readings.map((rt) => rt.textContent ?? '');
+        readings.forEach((rt) => rt.remove());
+        return { text: copy.textContent ?? '', furigana, images: copy.querySelectorAll('img').length };
     });
 }
 
@@ -127,27 +147,36 @@ test.describe('vocabulary gallery', () => {
     test('F and the inline toggle show and hide furigana inside the dialog', async ({ page }) => {
         await gotoHome(page);
         const dialog = await openGallery(page);
-        const reading = dialog.getByText(PLEASE_READING, { exact: true });
+        const reading = pleaseRuby(dialog);
+        const expectShown = async () => {
+            await expect(reading).toBeVisible();
+            await expect(reading).toHaveText(PLEASE_RUBY);
+        };
+        // No furigana element and no reading spelled out anywhere in the dialog.
+        const expectHidden = async () => {
+            await expect(dialog.locator('rt')).toHaveCount(0);
+            await expect(dialog).not.toContainText(PLEASE_RUBY);
+        };
 
-        await expect(reading).toBeVisible();
+        await expectShown();
         await page.keyboard.press('f');
-        await expect(reading).toHaveCount(0);
+        await expectHidden();
         await expect(dialog).toBeVisible();
         await page.keyboard.press('f');
-        await expect(reading).toBeVisible();
+        await expectShown();
 
-        await cardButtons(page).filter({ hasText: PLEASE_TEXT }).click();
+        await pleaseButton(page).click();
         const toggle = dialog.getByRole('switch', { name: /Furigana/ });
         await expect(toggle).toHaveAttribute('aria-checked', 'true');
-        await expect(reading).toBeVisible();
+        await expectShown();
 
         await toggle.click();
         await expect(toggle).toHaveAttribute('aria-checked', 'false');
-        await expect(reading).toHaveCount(0);
+        await expectHidden();
 
         await page.keyboard.press('f');
         await expect(toggle).toHaveAttribute('aria-checked', 'true');
-        await expect(reading).toBeVisible();
+        await expectShown();
         await expect(dialog).toBeVisible();
     });
 
@@ -197,7 +226,7 @@ test.describe('vocabulary gallery', () => {
         test(`Practice hides the answer until it is answered: "${game.prompt}"`, async ({ page }) => {
             await gotoHome(page);
             const dialog = await openGallery(page);
-            await cardButtons(page).filter({ hasText: PLEASE_TEXT }).click();
+            await pleaseButton(page).click();
 
             const inspector = dialog.getByRole('group', { name: 'Card details' });
             const question = dialog.getByRole('group', { name: 'Practice question' });
@@ -218,6 +247,10 @@ test.describe('vocabulary gallery', () => {
             const hidden = await detailsOutsideQuestion(inspector);
             expect(hidden.text).not.toContain(PLEASE_TEXT);
             expect(hidden.text).not.toContain(PLEASE_READING);
+            expect(hidden.text).not.toContain(PLEASE_RUBY);
+            expect(hidden.furigana).toEqual([]);
+            // Reading Recognition asks for the reading, so the question carries no furigana either.
+            if (game.mode === 'reading') await expect(question.locator('rt')).toHaveCount(0);
             expect(hidden.text).not.toContain('Please');
             expect(hidden.images).toBe(game.photo);
             await expect(dialog.getByRole('group', { name: 'Correct answer' })).toHaveCount(0);
@@ -226,8 +259,8 @@ test.describe('vocabulary gallery', () => {
             await page.keyboard.press('1');
             await expect(dialog.getByText(/^(Correct!|Not quite)$/)).toBeVisible();
             const answer = dialog.getByRole('group', { name: 'Correct answer' });
-            await expect(answer).toContainText(PLEASE_TEXT);
-            await expect(answer).toContainText(PLEASE_READING);
+            await expect(pleaseRuby(answer)).toBeVisible();
+            await expect(pleaseRuby(answer)).toHaveText(PLEASE_RUBY);
             await expect(answer).toContainText('Please');
             await expect(stats).toHaveCount(0);
 
@@ -237,6 +270,7 @@ test.describe('vocabulary gallery', () => {
             await expect(stats).toBeVisible();
             const restored = await detailsOutsideQuestion(inspector);
             expect(restored.text).toContain(PLEASE_TEXT);
+            expect(restored.furigana).toEqual([PLEASE_RUBY]);
             expect(restored.text).toContain('Please');
             expect(restored.images).toBe(1);
         });
@@ -245,7 +279,7 @@ test.describe('vocabulary gallery', () => {
     test('re-renders from F or the inline toggle never steal focus from Practice', async ({ page }) => {
         await gotoHome(page);
         const dialog = await openGallery(page);
-        await cardButtons(page).filter({ hasText: PLEASE_TEXT }).click();
+        await pleaseButton(page).click();
 
         const inspector = dialog.getByRole('group', { name: 'Card details' });
         const question = dialog.getByRole('group', { name: 'Practice question' });
@@ -277,7 +311,7 @@ test.describe('vocabulary gallery', () => {
 
         // Leaving the inspector still refocuses the inspected card.
         await dialog.getByRole('button', { name: 'Back to list' }).click();
-        await expect(cardButtons(page).filter({ hasText: PLEASE_TEXT })).toBeFocused();
+        await expect(pleaseButton(page)).toBeFocused();
     });
 
     test('Escape returns from the inspector to the list, then closes and refocuses Vocabulary', async ({ page }) => {

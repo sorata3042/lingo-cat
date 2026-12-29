@@ -4,12 +4,13 @@ import { X } from 'lucide-react';
 import { useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type SyntheticEvent } from 'react';
 
 import { getLanguage } from '@/data/languages';
-import { readingAid, type PairCard, type PairLevel } from '@/lib/pair';
+import { readingAid, readingSegments, type PairCard, type PairLevel } from '@/lib/pair';
 import { getCardStage, getPairProgress, type CardStage } from '@/lib/srs';
 import type { PairKey, ProgressMap } from '@/types/card';
 
 import { CardInspector, StagePill } from './CardInspector';
 import { CatImage } from './CatImage';
+import { PhraseText } from './PhraseText';
 
 interface VocabularyGalleryProps {
     level: PairLevel;
@@ -188,7 +189,8 @@ function VocabularyCardButton({
     onInspect: () => void;
     buttonRef: (button: HTMLButtonElement | null) => void;
 }) {
-    const reading = showReading ? readingAid(card.target) : null;
+    const segments = readingSegments(card.target);
+    const reading = showReading && !segments ? readingAid(card.target) : null;
     const targetFont = getLanguage(card.targetLang).fontClass;
 
     return (
@@ -214,9 +216,9 @@ function VocabularyCardButton({
                     )}
                     <span
                         lang={card.targetLang}
-                        className={`text-lg font-bold leading-tight text-blue-600 dark:text-blue-400 ${targetFont} ${WRAP}`}
+                        className={`text-lg font-bold ${segments ? '-mb-2 leading-[2.6]' : 'leading-tight'} text-blue-600 dark:text-blue-400 ${targetFont} ${WRAP}`}
                     >
-                        {card.target.text}
+                        <PhraseText text={card.target.text} segments={segments} showReading={showReading} />
                     </span>
                     <span
                         lang={card.sourceLang}

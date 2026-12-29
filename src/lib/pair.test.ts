@@ -8,6 +8,7 @@ import {
     hasPairCards,
     localize,
     readingAid,
+    readingSegments,
     resolvePairCard,
     swapPair,
     toPairKey,
@@ -67,6 +68,20 @@ describe('readingAid', () => {
         expect(readingAid({ text: 'はい', readingText: 'はい' })).toBeNull();
         expect(readingAid({ text: 'Hola' })).toBeNull();
         expect(readingAid({ text: 'Hola', readingText: null })).toBeNull();
+    });
+});
+
+describe('readingSegments', () => {
+    const segments = [{ text: 'お' }, { text: '水', reading: 'みず' }];
+
+    it('returns the segments of a phrase with a reading aid', () => {
+        expect(readingSegments({ text: 'お水', readingText: 'おみず', segments })).toEqual(segments);
+    });
+
+    it('returns null without segments or without a reading aid', () => {
+        expect(readingSegments({ text: 'お水', readingText: 'おみず' })).toBeNull();
+        expect(readingSegments({ text: 'お水', segments })).toBeNull();
+        expect(readingSegments({ text: 'はい', readingText: 'はい', segments: [{ text: 'はい' }] })).toBeNull();
     });
 });
 

@@ -28,7 +28,7 @@ This file lists open work only. Shipped Stories, with their acceptance criteria 
   - **Priority**: P2 (#2)
   - **User Goal**: As a learner whose cards have progressed past initial recognition, I want a phrase-building challenge where I tap scrambled tiles to construct the target phrase from memory. This strengthens true recall across all five scripts without forcing me to install or switch five phone keyboards.
   - **Acceptance Criteria**:
-    - Add a 4th `QuizMode` (`'tiles'`) in `src/lib/quiz.ts`. Tokens are words for `en`/`es`/`vi`; for `ja` (no spaces, no tokenizer) they come from an optional hand-written split in the translation file, decided alongside Story 26's per-kanji format so the owner fills both in one pass. Add 2–3 plausible distractor tiles.
+    - Add a 4th `QuizMode` (`'tiles'`) in `src/lib/quiz.ts`. Tokens are words for `en`/`es`/`vi`; for `ja` (no spaces, no tokenizer) they come from an optional hand-written split in the translation file, separate from the per-kanji `segments` of Story 26, which split by reading rather than by word. Add 2–3 plausible distractor tiles.
     - `buildQuiz` introduces `'tiles'` only for cards already in `review` schedule status, so brand-new cards still start with 4-choice recognition. `buildQuiz` and `createSessionView` (`LingoCatApp.tsx`) don't receive progress today; pass it in (Story 29 may have done this already).
     - Learners tap tiles (or press number/Backspace keys) to move chips between the bank and answer tray, then submit to check exact match and grade via FSRS.
     - `QuizQuestion` (`correctIndex`), `isQuizQuestion` and `refreshQuizState` in `sessionState.ts` accept and validate `'tiles'` payloads across reloads.
@@ -82,18 +82,6 @@ This file lists open work only. Shipped Stories, with their acceptance criteria 
   - **Edge Cases**:
     - Pairs with zero progress show no chip, so a new learner sees a clean Home screen.
     - If Story 27 redesigns Home first, build this into the new layout.
-
-- [ ] **Story 26: Per-Kanji Furigana**
-  - **Priority**: P1 (#2)
-  - **User Goal**: As a beginner reading Japanese, I want each kanji's reading shown right above it rather than one hiragana string above the whole phrase, so I learn which kana belong to which kanji. The format should be settled before the syllabus grows, so the owner fills it in as they write.
-  - **Acceptance Criteria**:
-    - An optional field on Japanese phrases (in `src/types/card.ts`, the translation schema and `content.ts` validation) lists the phrase as ordered segments, each with its text and, for kanji, its reading. Validation fails unless the segments' text joins to exactly `text` and their readings (kana segments count as themselves) join to exactly `readingText`. Zero romaji.
-    - `PhraseDisplay` renders `<ruby>`/`<rt>` when the field exists and the reading toggle is on; phrases without it keep today's whole-phrase reading.
-    - Reading Recognition still shows no reading in its prompt, and its options are unchanged.
-    - All current Japanese phrases containing kanji are filled in; the owner checks every reading.
-  - **Edge Cases**:
-    - Whole-word readings (e.g. `美味` in `美味しい`) and okurigana (`お手洗い`, `助けて`) are one segment per reading unit, not forced onto single characters.
-    - Furigana doesn't clip or overlap on Learn cards, quiz feedback, the summary list or the vocabulary gallery at 360px, and line height stays stable when the toggle flips.
 
 - [ ] **Story 27: Course Path as a Skill Tree**
   - **Priority**: P1 (#5)
@@ -202,7 +190,7 @@ These Stories have no checkbox, so `run-story` never picks them on its own. Each
   - **User Goal**: As a learner who has finished the opening 24 cards, I want more everyday Japanese so the app keeps giving me reviews. Correct on-time answers schedule a card 10 minutes, then 10 days, then 43 days out, so a card is "Mastered" after about 10 days and 24 cards run dry quickly.
   - **Acceptance Criteria**:
     - Fill the three existing levels up to 12 cards each (12 more cards), then add new levels in `content/levels.json` and `content/levels/*.json` (4–12 concepts each). Each new concept needs English, Japanese and a photo picked with `npm run catapi -- curate`. Other languages may lag ("Coming soon").
-    - Japanese phrases with kanji follow Story 26's per-kanji format once it exists.
+    - Japanese phrases with kanji need per-kanji `segments` (Story 26; `cards.test.ts` checks this).
     - Put each new level in a section and give it an icon (Story 31).
     - `npm run build` and `npm test` pass. At the current ~35KB average, about 115 photos fit the 4MB limit.
   - **Edge Cases**:

@@ -61,6 +61,20 @@ body {
     background-color: rgb(2 6 23 / 0.7);
 }
 
+/* Furigana over a kanji (PhraseText): half the phrase's size, but never too small to read. */
+@layer base {
+    ruby {
+        /* Keep a reading narrower than its kanji together: spread out, おい over 美味 would look like 美=お, 味=い. */
+        ruby-align: center;
+    }
+    rt {
+        font-size: max(0.5em, 11px);
+        font-weight: 600;
+        line-height: 1;
+        letter-spacing: normal;
+    }
+}
+
 @keyframes pop-in {
     from {
         opacity: 0;

@@ -36,7 +36,8 @@ function phrases(lang: LanguageCode): [string, LocalizedPhrase][] {
 }
 
 function allStrings(phrase: LocalizedPhrase): string[] {
-    return [phrase.text, phrase.readingText ?? '', ...(phrase.readingDistractors ?? [])].filter(Boolean);
+    const segments = (phrase.segments ?? []).flatMap((s) => [s.text, s.reading ?? '']);
+    return [phrase.text, phrase.readingText ?? '', ...(phrase.readingDistractors ?? []), ...segments].filter(Boolean);
 }
 
 describe('syllabus shape', () => {
@@ -147,7 +148,7 @@ describe('translation coverage', () => {
 });
 
 describe('zero romaji', () => {
-    it.each(NON_LATIN)('has no Latin letters in %s phrases, readings or distractors', (lang) => {
+    it.each(NON_LATIN)('has no Latin letters in %s phrases, readings, distractors or segments', (lang) => {
         for (const [id, phrase] of phrases(lang)) {
             for (const text of allStrings(phrase)) {
                 expect(text, `${id} (${lang})`).not.toMatch(LATIN);
@@ -166,6 +167,7 @@ describe('zero romaji', () => {
             for (const [id, phrase] of phrases(lang)) {
                 expect(phrase.readingText ?? null, `${id} (${lang})`).toBeNull();
                 expect(phrase.readingDistractors ?? [], `${id} (${lang})`).toEqual([]);
+                expect(phrase.segments, `${id} (${lang})`).toBeUndefined();
             }
         }
     });
@@ -197,6 +199,19 @@ describe('Japanese readings', () => {
     it('gives no distractors to phrases without a reading aid, where they are never shown', () => {
         for (const [id, phrase] of phrases('ja').filter(([, p]) => readingAid(p) === null)) {
             expect(phrase.readingDistractors ?? [], id).toEqual([]);
+        }
+    });
+
+    it('splits every phrase with a reading aid into segments with kana-only readings, and no other phrase', () => {
+        for (const [id, phrase] of phrases('ja')) {
+            if (readingAid(phrase) === null) {
+                expect(phrase.segments, id).toBeUndefined();
+                continue;
+            }
+            expect(phrase.segments, `${id}: add "segments" (see content/schema/translation.schema.json)`).toBeDefined();
+            const readings = (phrase.segments ?? []).flatMap((s) => (s.reading === undefined ? [] : [s.reading]));
+            expect(readings.length, id).toBeGreaterThan(0);
+            for (const reading of readings) expect(reading, id).toMatch(KANA_ONLY);
         }
     });
 

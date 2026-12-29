@@ -7,7 +7,7 @@ import { getLanguage } from '@/data/languages';
 import { useHotkeys } from '@/hooks/useHotkeys';
 import { useScrollToTop } from '@/hooks/useScrollToTop';
 import { useSessionFeedback } from '@/hooks/useSessionFeedback';
-import { readingAid, type PairCard } from '@/lib/pair';
+import { readingAid, readingSegments, type PairCard } from '@/lib/pair';
 import {
     buildQuestion,
     hintEliminationCount,
@@ -25,6 +25,7 @@ import { CatImage } from './CatImage';
 import { Kbd } from './Kbd';
 import { PawCelebration } from './PawCelebration';
 import { PhraseDisplay } from './PhraseDisplay';
+import { PhraseText } from './PhraseText';
 import { SessionHeader } from './SessionHeader';
 import { SessionStatsGrid } from './SessionStatsGrid';
 
@@ -487,7 +488,8 @@ function QuizSummary({
                 <SessionStatsGrid stats={stats} graded={!cram} />
                 <ul className="w-full divide-y divide-ink/10">
                     {results.map(({ card, correct: ok, nextDue, newlyMastered }) => {
-                        const reading = showReading ? readingAid(card.target) : null;
+                        const segments = readingSegments(card.target);
+                        const reading = showReading && !segments ? readingAid(card.target) : null;
                         return (
                             <li key={card.id} className="flex items-center gap-3 px-1 py-2.5">
                                 {ok ? (
@@ -506,9 +508,13 @@ function QuizSummary({
                                 <div className="min-w-0 flex-1">
                                     <p
                                         lang={card.targetLang}
-                                        className={`truncate font-semibold text-blue-600 dark:text-blue-400 ${getLanguage(card.targetLang).fontClass}`}
+                                        className={`truncate font-semibold text-blue-600 dark:text-blue-400 ${segments ? '-mb-2.5 leading-[2.9]' : ''} ${getLanguage(card.targetLang).fontClass}`}
                                     >
-                                        {card.target.text}
+                                        <PhraseText
+                                            text={card.target.text}
+                                            segments={segments}
+                                            showReading={showReading}
+                                        />
                                         {reading && (
                                             <span className="ml-2 text-sm font-normal text-blue-600 dark:text-blue-400">
                                                 {reading}

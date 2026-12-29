@@ -5,9 +5,9 @@
  * stays pure and testable; every storage call is wrapped so it never throws.
  */
 import { isLanguageCode } from '@/data/languages';
-import type { LanguageCode, LocalizedPhrase, PairKey } from '@/types/card';
+import type { LanguageCode, LocalizedPhrase, PairKey, PhraseSegment } from '@/types/card';
 
-import { readingAid, type PairCard } from './pair';
+import { readingAid, readingSegments, type PairCard } from './pair';
 import { hintEliminationCount, type QuizMode, type QuizOption, type QuizQuestion } from './quiz';
 import { isPairKey } from './storage';
 
@@ -113,12 +113,29 @@ function isQuizMode(value: unknown): value is QuizMode {
     return value === 'match' || value === 'reading' || value === 'meaning';
 }
 
+/** Absent, or a non-empty list of segments. */
+function isOptionalSegments(value: unknown): value is PhraseSegment[] | undefined {
+    if (value === undefined) return true;
+    return (
+        Array.isArray(value) &&
+        value.length > 0 &&
+        value.every(
+            (item: unknown) =>
+                isRecord(item) &&
+                typeof item.text === 'string' &&
+                item.text !== '' &&
+                (item.reading === undefined || typeof item.reading === 'string'),
+        )
+    );
+}
+
 function isLocalizedPhrase(value: unknown): value is LocalizedPhrase {
     return (
         isRecord(value) &&
         typeof value.text === 'string' &&
         (value.readingText === undefined || isStringOrNull(value.readingText)) &&
-        (value.readingDistractors === undefined || isStringArray(value.readingDistractors))
+        (value.readingDistractors === undefined || isStringArray(value.readingDistractors)) &&
+        isOptionalSegments(value.segments)
     );
 }
 
@@ -143,6 +160,7 @@ function isQuizOption(value: unknown): value is QuizOption {
         typeof value.text === 'string' &&
         isLanguageCode(value.lang) &&
         isStringOrNull(value.reading) &&
+        isOptionalSegments(value.segments) &&
         isStringOrNull(value.imageUrl)
     );
 }
@@ -243,18 +261,27 @@ function parseSession(value: unknown, validCardIds: ReadonlySet<string>): Persis
 // ---------------------------------------------------------------------------
 
 /** What an option shows, as a comparable value (its `key` is only a React key). */
-function optionValue(lang: LanguageCode, text: string, reading: string | null, imageUrl: string | null): string {
-    return JSON.stringify([lang, text, reading, imageUrl]);
+function optionValue({ lang, text, reading, segments, imageUrl }: Omit<QuizOption, 'key'>): string {
+    const parts = segments?.map((s) => [s.text, s.reading ?? null]) ?? null;
+    return JSON.stringify([lang, text, reading, parts, imageUrl]);
 }
 
 /** A `match` option for `card`: its target phrase. */
-const matchValue = (card: PairCard) => optionValue(card.targetLang, card.target.text, readingAid(card.target), null);
+const matchValue = (card: PairCard) =>
+    optionValue({
+        lang: card.targetLang,
+        text: card.target.text,
+        reading: readingAid(card.target),
+        segments: readingSegments(card.target) ?? undefined,
+        imageUrl: null,
+    });
 
 /** A `meaning` option for `card`: its cat picture and source phrase. */
-const meaningValue = (card: PairCard) => optionValue(card.sourceLang, card.source.text, null, card.imageUrl);
+const meaningValue = (card: PairCard) =>
+    optionValue({ lang: card.sourceLang, text: card.source.text, reading: null, imageUrl: card.imageUrl });
 
 /** A `reading` option showing `text`. */
-const readingValue = (lang: LanguageCode, text: string) => optionValue(lang, text, null, null);
+const readingValue = (lang: LanguageCode, text: string) => optionValue({ lang, text, reading: null, imageUrl: null });
 
 interface PoolOptions {
     match: ReadonlySet<string>;
@@ -288,7 +315,7 @@ function hasCurrentOptions(question: QuizQuestion, pool: PoolOptions): boolean {
     const { options, correctIndex } = question;
     if (new Set(options.map((o) => o.text)).size !== options.length) return false;
     if (new Set(options.map((o) => o.key)).size !== options.length) return false;
-    const values = options.map((o) => optionValue(o.lang, o.text, o.reading, o.imageUrl));
+    const values = options.map(optionValue);
     return values[correctIndex] === expected.correct && values.every((v) => expected.allowed.has(v));
 }
 

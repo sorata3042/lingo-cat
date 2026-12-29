@@ -139,10 +139,15 @@ docs/superpowers/        design spec + plan for the CatSpanish look (implemented
 - `ConceptCard`: `id` (`<slug>-cat-01`), `level`, `levelTitle`, `imageUrl` (`/cats/<id>.jpg`), `photo`
   (`{ source: 'thecatapi', id, note? }`), and `translations: Partial<Record<LanguageCode, LocalizedPhrase>>`.
 - `ConceptCard.levelId` is the level's id from `content/levels.json` (for example `cafe`), used in session URLs.
-- `LocalizedPhrase`: `text` (native script), `readingText` (hiragana only, never romaji), `readingDistractors`.
+- `LocalizedPhrase`: `text` (native script), `readingText` (hiragana only, never romaji), `readingDistractors`,
+  and optional `segments` (Story 26): the phrase in order as `{ text, reading? }`, one per reading unit, e.g.
+  `お` + `水`/`みず` + `をください`. `content.ts` rejects segments whose texts don't join to `text` or whose readings don't
+  join to `readingText`, kanji without a reading, and hiragana or punctuation under a reading. `cards.test.ts` requires
+  segments on every Japanese phrase with kanji.
 - `LevelInfo`: `id`, `level`, `title`, `conceptIds`. Levels hold 4–12 concepts (checked in `cards.test.ts`).
 - `PairCard` (`src/lib/pair.ts`): one concept resolved to its source and target phrases for the active pair.
   `readingAid(phrase)` returns the reading only when it differs from the text, so kana-only words have none.
+  `readingSegments(phrase)` returns the segments of such a phrase, or null.
 
 ### Progress (client)
 - `UserPairProgress`, keyed in `ProgressMap` as `${pairKey}:${cardId}` (for example `en->ja:hello-cat-01`).
@@ -243,6 +248,10 @@ All of these run on the single `/` route; `LingoCatApp` switches between the `ho
   the dialog and returns focus to the Vocabulary button; the dialog is Home-only state in `LingoCatApp`, closed when a
   session starts or the pair changes, and adds no URL state.
 - **Reading toggle:** shows or hides furigana everywhere (`F`). Hidden when the target has no reading aids.
+- **Per-kanji furigana (Story 26):** `PhraseText` renders segments as `<ruby>`/`<rt>`, each reading above its own kanji, in
+  `PhraseDisplay`, gallery rows, the quiz summary and Cat-to-Phrase answers (`QuizOption.segments`). Phrases with segments
+  always reserve the furigana's height, so the toggle moves nothing; with it off no reading is in the DOM. Phrases with a
+  reading but no segments fall back to the whole reading. Reading Recognition prompts and options never use segments.
 - **Theme (Story 16):** System / Light / Dark radiogroup in the home band (`ThemeSwitcher`, guest and signed-in).
   An inline script in `RootLayout` reads `lingocat:settings` + `prefers-color-scheme` and sets `.dark`,
   `color-scheme` and the single `theme-color` meta before first paint (no flash, `/` stays static). After
@@ -299,7 +308,7 @@ All of these run on the single `/` route; `LingoCatApp` switches between the `ho
 
 ### Agent workflow
 - The `run-story` skill (it replaced `next-story`; `/run-story <n>` runs Story n, otherwise the highest-priority
-  unchecked one by its `Priority` field) works from `.ai/BOARD.md` (open Stories 09, 19, 21–24 and 26–31; Stories 18 and 20 sit
+  unchecked one by its `Priority` field) works from `.ai/BOARD.md` (open Stories 09, 19, 21–24 and 27–31; Stories 18 and 20 sit
   without checkboxes under "Owner-driven & On Hold" so it never picks them on its own; shipped ones are archived in
   `.ai/SHIPPED.md`). It branches `story/<slug>` from `dev`, runs a contract Task first when Tasks share types,
   then the `implementer` agent per Task, loops its own checks (`tsc`, lint, Vitest, format, + local

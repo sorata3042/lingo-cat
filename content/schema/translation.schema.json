@@ -39,6 +39,29 @@
                     "type": "array",
                     "items": { "type": "string", "minLength": 1 },
                     "uniqueItems": true
+                },
+                "segments": {
+                    "description": "The phrase in order, so each kanji's reading shows right above it. Example for お水をください: [{ \"text\": \"お\" }, { \"text\": \"水\", \"reading\": \"みず\" }, { \"text\": \"をください\" }]. Give each kanji its own segment, but keep a compound whose reading can't be divided by kanji (美味 おい) as one. Okurigana, other kana and punctuation go in their own segments, without a reading. Join a ヶ or digit that is read together with a kanji to that kanji's segment (一ヶ, 3時). The texts must join to exactly text, and the readings (kana as written) to exactly readingText.",
+                    "type": "array",
+                    "minItems": 1,
+                    "items": { "$ref": "#/definitions/segment" }
+                }
+            }
+        },
+        "segment": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["text"],
+            "properties": {
+                "text": {
+                    "description": "This piece of the phrase: kanji, with any ヶ or digit read together with them (with a reading), or kana and punctuation (without).",
+                    "type": "string",
+                    "minLength": 1
+                },
+                "reading": {
+                    "description": "Hiragana reading of this segment. Required when it contains kanji, not allowed otherwise. Never romaji.",
+                    "type": "string",
+                    "minLength": 1
                 }
             }
         }

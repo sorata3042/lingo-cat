@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
+import type { PhraseSegment } from '@/types/card';
+
 import type { PairCard } from './pair';
 import { buildQuestion, buildQuiz, type QuizQuestion, type Rng } from './quiz';
 import {
@@ -26,7 +28,13 @@ function seeded(seed: number): Rng {
     };
 }
 
-function makeCard(id: string, source: string, target: string, reading: string | null = null): PairCard {
+function makeCard(
+    id: string,
+    source: string,
+    target: string,
+    reading: string | null = null,
+    segments?: PhraseSegment[],
+): PairCard {
     return {
         id,
         level: 1,
@@ -34,15 +42,29 @@ function makeCard(id: string, source: string, target: string, reading: string | 
         sourceLang: 'en',
         targetLang: 'ja',
         source: { text: source },
-        target: { text: target, readingText: reading, readingDistractors: reading ? ['おなかがすいた'] : undefined },
+        target: {
+            text: target,
+            readingText: reading,
+            readingDistractors: reading ? ['おなかがすいた'] : undefined,
+            ...(segments ? { segments } : {}),
+        },
     };
 }
 
 const POOL: PairCard[] = [
     makeCard('hello-cat-01', 'Hello', 'こんにちは'),
     makeCard('thank-you-cat-01', 'Thank you', 'ありがとう'),
-    makeCard('hungry-cat-01', "I'm hungry", 'お腹が空きました', 'おなかがすきました'),
-    makeCard('water-cat-01', 'Water please', '水をください', 'みずをください'),
+    makeCard('hungry-cat-01', "I'm hungry", 'お腹が空きました', 'おなかがすきました', [
+        { text: 'お' },
+        { text: '腹', reading: 'なか' },
+        { text: 'が' },
+        { text: '空', reading: 'す' },
+        { text: 'きました' },
+    ]),
+    makeCard('water-cat-01', 'Water please', '水をください', 'みずをください', [
+        { text: '水', reading: 'みず' },
+        { text: 'をください' },
+    ]),
     makeCard('yes-cat-01', 'Yes', 'はい'),
 ];
 const VALID_IDS: ReadonlySet<string> = new Set(POOL.map((c) => c.id));
@@ -276,6 +298,24 @@ describe('loadPersistedSession validation', () => {
         ['card from another pair', (s) => (s.quiz.queue[0].card.targetLang = 'es')],
         ['card missing its target phrase', (s) => delete s.quiz.queue[0].card.target],
         ['non-string reading text', (s) => (s.quiz.queue[0].card.target = { text: 'はい', readingText: 3 })],
+        ...(
+            [
+                ['non-array', 'お水'],
+                ['null', null],
+                ['empty', []],
+                ['non-object', [null]],
+                ['text-less', [{ reading: 'みず' }]],
+                ['empty-text', [{ text: '' }]],
+                ['non-string reading', [{ text: '水', reading: 3 }]],
+                ['null reading', [{ text: '水', reading: null }]],
+            ] as [string, unknown][]
+        ).flatMap(([name, segments]): [string, (s: Plain) => void][] => [
+            [
+                `${name} segments on a phrase`,
+                (s) => (s.quiz.queue[0].card.target = { text: 'お水', readingText: 'おみず', segments }),
+            ],
+            [`${name} segments on an option`, (s) => (s.quiz.queue[0].options[0].segments = segments)],
+        ]),
         ['unknown quiz mode', (s) => (s.quiz.queue[0].mode = 'audio')],
         ['non-boolean isRetry', (s) => (s.quiz.queue[0].isRetry = 'no')],
         ['no options', (s) => (s.quiz.queue[0].options = [])],
@@ -549,6 +589,69 @@ describe('refreshQuizState', () => {
         const stored = storedState();
         mutate(stored);
         expect(refreshQuizState(stored, POOL)).toBeNull();
+    });
+});
+
+describe('option segments', () => {
+    const hungry = POOL[2];
+
+    /** An open match question on the hungry card, stored and loaded again. */
+    function restored(): { quiz: QuizProgressState; question: QuizQuestion } {
+        const question = buildQuestion(hungry, 'match', POOL, seeded(3));
+        const quiz: QuizProgressState = { queue: [question], index: 0, selected: null, results: [] };
+        const loaded = roundTrip({ ...quizSession(), quiz })?.quiz;
+        if (!loaded) throw new Error('session was rejected');
+        expect(loaded).toEqual(quiz);
+        return { quiz: loaded, question: loaded.queue[0] };
+    }
+
+    it('survive save, load and refresh', () => {
+        const { quiz, question } = restored();
+        expect(question.options[question.correctIndex].segments).toEqual(hungry.target.segments);
+        expect(refreshQuizState(quiz, POOL)).toEqual(quiz);
+    });
+
+    it.each<[string, (question: QuizQuestion) => void]>([
+        [
+            'a tampered segment reading',
+            (q) =>
+                (q.options[q.correctIndex].segments = hungry.target.segments?.map((s) =>
+                    s.reading === 'なか' ? { ...s, reading: 'はら' } : s,
+                )),
+        ],
+        [
+            'a tampered segment text',
+            (q) =>
+                (q.options[q.correctIndex].segments = hungry.target.segments?.map((s) =>
+                    s.text === 'が' ? { text: 'は' } : s,
+                )),
+        ],
+        ['its segments removed (stored before they existed)', (q) => delete q.options[q.correctIndex].segments],
+        [
+            'segments added to an option without any',
+            (q) => {
+                const plain = q.options.find((o) => o.reading === null);
+                if (!plain) throw new Error('no kana-only option');
+                plain.segments = [{ text: plain.text }];
+            },
+        ],
+    ])('rejects a stored option with %s', (_, mutate) => {
+        const { quiz, question } = restored();
+        mutate(question);
+        expect(refreshQuizState(quiz, POOL)).toBeNull();
+    });
+
+    it('rejects segments on a Reading Recognition option', () => {
+        const question = buildQuestion(hungry, 'reading', POOL, seeded(3));
+        const quiz: QuizProgressState = { queue: [question], index: 0, selected: null, results: [] };
+        expect(refreshQuizState(quiz, POOL)).toEqual(quiz);
+        question.options[question.correctIndex].segments = hungry.target.segments;
+        expect(refreshQuizState(quiz, POOL)).toBeNull();
+    });
+
+    it('rejects content whose segments changed since the quiz was stored', () => {
+        const pool = POOL.map((c) => (c.id === hungry.id ? { ...c, target: { ...c.target, segments: undefined } } : c));
+        expect(refreshQuizState(restored().quiz, pool)).toBeNull();
     });
 });
 

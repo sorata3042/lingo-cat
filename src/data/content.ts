@@ -18,6 +18,9 @@
  * with the same text in one language (a quiz drops the duplicate option), and
  * reading distractors on a phrase with no reading aid (they are never shown).
  *
+ * A phrase's optional `segments` place its reading over each kanji; they must
+ * join to exactly its text and its readingText.
+ *
  * Invalid content throws a `ContentError` naming the file, so `next build` and
  * the tests fail fast instead of shipping a broken path.
  *
@@ -27,7 +30,7 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import type { CatPhoto, ConceptCard, LanguageCode, LevelInfo, LocalizedPhrase } from '@/types/card';
+import type { CatPhoto, ConceptCard, LanguageCode, LevelInfo, LocalizedPhrase, PhraseSegment } from '@/types/card';
 
 export const CONTENT_DIR = join(process.cwd(), 'content');
 export const LEVELS_FILE = 'levels.json';
@@ -38,6 +41,9 @@ export const TRANSLATIONS_DIR = 'translations';
 const TRANSLATED: readonly LanguageCode[] = ['ja', 'es', 'ko', 'vi'];
 const SLUG = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 const PHOTO_ID = /^[A-Za-z0-9_-]+$/;
+const KANJI = /\p{Script=Han}/u; // Includes 々
+const HIRAGANA = /\p{Script=Hiragana}/u;
+const PUNCTUATION = /\p{P}/u; // Not ー, 々 or ヶ, which are letters
 
 export class ContentError extends Error {
     constructor(where: string, message: string) {
@@ -102,8 +108,54 @@ function nonEmptyArray(value: unknown, where: string, hint: string): unknown[] {
     return value;
 }
 
+function segment(value: unknown, where: string): PhraseSegment {
+    const raw = object(value, where, ['text', 'reading']);
+    const result: PhraseSegment = { text: text(raw.text, `${where}.text`) };
+    if (raw.reading === undefined) {
+        if (KANJI.test(result.text)) {
+            throw new ContentError(where, `"${result.text}" contains kanji and needs a reading`);
+        }
+        return result;
+    }
+    result.reading = text(raw.reading, `${where}.reading`);
+    if (!KANJI.test(result.text)) {
+        throw new ContentError(
+            `${where}.reading`,
+            `"${result.text}" has no kanji; remove the reading, or join it to the neighbouring kanji segment (e.g. 一ヶ)`,
+        );
+    }
+    if (HIRAGANA.test(result.text)) {
+        throw new ContentError(
+            `${where}.reading`,
+            `"${result.text}" mixes kanji and hiragana; put the hiragana in its own segment without a reading`,
+        );
+    }
+    if (PUNCTUATION.test(result.text)) {
+        throw new ContentError(
+            `${where}.reading`,
+            `"${result.text}" contains punctuation; put it in its own segment without a reading`,
+        );
+    }
+    return result;
+}
+
+/** Segments of `whole`, each checked on its own first so the most specific message wins. */
+function phraseSegments(value: unknown, whole: LocalizedPhrase, hasReadingAid: boolean, where: string) {
+    const segments = nonEmptyArray(value, where, 'segments').map((s, i) => segment(s, `${where}[${i}]`));
+    if (!hasReadingAid) throw new ContentError(where, 'need a readingText that differs from text; remove them');
+    const texts = segments.map((s) => s.text).join('');
+    if (texts !== whole.text) {
+        throw new ContentError(where, `texts join to "${texts}", expected "${whole.text}" (text)`);
+    }
+    const readings = segments.map((s) => s.reading ?? s.text).join('');
+    if (readings !== whole.readingText) {
+        throw new ContentError(where, `readings join to "${readings}", expected "${whole.readingText}" (readingText)`);
+    }
+    return segments;
+}
+
 function phrase(value: unknown, where: string): LocalizedPhrase {
-    const raw = object(value, where, ['text', 'readingText', 'readingDistractors']);
+    const raw = object(value, where, ['text', 'readingText', 'readingDistractors', 'segments']);
     const result: LocalizedPhrase = { text: text(raw.text, `${where}.text`) };
     if (raw.readingText !== undefined && raw.readingText !== null) {
         result.readingText = text(raw.readingText, `${where}.readingText`);
@@ -121,6 +173,9 @@ function phrase(value: unknown, where: string): LocalizedPhrase {
             `${where}.readingDistractors`,
             'never shown without a readingText that differs from text; remove them',
         );
+    }
+    if (raw.segments !== undefined) {
+        result.segments = phraseSegments(raw.segments, result, hasReadingAid, `${where}.segments`);
     }
     return result;
 }

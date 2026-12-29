@@ -4,6 +4,7 @@ import { getLanguage } from '@/data/languages';
 import type { QuizOption, QuizQuestion } from '@/lib/quiz';
 
 import { CatImage } from './CatImage';
+import { PhraseText } from './PhraseText';
 
 const WRAP = 'min-w-0 break-words [overflow-wrap:anywhere]';
 const ANSWER =
@@ -120,13 +121,16 @@ function OptionContent({ option, showReading }: { option: QuizOption; showReadin
 
     return (
         <span className={`flex flex-col ${WRAP}`}>
-            {showReading && option.reading && (
+            {showReading && option.reading && !option.segments && (
                 <span lang={option.lang} className={`text-xs text-white/90 sm:text-sm ${font}`}>
                     {option.reading}
                 </span>
             )}
-            <span lang={option.lang} className={`text-lg font-bold sm:text-xl ${font}`}>
-                {option.text}
+            <span
+                lang={option.lang}
+                className={`text-lg font-bold sm:text-xl ${option.segments ? 'leading-[2.6]' : ''} ${font}`}
+            >
+                <PhraseText text={option.text} segments={option.segments} showReading={showReading} />
             </span>
         </span>
     );

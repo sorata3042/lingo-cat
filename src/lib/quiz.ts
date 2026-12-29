@@ -2,9 +2,9 @@
  * Pure quiz-question generation for one language pair. Randomness is injected
  * (`rng`) so sessions are reproducible in tests and never generated during render.
  */
-import type { LanguageCode } from '@/types/card';
+import type { LanguageCode, PhraseSegment } from '@/types/card';
 
-import { readingAid, type PairCard } from './pair';
+import { readingAid, readingSegments, type PairCard } from './pair';
 
 /**
  * - `match`: cat image + source prompt → pick the target phrase.
@@ -25,6 +25,8 @@ export interface QuizOption {
     lang: LanguageCode;
     /** Reading aid for target-language options (shown when the reading toggle is on). */
     reading: string | null;
+    /** That reading split per kanji; only on `match` options whose phrase has segments. */
+    segments?: readonly PhraseSegment[];
     /** Cat picture shown on phrase-to-meaning options. */
     imageUrl: string | null;
 }
@@ -75,11 +77,13 @@ function neighbours(card: PairCard, pool: readonly PairCard[], rng: Rng): PairCa
 }
 
 function targetOption(card: PairCard): QuizOption {
+    const segments = readingSegments(card.target);
     return {
         key: card.id,
         text: card.target.text,
         lang: card.targetLang,
         reading: readingAid(card.target),
+        ...(segments ? { segments } : {}),
         imageUrl: null,
     };
 }

@@ -7,15 +7,23 @@
  * a translation unlocks every pairwise combination without duplicating cards.
  *
  * Zero romaji: phrases are stored in native script only. The single reading
- * aid is `readingText`, a script-specific helper such as hiragana for Japanese.
+ * aid is `readingText`, a script-specific helper such as hiragana for Japanese;
+ * `segments` splits that same reading over the kanji it belongs to.
  */
 
 export type LanguageCode = 'en' | 'ja' | 'es' | 'ko' | 'vi';
+
+/** One piece of a phrase; `reading` is set exactly when `text` contains kanji. */
+export interface PhraseSegment {
+    text: string; // e.g., "水" or "をください"
+    reading?: string; // Reading of this segment alone (e.g., "みず")
+}
 
 export interface LocalizedPhrase {
     text: string; // Native script (e.g., "お腹が空きました" | "Tengo hambre" | "Tôi đói bụng")
     readingText?: string | null; // Script-specific reading aid ONLY (e.g., hiragana for JA). Never romaji.
     readingDistractors?: string[]; // Look-alike reading options for recognition quizzes
+    segments?: PhraseSegment[]; // The phrase in order, for per-kanji readings; joins to text and to readingText
 }
 
 /**
