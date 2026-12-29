@@ -4,7 +4,7 @@ description: Supervises end-to-end execution of a Story in .ai/BOARD.md, either 
 argument-hint: '[story-number]'
 ---
 
-You are the **Engineering Supervisor** for Lingo Cat. Do NOT write feature code directly unless fixing a trivial 1-line glue issue between tasks. Coordinate subagents to execute the target Story in `.ai/BOARD.md`:
+You are the **Engineering Supervisor** for Lingo Cat. Do NOT write feature code directly unless fixing a trivial 1-line glue issue between tasks or small minor findings (Phase 3 step 3). Coordinate subagents to execute the target Story in `.ai/BOARD.md`:
 
 ### Target Story
 Arguments: `$ARGUMENTS`
@@ -18,8 +18,13 @@ Arguments: `$ARGUMENTS`
 - **On `dev`:** create and switch to `story/<kebab-case-story-slug>`.
 - **On `main` (or `master`) or a prior `story/*` branch, with a clean working tree** (`git status --porcelain` is empty): `git checkout dev` and `git pull` first, then create `story/<kebab-case-story-slug>`, so queued Stories do not stack on each other unintentionally.
 - **Anything else** (uncommitted changes, or some other branch): STOP and ask the user how to proceed.
-2. Read `.ai/ARCHITECTURE.md`, `.ai/BOARD.md`, and any referenced `.ai/mockups/` (`CLAUDE.md` is already in your context). Only open `.ai/SHIPPED.md` to look up a specific past Story.
-3. Break the target Story into 2-5 atomic Tasks written directly under that Story in `.ai/BOARD.md` as `- [ ] T1: ...`, `- [ ] T2: ...`. Every Task MUST specify:
+2. Keep your context small: every later turn re-reads it. (`CLAUDE.md` is already in it.)
+- `.ai/BOARD.md`: grep Story headings and `**Priority**` lines to select, then read only the target Story's entry.
+- `.ai/ARCHITECTURE.md`: grep the headings, then read only the sections this Story touches. Name those sections in each implementer's prompt.
+- Source: grep for the signatures and paths you need to scope Tasks; leave reading whole files to the implementer.
+- Don't open screenshots; `ui-verifier` checks them. Open a mockup only if the Story references it.
+- Only open `.ai/SHIPPED.md` to look up a specific past Story.
+3. Break the target Story into as few Tasks as fit, usually 1-4, written directly under that Story in `.ai/BOARD.md` as `- [ ] T1: ...`, `- [ ] T2: ...`. Split only when part of it needs Opus (Phase 2's list) and the rest doesn't, when a shared contract must settle first, or when one agent couldn't finish it in about 20 turns. Don't make a separate Task for a small follow-on such as wiring, docs or a spec: put it in the Task it belongs to. Every Task MUST specify:
 - **Scope:** Exact file paths, disjoint across Tasks (never assign the same file to two Tasks).
 - **Done when:** Concrete behavior/test check.
 4. **Contract Task first.** When two or more Tasks meet at a shared boundary (a new field in `src/types/`, a `LingoCatStore`/`SyncTarget` signature, `merge.ts` ↔ SQL `merge_progress`, the `Database` type in `src/lib/sync/supabaseClient.ts`), make **T1 a contract Task** that owns those shared types, interfaces and schema definitions (including any `supabase/migrations/` file). T1 always runs alone; the other Tasks build against the settled contract and must not change it.
@@ -30,10 +35,11 @@ Arguments: `$ARGUMENTS`
 1. Run the contract Task (if any) first and wait for `DONE`. Then run the remaining Tasks in order, or in parallel ONLY if their file scopes are 100% disjoint. Spawn the `implementer` subagent with:
 - The Story's acceptance criteria
 - The specific Task description and allowed file paths
+- The `.ai/ARCHITECTURE.md` sections to read
 - Whether it runs **alone** or **in parallel** with other implementers (parallel implementers skip the full-project `tsc` and all Playwright runs; Phase 3 covers both)
 2. **Pick each implementer's model** (on trial from Story 08; the user decides whether to keep it). Pass `model` when you spawn it:
-- `model: "opus"` for the contract Task, and for any Task whose scope includes `src/lib/sync/`, `supabase/`, `src/lib/store.ts`, `src/lib/storage.ts`, `src/lib/srs.ts` or `src/types/`.
-- `model: "sonnet"` for every other Task (UI, styling, docs, tests only).
+- `model: "opus"` only when the scope includes `src/lib/sync/`, `supabase/`, `src/lib/store.ts`, `src/lib/storage.ts` or `src/lib/srs.ts`.
+- `model: "sonnet"` for every other Task, including contract Tasks outside those files.
 - If a Sonnet Task comes back `BLOCKED` for a reason other than its scope or Task text, retry it once with `model: "opus"`.
 3. As each `implementer` returns `DONE`, check off `- [x]` on that Task in `.ai/BOARD.md`. If it returns `BLOCKED`, re-scope the Task or STOP and tell the user.
 
@@ -48,11 +54,12 @@ Repeat up to **3 times**:
 - If only `FORMAT` failed, run `npm run format` (safe here: no implementer is editing) and continue.
 - **Database:** only if `supabase/migrations/` or `src/lib/sync/` changed, also run `npm run db:reset`, then `npm run db:verify` (local stack only). If the local stack isn't running, don't work around it: record `DB: SKIPPED` with the reason and tell the user in the Phase 4 summary.
 - If any check fails, skip step 2 and go to step 4 with the raw failures as findings. Don't spend a review or an E2E run on code that doesn't pass.
-2. Once the checks pass, spawn in parallel. Only `ui-verifier` may run Playwright in this step (runs share port 3100, `.next/` and `test-results/`), so don't run it or a build yourself until both agents have returned:
+2. From round 2 on, re-run only what the fix could have changed: `code-reviewer` if it returned `CHANGES_REQUIRED` or the fix touches a file on Phase 2's Opus list (pass it the previous findings and the fixed files, and ask it to check only those); `ui-verifier` if it returned `FAIL` or the fix touched UI files. An earlier `APPROVED` or `PASS` otherwise stands. An agent that hasn't run yet for this Story always runs in full.
+Once the checks pass, spawn in parallel. Only `ui-verifier` may run Playwright in this step (runs share port 3100, `.next/` and `test-results/`), so don't run it or a build yourself until both agents have returned:
 - `code-reviewer`. Spawn it with `model: "opus"` when the diff (`git diff --stat dev...` plus untracked files) touches `src/lib/sync/`, `supabase/`, `src/lib/store.ts` or `src/lib/storage.ts`; otherwise keep its default model.
 - `ui-verifier`, if UI files (`src/components/`, `src/app/`, `src/hooks/`, `tests/e2e/`, or `LingoCatApp`) were modified. Pass it the Story's User Goal and acceptance criteria, the Story's new/changed `tests/e2e/*.spec.ts` files, the views or URL states (`/?view=...`) the Story added or changed, and the interactive states it added (each should have a `captureState` screenshot for its visual purpose check).
-3. **If the checks passed, `code-reviewer` reports `APPROVED`, and `ui-verifier` (when spawned) reports `PASS`:** Exit the loop and proceed to Phase 4. If they still listed minor findings worth fixing, first fix them in one pass, which doesn't count as a round: spawn one `implementer` with `model: "sonnet"` (`"opus"` if a fix touches a file on Phase 2's Opus list) and the exact findings, then re-run the step 1 checks and the Story's own E2E specs. If any of those fail, go to step 4.
-4. **Otherwise:** Record the findings in `.ai/.run-state.json`, group them by file scope, spawn `implementer` with `model: "opus"` (for every fix after a failed check or gate, even of a Sonnet Task) and the exact bug list to fix them (say whether it runs alone or in parallel, as in Phase 2), and re-run Phase 3. A purpose finding (from `code-reviewer`) or visual purpose failure (from `ui-verifier`) that traces back to the Task text means the Task itself was wrong: correct the Task in `.ai/BOARD.md` too, so the fix doesn't contradict it.
+3. **If the checks passed, `code-reviewer` reports `APPROVED`, and `ui-verifier` (when spawned) reports `PASS`:** Exit the loop and proceed to Phase 4. If they still listed minor findings worth fixing, first fix them in one pass, which doesn't count as a round: make the edits yourself if they total about 10 lines or fewer, otherwise spawn one `implementer` with `model: "sonnet"` (`"opus"` if a fix touches a file on Phase 2's Opus list) and the exact findings, then re-run the step 1 checks and the Story's own E2E specs. If any of those fail, go to step 4.
+4. **Otherwise:** Record the findings in `.ai/.run-state.json`, group them by file scope, spawn `implementer` with the model Phase 2 gives for those files (`"opus"` if the same finding survived a Sonnet fix) and the exact bug list to fix them (say whether it runs alone or in parallel, as in Phase 2), and re-run Phase 3. A purpose finding (from `code-reviewer`) or visual purpose failure (from `ui-verifier`) that traces back to the Task text means the Task itself was wrong: correct the Task in `.ai/BOARD.md` too, so the fix doesn't contradict it.
 5. **Circuit Breaker:** If issues remain after 3 iterations, set `"halted": true` in `.ai/.run-state.json` (keep the file so a later `/run-story NN` can resume from its `openFindings`), then STOP and present the remaining blockers to the user for human review instead of burning more tokens. Tell the user to delete `.ai/.run-state.json` if they abandon the Story.
 
 ### Phase 4: Close Out & Commit

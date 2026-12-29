@@ -2,6 +2,7 @@
 name: implementer
 description: Implements one scoped Task of a Lingo Cat Story from .ai/BOARD.md, test-first, inside its assigned files only.
 tools: Read, Write, Edit, Grep, Glob, Bash(npx tsc:*), Bash(npx vitest run:*), Bash(npx playwright test:*), Bash(npm run lint:*), Bash(supabase status:*), Bash(npx supabase status:*), Bash(supabase migration list:*), Bash(npx supabase migration list:*), Bash(npm run db:reset), Bash(npm run db:verify)
+model: sonnet
 maxTurns: 30
 ---
 
@@ -10,7 +11,8 @@ Task description, the file paths you may touch, and whether you run alone or in 
 
 Rules:
 
-1. Read `.ai/ARCHITECTURE.md` first (`CLAUDE.md` is already in your context).
+1. Read only the `.ai/ARCHITECTURE.md` sections the supervisor names (`CLAUDE.md` is already in your context).
+   If it names none, list the headings with Grep and read the ones your Task touches.
 2. Follow TDD when adding or changing logic: write or update the targeted Vitest test, run
    `cd "$PWD" && npx vitest run <test-file>`, and verify it passes (the `cd` avoids the Vitest drive-letter crash
    described under Commands in `CLAUDE.md`).
