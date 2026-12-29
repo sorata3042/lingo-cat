@@ -6,6 +6,7 @@
 import type { LanguageCode, PairKey, ProgressMap, UserPairProgress } from '@/types/card';
 
 import { swapPair, toProgressKey, withSource, withTarget, type LanguagePair } from './pair';
+import type { GradedAnswer } from './sessionState';
 import { createProgress, reviewProgress, type Grade } from './srs';
 import { DEFAULT_SETTINGS, LocalStorageRepository, type AppSettings, type LingoCatRepository } from './storage';
 import { nextTheme, type ThemeSetting } from './theme';
@@ -84,14 +85,32 @@ export class LingoCatStore {
     /** Grade one answer and return the card's updated schedule for that pair. */
     recordReview = (pairKey: PairKey, cardId: string, grade: Grade): UserPairProgress => {
         const now = new Date();
-        const current = this.getSnapshot();
-        const key = toProgressKey(pairKey, cardId);
-        const updated = reviewProgress(pairKey, cardId, current.progress[key], grade, now);
-        const progress = { ...current.progress, [key]: updated };
-        this.repo.saveProgress(progress);
-        this.commit({ progress }, now);
-        this.notifyChange({ kind: 'progress', entries: [updated] });
+        const previous = this.getSnapshot().progress[toProgressKey(pairKey, cardId)];
+        const updated = reviewProgress(pairKey, cardId, previous, grade, now);
+        this.saveReview(updated, now);
         return updated;
+    };
+
+    /**
+     * Grade the answer given after an undo, as if the undone one had never happened. If the undone grade is no
+     * longer the stored one (a newer review was synced in, or progress was reset), this is a normal review instead.
+     * Returns the entry the grade was computed from (null when untracked) and the updated one.
+     */
+    replaceReview = (
+        pairKey: PairKey,
+        cardId: string,
+        undone: GradedAnswer,
+        grade: Grade,
+    ): { before: UserPairProgress | null; progress: UserPairProgress } => {
+        const now = new Date();
+        const stored = this.getSnapshot().progress[toProgressKey(pairKey, cardId)];
+        const replaces = stored?.lastReviewedAt === undone.reviewedAt;
+        const before = replaces ? undone.before : (stored ?? null);
+        // Strictly newer than the undone grade, which may already be synced: the merge rule keeps the newer review.
+        const reviewedAt = replaces ? new Date(Math.max(now.getTime(), Date.parse(undone.reviewedAt) + 1)) : now;
+        const progress = reviewProgress(pairKey, cardId, before ?? undefined, grade, reviewedAt);
+        this.saveReview(progress, now);
+        return { before, progress };
     };
 
     resetProgress = (): void => {
@@ -153,6 +172,14 @@ export class LingoCatStore {
     };
 
     // --- Internals -----------------------------------------------------------
+
+    private saveReview(updated: UserPairProgress, now: Date): void {
+        const key = toProgressKey(updated.pairKey, updated.cardId);
+        const progress = { ...this.getSnapshot().progress, [key]: updated };
+        this.repo.saveProgress(progress);
+        this.commit({ progress }, now);
+        this.notifyChange({ kind: 'progress', entries: [updated] });
+    }
 
     private currentPair(): LanguagePair {
         return pairFromSettings(this.getSnapshot().settings);

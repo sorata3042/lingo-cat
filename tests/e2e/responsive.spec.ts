@@ -320,6 +320,8 @@ for (const viewport of VIEWPORTS) {
                 await expect(page.getByText('Claw-sisted! (Marked as Hard)')).toBeVisible();
                 if (!clawChecked) {
                     clawChecked = true;
+                    // The answered state, with "Got it" and Undo.
+                    await expect(page.getByRole('button', { name: /^Undo/ })).toBeVisible();
                     await checkState(page, viewport, 'quiz-claw-sisted', body, touch);
                 }
             } else {

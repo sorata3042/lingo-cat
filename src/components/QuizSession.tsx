@@ -1,7 +1,7 @@
 'use client';
 
 import { CircleCheck, CircleX, PawPrint, RotateCcw, Sparkles } from 'lucide-react';
-import { useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 
 import { getLanguage } from '@/data/languages';
 import { useHotkeys } from '@/hooks/useHotkeys';
@@ -16,7 +16,13 @@ import {
     type QuizQuestion,
 } from '@/lib/quiz';
 import { getSessionStats, shouldCelebrate } from '@/lib/sessionStats';
-import { quizFirstTryTotal, type QuizHint, type QuizProgressState, type QuizResult } from '@/lib/sessionState';
+import {
+    quizFirstTryTotal,
+    type GradedAnswer,
+    type QuizHint,
+    type QuizProgressState,
+    type QuizResult,
+} from '@/lib/sessionState';
 import { formatInterval, gradeAnswer, REVIEW_BATCH_SIZE, type Grade } from '@/lib/srs';
 import type { UserPairProgress } from '@/types/card';
 
@@ -48,8 +54,15 @@ interface QuizSessionProps {
     showReading: boolean;
     readingLabel: string | null;
     onToggleReading: () => void;
-    /** Grades one answer; newlyMastered is true when that answer is what got the card mastered. */
-    onGrade: (cardId: string, grade: Grade) => { progress: UserPairProgress; newlyMastered: boolean };
+    /**
+     * Grades one answer, replacing the `undone` grade when given. `before` is the entry the grade was computed from
+     * (null when untracked); newlyMastered is true when this answer is what got the card mastered.
+     */
+    onGrade: (
+        cardId: string,
+        grade: Grade,
+        undone?: GradedAnswer,
+    ) => { progress: UserPairProgress; before: UserPairProgress | null; newlyMastered: boolean };
     /** Whether opt-in UI sound effects are on. */
     soundEffects: boolean;
     /** Level quiz: "Quiz again". Review/cram round: "Keep going" into the next round (all replace the history entry). */
@@ -95,8 +108,8 @@ export function QuizSession({
     const [index, setIndex] = useState(() => initialState?.index ?? 0);
     const [selected, setSelected] = useState<number | null>(() => initialState?.selected ?? null);
     const [results, setResults] = useState<QuizResult[]>(() => initialState?.results ?? []);
-    // Index of the last answered question, updated synchronously so a double tap or key
-    // press that lands before the re-render can never grade the same question twice.
+    // Index of the answered question (null once undone or advanced), updated synchronously so a double tap or key
+    // press that lands before the re-render can never grade twice, advance an undone question or undo an advanced one.
     const answeredIndex = useRef<number | null>(
         initialState && initialState.selected !== null ? initialState.index : null,
     );
@@ -105,6 +118,17 @@ export function QuizSession({
     // so `H` followed at once by a number key can neither grade `Good` nor pick a removed option. Never in cram.
     const [hint, setHint] = useState<QuizHint | undefined>(() => (cram ? undefined : initialState?.hint));
     const hintRef = useRef<QuizHint | undefined>(hint);
+
+    // The open question's grade in the store: kept through an Undo, so the next answer replaces it.
+    const [graded, setGraded] = useState(() => initialState?.graded);
+    const gradedRef = useRef<GradedAnswer | undefined>(graded);
+
+    // True from an Undo until the next answer or question: announces it, and moves focus to the answers.
+    const [undone, setUndone] = useState(false);
+    const optionsRef = useRef<HTMLDivElement>(null);
+    useEffect(() => {
+        if (undone) optionsRef.current?.focus();
+    }, [undone]);
 
     const feedback = useSessionFeedback(soundEffects);
     // Decided once, in the advance that opens the summary (never derived in render: reviewRemaining changes by
@@ -116,6 +140,8 @@ export function QuizSession({
     const finished = index >= queue.length;
     const question = finished ? null : queue[index];
     const answered = selected !== null;
+    // A graded answer can only be undone while its earlier progress is known (a session saved without it can't).
+    const canUndo = question !== null && answered && (cram !== undefined || question.isRetry || graded !== undefined);
     const firstTryTotal = quizFirstTryTotal({ queue, index, selected, results });
     // The summary's primary (green, Enter) action: home once a Review has nothing left, else go again.
     const summaryPrimary = reviewRemaining === 0 ? onExit : onRestart;
@@ -141,7 +167,13 @@ export function QuizSession({
                 nextQueue = [...queue, buildQuestion(question.card, question.mode, pool, Math.random, true)];
             }
         } else if (!question.isRetry) {
-            const { progress, newlyMastered } = onGrade(question.card.id, gradeAnswer(correct, usedHint !== undefined));
+            const { progress, before, newlyMastered } = onGrade(
+                question.card.id,
+                gradeAnswer(correct, usedHint !== undefined),
+                gradedRef.current,
+            );
+            gradedRef.current = { before, reviewedAt: progress.lastReviewedAt };
+            setGraded(gradedRef.current);
             nextResults = [
                 ...results,
                 {
@@ -158,6 +190,7 @@ export function QuizSession({
             }
         }
 
+        setUndone(false);
         setSelected(optionIndex);
         setResults(nextResults);
         setQueue(nextQueue);
@@ -167,11 +200,42 @@ export function QuizSession({
             selected: optionIndex,
             results: nextResults,
             ...(usedHint && { hint: usedHint }),
+            ...(gradedRef.current && { graded: gradedRef.current }),
         });
     };
 
+    // Reopens the answered question. The store keeps the grade until the next answer replaces it, so leaving now
+    // keeps the first answer; the hint stays used.
+    const undo = () => {
+        if (!question || !canUndo || answeredIndex.current !== index) return;
+        answeredIndex.current = null;
+        // Take back what this answer added: its first-try result, and the re-ask a miss queued at the end.
+        const nextResults = question.isRetry ? results : results.slice(0, -1);
+        const requeued = selected !== question.correctIndex && (cram !== undefined || !question.isRetry);
+        const nextQueue = requeued ? queue.slice(0, -1) : queue;
+
+        setUndone(true);
+        setSelected(null);
+        setResults(nextResults);
+        setQueue(nextQueue);
+        onStateChange?.({
+            queue: nextQueue,
+            index,
+            selected: null,
+            results: nextResults,
+            ...(hintRef.current && { hint: hintRef.current }),
+            ...(gradedRef.current && { graded: gradedRef.current }),
+        });
+    };
+
+    // Enter on the focused Undo button presses it, instead of reaching the global "advance" shortcut.
+    const keepEnterOnButton = (event: KeyboardEvent) => {
+        if (event.key === 'Enter') event.stopPropagation();
+    };
+
     const advance = () => {
-        if (!answered) return;
+        if (!answered || answeredIndex.current !== index) return;
+        answeredIndex.current = null;
         if (index + 1 >= queue.length && !summaryOpened.current) {
             // A stale double call must not fire the feedback twice.
             summaryOpened.current = true;
@@ -190,6 +254,9 @@ export function QuizSession({
         // Absolute (not functional) update: a stale double call lands on the same question.
         hintRef.current = undefined;
         setHint(undefined);
+        gradedRef.current = undefined;
+        setGraded(undefined);
+        setUndone(false);
         setSelected(null);
         setIndex(index + 1);
         onStateChange?.({ queue, index: index + 1, selected: null, results });
@@ -204,7 +271,14 @@ export function QuizSession({
         const next = { eliminated };
         hintRef.current = next;
         setHint(next);
-        onStateChange?.({ queue, index, selected: null, results, hint: next });
+        onStateChange?.({
+            queue,
+            index,
+            selected: null,
+            results,
+            hint: next,
+            ...(gradedRef.current && { graded: gradedRef.current }),
+        });
     };
 
     useHotkeys({
@@ -215,6 +289,13 @@ export function QuizSession({
         '4': () => choose(3),
         Enter: () => (finished ? summaryPrimary() : advance()),
         Escape: onExit,
+        // Bound only while there is something to undo, so the browser keeps Ctrl/Cmd+Z otherwise.
+        ...(canUndo && {
+            z: (event: globalThis.KeyboardEvent) => {
+                if (!event.shiftKey) undo();
+            },
+            'Mod+z': undo,
+        }),
     });
 
     // Each question (and the summary, at index === queue.length) starts at the top of the page.
@@ -321,6 +402,10 @@ export function QuizSession({
                 {hint ? `Cat Paw hint: ${removedLabel} removed.` : ''}
             </div>
 
+            <p aria-live="polite" className="sr-only" data-testid="undo-announcement">
+                {undone ? 'Answer undone. Choose again.' : ''}
+            </p>
+
             <section
                 key={`${index}:${question.key}`}
                 className={`animate-pop-in flex flex-col items-center gap-5 ${isImageGrid ? 'pt-6' : ''}`}
@@ -333,6 +418,7 @@ export function QuizSession({
                     onChoose={choose}
                     showReading={showReading}
                     eliminated={hint?.eliminated}
+                    groupRef={optionsRef}
                 />
 
                 {answered && (
@@ -360,9 +446,21 @@ export function QuizSession({
                                 translation={{ text: card.source.text, lang: card.sourceLang }}
                             />
                         )}
-                        <button type="button" onClick={advance} autoFocus className={GOT_IT}>
-                            Got it <Kbd tone="onColor">Enter</Kbd>
-                        </button>
+                        <div className="flex flex-col items-center gap-2">
+                            <button type="button" onClick={advance} autoFocus className={GOT_IT}>
+                                Got it <Kbd tone="onColor">Enter</Kbd>
+                            </button>
+                            {canUndo && (
+                                <button
+                                    type="button"
+                                    onClick={undo}
+                                    onKeyDown={keepEnterOnButton}
+                                    className={`inline-flex items-center gap-1.5 ${TEXT_LINK}`}
+                                >
+                                    Undo <Kbd>Z</Kbd>
+                                </button>
+                            )}
+                        </div>
                     </div>
                 )}
 

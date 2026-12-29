@@ -2,7 +2,7 @@
 
 Cat-photo flashcards with FSRS spaced repetition for any pair of `en`, `ja`, `es`, `ko`, `vi`. Installable as an app and
 fully usable offline (service worker + `localStorage`), with optional account sync through Supabase. Rules and conventions are in `CLAUDE.md`; this file is
-a map of what exists today (2026-12-13). Update it when the schema, routes or user flows change.
+a map of what exists today (2026-12-29). Update it when the schema, routes or user flows change.
 
 ## 1. Tech stack & folder structure
 
@@ -175,7 +175,8 @@ docs/superpowers/        design spec + plan for the CatSpanish look (implemented
   Learn → Quiz, Quiz again and the next Review or Tough Cats round replace. Card or question changes don't touch history. Exit calls `history.back()`.
 - `sessionStorage` `lingocat:session` (`src/lib/sessionState.ts`, per tab, never synced) holds the active
   session: id, url, pairKey, kind, status (`active`/`done`) and the Learn index or the quiz queue, index,
-  selected answer, results and the used hint (`hint.eliminated`, only while its question is current).
+  selected answer, results, the used hint (`hint.eliminated`) and the grade given (`graded`: the card
+  before it, and its review time), the last two only while their question is current.
   - It is written in the same handler that grades, so a reload never re-grades.
   - A restored quiz is re-bound to current content (`refreshQuizState`). Stale or tampered data goes Home silently.
   - A quiz that reaches its summary is marked `done`. A `done`, missing or mismatched session on reload or
@@ -219,6 +220,11 @@ All of these run on the single `/` route; `LingoCatApp` switches between the `ho
   random wrong options (`pickEliminatedOptions` in `quiz.ts`; always leaving the answer and one distractor). A correct
   answer is then graded FSRS `Hard` and shows "Claw-sisted! (Marked as Hard)" with the next interval; a wrong one is still
   `Again`. Not offered on retries, in Tough Cats, in the inspector's practice, or when only two options exist.
+- **Undo (Story 28):** until the learner advances, **Undo** (`Z`, `Ctrl`/`Cmd`+`Z`) reopens the answered question and takes back its
+  result and the re-ask it queued. It never touches the store: the first grade stands until the next answer replaces it with
+  `LingoCatStore.replaceReview`, computed from the card as it was before (`graded.before`) and timed strictly later, so it wins the
+  merge even if the undone grade was already pushed. If the stored entry is no longer the undone grade (a newer review was synced in, or
+  a reset), it is graded normally on top of what is there. Ungraded questions only reset the answer.
 - **Review rounds (Story 17):** Review takes at most `REVIEW_BATCH_SIZE` (10) due cards per round, most overdue
   first (`takeReviewBatch` in `srs.ts`). Its summary offers **Keep going · Review next n (N remaining)** while cards
   are still due (counted from the store snapshot), or **All caught up!** with a green **Back to path**. The next
@@ -258,7 +264,7 @@ All of these run on the single `/` route; `LingoCatApp` switches between the `ho
   hydration `ThemeSync` applies changes, follows the OS live while `'system'`, and picks up other tabs via the
   store's `storage` reload. Styling uses the class-based `dark:` variant and flipping tokens in `globals.css`:
   `ink` (text), `canvas` (page) and `surface` (cards).
-- **Keyboard:** `1`–`4` answer, `H` uses the hint, `Enter` advances, `←`/`→` move through Learn, `Esc` exits a session.
+- **Keyboard:** `1`–`4` answer, `H` uses the hint, `Z` undoes an answer, `Enter` advances, `←`/`→` move through Learn, `Esc` exits a session.
 - **Reset progress:** asks for confirmation first. While signed in it also clears the account through the
   reset epoch; a reset made offline is kept as `resetPending` and sent before any other sync step.
 - **Account (optional):** sign in with Google or an emailed link (PKCE, client-only) from the header's account
@@ -308,7 +314,7 @@ All of these run on the single `/` route; `LingoCatApp` switches between the `ho
 
 ### Agent workflow
 - The `run-story` skill (it replaced `next-story`; `/run-story <n>` runs Story n, otherwise the highest-priority
-  unchecked one by its `Priority` field) works from `.ai/BOARD.md` (open Stories 09, 19, 21–24 and 27–31; Stories 18 and 20 sit
+  unchecked one by its `Priority` field) works from `.ai/BOARD.md` (open Stories 09, 19, 21–24, 27 and 29–31; Stories 18 and 20 sit
   without checkboxes under "Owner-driven & On Hold" so it never picks them on its own; shipped ones are archived in
   `.ai/SHIPPED.md`). It branches `story/<slug>` from `dev`, runs a contract Task first when Tasks share types,
   then the `implementer` agent per Task, loops its own checks (`tsc`, lint, Vitest, format, + local
