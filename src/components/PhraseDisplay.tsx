@@ -44,7 +44,7 @@ export function PhraseDisplay({
             )}
             <p
                 lang={lang}
-                className={`${font} font-bold ${segments ? 'text-balance leading-[2.1]' : 'leading-tight tracking-wide'} ${onBlue ? 'text-white' : 'text-blue-600 dark:text-blue-400'} ${
+                className={`${font} font-bold ${segments ? 'text-balance leading-[2.4]' : 'leading-tight tracking-wide'} ${onBlue ? 'text-white' : 'text-blue-600 dark:text-blue-400'} ${
                     size === 'lg' ? 'text-4xl sm:text-5xl' : 'text-2xl sm:text-3xl'
                 }`}
             >

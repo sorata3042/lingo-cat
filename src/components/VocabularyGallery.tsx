@@ -216,7 +216,7 @@ function VocabularyCardButton({
                     )}
                     <span
                         lang={card.targetLang}
-                        className={`text-lg font-bold ${segments ? '-mb-1.5 leading-[2.3]' : 'leading-tight'} text-blue-600 dark:text-blue-400 ${targetFont} ${WRAP}`}
+                        className={`text-lg font-bold ${segments ? '-mb-2 leading-[2.6]' : 'leading-tight'} text-blue-600 dark:text-blue-400 ${targetFont} ${WRAP}`}
                     >
                         <PhraseText text={card.target.text} segments={segments} showReading={showReading} />
                     </span>

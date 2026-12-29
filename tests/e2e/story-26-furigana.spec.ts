@@ -268,10 +268,23 @@ async function textOutsideOptions(page: Page): Promise<string> {
     });
 }
 
-for (const theme of ['light', 'dark']) {
-    test(`Learn shows each reading above its own kanji on every Level 3 card (${theme})`, async ({ page }) => {
+/**
+ * Make Nunito the main font of Japanese text, with the system's Japanese font as its fallback: what devices without
+ * any font of `--font-jp` get (CI's Linux, probably Android). Its taller font box needs more room for furigana.
+ */
+async function useNunitoFirst(page: Page): Promise<void> {
+    await page.addStyleTag({ content: '.font-jp { font-family: var(--font-nunito), sans-serif !important; }' });
+}
+
+for (const { variant, theme, nunitoFirst } of [
+    { variant: 'light', theme: 'light', nunitoFirst: false },
+    { variant: 'dark', theme: 'dark', nunitoFirst: false },
+    { variant: 'nunito', theme: 'light', nunitoFirst: true },
+]) {
+    test(`Learn shows each reading above its own kanji on every Level 3 card (${variant})`, async ({ page }) => {
         await setTheme(page, theme);
         await gotoHome(page);
+        if (nunitoFirst) await useNunitoFirst(page);
         await levelCard(page, LEVEL_3).getByRole('button', { name: 'Learn (8)' }).click();
 
         const seen: string[] = [];
@@ -282,7 +295,7 @@ for (const theme of ['light', 'dark']) {
             if ((await phrase.count()) > 0) {
                 const text = (await phrase.getAttribute('data-phrase')) ?? '';
                 seen.push(text);
-                const state = `story-26-learn-${seen.length}-${theme}`;
+                const state = `story-26-learn-${seen.length}-${variant}`;
                 await expectFurigana(page, article, { [text]: CAFE[text] }, `${state}-off`);
                 await captureState(page, state);
             }
@@ -291,9 +304,10 @@ for (const theme of ['light', 'dark']) {
         expect(seen).toEqual(Object.keys(CAFE));
     });
 
-    test(`the vocabulary gallery and inspector show furigana (${theme})`, async ({ page }) => {
+    test(`the vocabulary gallery and inspector show furigana (${variant})`, async ({ page }) => {
         await setTheme(page, theme);
         await gotoHome(page);
+        if (nunitoFirst) await useNunitoFirst(page);
 
         for (const [name, title, expected] of [
             [LEVEL_2, 'Lost Cat Travel', TRAVEL],
@@ -304,7 +318,7 @@ for (const theme of ['light', 'dark']) {
             const list = dialog.getByRole('list', { name: `${title} cards` });
             await expect(list.getByRole('button')).toHaveCount(8);
 
-            const state = `story-26-gallery-${name.slice(6, 7)}-${theme}`;
+            const state = `story-26-gallery-${name.slice(6, 7)}-${variant}`;
             await expectFurigana(page, list, expected, `${state}-off`);
             await captureState(page, state);
             await dialog.getByRole('button', { name: 'Close' }).click();
@@ -316,7 +330,7 @@ for (const theme of ['light', 'dark']) {
         await dialog.locator('button[data-card-id="check-please-cat-01"]').click();
         const inspector = dialog.getByRole('group', { name: 'Card details' });
         await expectFurigana(page, inspector, { お会計お願いします: CAFE['お会計お願いします'] });
-        await captureState(page, `story-26-inspector-${theme}`);
+        await captureState(page, `story-26-inspector-${variant}`);
 
         // An open Reading Recognition practice question gives no reading away.
         await forceNextRandom(page, 0.5);
@@ -326,15 +340,16 @@ for (const theme of ['light', 'dark']) {
         await expect(question).toContainText('お会計お願いします');
         await expect(page.locator('rt')).toHaveCount(0);
         expect(await textOutsideOptions(page)).not.toContain('おかいけいおねがいします');
-        await captureState(page, `story-26-practice-reading-${theme}`);
+        await captureState(page, `story-26-practice-reading-${variant}`);
     });
 
-    test(`quiz answers, feedback and summary show furigana, an open reading question none (${theme})`, async ({
+    test(`quiz answers, feedback and summary show furigana, an open reading question none (${variant})`, async ({
         page,
     }) => {
         test.setTimeout(90_000);
         await setTheme(page, theme);
         await gotoHome(page);
+        if (nunitoFirst) await useNunitoFirst(page);
         // Fixes the card order, mini-games and options (the right one is always last), so each mini-game shows
         // furigana: コーヒー match (in its options), 美味しい！ reading, お腹が空きました meaning, お会計お願いします match, …
         await page.evaluate(() => {
@@ -361,13 +376,13 @@ for (const theme of ['light', 'dark']) {
                 await expect(page.locator('rt')).toHaveCount(0);
                 const outside = await textOutsideOptions(page);
                 for (const full of CAFE_READINGS) expect(outside).not.toContain(full);
-                if (!checked.has('reading')) await captureState(page, `story-26-quiz-reading-open-${theme}`);
+                if (!checked.has('reading')) await captureState(page, `story-26-quiz-reading-open-${variant}`);
                 checked.add('reading');
             } else if (!meaning && (await options.locator('rt').count()) > 0) {
                 if (!checked.has('match')) {
                     expect(await rubyProblems(options)).toEqual([]);
-                    await expectStableToggle(page, page.locator('section'), `story-26-quiz-match-open-${theme}-off`);
-                    await captureState(page, `story-26-quiz-match-open-${theme}`);
+                    await expectStableToggle(page, page.locator('section'), `story-26-quiz-match-open-${variant}-off`);
+                    await captureState(page, `story-26-quiz-match-open-${variant}`);
                     checked.add('match');
                 }
                 const hint = page.getByRole('button', { name: /^Cat Paw hint/ });
@@ -377,12 +392,12 @@ for (const theme of ['light', 'dark']) {
                     await hint.click();
                     await expect(options.locator('[data-removed]')).toHaveCount(2);
                     expect(await rubyProblems(options)).toEqual([]);
-                    await captureState(page, `story-26-quiz-match-hint-${theme}`);
+                    await captureState(page, `story-26-quiz-match-hint-${variant}`);
                 }
             } else if (meaning && (await page.locator('[data-phrase]').count()) > 0 && !checked.has('meaning')) {
                 expect(await rubyProblems(page.locator('body'))).toEqual([]);
-                await expectStableToggle(page, page.locator('body'), `story-26-quiz-meaning-open-${theme}-off`);
-                await captureState(page, `story-26-quiz-meaning-open-${theme}`);
+                await expectStableToggle(page, page.locator('body'), `story-26-quiz-meaning-open-${variant}-off`);
+                await captureState(page, `story-26-quiz-meaning-open-${variant}`);
                 checked.add('meaning');
             }
 
@@ -409,7 +424,7 @@ for (const theme of ['light', 'dark']) {
                 await options.evaluate((el) => el.scrollIntoView({ block: 'center' }));
                 await expect(picked).toBeInViewport({ ratio: 1 });
                 await expect(correct).toBeInViewport({ ratio: 1 });
-                await captureState(page, `story-26-quiz-match-answered-${theme}`);
+                await captureState(page, `story-26-quiz-match-answered-${variant}`);
                 checked.add('match-answered');
             }
 
@@ -419,7 +434,7 @@ for (const theme of ['light', 'dark']) {
                 await expectStableToggle(page, page.locator('section'));
                 if (!checked.has('feedback')) {
                     await gotIt.scrollIntoViewIfNeeded();
-                    await captureState(page, `story-26-quiz-feedback-${theme}`);
+                    await captureState(page, `story-26-quiz-feedback-${variant}`);
                 }
                 checked.add('feedback');
             }
@@ -434,7 +449,7 @@ for (const theme of ['light', 'dark']) {
         expect(await rubyProblems(results)).toEqual([]);
         await expectStableToggle(page, results);
         await results.scrollIntoViewIfNeeded();
-        await captureState(page, `story-26-summary-${theme}`);
+        await captureState(page, `story-26-summary-${variant}`);
 
         await page.getByRole('button', { name: 'Back to path' }).click();
         await expectHome(page);

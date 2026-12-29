@@ -128,7 +128,7 @@ function OptionContent({ option, showReading }: { option: QuizOption; showReadin
             )}
             <span
                 lang={option.lang}
-                className={`text-lg font-bold sm:text-xl ${option.segments ? 'leading-[2.3]' : ''} ${font}`}
+                className={`text-lg font-bold sm:text-xl ${option.segments ? 'leading-[2.6]' : ''} ${font}`}
             >
                 <PhraseText text={option.text} segments={option.segments} showReading={showReading} />
             </span>

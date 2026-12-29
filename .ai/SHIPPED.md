@@ -371,7 +371,7 @@ the current design: for how the app works today, read [`ARCHITECTURE.md`](ARCHIT
   - **Edge Cases**:
     - Whole-word readings (e.g. `美味` in `美味しい`) and okurigana (`お手洗い`, `助けて`) are one segment per reading unit, not forced onto single characters.
     - Furigana doesn't clip or overlap on Learn cards, quiz feedback, the summary list or the vocabulary gallery at 360px, and line height stays stable when the toggle flips.
-  - **Reading check**: agents reviewed every reading and split; the owner's own check was still open when this was committed.
+  - **Reading check**: the owner checked and approved every reading and split.
   - **Tasks**:
     - [x] T1 (contract): segment format, validation and content.
       - **Scope**: `src/types/card.ts`, `src/data/content.ts`, `src/data/content.test.ts`, `src/data/cards.test.ts`, `content/schema/translation.schema.json`, `content/translations/ja/{greetings,travel,cafe}.json`, `src/lib/pair.ts`, `src/lib/pair.test.ts`, `src/lib/quiz.ts`, `src/lib/quiz.test.ts`, `src/lib/sessionState.ts`, `src/lib/sessionState.test.ts`.

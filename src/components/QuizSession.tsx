@@ -508,7 +508,7 @@ function QuizSummary({
                                 <div className="min-w-0 flex-1">
                                     <p
                                         lang={card.targetLang}
-                                        className={`truncate font-semibold text-blue-600 dark:text-blue-400 ${segments ? '-mb-2 leading-[2.6]' : ''} ${getLanguage(card.targetLang).fontClass}`}
+                                        className={`truncate font-semibold text-blue-600 dark:text-blue-400 ${segments ? '-mb-2.5 leading-[2.9]' : ''} ${getLanguage(card.targetLang).fontClass}`}
                                     >
                                         <PhraseText
                                             text={card.target.text}
