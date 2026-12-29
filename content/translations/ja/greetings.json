@@ -25,12 +25,14 @@
         "please": {
             "text": "お願いします",
             "readingText": "おねがいします",
-            "readingDistractors": ["おがんします", "おねかいします", "おねがいしまう"]
+            "readingDistractors": ["おがんします", "おねかいします", "おねがいしまう"],
+            "segments": [{ "text": "お" }, { "text": "願", "reading": "ねが" }, { "text": "いします" }]
         },
         "dont-understand": {
             "text": "分かりません",
             "readingText": "わかりません",
-            "readingDistractors": ["ぶんかりません", "ふんかりません", "わかります"]
+            "readingDistractors": ["ぶんかりません", "ふんかりません", "わかります"],
+            "segments": [{ "text": "分", "reading": "わ" }, { "text": "かりません" }]
         },
         "good-morning": {
             "text": "おはようございます",

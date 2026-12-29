@@ -8,6 +8,7 @@ import {
     forceNextRandom,
     gotoHome,
     LEVEL_1,
+    LEVEL_3,
     levelCard,
     overflowingElements,
     quizSummary,
@@ -280,6 +281,20 @@ for (const viewport of VIEWPORTS) {
         await levelCard(page, LEVEL_1).getByRole('button', { name: 'Learn (8)' }).click();
         await expect(page.getByRole('button', { name: /^Got it/ })).toBeVisible();
         await checkState(page, viewport, 'learn', body, touch);
+        await page.keyboard.press('Escape');
+        await expectHome(page);
+
+        // Furigana over kanji (Level 3): the gallery rows and a Learn card. Leaving at once introduces no card.
+        await levelCard(page, LEVEL_3).getByRole('button', { name: 'Vocabulary (8)' }).click();
+        const cafe = page.getByRole('dialog', { name: 'Hungry Cat Cafe' });
+        await expect(cafe.locator('rt').first()).toBeVisible();
+        await checkState(page, viewport, 'gallery-furigana', cafe, touch);
+        await cafe.getByRole('button', { name: 'Close' }).click();
+        await expect(cafe).toHaveCount(0);
+
+        await levelCard(page, LEVEL_3).getByRole('button', { name: 'Learn (8)' }).click();
+        await expect(page.locator('article rt')).toHaveText('みず');
+        await checkState(page, viewport, 'learn-furigana', body, touch);
         await page.keyboard.press('Escape');
         await expectHome(page);
 

@@ -2,7 +2,7 @@
  * Language-pair helpers: pure functions that turn the concept-centric seed data
  * into the cards, levels and storage keys of one "I speak -> I'm learning" pair.
  */
-import type { ConceptCard, LanguageCode, LocalizedPhrase, PairKey } from '@/types/card';
+import type { ConceptCard, LanguageCode, LocalizedPhrase, PairKey, PhraseSegment } from '@/types/card';
 
 export interface LanguagePair {
     source: LanguageCode; // "I speak"
@@ -41,6 +41,11 @@ export function localize(values: Partial<Record<LanguageCode, string>>, lang: La
 export function readingAid(phrase: LocalizedPhrase): string | null {
     const reading = phrase.readingText;
     return reading && reading !== phrase.text ? reading : null;
+}
+
+/** The phrase split into segments with per-kanji readings, or null when it has no reading aid or no segments. */
+export function readingSegments(phrase: LocalizedPhrase): readonly PhraseSegment[] | null {
+    return readingAid(phrase) !== null && phrase.segments?.length ? phrase.segments : null;
 }
 
 /** A concept resolved for one pair: everything the Learn and Quiz screens need. */

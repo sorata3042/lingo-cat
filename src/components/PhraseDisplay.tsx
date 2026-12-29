@@ -1,6 +1,8 @@
 import { getLanguage } from '@/data/languages';
-import { readingAid } from '@/lib/pair';
+import { readingAid, readingSegments } from '@/lib/pair';
 import type { LanguageCode, LocalizedPhrase } from '@/types/card';
+
+import { PhraseText } from './PhraseText';
 
 interface PhraseDisplayProps {
     phrase: LocalizedPhrase;
@@ -13,7 +15,10 @@ interface PhraseDisplayProps {
     translation?: { text: string; lang: LanguageCode };
 }
 
-/** Target-language phrase with its reading aid above it (furigana-style) when enabled. */
+/**
+ * Target-language phrase with its reading aid when enabled: above each kanji when the phrase has segments,
+ * otherwise one line above the whole phrase.
+ */
 export function PhraseDisplay({
     phrase,
     lang,
@@ -22,7 +27,8 @@ export function PhraseDisplay({
     tone = 'blue',
     translation,
 }: PhraseDisplayProps) {
-    const reading = showReading ? readingAid(phrase) : null;
+    const segments = readingSegments(phrase);
+    const reading = showReading && !segments ? readingAid(phrase) : null;
     const font = getLanguage(lang).fontClass;
     const onBlue = tone === 'onBlue';
 
@@ -38,11 +44,11 @@ export function PhraseDisplay({
             )}
             <p
                 lang={lang}
-                className={`${font} font-bold leading-tight tracking-wide ${onBlue ? 'text-white' : 'text-blue-600 dark:text-blue-400'} ${
+                className={`${font} font-bold ${segments ? 'text-balance leading-[2.1]' : 'leading-tight tracking-wide'} ${onBlue ? 'text-white' : 'text-blue-600 dark:text-blue-400'} ${
                     size === 'lg' ? 'text-4xl sm:text-5xl' : 'text-2xl sm:text-3xl'
                 }`}
             >
-                {phrase.text}
+                <PhraseText text={phrase.text} segments={segments} showReading={showReading} />
             </p>
             {translation && (
                 <p lang={translation.lang} className={`${getLanguage(translation.lang).fontClass} text-lg text-ink/70`}>

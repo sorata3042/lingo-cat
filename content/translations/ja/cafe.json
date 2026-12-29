@@ -5,7 +5,8 @@
         "water-please": {
             "text": "お水をください",
             "readingText": "おみずをください",
-            "readingDistractors": ["おすいをください", "おみすをください", "おこおりをください"]
+            "readingDistractors": ["おすいをください", "おみすをください", "おこおりをください"],
+            "segments": [{ "text": "お" }, { "text": "水", "reading": "みず" }, { "text": "をください" }]
         },
         "coffee": {
             "text": "コーヒー",
@@ -14,17 +15,33 @@
         "delicious": {
             "text": "美味しい！",
             "readingText": "おいしい！",
-            "readingDistractors": ["びみしい！", "みあじしい！", "おいし！"]
+            "readingDistractors": ["びみしい！", "みあじしい！", "おいし！"],
+            "segments": [{ "text": "美味", "reading": "おい" }, { "text": "しい！" }]
         },
         "hungry": {
             "text": "お腹が空きました",
             "readingText": "おなかがすきました",
-            "readingDistractors": ["おはらがすきました", "おなかがあきました", "おなかがからきました"]
+            "readingDistractors": ["おはらがすきました", "おなかがあきました", "おなかがからきました"],
+            "segments": [
+                { "text": "お" },
+                { "text": "腹", "reading": "なか" },
+                { "text": "が" },
+                { "text": "空", "reading": "す" },
+                { "text": "きました" }
+            ]
         },
         "check-please": {
             "text": "お会計お願いします",
             "readingText": "おかいけいおねがいします",
-            "readingDistractors": ["おあいけいおねがいします", "おかいはかおねがいします", "おかいきおねがいします"]
+            "readingDistractors": ["おあいけいおねがいします", "おかいはかおねがいします", "おかいきおねがいします"],
+            "segments": [
+                { "text": "お" },
+                { "text": "会", "reading": "かい" },
+                { "text": "計", "reading": "けい" },
+                { "text": "お" },
+                { "text": "願", "reading": "ねが" },
+                { "text": "いします" }
+            ]
         },
         "menu": {
             "text": "メニュー",
@@ -33,12 +50,14 @@
         "spicy": {
             "text": "辛い",
             "readingText": "からい",
-            "readingDistractors": ["がらい", "しんい", "からいい"]
+            "readingDistractors": ["がらい", "しんい", "からいい"],
+            "segments": [{ "text": "辛", "reading": "から" }, { "text": "い" }]
         },
         "delicious-fish": {
             "text": "おいしい魚",
             "readingText": "おいしいさかな",
-            "readingDistractors": ["おいしいざかな", "おいしいぎょ", "おいしいさけ"]
+            "readingDistractors": ["おいしいざかな", "おいしいぎょ", "おいしいさけ"],
+            "segments": [{ "text": "おいしい" }, { "text": "魚", "reading": "さかな" }]
         }
     }
 }

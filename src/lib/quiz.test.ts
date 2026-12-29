@@ -103,6 +103,31 @@ describe('buildQuestion', () => {
         expect(q.options.every((o) => o.lang === 'ja' && o.imageUrl === null)).toBe(true);
     });
 
+    it('match: gives each option the segments of its own phrase, and none to kana-only phrases', () => {
+        const byText = new Map(enJa.map((c) => [c.target.text, c.target]));
+        const seen = new Set<boolean>();
+        for (const c of enJa) {
+            for (const option of buildQuestion(c, 'match', enJa, seeded(1)).options) {
+                const segments = byText.get(option.text)?.segments;
+                seen.add(segments !== undefined);
+                if (segments) expect(option.segments).toEqual(segments);
+                else expect(option).not.toHaveProperty('segments');
+            }
+        }
+        expect(seen).toEqual(new Set([true, false]));
+    });
+
+    it.each(['reading', 'meaning'] as const)('%s: never puts segments on an option', (mode) => {
+        const jaEn = buildPairSyllabus(CONCEPTS, { source: 'ja', target: 'en' }).cards;
+        for (const pool of [enJa, jaEn]) {
+            for (const c of pool) {
+                for (const option of buildQuestion(c, mode, pool, seeded(1)).options) {
+                    expect(option).not.toHaveProperty('segments');
+                }
+            }
+        }
+    });
+
     it('match: draws distractors from the same level first', () => {
         for (const seed of SEEDS) {
             const target = card(enJa, 'hungry-cat-01');

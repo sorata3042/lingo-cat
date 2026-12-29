@@ -174,6 +174,119 @@ describe('buildContent', () => {
         expect(() => build(changes)).toThrow('remove them');
     });
 
+    describe('segments', () => {
+        const WATER = { text: 'お水をください', readingText: 'おみずをください' };
+        const SEGMENTS = [{ text: 'お' }, { text: '水', reading: 'みず' }, { text: 'をください' }];
+        const withPhrase = (coffee: Record<string, unknown>) => () =>
+            build({ translationFiles: { ja: { cafe: translation({ coffee }) } } });
+
+        it('keeps valid segments as written', () => {
+            const { concepts } = withPhrase({ ...WATER, segments: SEGMENTS })();
+            expect(concepts[2].translations.ja).toEqual({ ...WATER, segments: SEGMENTS });
+        });
+
+        it('leaves segments out when the phrase has none', () => {
+            expect(withPhrase(WATER)().concepts[2].translations.ja).not.toHaveProperty('segments');
+        });
+
+        it('allows one reading over several kanji, 々 and punctuation of its own', () => {
+            const segments = [{ text: '美味', reading: 'おい' }, { text: 'しい' }, { text: '！' }];
+            expect(withPhrase({ text: '美味しい！', readingText: 'おいしい！', segments })).not.toThrow();
+            const people = [{ text: '人々', reading: 'ひとびと' }];
+            expect(withPhrase({ text: '人々', readingText: 'ひとびと', segments: people })).not.toThrow();
+        });
+
+        it.each([
+            ['々', '時々', 'ときどき'],
+            ['ヶ', '一ヶ月', 'いっかげつ'],
+            ['the long-vowel mark ー', '生ビール', 'なまびーる'],
+            ['a digit', '3時', 'さんじ'],
+        ])('allows %s joined to kanji under one reading', (_name, text, reading) => {
+            expect(withPhrase({ text, readingText: reading, segments: [{ text, reading }] })).not.toThrow();
+        });
+
+        it.each<[string, Record<string, unknown>, string]>([
+            ['a non-array', { segments: 'お水' }, '.segments: expected a non-empty array'],
+            ['null', { segments: null }, '.segments: expected a non-empty array'],
+            ['an empty list', { segments: [] }, '.segments: expected a non-empty array'],
+            ['a segment that is not an object', { segments: ['お'] }, '.segments[0]: expected an object'],
+            [
+                'an unknown segment field',
+                { segments: [{ text: 'お' }, { text: '水', readng: 'みず' }] },
+                '.segments[1]: unknown field(s) readng (allowed: text, reading)',
+            ],
+            ['a segment without text', { segments: [{ reading: 'みず' }] }, '.segments[0].text: expected a non-empty'],
+            [
+                'an empty reading',
+                { segments: [{ text: 'お' }, { text: '水', reading: '' }] },
+                '.segments[1].reading: expected a non-empty',
+            ],
+            [
+                'a kanji segment without a reading',
+                { segments: [{ text: 'お' }, { text: '水' }, { text: 'をください' }] },
+                '.segments[1]: "水" contains kanji and needs a reading',
+            ],
+            [
+                'a lone 々 without a reading',
+                { text: '人々', readingText: 'ひとびと', segments: [{ text: '人', reading: 'ひと' }, { text: '々' }] },
+                '.segments[1]: "々" contains kanji and needs a reading',
+            ],
+            [
+                'a reading on kana',
+                { segments: [{ text: 'お', reading: 'お' }] },
+                '.segments[0].reading: "お" has no kanji',
+            ],
+            [
+                'a reading on ヶ alone, saying how to fix it',
+                { segments: [{ text: 'ヶ', reading: 'か' }] },
+                '.segments[0].reading: "ヶ" has no kanji; remove the reading, or join it to the neighbouring kanji segment (e.g. 一ヶ)',
+            ],
+            [
+                'punctuation under a reading',
+                { text: '左！', readingText: 'ひだり！', segments: [{ text: '左！', reading: 'ひだり！' }] },
+                '.segments[0].reading: "左！" contains punctuation; put it in its own segment without a reading',
+            ],
+            [
+                'a middle dot under a reading',
+                {
+                    text: '左・右',
+                    readingText: 'ひだり・みぎ',
+                    segments: [{ text: '左・右', reading: 'ひだり・みぎ' }],
+                },
+                '.segments[0].reading: "左・右" contains punctuation',
+            ],
+            [
+                'a reading over okurigana',
+                { text: '辛い', readingText: 'からい', segments: [{ text: '辛い', reading: 'からい' }] },
+                '.segments[0].reading: "辛い" mixes kanji and hiragana',
+            ],
+            [
+                'texts that do not join to the text',
+                { segments: SEGMENTS.slice(0, 2) },
+                '.segments: texts join to "お水", expected "お水をください" (text)',
+            ],
+            [
+                'readings that do not join to the reading',
+                { segments: [SEGMENTS[0], { text: '水', reading: 'すい' }, SEGMENTS[2]] },
+                '.segments: readings join to "おすいをください", expected "おみずをください" (readingText)',
+            ],
+            [
+                'segments without a readingText',
+                { text: 'コーヒー', readingText: null, segments: [{ text: 'コーヒー' }] },
+                '.segments: need a readingText that differs from text',
+            ],
+            [
+                'segments with a readingText equal to the text',
+                { text: 'コーヒー', readingText: 'コーヒー', segments: [{ text: 'コーヒー' }] },
+                '.segments: need a readingText that differs from text',
+            ],
+        ])('rejects %s, naming the file, slug and segment', (_name, changes, message) => {
+            const run = withPhrase({ ...WATER, ...changes });
+            expect(run).toThrow(ContentError);
+            expect(run).toThrow(`translations/ja/cafe.json phrases.coffee${message}`);
+        });
+    });
+
     it.each<[string, Partial<ContentFiles>, string]>([
         ['an empty path', { levels: order() }, 'non-empty array of level ids'],
         ['a duplicate level id', { levels: order('greetings', 'greetings') }, 'duplicate level id'],
