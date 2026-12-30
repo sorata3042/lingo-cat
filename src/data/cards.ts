@@ -1,9 +1,11 @@
 /**
  * LingoCat syllabus, loaded from `content/` (see src/data/content.ts):
  *
- * - content/levels.json lists level ids in path order; content/levels/<id>.json
- *   holds the English title and concepts (any number per level).
- * - content/translations/<lang>/<id>.json holds each other language's phrases.
+ * - content/levels.json lists the difficulty sections and the level ids in each, in
+ *   path order; content/levels/<id>.json holds the English title, icon and concepts
+ *   (any number per level).
+ * - content/translations/<lang>/<id>.json holds each other language's phrases, and
+ *   an optional sections.json next to them its section titles.
  *   A card id is `<slug>-cat-01`.
  *
  * Zero romaji: Japanese uses native script plus a hiragana `readingText`.
@@ -17,11 +19,12 @@
  *
  * Server-only (reads the file system): client components get concepts as props.
  */
-import type { ConceptCard, LevelInfo } from '@/types/card';
+import type { ConceptCard, LevelInfo, SectionInfo } from '@/types/card';
 
 import { loadContent } from './content.ts';
 
 const content = loadContent();
 
+export const SECTIONS: readonly SectionInfo[] = content.sections;
 export const LEVELS: readonly LevelInfo[] = content.levels;
 export const CONCEPTS: readonly ConceptCard[] = content.concepts;

@@ -26,6 +26,14 @@ import {
     type PairLevel,
     type PairSyllabus,
 } from '@/lib/pair';
+import {
+    buildPairPath,
+    closedRouteReason,
+    getOpenPath,
+    pickCheckpointCards,
+    pickTestOutCards,
+    type PairSection,
+} from '@/lib/path';
 import { buildQuiz, type QuizQuestion } from '@/lib/quiz';
 import {
     clearPersistedSession,
@@ -49,7 +57,7 @@ import {
     takeToughBatch,
 } from '@/lib/srs';
 import { pairFromSettings } from '@/lib/store';
-import type { ConceptCard, LanguageCode, PairKey, UserPairProgress } from '@/types/card';
+import type { ConceptCard, LanguageCode, PairKey, ProgressMap, SectionInfo, UserPairProgress } from '@/types/card';
 
 import { AppHeader } from './AppHeader';
 import { InstallPill } from './InstallPill';
@@ -89,6 +97,8 @@ type SessionView =
           subtitle?: string;
           questions: QuizQuestion[];
           initialState?: QuizProgressState;
+          /** Test-outs only: what is tested out of, and every card passing it covers. */
+          testOut?: { name: string; cardIds: readonly string[] };
       };
 
 type View = { kind: 'home' } | SessionView;
@@ -119,6 +129,32 @@ function emptyReason(route: PlayRoute): string {
     if (route.view === 'review') return NOTHING_DUE;
     if (route.view === 'tough') return NO_TOUGH;
     return NOTHING_TO_PLAY;
+}
+
+/** The levels a test-out or checkpoint covers and how its quiz is headed; null when the path has no such thing. */
+function pathTarget(route: PlayRoute, path: readonly PairSection[]) {
+    const prefix = route.view === 'checkpoint' ? 'Checkpoint' : 'Test out';
+    if ('sectionId' in route) {
+        const section = path.find(({ id }) => id === route.sectionId);
+        if (!section) return null;
+        const { title: name, levels, examLabel } = section;
+        return { name, levels, title: `${prefix} · ${name}`, subtitle: examLabel ?? undefined };
+    }
+    if (!('levelId' in route)) return null;
+    const level = path.flatMap((section) => section.levels).find(({ id }) => id === route.levelId);
+    if (!level) return null;
+    const name = `Level ${level.level}`;
+    return { name, levels: [level], title: `${prefix} · ${level.title}`, subtitle: name };
+}
+
+/** The parts of a test-out or checkpoint's view that come from its route (not from the questions picked). */
+function pathQuizView(route: PlayRoute, target: NonNullable<ReturnType<typeof pathTarget>>) {
+    const { name, levels, title, subtitle } = target;
+    const testOut =
+        route.view === 'testout'
+            ? { name, cardIds: levels.flatMap((level) => level.cards.map((c) => c.id)) }
+            : undefined;
+    return { title, subtitle, testOut };
 }
 
 /** The card ids of the next Review or Tough Cats round for a pair (`cardIds` are the pair's cards, in path order). */
@@ -165,6 +201,8 @@ function sessionInfo(id: string, route: PlayRoute, syllabus: PairSyllabus): Sess
 /** A new session for `route`, or null when it has nothing to play (e.g. no cards due). */
 function createSessionView(
     concepts: readonly ConceptCard[],
+    sections: readonly SectionInfo[],
+    progress: ProgressMap,
     route: PlayRoute,
     id: string,
     random: () => number,
@@ -193,6 +231,23 @@ function createSessionView(
         };
     }
 
+    if (route.view === 'testout' || route.view === 'checkpoint') {
+        const target = pathTarget(route, buildPairPath(sections, syllabus));
+        if (!target) return null;
+        const cards =
+            route.view === 'checkpoint'
+                ? pickCheckpointCards(target, random)
+                : pickTestOutCards(target.levels, progress, syllabus.pairKey, random);
+        if (cards.length === 0) return null;
+        return {
+            kind: 'quiz',
+            session,
+            pool: syllabus.cards,
+            ...pathQuizView(route, target),
+            questions: buildQuiz(cards, syllabus.cards, random),
+        };
+    }
+
     if (!('levelId' in route)) return null;
     const level = syllabus.levels.find((l) => l.id === route.levelId);
     if (!level || level.cards.length === 0) return null;
@@ -210,6 +265,7 @@ function createSessionView(
 /** The session view for a stored session, or null when it doesn't fit `route` and the current content. */
 function restoreSessionView(
     concepts: readonly ConceptCard[],
+    sections: readonly SectionInfo[],
     route: PlayRoute,
     stored: PersistedSession,
 ): SessionView | null {
@@ -226,6 +282,19 @@ function restoreSessionView(
             session,
             pool: syllabus.cards,
             ...roundHeading(route.view, quizFirstTryTotal(quiz)),
+            questions: quiz.queue,
+            initialState: quiz,
+        };
+    }
+
+    if (route.view === 'testout' || route.view === 'checkpoint') {
+        const target = pathTarget(route, buildPairPath(sections, syllabus));
+        if (!target || !quiz) return null;
+        return {
+            kind: 'quiz',
+            session,
+            pool: syllabus.cards,
+            ...pathQuizView(route, target),
             questions: quiz.queue,
             initialState: quiz,
         };
@@ -274,8 +343,14 @@ function persistNewSession(view: SessionView): void {
     }
 }
 
-/** `concepts` comes from the server (src/data/cards.ts reads content/ from disk). */
-export function LingoCatApp({ concepts }: { concepts: readonly ConceptCard[] }) {
+/** `concepts` and `sections` come from the server (src/data/cards.ts reads content/ from disk). */
+export function LingoCatApp({
+    concepts,
+    sections,
+}: {
+    concepts: readonly ConceptCard[];
+    sections: readonly SectionInfo[];
+}) {
     const app = useLingoCat();
     const { store } = app;
     const [view, setView] = useState<View>(HOME);
@@ -345,6 +420,14 @@ export function LingoCatApp({ concepts }: { concepts: readonly ConceptCard[] }) 
         showHome(message);
     };
 
+    /** Why a new session for `route` may not start: what it needs is still locked (or, to test out, open). */
+    const closedReason = (route: PlayRoute): string | null =>
+        closedRouteReason(
+            route,
+            buildPairPath(sections, buildPairSyllabus(concepts, route.pair)),
+            store.getSnapshot().progress,
+        );
+
     /**
      * Start a new session for `route`: persist it, write its history entry with
      * `writeEntry(id, url)` and show it. Returns false when there's nothing to play.
@@ -360,7 +443,15 @@ export function LingoCatApp({ concepts }: { concepts: readonly ConceptCard[] }) 
                 ? takeToughBatch(getToughCardIds(current, key, ids), previousToughIds).cardIds
                 : takeReviewBatch(getDueCardIds(current, key, ids, new Date()));
         };
-        const next = createSessionView(concepts, route, newSessionId(), Math.random, pickRound);
+        const next = createSessionView(
+            concepts,
+            sections,
+            store.getSnapshot().progress,
+            route,
+            newSessionId(),
+            Math.random,
+            pickRound,
+        );
         if (!next) return false;
         persistNewSession(next);
         writeEntry(next.session.id, next.session.url);
@@ -368,9 +459,14 @@ export function LingoCatApp({ concepts }: { concepts: readonly ConceptCard[] }) 
         return true;
     };
 
-    /** Learn, Quiz and Review All Due buttons on Home: a new history entry, so Back returns Home. */
+    /** The session buttons on Home: a new history entry, so Back returns Home. */
     const startFromHome = (route: PlayRoute) => {
         if (!ready || Date.now() < exitPendingUntil.current) return;
+        const closed = closedReason(route);
+        if (closed) {
+            showHome(closed);
+            return;
+        }
         if (!startSession(route, pushSessionEntry)) {
             showHome(emptyReason(route));
         }
@@ -393,6 +489,11 @@ export function LingoCatApp({ concepts }: { concepts: readonly ConceptCard[] }) 
 
     /** "Take the Quiz", "Quiz again" and "Keep going" (next Review round): a new session replacing the current entry. */
     const continueWith = (route: PlayRoute, finishedRoundIds?: readonly string[]) => {
+        const closed = closedReason(route);
+        if (closed) {
+            exitSession(closed);
+            return;
+        }
         const { fromHome } = readHistoryEntry();
         if (!startSession(route, (id, url) => replaceSessionEntry(id, url, fromHome), finishedRoundIds)) {
             exitSession(emptyReason(route));
@@ -408,7 +509,7 @@ export function LingoCatApp({ concepts }: { concepts: readonly ConceptCard[] }) 
     const resolveLocation = () => {
         setResolved(true);
         exitPendingUntil.current = 0;
-        const parsed = parseSessionUrl(window.location.search, concepts);
+        const parsed = parseSessionUrl(window.location.search, concepts, sections);
         if (!parsed.ok) {
             redirectHome(parsed.reason);
             return;
@@ -424,6 +525,11 @@ export function LingoCatApp({ concepts }: { concepts: readonly ConceptCard[] }) 
         if (sessionId === null) {
             // A fresh deep link (typed, bookmarked or shared): put Home under it, so Back stays on
             // the site, and start it on top at its canonical URL.
+            const closed = closedReason(route);
+            if (closed) {
+                redirectHome(closed);
+                return;
+            }
             if (!startSession(route, pushSessionOverHome)) {
                 redirectHome(emptyReason(route));
             }
@@ -440,7 +546,7 @@ export function LingoCatApp({ concepts }: { concepts: readonly ConceptCard[] }) 
             stored.status === 'active' &&
             stored.url === sessionUrl(route) &&
             stored.pairKey === toPairKey(route.pair)
-                ? restoreSessionView(concepts, route, stored)
+                ? restoreSessionView(concepts, sections, route, stored)
                 : null;
         if (restored) show(restored);
         else redirectHome(); // Finished or exited session (e.g. Forward after leaving it): no toast.
@@ -490,7 +596,7 @@ export function LingoCatApp({ concepts }: { concepts: readonly ConceptCard[] }) 
     }
 
     if (view.kind === 'quiz') {
-        const { session } = view;
+        const { session, testOut } = view;
         // Cards still due after this round (by the snapshot's clock), shown on a Review summary.
         const reviewRemaining =
             session.route.view === 'review'
@@ -533,6 +639,12 @@ export function LingoCatApp({ concepts }: { concepts: readonly ConceptCard[] }) 
                     onExit={() => exitSession()}
                     reviewRemaining={reviewRemaining}
                     cram={cram}
+                    testOut={
+                        testOut && {
+                            name: testOut.name,
+                            onPass: (correctIds) => store.passTestOut(session.pairKey, correctIds, testOut.cardIds),
+                        }
+                    }
                     initialState={view.initialState}
                     onStateChange={(state) => persistQuiz(session, state)}
                 />
@@ -540,15 +652,14 @@ export function LingoCatApp({ concepts }: { concepts: readonly ConceptCard[] }) 
         );
     }
 
-    const levelItems = syllabus.levels.map((level) => ({
-        level,
-        summary: summarizeCards(
+    const path = buildPairPath(sections, syllabus);
+    const summaryFor = (level: PairLevel) =>
+        summarizeCards(
             progress,
             pairKey,
             level.cards.map((c) => c.id),
             clock,
-        ),
-    }));
+        );
     const openVocabulary = (level: PairLevel, trigger: HTMLElement) => {
         if (!ready) return;
         vocabularyTrigger.current = trigger;
@@ -630,12 +741,16 @@ export function LingoCatApp({ concepts }: { concepts: readonly ConceptCard[] }) 
                             <InstallPill />
                         </div>
                         <LevelPath
-                            items={levelItems}
-                            upcoming={syllabus.upcoming}
+                            sections={path}
+                            open={ready ? getOpenPath(path, progress, pairKey) : null}
+                            summaryFor={summaryFor}
                             targetLang={pair.target}
                             onLearn={(level) => startFromHome({ view: 'learn', levelId: level.id, pair })}
                             onQuiz={(level) => startFromHome({ view: 'quiz', levelId: level.id, pair })}
                             onVocabulary={openVocabulary}
+                            onTestOutLevel={(level) => startFromHome({ view: 'testout', levelId: level.id, pair })}
+                            onTestOutSection={({ id }) => startFromHome({ view: 'testout', sectionId: id, pair })}
+                            onCheckpoint={({ id }) => startFromHome({ view: 'checkpoint', sectionId: id, pair })}
                         />
                     </section>
 

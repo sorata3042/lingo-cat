@@ -4,9 +4,25 @@ import { buildContent, ContentError, type ContentFiles } from './content';
 
 const PHOTO = { source: 'thecatapi', id: 'abc', note: 'why it fits' };
 
-const order = (...levels: string[]) => ({ $schema: './schema/levels.schema.json', levels });
+const path = (...sections: unknown[]) => ({ $schema: './schema/levels.schema.json', sections });
 
-const level = (title: string, concepts: unknown[]) => ({ $schema: '../schema/level.schema.json', title, concepts });
+const section = (id: string, levels: string[], extra: Record<string, unknown> = {}) => ({
+    id,
+    title: 'Beginner',
+    levels,
+    ...extra,
+});
+
+/** A path with one section. */
+const order = (...levels: string[]) => path(section('beginner-1', levels));
+
+const level = (title: string, concepts: unknown[], extra: Record<string, unknown> = {}) => ({
+    $schema: '../schema/level.schema.json',
+    title,
+    icon: 'luggage',
+    concepts,
+    ...extra,
+});
 
 const en = (slug: string, text: string, extra: Record<string, unknown> = {}) => ({
     slug,
@@ -53,6 +69,52 @@ describe('buildContent', () => {
             ['hello-cat-01', 2, 'greetings'],
             ['thank-you-cat-01', 2, 'greetings'],
         ]);
+    });
+
+    it('numbers levels along the whole path, across sections', () => {
+        const { levels, sections } = build({
+            levels: path(section('beginner-1', ['cafe']), section('beginner-2', ['greetings'])),
+        });
+        expect(levels.map((l) => [l.id, l.level])).toEqual([
+            ['cafe', 1],
+            ['greetings', 2],
+        ]);
+        expect(sections.map((s) => [s.id, s.levels.map((l) => l.id)])).toEqual([
+            ['beginner-1', ['cafe']],
+            ['beginner-2', ['greetings']],
+        ]);
+    });
+
+    it('builds sections with exam labels, level icons and translated titles', () => {
+        const examLabels = { ja: '≈ JLPT N5', es: '≈ CEFR A1' };
+        const { sections, levels } = build({
+            levels: path(section('beginner-1', ['cafe', 'greetings'], { title: 'Beginner 1', examLabels })),
+            levelFiles: {
+                ...BASE.levelFiles,
+                cafe: level('Cafe', [en('coffee', 'Coffee')], { icon: 'hot-beverage' }),
+            },
+            translationFiles: {
+                ja: { sections: { $schema: '../../schema/sections.schema.json', titles: { 'beginner-1': '初級' } } },
+            },
+        });
+        expect(sections).toEqual([
+            {
+                id: 'beginner-1',
+                title: { en: 'Beginner 1', ja: '初級' },
+                examLabels,
+                levels: [
+                    { id: 'cafe', icon: 'hot-beverage' },
+                    { id: 'greetings', icon: 'luggage' },
+                ],
+            },
+        ]);
+        expect(levels.map((l) => l.icon)).toEqual(['hot-beverage', 'luggage']);
+    });
+
+    it('allows a section without exam labels or translated titles', () => {
+        const [only] = build().sections;
+        expect(only.examLabels).toEqual({});
+        expect(only.title).toEqual({ en: 'Beginner' });
     });
 
     it('merges English with each translated language', () => {
@@ -288,14 +350,107 @@ describe('buildContent', () => {
     });
 
     it.each<[string, Partial<ContentFiles>, string]>([
-        ['an empty path', { levels: order() }, 'non-empty array of level ids'],
-        ['a duplicate level id', { levels: order('greetings', 'greetings') }, 'duplicate level id'],
+        ['a path without sections', { levels: path() }, 'levels.json sections: expected a non-empty array of sections'],
+        [
+            'the old flat list of levels',
+            { levels: { levels: ['greetings', 'cafe'] } },
+            'levels.json: unknown field(s) levels (allowed: $schema, sections)',
+        ],
+        [
+            'an empty section',
+            { levels: path(section('beginner-1', ['greetings', 'cafe']), section('beginner-2', [])) },
+            'levels.json sections[1].levels: expected a non-empty array of level ids',
+        ],
+        [
+            'a duplicate section id',
+            { levels: path(section('beginner-1', ['greetings']), section('beginner-1', ['cafe'])) },
+            'levels.json sections[1].id: duplicate section id "beginner-1"',
+        ],
+        [
+            'a section id that is not kebab-case',
+            { levels: path(section('Beginner 1', ['greetings', 'cafe'])) },
+            'levels.json sections[0].id: "Beginner 1" is not a kebab-case section id',
+        ],
+        [
+            'a section without a title',
+            { levels: path(section('beginner-1', ['greetings', 'cafe'], { title: '' })) },
+            'levels.json sections[0].title',
+        ],
+        [
+            'a level twice in one section',
+            { levels: order('greetings', 'greetings') },
+            'levels.json sections[0].levels[1]: duplicate level id "greetings"',
+        ],
+        [
+            'a level in two sections',
+            { levels: path(section('beginner-1', ['greetings', 'cafe']), section('beginner-2', ['cafe'])) },
+            'levels.json sections[1].levels[0]: duplicate level id "cafe", already in section "beginner-1"',
+        ],
+        [
+            'a level called sections',
+            { levels: order('greetings', 'cafe', 'sections') },
+            'levels.json sections[0].levels[2]: "sections" can\'t be a level id',
+        ],
+        [
+            'an exam label without ≈',
+            { levels: path(section('beginner-1', ['greetings', 'cafe'], { examLabels: { ja: 'JLPT N5' } })) },
+            'levels.json sections[0].examLabels.ja: "JLPT N5" is not an approximate label; start it with "≈ "',
+        ],
+        [
+            'an exam label with nothing after ≈',
+            { levels: path(section('beginner-1', ['greetings', 'cafe'], { examLabels: { ja: '≈ ' } })) },
+            'levels.json sections[0].examLabels.ja',
+        ],
+        [
+            'an exam label for an unknown language',
+            { levels: path(section('beginner-1', ['greetings', 'cafe'], { examLabels: { fr: '≈ CEFR A1' } })) },
+            'levels.json sections[0].examLabels: unknown field(s) fr (allowed: en, ja, es, ko, vi)',
+        ],
+        [
+            'an unknown icon',
+            {
+                levelFiles: {
+                    ...BASE.levelFiles,
+                    cafe: level('Cafe', [en('coffee', 'Coffee')], { icon: 'teapot' }),
+                },
+            },
+            'levels/cafe.json icon: no icon "teapot"; use one of waving-hand',
+        ],
+        [
+            'a missing icon',
+            {
+                levelFiles: {
+                    ...BASE.levelFiles,
+                    cafe: level('Cafe', [en('coffee', 'Coffee')], { icon: undefined }),
+                },
+            },
+            'levels/cafe.json icon: missing; add one of waving-hand',
+        ],
+        [
+            'a translated title for an unknown section',
+            { translationFiles: { ja: { sections: { titles: { 'beginner-9': '初級' } } } } },
+            'translations/ja/sections.json titles.beginner-9: no section "beginner-9" in levels.json',
+        ],
+        [
+            'an empty translated section title',
+            { translationFiles: { ja: { sections: { titles: { 'beginner-1': '' } } } } },
+            'translations/ja/sections.json titles.beginner-1: expected a non-empty string',
+        ],
+        [
+            'a sections.json without titles',
+            { translationFiles: { ja: { sections: {} } } },
+            'translations/ja/sections.json titles: expected an object',
+        ],
         [
             'a level with no file',
             { levels: order('greetings', 'cafe', 'travel') },
             '"travel" has no levels/travel.json',
         ],
-        ['a level file not in the path', { levels: order('greetings') }, 'levels/cafe.json: level "cafe" is not in'],
+        [
+            'a level in no section',
+            { levels: order('greetings') },
+            'levels/cafe.json: level "cafe" is not in levels.json; add it to a section',
+        ],
         [
             'a slug in two levels',
             { levelFiles: { ...BASE.levelFiles, cafe: level('Cafe', [en('hello', 'Hi')]) } },

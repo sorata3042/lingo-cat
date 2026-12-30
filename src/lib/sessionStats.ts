@@ -13,7 +13,20 @@ export interface SessionStats {
 }
 
 /** What kind of session ended. `remaining` is the number of cards still due after a review round. */
-export type CelebrationSession = { kind: 'level' } | { kind: 'review'; remaining: number } | { kind: 'cram' };
+export type CelebrationSession =
+    { kind: 'level' } | { kind: 'review'; remaining: number } | { kind: 'cram' } | { kind: 'testout'; passed: boolean };
+
+/** Share of a test-out's cards that must be right on the first try. */
+export const TEST_OUT_PASS_RATIO = 0.8;
+
+/** Fewest right answers that pass a test-out of `total` cards. */
+export function testOutPassMark(total: number): number {
+    return Math.ceil(total * TEST_OUT_PASS_RATIO);
+}
+
+export function passesTestOut(correct: number, total: number): boolean {
+    return total > 0 && correct >= testOutPassMark(total);
+}
 
 function accuracyPercent(correct: number, reviewed: number): number {
     if (reviewed === 0) return 0;
@@ -37,7 +50,7 @@ export function getSessionStats(results: readonly Pick<QuizResult, 'correct' | '
     return { reviewed, correct, accuracy: accuracyPercent(correct, reviewed), bestStreak, newlyMastered };
 }
 
-/** Level quiz: a new mastery or a perfect score. Review: nothing left due. Cram is ungraded, so never. */
+/** Level quiz: a new mastery or a perfect score. Review: nothing left due. Test-out: passed. Cram: never. */
 export function shouldCelebrate(stats: SessionStats, session: CelebrationSession): boolean {
     switch (session.kind) {
         case 'level':
@@ -46,5 +59,7 @@ export function shouldCelebrate(stats: SessionStats, session: CelebrationSession
             return session.remaining === 0;
         case 'cram':
             return false;
+        case 'testout':
+            return session.passed;
     }
 }

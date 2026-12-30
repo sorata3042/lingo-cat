@@ -1,4 +1,11 @@
 {
     "$schema": "./schema/levels.schema.json",
-    "levels": ["greetings", "travel", "cafe"]
+    "sections": [
+        {
+            "id": "beginner-1",
+            "title": "Beginner 1",
+            "examLabels": { "ja": "≈ JLPT N5", "es": "≈ CEFR A1", "vi": "≈ CEFR A1" },
+            "levels": ["greetings", "travel", "cafe"]
+        }
+    ]
 }

@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest';
 
-import { getSessionStats, shouldCelebrate, type SessionStats } from './sessionStats';
+import {
+    getSessionStats,
+    passesTestOut,
+    shouldCelebrate,
+    TEST_OUT_PASS_RATIO,
+    testOutPassMark,
+    type SessionStats,
+} from './sessionStats';
 
 /** Results from a string of answers: `+` right, `-` wrong, `*` right and newly mastered. */
 function results(answers: string) {
@@ -87,5 +94,36 @@ describe('shouldCelebrate', () => {
         for (const answers of ['+++', '*', '-', '']) {
             expect(shouldCelebrate(statsOf(answers), { kind: 'cram' })).toBe(false);
         }
+    });
+
+    it('celebrates a test-out only when it passed', () => {
+        for (const answers of ['+++', '*-+', '---', '']) {
+            expect(shouldCelebrate(statsOf(answers), { kind: 'testout', passed: true })).toBe(true);
+            expect(shouldCelebrate(statsOf(answers), { kind: 'testout', passed: false })).toBe(false);
+        }
+    });
+});
+
+describe('test-out pass rule', () => {
+    it('asks for 80% on the first try', () => {
+        expect(TEST_OUT_PASS_RATIO).toBe(0.8);
+    });
+
+    it.each([
+        [1, 1],
+        [5, 4],
+        [8, 7],
+        [10, 8],
+        [12, 10],
+        [15, 12],
+    ])('of %i cards needs %i right', (total, mark) => {
+        expect(testOutPassMark(total)).toBe(mark);
+        expect(passesTestOut(mark, total)).toBe(true);
+        expect(passesTestOut(total, total)).toBe(true);
+        expect(passesTestOut(mark - 1, total)).toBe(false);
+    });
+
+    it('never passes with no cards', () => {
+        expect(passesTestOut(0, 0)).toBe(false);
     });
 });

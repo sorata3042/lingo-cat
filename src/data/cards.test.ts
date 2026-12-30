@@ -13,7 +13,8 @@ import { readingAid } from '@/lib/pair';
 import type { LanguageCode, LocalizedPhrase } from '@/types/card';
 
 import { CAT_IMAGE_DIR, MAX_IMAGE_BYTES, parseManifest, SOURCES_FILE } from '../../scripts/catapi/imageAsset.mts';
-import { CONCEPTS, LEVELS } from './cards';
+import { CONCEPTS, LEVELS, SECTIONS } from './cards';
+import { LEVEL_ICONS } from './levelIcons';
 
 /** Bite-sized levels: small enough for one sitting, big enough to quiz. */
 const MIN_LEVEL_SIZE = 4;
@@ -74,6 +75,32 @@ describe('syllabus shape', () => {
                 expect(c.levelId, c.id).toBe(level.id);
             }
         }
+    });
+});
+
+describe('sections', () => {
+    it('hold every level once, in path order, with the same icons', () => {
+        expect(SECTIONS.flatMap((s) => s.levels)).toEqual(LEVELS.map(({ id, icon }) => ({ id, icon })));
+    });
+});
+
+describe('level icons', () => {
+    const iconDir = fileURLToPath(new URL('../assets/fluent-emoji/', import.meta.url));
+
+    it('have exactly one SVG each in src/assets/fluent-emoji/', () => {
+        expect(new Set(LEVEL_ICONS).size).toBe(LEVEL_ICONS.length);
+        expect(readdirSync(iconDir).sort()).toEqual(LEVEL_ICONS.map((icon) => `${icon}.svg`).sort());
+    });
+
+    it('are all used by a level', () => {
+        const used = new Set(LEVELS.map((l) => l.icon));
+        expect(LEVEL_ICONS.filter((icon) => !used.has(icon))).toEqual([]);
+    });
+
+    it('match the enum in content/schema/level.schema.json', () => {
+        const file = fileURLToPath(new URL('../../content/schema/level.schema.json', import.meta.url));
+        const schema = JSON.parse(readFileSync(file, 'utf8')) as { properties: { icon: { enum: string[] } } };
+        expect(schema.properties.icon.enum).toEqual([...LEVEL_ICONS]);
     });
 });
 
@@ -156,9 +183,9 @@ describe('zero romaji', () => {
         }
     });
 
-    it.each(NON_LATIN)('has no Latin letters in %s level titles', (lang) => {
-        for (const level of LEVELS) {
-            expect(level.title[lang] ?? '', level.id).not.toMatch(LATIN);
+    it.each(NON_LATIN)('has no Latin letters in %s level and section titles', (lang) => {
+        for (const { id, title } of [...LEVELS, ...SECTIONS]) {
+            expect(title[lang] ?? '', id).not.toMatch(LATIN);
         }
     });
 

@@ -15,7 +15,7 @@ import {
     QUIZ_MODE_LABELS,
     type QuizQuestion,
 } from '@/lib/quiz';
-import { getSessionStats, shouldCelebrate } from '@/lib/sessionStats';
+import { getSessionStats, passesTestOut, shouldCelebrate, testOutPassMark } from '@/lib/sessionStats';
 import {
     quizFirstTryTotal,
     type GradedAnswer,
@@ -80,6 +80,11 @@ interface QuizSessionProps {
      * "Keep going" / "Cram again" summary. Undefined = graded (level quiz or Review).
      */
     cram?: { remaining: number };
+    /**
+     * Test-out mode: ungraded, no hint and no re-asks. `onPass` gets the ids answered right, at most once, when the
+     * summary opens on a pass. `name` is the level or section being tested out of. Never set together with `cram`.
+     */
+    testOut?: { name: string; onPass: (correctIds: readonly string[]) => void };
     /** Progress to resume from instead of `questions` (read on mount only; remount with a new `key` to restore). */
     initialState?: QuizProgressState;
     /** Called synchronously from the answer and advance handlers with the new progress, so it can be persisted. */
@@ -101,9 +106,12 @@ export function QuizSession({
     onExit,
     reviewRemaining,
     cram,
+    testOut,
     initialState,
     onStateChange,
 }: QuizSessionProps) {
+    // Test-out and cram never touch the schedule and never offer a hint.
+    const ungraded = cram !== undefined || testOut !== undefined;
     const [queue, setQueue] = useState(() => initialState?.queue ?? initialQuestions);
     const [index, setIndex] = useState(() => initialState?.index ?? 0);
     const [selected, setSelected] = useState<number | null>(() => initialState?.selected ?? null);
@@ -115,8 +123,8 @@ export function QuizSession({
     );
 
     // The Cat Paw hint of the open question (kept once it is answered). Held in a ref too, updated synchronously,
-    // so `H` followed at once by a number key can neither grade `Good` nor pick a removed option. Never in cram.
-    const [hint, setHint] = useState<QuizHint | undefined>(() => (cram ? undefined : initialState?.hint));
+    // so `H` followed at once by a number key can neither grade `Good` nor pick a removed option. Never when ungraded.
+    const [hint, setHint] = useState<QuizHint | undefined>(() => (ungraded ? undefined : initialState?.hint));
     const hintRef = useRef<QuizHint | undefined>(hint);
 
     // The open question's grade in the store: kept through an Undo, so the next answer replaces it.
@@ -141,10 +149,13 @@ export function QuizSession({
     const question = finished ? null : queue[index];
     const answered = selected !== null;
     // A graded answer can only be undone while its earlier progress is known (a session saved without it can't).
-    const canUndo = question !== null && answered && (cram !== undefined || question.isRetry || graded !== undefined);
+    const canUndo = question !== null && answered && (ungraded || question.isRetry || graded !== undefined);
     const firstTryTotal = quizFirstTryTotal({ queue, index, selected, results });
-    // The summary's primary (green, Enter) action: home once a Review has nothing left, else go again.
-    const summaryPrimary = reviewRemaining === 0 ? onExit : onRestart;
+    const testOutPassed =
+        testOut !== undefined && passesTestOut(results.filter((r) => r.correct).length, firstTryTotal);
+    // The summary's primary (green, Enter) action: home once a Review has nothing left or a test-out passed, else go
+    // again.
+    const summaryPrimary = reviewRemaining === 0 || testOutPassed ? onExit : onRestart;
 
     const choose = (optionIndex: number) => {
         if (!question || answered || answeredIndex.current === index || optionIndex >= question.options.length) {
@@ -158,12 +169,12 @@ export function QuizSession({
         let nextQueue = queue;
         let nextResults = results;
 
-        if (cram) {
-            // Cram is ungraded: never touch the schedule. Every miss (even on a retry) is asked again at the end.
+        if (ungraded) {
+            // Never touch the schedule. In cram every miss (even on a retry) is asked again at the end.
             if (!question.isRetry) {
                 nextResults = [...results, { card: question.card, correct, nextDue: null, reviewedAt: null }];
             }
-            if (!correct) {
+            if (cram && !correct) {
                 nextQueue = [...queue, buildQuestion(question.card, question.mode, pool, Math.random, true)];
             }
         } else if (!question.isRetry) {
@@ -211,7 +222,9 @@ export function QuizSession({
         answeredIndex.current = null;
         // Take back what this answer added: its first-try result, and the re-ask a miss queued at the end.
         const nextResults = question.isRetry ? results : results.slice(0, -1);
-        const requeued = selected !== question.correctIndex && (cram !== undefined || !question.isRetry);
+        // A test-out queues no re-ask.
+        const requeued =
+            selected !== question.correctIndex && testOut === undefined && (cram !== undefined || !question.isRetry);
         const nextQueue = requeued ? queue.slice(0, -1) : queue;
 
         setUndone(true);
@@ -241,12 +254,15 @@ export function QuizSession({
             summaryOpened.current = true;
             const celebrate = shouldCelebrate(
                 getSessionStats(results),
-                cram
-                    ? { kind: 'cram' }
-                    : reviewRemaining !== undefined
-                      ? { kind: 'review', remaining: reviewRemaining }
-                      : { kind: 'level' },
+                testOut
+                    ? { kind: 'testout', passed: testOutPassed }
+                    : cram
+                      ? { kind: 'cram' }
+                      : reviewRemaining !== undefined
+                        ? { kind: 'review', remaining: reviewRemaining }
+                        : { kind: 'level' },
             );
+            if (testOutPassed) testOut?.onPass(results.filter((r) => r.correct).map((r) => r.card.id));
             setCelebrated(celebrate);
             setPawsShowing(celebrate);
             feedback.complete(celebrate);
@@ -264,7 +280,7 @@ export function QuizSession({
 
     // Eliminates wrong options once, on a graded first try. Persisted at once so a reload keeps the 50/50 state.
     const applyHint = () => {
-        if (!question || cram || question.isRetry || answered || answeredIndex.current === index) return;
+        if (!question || ungraded || question.isRetry || answered || answeredIndex.current === index) return;
         if (hintRef.current) return;
         const eliminated = pickEliminatedOptions(question, Math.random);
         if (eliminated.length === 0) return;
@@ -312,7 +328,13 @@ export function QuizSession({
             onToggleReading={onToggleReading}
             onExit={onExit}
             overlap={overlap}
-            badge={cram ? CRAM_BADGE : undefined}
+            badge={
+                testOut
+                    ? `Test out · ${testOutPassMark(firstTryTotal)} of ${firstTryTotal} to pass`
+                    : cram
+                      ? CRAM_BADGE
+                      : undefined
+            }
         >
             {children}
         </SessionHeader>
@@ -330,6 +352,7 @@ export function QuizSession({
                     onExit={onExit}
                     reviewRemaining={reviewRemaining}
                     cram={cram}
+                    testOut={testOut && { name: testOut.name, passed: testOutPassed }}
                     celebrated={celebrated}
                 />
                 {pawsShowing && <PawCelebration onDone={() => setPawsShowing(false)} />}
@@ -343,7 +366,7 @@ export function QuizSession({
 
     // Graded first tries with something to remove. After a plain answer the button stays as invisible spacing, so
     // the band doesn't shift while the feedback shows.
-    const hintOffered = !cram && !question.isRetry && hintEliminationCount(question) > 0;
+    const hintOffered = !ungraded && !question.isRetry && hintEliminationCount(question) > 0;
     const removedLabel = hint ? describeRemoved(hint.eliminated) : '';
     const removedCount = hintEliminationCount(question);
     const clawsisted = isCorrect && hint !== undefined && !question.isRetry;
@@ -540,6 +563,7 @@ interface QuizSummaryProps {
     onExit: () => void;
     reviewRemaining?: number;
     cram?: { remaining: number };
+    testOut?: { name: string; passed: boolean };
     celebrated: boolean;
 }
 
@@ -552,6 +576,7 @@ function QuizSummary({
     onExit,
     reviewRemaining,
     cram,
+    testOut,
     celebrated,
 }: QuizSummaryProps) {
     const cramBatch = cram ? Math.min(REVIEW_BATCH_SIZE, cram.remaining) : 0;
@@ -559,31 +584,46 @@ function QuizSummary({
     const perfect = total > 0 && correct === total;
     const stats = getSessionStats(results);
     const reference = new Date(results.at(-1)?.reviewedAt ?? 0);
+    const heading = testOut
+        ? testOut.passed
+            ? `You tested out of ${testOut.name}!`
+            : 'Not this time'
+        : perfect
+          ? 'Flawless, cool cat!'
+          : 'Quiz complete!';
 
     return (
         <>
             {header(
                 <div className="animate-pop-in flex flex-col items-center gap-1 text-center">
-                    <h2 className="flex items-center justify-center gap-2 text-2xl font-extrabold text-white">
+                    <h2 className="text-2xl font-extrabold text-white">
+                        {/* Inline, so it stays beside the first word when the heading wraps. */}
                         {celebrated && (
                             <PawPrint
                                 data-testid="celebration-badge"
                                 size={26}
                                 aria-hidden
-                                className="shrink-0 fill-yellow-300 text-yellow-300"
+                                className="relative -top-0.5 mr-2 inline fill-yellow-300 align-middle text-yellow-300"
                             />
                         )}
-                        {perfect ? 'Flawless, cool cat!' : 'Quiz complete!'}
+                        {heading}
                     </h2>
                     <p className="text-white/90">
-                        <span className="font-bold text-white">{correct}</span> of {total} correct on the first try
+                        {testOut && !testOut.passed ? (
+                            `You got ${correct} of ${total}; ${testOutPassMark(total)} needed. Nothing was saved.`
+                        ) : (
+                            <>
+                                <span className="font-bold text-white">{correct}</span> of {total} correct on the first
+                                try
+                            </>
+                        )}
                     </p>
                 </div>,
                 false,
             )}
 
             <section className="animate-pop-in flex flex-col items-center gap-5 pt-6">
-                <SessionStatsGrid stats={stats} graded={!cram} />
+                <SessionStatsGrid stats={stats} graded={!cram && !testOut} />
                 <ul className="w-full divide-y divide-ink/10">
                     {results.map(({ card, correct: ok, nextDue, newlyMastered }) => {
                         const segments = readingSegments(card.target);
@@ -641,7 +681,27 @@ function QuizSummary({
                     })}
                 </ul>
 
-                {cram ? (
+                {testOut ? (
+                    testOut.passed ? (
+                        <>
+                            <p className="text-center text-sm font-semibold text-ink/70">
+                                Every card now counts as learned.
+                            </p>
+                            <button type="button" onClick={onExit} className={GOT_IT}>
+                                Back to path <Kbd tone="onColor">Enter</Kbd>
+                            </button>
+                        </>
+                    ) : (
+                        <>
+                            <button type="button" onClick={onRestart} className={GOT_IT}>
+                                <RotateCcw size={18} aria-hidden /> Try again <Kbd tone="onColor">Enter</Kbd>
+                            </button>
+                            <button type="button" onClick={onExit} className={TEXT_LINK}>
+                                Back to path
+                            </button>
+                        </>
+                    )
+                ) : cram ? (
                     <>
                         <p className="text-center text-sm font-semibold text-ink/70">
                             Just practice: your review schedule hasn&apos;t changed.

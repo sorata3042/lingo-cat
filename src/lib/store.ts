@@ -7,7 +7,7 @@ import type { LanguageCode, PairKey, ProgressMap, UserPairProgress } from '@/typ
 
 import { swapPair, toProgressKey, withSource, withTarget, type LanguagePair } from './pair';
 import type { GradedAnswer } from './sessionState';
-import { createProgress, reviewProgress, type Grade } from './srs';
+import { createProgress, Grade, reviewProgress } from './srs';
 import { DEFAULT_SETTINGS, LocalStorageRepository, type AppSettings, type LingoCatRepository } from './storage';
 import { nextTheme, type ThemeSetting } from './theme';
 
@@ -111,6 +111,31 @@ export class LingoCatStore {
         const progress = reviewProgress(pairKey, cardId, before ?? undefined, grade, reviewedAt);
         this.saveReview(progress, now);
         return { before, progress };
+    };
+
+    /**
+     * Mark every card of a passed test-out (`allIds`) as learned: the ones answered right (`correctIds`) as one `Good`
+     * review, the others as introduced. Cards that already have progress keep it, whatever the answer was.
+     * That covers only progress already on this device: a review made before the account's progress was pulled can
+     * still win the merge by its newer date (see "Known technical debt" in `.ai/ARCHITECTURE.md`).
+     */
+    passTestOut = (pairKey: PairKey, correctIds: readonly string[], allIds: readonly string[]): void => {
+        const now = new Date();
+        const correct = new Set(correctIds);
+        const progress: Record<string, UserPairProgress> = { ...this.getSnapshot().progress };
+        const entries: UserPairProgress[] = [];
+        for (const id of allIds) {
+            const key = toProgressKey(pairKey, id);
+            if (progress[key]) continue;
+            progress[key] = correct.has(id)
+                ? reviewProgress(pairKey, id, undefined, Grade.Good, now)
+                : createProgress(pairKey, id, now);
+            entries.push(progress[key]);
+        }
+        if (entries.length === 0) return;
+        this.repo.saveProgress(progress);
+        this.commit({ progress }, now);
+        this.notifyChange({ kind: 'progress', entries });
     };
 
     resetProgress = (): void => {

@@ -1,13 +1,17 @@
 {
     "$schema": "http://json-schema.org/draft-07/schema#",
     "title": "LingoCat level (English baseline)",
-    "description": "One level (content/levels/<level-id>.json): its English title and its concepts in teaching order. English is required for every concept; other languages go in content/translations/<lang>/<level-id>.json. No romaji anywhere.",
+    "description": "One level (content/levels/<level-id>.json): its English title, icon and concepts in teaching order. English is required for every concept; other languages go in content/translations/<lang>/<level-id>.json. No romaji anywhere.",
     "type": "object",
     "additionalProperties": false,
-    "required": ["title", "concepts"],
+    "required": ["title", "icon", "concepts"],
     "properties": {
         "$schema": { "type": "string" },
         "title": { "description": "English level title.", "type": "string", "minLength": 1 },
+        "icon": {
+            "description": "Emoji shown on the level's node: a file in src/assets/fluent-emoji/ listed in src/data/levelIcons.ts.",
+            "enum": ["waving-hand", "luggage", "hot-beverage"]
+        },
         "concepts": {
             "type": "array",
             "minItems": 1,

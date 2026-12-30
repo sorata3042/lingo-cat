@@ -1,5 +1,7 @@
 import { test as base, expect, type Locator, type Page } from '@playwright/test';
 
+import { createProgress } from '../../src/lib/srs';
+
 /**
  * Every spec fails on an uncaught page exception or an unexpected console error (hydration mismatches,
  * CSP violations, React errors, and 404s such as a missing `public/cats/` photo). Only network-level
@@ -163,4 +165,40 @@ export async function overflowingElements(scope: Locator): Promise<string[]> {
         }
         return found;
     });
+}
+
+/** The last card of levels 2 and 3 in en->ja: tracking one card keeps its level open. */
+const LATER_LEVEL_CARDS = ['how-much-cat-01', 'delicious-fish-cat-01'];
+
+/** Each of those cards as introduced but not due for a year, so due counts, tough cats and mastery don't move. */
+function laterLevelsProgress() {
+    const now = new Date();
+    const later = new Date(now.getTime() + 365 * 24 * 60 * 60 * 1000).toISOString();
+    return Object.fromEntries(
+        LATER_LEVEL_CARDS.map((cardId) => {
+            const entry = createProgress('en->ja', cardId, now);
+            return [`en->ja:${cardId}`, { ...entry, dueDate: later, fsrs: { ...entry.fsrs, dueAt: later } }];
+        }),
+    );
+}
+
+/**
+ * Before the first load of a fresh device: open levels 2 and 3 (en->ja), for specs that are about something else than
+ * the unlock order. Each of the two then shows "1/8 learned". Progress already stored is left alone.
+ */
+export async function openLaterLevels(page: Page): Promise<void> {
+    await page.addInitScript((value) => {
+        if (window.localStorage.getItem('lingocat:progress') === null) {
+            window.localStorage.setItem('lingocat:progress', value);
+        }
+    }, JSON.stringify(laterLevelsProgress()));
+}
+
+/** Like {@link openLaterLevels}, mid-test: add to the stored progress and reload Home. */
+export async function openLaterLevelsNow(page: Page): Promise<void> {
+    await page.evaluate((later) => {
+        const stored = JSON.parse(window.localStorage.getItem('lingocat:progress') ?? '{}') as object;
+        window.localStorage.setItem('lingocat:progress', JSON.stringify({ ...stored, ...later }));
+    }, laterLevelsProgress());
+    await gotoHome(page);
 }

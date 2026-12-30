@@ -132,23 +132,6 @@ This file lists open work only. Shipped Stories, with their acceptance criteria 
     - The list stays fast with 500+ cards (filtering an in-memory list, no per-keystroke recomputation of every strength).
     - Strength rings refresh as time passes (the app's clock), without reordering the list while the learner is reading it.
 
-- [ ] **Story 31: Difficulty Sections, Unlock Order & Checkpoints**
-  - **Priority**: P1 (#4)
-  - **User Goal**: As a learner, I want the course grouped into difficulty sections with an approximate exam level (JLPT for Japanese, CEFR for Spanish and Vietnamese), levels that open in order, a way to test out of levels I already know, and a checkpoint at the end of each section.
-  - **Acceptance Criteria**:
-    - Content: `content/levels.json` lists ordered **sections**, each with an id, a neutral English title ("Beginner 1"), optional approximate labels per learned language (e.g. `ja`: "≈ JLPT N5", `es`: "≈ CEFR A1") and its levels in order. Optional translated section titles go in the translation files, like level titles. Each level file gains an `icon` naming a shipped Fluent Emoji. `content.ts` throws a `ContentError` unless every level is in exactly one section and every icon exists. Schemas in `content/schema/` are updated. Level numbers stay positions along the whole path.
-    - Labels are approximate and the owner's judgement: the JLPT has published no official word lists since 2010. The UI shows them with "≈".
-    - Unlocking is a pure function in `src/lib/` derived from synced progress, so it needs no new tables: level 1 is open; a level opens once every card of the previous playable level (for the pair) has progress; a level with any progress is always open (learners who skipped ahead keep their access). "Coming soon" levels are skipped.
-    - Test-out (the key on a locked level): an ungraded quiz over that level's cards. Passing (≥ 80% right on the first try; the owner may tune it) grades each card answered right `Good` and introduces the rest, so the level counts as learned and the next one opens. Failing writes nothing.
-    - Checkpoint after each section's last level: open once all its levels are learned; a graded quiz over a sample of up to 15 of the section's cards. While locked, its key tests out of the whole section with the same pass rule.
-    - Session links to a locked level (`/?view=learn&level=…`) go Home with a toast, like other bad links.
-    - Update `CLAUDE.md` ("All available levels are unlocked immediately", the content section) and `.ai/ARCHITECTURE.md`.
-  - **Edge Cases**:
-    - Unlocks are per pair: learning `en->ja` doesn't open levels for `vi->ja`.
-    - Progress synced from another device opens levels without a reload.
-    - A test-out never lowers an existing card's schedule: cards that already have progress keep it.
-    - The current three levels form the first section; existing progress keeps all of them open.
-
 ## Owner-driven & On Hold
 
 These Stories have no checkbox, so `run-story` never picks them on its own. Each lists what has to happen before it moves up to Upcoming Stories (with a `- [ ]` and a priority).

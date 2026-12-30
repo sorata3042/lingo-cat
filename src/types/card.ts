@@ -10,6 +10,7 @@
  * aid is `readingText`, a script-specific helper such as hiragana for Japanese;
  * `segments` splits that same reading over the kanji it belongs to.
  */
+import type { LevelIcon } from '@/data/levelIcons';
 
 export type LanguageCode = 'en' | 'ja' | 'es' | 'ko' | 'vi';
 
@@ -37,12 +38,21 @@ export interface CatPhoto {
     note?: string;
 }
 
-/** One level of the path, from `content/levels.json`. */
+/** One level of the path, from `content/levels/<id>.json`. */
 export interface LevelInfo {
     id: string; // Stable kebab-case id, e.g. "greetings"
     level: number; // 1-based position in the path
     title: Partial<Record<LanguageCode, string>>;
+    icon: LevelIcon;
     conceptIds: string[]; // Card ids in teaching order
+}
+
+/** One difficulty section of the path, from `content/levels.json`. */
+export interface SectionInfo {
+    id: string; // Stable kebab-case id, e.g. "beginner-1"
+    title: Partial<Record<LanguageCode, string>>; // Keyed by the language the learner speaks, like level titles
+    examLabels: Partial<Record<LanguageCode, string>>; // Keyed by the language being learned, e.g. ja: "≈ JLPT N5"
+    levels: { id: string; icon: LevelIcon }[]; // In path order
 }
 
 export interface ConceptCard {

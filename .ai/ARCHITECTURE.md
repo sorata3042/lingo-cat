@@ -14,7 +14,7 @@ a map of what exists today (2026-12-29). Update it when the schema, routes or us
   (`supabase` CLI devDependency, Docker), and GitHub Actions runs CI (see "Environments" below).
 
 ```
-content/                 syllabus as JSON: levels.json, levels/<id>.json (English), translations/<lang>/<id>.json,
+content/                 syllabus as JSON: levels.json (sections and their levels), levels/<id>.json (English), translations/<lang>/<id>.json,
                          schema/ (JSON Schemas for editor autocomplete)
 src/app/page.tsx         the only page, `/`: a static server component that passes concepts to the client app
 src/app/layout.tsx       fonts, metadata, the pre-paint theme script (THEME_INIT_SCRIPT) + ThemeColorMeta/ThemeSync, `viewport-fit=cover`,
@@ -28,10 +28,13 @@ src/components/          LingoCatApp (view switcher), AppHeader, LanguageSwitche
                          VocabularyGallery (per-level card dialog) + CardInspector (card details, StagePill, practice),
                          InstallPill, ServiceWorkerRegistration, SessionStatsGrid + PawCelebration (quiz summary),
                          SoundToggle
-src/data/                content.ts (load + validate), cards.ts (server-only LEVELS/CONCEPTS), languages.ts
+src/assets/fluent-emoji/ level icons (Microsoft Fluent Emoji, MIT: THIRD_PARTY_NOTICES.md), bundled into /_next/static/
+src/data/                content.ts (load + validate), cards.ts (server-only SECTIONS/LEVELS/CONCEPTS), levelIcons.ts
+                         (icon names), languages.ts
 src/hooks/               useLingoCat, useAccount (both useSyncExternalStore), useHotkeys, useSessionHistory,
                          useInstallPrompt, useSessionFeedback (sounds of a session)
-src/lib/                 pure logic: srs.ts, quiz.ts, pair.ts, sessionUrl.ts (URL codec), sessionState.ts
+src/lib/                 pure logic: srs.ts, quiz.ts, pair.ts, path.ts (sections, unlock rules, checkpoint
+                         and test-out sampling), sessionUrl.ts (URL codec), sessionState.ts
                          (persisted session); storage.ts + store.ts (client state); theme.ts (theme resolve/apply + pre-paint script);
                          catApi.ts + catImages.ts (TheCatAPI photo lookup, 'use cache'); installPrompt.ts (install
                          pill state); sessionStats.ts (summary metrics, celebration rule);
@@ -144,7 +147,10 @@ docs/superpowers/        design spec + plan for the CatSpanish look (implemented
   `お` + `水`/`みず` + `をください`. `content.ts` rejects segments whose texts don't join to `text` or whose readings don't
   join to `readingText`, kanji without a reading, and hiragana or punctuation under a reading. `cards.test.ts` requires
   segments on every Japanese phrase with kanji.
-- `LevelInfo`: `id`, `level`, `title`, `conceptIds`. Levels hold 4–12 concepts (checked in `cards.test.ts`).
+- `SectionInfo` (Story 31): `id`, `title` (by "I speak" language), `examLabels` (by learned language, always starting with
+  "≈ ": the owner's estimate, not an official level) and `levels` (`{ id, icon }` in path order). Every level is in
+  exactly one section; icons are names from `levelIcons.ts`.
+- `LevelInfo`: `id`, `level`, `title`, `icon`, `conceptIds`. Levels hold 4–12 concepts (checked in `cards.test.ts`).
 - `PairCard` (`src/lib/pair.ts`): one concept resolved to its source and target phrases for the active pair.
   `readingAid(phrase)` returns the reading only when it differs from the text, so kana-only words have none.
   `readingSegments(phrase)` returns the segments of such a phrase, or null.
@@ -163,7 +169,9 @@ docs/superpowers/        design spec + plan for the CatSpanish look (implemented
 
 ### Session URLs & history (Story 07)
 - URL forms: `/?view=learn&level=<levelId>&pair=en-ja`, `/?view=quiz&level=<levelId>&pair=en-ja`,
-  `/?view=review&pair=en-ja` (Review All Due), `/?view=tough&pair=en-ja` (Tough Cats); Home is `/`. `src/lib/sessionUrl.ts` parses and validates them
+  `/?view=review&pair=en-ja` (Review All Due), `/?view=tough&pair=en-ja` (Tough Cats),
+  `/?view=testout&level=<levelId>&pair=en-ja` or `/?view=testout&section=<sectionId>&pair=en-ja` (test-outs),
+  `/?view=checkpoint&section=<sectionId>&pair=en-ja`; Home is `/`. `src/lib/sessionUrl.ts` parses and validates them
   (`ConceptCard.levelId` and `PairLevel.id` carry level ids to the client) and returns a toast-ready reason for
   invalid links.
 - Only native `history.pushState`/`replaceState` and `popstate` (`src/hooks/useSessionHistory.ts`), never
@@ -208,7 +216,17 @@ All of these run on the single `/` route; `LingoCatApp` switches between the `ho
 - **Pick a language pair:** "I speak" and "I'm learning" dropdowns with a swap button, in a card that straddles
   the blue band. Targets with no cards for the source show "(soon)"; levels with no cards show "Coming soon for
   this pair". A pair with no cards at all shows an empty state that suggests other targets.
-- **Level path:** each level has a progress bar, **Learn (n)**, **Quiz** and **Vocabulary (n)**. A review button sits at the top
+- **Sections, unlock order & checkpoints (Story 31):** `buildPairPath` groups the pair's levels under section headers.
+  `getOpenPath` derives what is open from progress alone, per pair, so synced progress opens levels at once and no table
+  was added: the first playable level, any level with progress, and a level whose previous playable level is fully
+  learned. Until progress has loaded everything shows open. `closedRouteReason` turns away links to locked levels.
+- **Test-out (Story 31):** a locked level's **Test out** (or a locked checkpoint's, for up to 15 untracked cards of the
+  whole section) is an ungraded quiz without hints or re-asks (`testOut` prop of `QuizSession`). Opening the summary with
+  at least 80% right on the first try calls `store.passTestOut`: right answers get one `Good` review, the section's or
+  level's other untracked cards are introduced, and cards with progress keep their schedule. Otherwise nothing is written.
+- **Checkpoint (Story 31):** after a section's levels, open once all its playable ones are learned: a graded quiz over up
+  to 15 cards spread across them. Passing it isn't recorded, and it doesn't block the next section.
+- **Level path:** each open level has a progress bar, **Learn (n)**, **Quiz** and **Vocabulary (n)**. A review button sits at the top
   (**Review All Due (N)**, or **Review next 10 (N due)** when more than 10 are due), and a stats bar shows due and
   mastered counts for the active pair.
 - **Learn:** steps through a level's cards (photo, target phrase, optional furigana, translation). Viewing a card
@@ -219,7 +237,7 @@ All of these run on the single `/` route; `LingoCatApp` switches between the `ho
 - **Cat Paw hint (Story 08):** on graded first tries in all three games, the band's **Cat Paw hint** button (or `H`) removes two
   random wrong options (`pickEliminatedOptions` in `quiz.ts`; always leaving the answer and one distractor). A correct
   answer is then graded FSRS `Hard` and shows "Claw-sisted! (Marked as Hard)" with the next interval; a wrong one is still
-  `Again`. Not offered on retries, in Tough Cats, in the inspector's practice, or when only two options exist.
+  `Again`. Not offered on retries, in Tough Cats, in test-outs, in the inspector's practice, or when only two options exist.
 - **Undo (Story 28):** until the learner advances, **Undo** (`Z`, `Ctrl`/`Cmd`+`Z`) reopens the answered question and takes back its
   result and the re-ask it queued. It never touches the store: the first grade stands until the next answer replaces it with
   `LingoCatStore.replaceReview`, computed from the card as it was before (`graded.before`) and timed strictly later, so it wins the
@@ -236,9 +254,9 @@ All of these run on the single `/` route; `LingoCatApp` switches between the `ho
   after the round's last-ranked card (`takeToughBatch`) and **Cram again** starts over from the top, as does Home.
 - **Session summary & celebration (Story 14):** every quiz summary shows cards reviewed, first-try accuracy, the best
   in-session run ("5 in a row") and newly mastered cards (`getSessionStats`, first tries only; the mastered
-  tile is hidden at 0 and in Tough Cats). `onGrade` compares the card before and after grading (`isNewlyMastered`), and the result keeps
+  tile is hidden at 0, in Tough Cats and in test-outs). `onGrade` compares the card before and after grading (`isNewlyMastered`), and the result keeps
   `newlyMastered` in the stored session. `shouldCelebrate` runs once, in the handler that opens the summary: a level quiz
-  with a new mastery or a perfect first try, or a Review that leaves nothing due, gets a paw badge and `PawCelebration`
+  or checkpoint with a new mastery or a perfect first try, a Review that leaves nothing due, or a passed test-out gets a paw badge and `PawCelebration`
   (a click-through layer that unmounts on its own `animationend`; only the badge with reduced motion).
 - **Sounds (Story 14):** `useSessionFeedback` chimes on right answers and at the end of a Quiz or Learn session. Sounds are opt-in (**Sound effects** in Home's footer, per device) and synthesized, with
   one `AudioContext` per session, opened on the first sound and closed when the session unmounts or the setting turns off.
@@ -306,6 +324,10 @@ All of these run on the single `/` route; `LingoCatApp` switches between the `ho
 - A first visit downloads every cat photo in the background (under 4MB), also on mobile data.
 
 ### Data model
+- A review made before a device has pulled the account's progress can replace an older, more mature schedule, because the
+  merge rule prefers the newer `lastReviewedAt`. Any quiz can do this, but a test-out (Story 31) makes it likelier: on a
+  fresh, unsynced device later levels look locked, and passing grades up to 15 cards at once. `passTestOut` protects only
+  progress already on the device. Fixing it means changing `merge.ts`, its cases and SQL `merge_progress` together.
 - `easeFactor`, `intervalDays` and `lapses` duplicate or rename FSRS state. They are part of
   `UserPairProgress` in `src/types/card.ts` and must stay consistent with `fsrs`.
 - The `Database` type in `supabaseClient.ts` is hand-written and must be updated by hand with each migration.
@@ -314,7 +336,7 @@ All of these run on the single `/` route; `LingoCatApp` switches between the `ho
 
 ### Agent workflow
 - The `run-story` skill (it replaced `next-story`; `/run-story <n>` runs Story n, otherwise the highest-priority
-  unchecked one by its `Priority` field) works from `.ai/BOARD.md` (open Stories 09, 19, 21–24, 27 and 29–31; Stories 18 and 20 sit
+  unchecked one by its `Priority` field) works from `.ai/BOARD.md` (open Stories 09, 19, 21–24, 27, 29 and 30; Stories 18 and 20 sit
   without checkboxes under "Owner-driven & On Hold" so it never picks them on its own; shipped ones are archived in
   `.ai/SHIPPED.md`). It branches `story/<slug>` from `dev`, runs a contract Task first when Tasks share types,
   then the `implementer` agent per Task, loops its own checks (`tsc`, lint, Vitest, format, + local

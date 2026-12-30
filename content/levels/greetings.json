@@ -1,6 +1,7 @@
 {
     "$schema": "../schema/level.schema.json",
     "title": "Cat Greetings & Basics",
+    "icon": "waving-hand",
     "concepts": [
         {
             "slug": "hello",
