@@ -132,6 +132,36 @@ This file lists open work only. Shipped Stories, with their acceptance criteria 
     - The list stays fast with 500+ cards (filtering an in-memory list, no per-keystroke recomputation of every strength).
     - Strength rings refresh as time passes (the app's clock), without reordering the list while the learner is reading it.
 
+- [ ] **Story 32: Keep Mature Schedules When an Unsynced Device Reviews First**
+  - **Priority**: P1 (#1)
+  - **User Goal**: As a learner with more than one device, I want a quiz or test-out on a device that hasn't pulled my account yet to never replace the schedules I've built up, so that well-known cards don't come back as new ones. Fix this before the next release to Production, where sync runs.
+  - **Acceptance Criteria**:
+    - New merge rule: a copy reviewed twice or more beats a copy with exactly one review, whatever their dates. The full order becomes: reviewed twice or more, then reviewed once, then introduced only; within a group the newer `lastReviewedAt` wins, then more `repetitions`. `repetitions` counts every review and never goes down, so a first review next to a longer history was made without knowing about it.
+    - `pickWinner` (`merge.ts`) and SQL `merge_progress` (a new migration) change together. In SQL both the `distinct on … order by` for duplicate entries and the `on conflict … where` follow the new order.
+    - `mergeRuleCases.ts` covers one review against two or more in both directions, with the single review newer. Today's cases "the newer review wins" and "an older review loses" pair 1 with 5 repetitions, so they are updated to match.
+    - A sync engine test: a signed-in device passes a test-out before its first pull, the account holds mature copies of the same cards, and after the sync both sides hold the mature copies. The cards the account didn't have are still uploaded.
+    - `npm run db:reset` and `npm run db:verify` pass locally. The owner approves the migration, applies it to prod and runs `npm run db:verify:prod`.
+    - The merge rule in `CLAUDE.md` and `.ai/ARCHITECTURE.md`, and the comment on `passTestOut`, describe the new rule. The debt entry in `.ai/ARCHITECTURE.md` is reduced to what remains.
+  - **Edge Cases**:
+    - Accepted loss: a wrong answer in that first review on the unsynced device is dropped too, so the card keeps its mature schedule until its next review.
+    - Not covered: two or more reviews of a card on a device before it syncs still win by date.
+    - Progress resets use the epoch, not this rule: a first review after a reset is still accepted.
+    - Undo keeps working: the replacement grade has the same `repetitions` as the undone one and a newer date.
+    - An app version still using the old rule must not loop or show an error against the new SQL, and the new app must not against the old SQL.
+
+- [ ] **Story 33: No Undo After a Miss in Test-Outs**
+  - **Priority**: P2 (#4)
+  - **User Goal**: As a learner testing out of a level, I want the result to reflect what I knew, so that I don't skip cards I haven't learned. Today a missed question shows the right answer, and Undo then lets me pick it and still count it as right on the first try.
+  - **Acceptance Criteria**:
+    - In a test-out (level or section), a wrong answer offers no Undo: the link is hidden, and `Z` and `Ctrl`/`Cmd`+`Z` do nothing.
+    - Undo is unchanged in level quizzes, Reviews, checkpoints and Tough Cats.
+    - The Undo test in `story-31-path.spec.ts` ("undoing a miss on the last question…") is replaced by one asserting that a miss can't be undone and that the summary counts it.
+    - The Undo rules in `CLAUDE.md` and `.ai/ARCHITECTURE.md` mention the exception.
+  - **Edge Cases**:
+    - Reloading after a miss doesn't bring Undo back.
+    - Accepted: a slip of the finger counts as a miss. Failing saves nothing, and "Try again" restarts the test-out at once.
+    - Hiding the link doesn't shift the "Got it" button or the answers.
+
 ## Owner-driven & On Hold
 
 These Stories have no checkbox, so `run-story` never picks them on its own. Each lists what has to happen before it moves up to Upcoming Stories (with a `- [ ]` and a priority).

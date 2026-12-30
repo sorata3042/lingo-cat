@@ -327,7 +327,8 @@ All of these run on the single `/` route; `LingoCatApp` switches between the `ho
 - A review made before a device has pulled the account's progress can replace an older, more mature schedule, because the
   merge rule prefers the newer `lastReviewedAt`. Any quiz can do this, but a test-out (Story 31) makes it likelier: on a
   fresh, unsynced device later levels look locked, and passing grades up to 15 cards at once. `passTestOut` protects only
-  progress already on the device. Fixing it means changing `merge.ts`, its cases and SQL `merge_progress` together.
+  progress already on the device. Fixing it means changing `merge.ts`, its cases and SQL `merge_progress` together
+  (Story 32).
 - `easeFactor`, `intervalDays` and `lapses` duplicate or rename FSRS state. They are part of
   `UserPairProgress` in `src/types/card.ts` and must stay consistent with `fsrs`.
 - The `Database` type in `supabaseClient.ts` is hand-written and must be updated by hand with each migration.
@@ -336,7 +337,7 @@ All of these run on the single `/` route; `LingoCatApp` switches between the `ho
 
 ### Agent workflow
 - The `run-story` skill (it replaced `next-story`; `/run-story <n>` runs Story n, otherwise the highest-priority
-  unchecked one by its `Priority` field) works from `.ai/BOARD.md` (open Stories 09, 19, 21–24, 27, 29 and 30; Stories 18 and 20 sit
+  unchecked one by its `Priority` field) works from `.ai/BOARD.md` (open Stories 09, 19, 21–24, 27, 29, 30, 32 and 33; Stories 18 and 20 sit
   without checkboxes under "Owner-driven & On Hold" so it never picks them on its own; shipped ones are archived in
   `.ai/SHIPPED.md`). It branches `story/<slug>` from `dev`, runs a contract Task first when Tasks share types,
   then the `implementer` agent per Task, loops its own checks (`tsc`, lint, Vitest, format, + local
