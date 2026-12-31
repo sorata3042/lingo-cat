@@ -77,6 +77,14 @@ async function answer(page: Page, correct: boolean): Promise<string> {
     return card.id;
 }
 
+async function expectMissIsFinal(page: Page): Promise<void> {
+    await expect(page.getByText('Not quite!')).toBeVisible();
+    await expect(page.getByRole('button', { name: /^Undo/ })).toHaveCount(0);
+    for (const key of ['z', 'Control+z', 'Meta+z']) await page.keyboard.press(key);
+    await expect(page.getByText('Not quite!')).toBeVisible();
+    await expect(gotIt(page)).toBeVisible();
+}
+
 async function answerTestOut(page: Page, total: number, wrong: number): Promise<string[]> {
     const missed: string[] = [];
     for (let i = 0; i < total; i++) {
@@ -240,32 +248,42 @@ test.describe('test-out', () => {
         expect(Object.keys(await storedProgress(page))).toHaveLength(8);
     });
 
-    test('undoing a miss on the last question asks it again, and the new answer counts', async ({ page }) => {
+    test('a miss cannot be undone, even after a reload, and the summary counts it', async ({ page }) => {
         await gotoHome(page);
         await button(page, 'Test out of Level 2').click();
-        for (let i = 0; i < 7; i++) await answer(page, true);
-
-        await expect(sessionProgress(page)).toHaveAttribute('aria-label', '7 of 8');
-        const last = await currentQuestion(page);
+        await expect(answerGroup(page)).toBeVisible();
+        const { correctIndex } = await currentQuestion(page);
         await answerGroup(page)
             .getByRole('button')
-            .nth((last.correctIndex + 1) % 4)
+            .nth((correctIndex + 1) % 4)
             .click();
-        await expect(page.getByText('Not quite!')).toBeVisible();
-        await page.keyboard.press('z');
 
-        await expect(gotIt(page)).toHaveCount(0);
-        await expect(sessionProgress(page)).toHaveAttribute('aria-label', '7 of 8');
-        await expect(badge(page)).toHaveText('Test out · 7 of 8 to pass');
-        expect(await currentQuestion(page)).toEqual(last);
-        expect(await rawProgress(page)).toBeNull();
+        await expectMissIsFinal(page);
+        await page.reload();
+        await expectMissIsFinal(page);
+        await gotIt(page).scrollIntoViewIfNeeded();
+        await captureState(page, 'story-33-testout-miss');
 
-        await answer(page, true);
+        await gotIt(page).click();
+        for (let i = 1; i < 8; i++) await answer(page, true);
         await expect(heading(page, 'You tested out of Level 2!')).toBeVisible();
-        await expect(page.getByText('8 of 8 correct on the first try')).toBeVisible();
-        const progress = await storedProgress(page);
-        expect(Object.keys(progress)).toHaveLength(8);
-        expectScheduled(progress, idsOf(2), []);
+        await expect(page.getByText('7 of 8 correct on the first try')).toBeVisible();
+    });
+
+    test('a section test-out can undo a right answer, but not the miss that follows', async ({ page }) => {
+        await gotoHome(page);
+        await button(page, 'Test out of Beginner 1').click();
+        await expect(answerGroup(page)).toBeVisible();
+        const question = await currentQuestion(page);
+        const options = answerGroup(page).getByRole('button');
+        await options.nth(question.correctIndex).click();
+
+        await page.getByRole('button', { name: /^Undo/ }).click();
+        await expect(gotIt(page)).toHaveCount(0);
+        expect(await currentQuestion(page)).toEqual(question);
+
+        await options.nth((question.correctIndex + 1) % 4).click();
+        await expectMissIsFinal(page);
     });
 
     test('testing out of the section opens its checkpoint, which is graded', async ({ page }) => {
