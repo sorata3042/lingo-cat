@@ -11,9 +11,13 @@ import {
     LEVEL_1,
     LEVEL_2,
     LEVEL_3,
-    levelCard,
     overflowingElements,
     test,
+    startQuiz,
+    openVocabulary,
+    openUnit,
+    unitButton,
+    openLanguages,
 } from './fixtures';
 
 const LEVEL_1_TITLE = 'Cat Greetings & Basics';
@@ -29,10 +33,6 @@ function pleaseButton(page: Page): Locator {
     return cardButtons(page).filter({ has: page.locator(`[data-phrase="${PLEASE_TEXT}"]`) });
 }
 
-function vocabularyButton(page: Page, level = LEVEL_1): Locator {
-    return levelCard(page, level).getByRole('button', { name: 'Vocabulary (8)' });
-}
-
 function gallery(page: Page, title = LEVEL_1_TITLE): Locator {
     return page.getByRole('dialog', { name: title });
 }
@@ -44,7 +44,7 @@ function cardButtons(page: Page, title = LEVEL_1_TITLE): Locator {
 }
 
 async function openGallery(page: Page, title = LEVEL_1_TITLE): Promise<Locator> {
-    await vocabularyButton(page, `Level 1: ${title}`).click();
+    await openVocabulary(page, `Unit 1: ${title}`);
     const dialog = gallery(page, title);
     await expect(dialog).toBeVisible();
     await expect(cardButtons(page, title)).toHaveCount(8);
@@ -85,10 +85,13 @@ async function expectOnScreen(locator: Locator, { partly = false } = {}): Promis
 }
 
 test.describe('vocabulary gallery', () => {
-    test('each level offers Vocabulary (8)', async ({ page }) => {
+    test('each unit offers Vocabulary, open or locked', async ({ page }) => {
         await gotoHome(page);
         for (const level of [LEVEL_1, LEVEL_2, LEVEL_3]) {
-            await expect(vocabularyButton(page, level)).toBeVisible();
+            const popover = await openUnit(page, level);
+            await expect(popover.getByRole('button', { name: 'Vocabulary' })).toBeVisible();
+            await page.keyboard.press('Escape');
+            await expect(popover).toHaveCount(0);
         }
     });
 
@@ -111,7 +114,7 @@ test.describe('vocabulary gallery', () => {
     test('shows FSRS stats after learning the level and taking its quiz', async ({ page }) => {
         await gotoHome(page);
         await learnLevel(page, LEVEL_1);
-        await levelCard(page, LEVEL_1).getByRole('button', { name: 'Quiz' }).click();
+        await startQuiz(page, LEVEL_1);
         await finishQuiz(page);
         await page.getByRole('button', { name: 'Back to path' }).click();
         await expect.poll(() => new URL(page.url()).search).toBe('');
@@ -304,7 +307,7 @@ test.describe('vocabulary gallery', () => {
 
         await page.keyboard.press('Escape');
         await expect(dialog).toHaveCount(0);
-        await expect(vocabularyButton(page)).toBeFocused();
+        await expect(unitButton(page, LEVEL_1)).toBeFocused();
         expect(new URL(page.url()).search).toBe('');
     });
 
@@ -319,7 +322,7 @@ test.describe('vocabulary gallery', () => {
 
         await dialog.getByRole('button', { name: 'Close' }).click();
         await expect(dialog).toHaveCount(0);
-        await expect(vocabularyButton(page)).toBeFocused();
+        await expect(unitButton(page, LEVEL_1)).toBeFocused();
     });
 
     test('a backdrop click closes the dialog', async ({ page }) => {
@@ -331,7 +334,7 @@ test.describe('vocabulary gallery', () => {
 
         await page.mouse.click(4, Math.round(viewport.height / 2));
         await expect(dialog).toHaveCount(0);
-        await expect(vocabularyButton(page)).toBeFocused();
+        await expect(unitButton(page, LEVEL_1)).toBeFocused();
     });
 
     test('a text selection dragged out onto the backdrop keeps the dialog open', async ({ page }) => {
@@ -351,7 +354,7 @@ test.describe('vocabulary gallery', () => {
 
         await page.mouse.click(4, Math.round(viewport.height / 2));
         await expect(dialog).toHaveCount(0);
-        await expect(vocabularyButton(page)).toBeFocused();
+        await expect(unitButton(page, LEVEL_1)).toBeFocused();
     });
 
     test('a gallery whose level another tab removed closes itself and leaves focus on Home', async ({
@@ -359,7 +362,7 @@ test.describe('vocabulary gallery', () => {
         context,
     }) => {
         await gotoHome(page);
-        await vocabularyButton(page, LEVEL_2).click();
+        await openVocabulary(page, LEVEL_2);
         const dialog = gallery(page, 'Lost Cat Travel');
         await expect(dialog).toBeVisible();
 
@@ -379,18 +382,23 @@ test.describe('vocabulary gallery', () => {
         await expect(page.getByRole('heading', { name: 'Your path' })).toBeFocused();
     });
 
-    test('level buttons keep their labels on one line at 375px', async ({ page }) => {
+    test('unit popover buttons keep their labels on one line at 375px', async ({ page }) => {
         await page.setViewportSize({ width: 375, height: 740 });
         await gotoHome(page);
-        const buttons = page.getByRole('list', { name: 'Level path' }).getByRole('button');
-        await expect(buttons.filter({ hasText: 'Vocabulary (8)' })).toHaveCount(3);
-        for (const button of await buttons.all()) {
-            const lines = await button.evaluate((el) => {
-                const style = getComputedStyle(el);
-                const content = el.clientHeight - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom);
-                return Math.floor(content / parseFloat(style.lineHeight));
-            });
-            expect(lines, await button.innerText()).toBe(1);
+        for (const level of [LEVEL_1, LEVEL_2, LEVEL_3]) {
+            const popover = await openUnit(page, level);
+            const buttons = popover.getByRole('button');
+            await expect(buttons).toHaveCount(2);
+            for (const button of await buttons.all()) {
+                const lines = await button.evaluate((el) => {
+                    const style = getComputedStyle(el);
+                    const content = el.clientHeight - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom);
+                    return Math.floor(content / parseFloat(style.lineHeight));
+                });
+                expect(lines, await button.innerText()).toBe(1);
+            }
+            await page.keyboard.press('Escape');
+            await expect(popover).toHaveCount(0);
         }
     });
 
@@ -423,8 +431,10 @@ test.describe('vocabulary gallery', () => {
             await seedSettings(page, { sourceLang: pair.sourceLang, targetLang: pair.targetLang });
             await page.setViewportSize({ width: 375, height: 740 });
             await gotoHome(page);
-            await expect(page.getByLabel('I speak')).toHaveValue(pair.sourceLang);
-            await expect(page.getByLabel("I'm learning")).toHaveValue(pair.targetLang);
+            const languages = await openLanguages(page);
+            await expect(languages.getByLabel('I speak')).toHaveValue(pair.sourceLang);
+            await expect(languages.getByLabel("I'm learning")).toHaveValue(pair.targetLang);
+            await page.keyboard.press('Escape');
 
             const dialog = await openGallery(page, pair.title);
             await expect(dialog).toContainText(/Xin chào|Tôi không hiểu/);

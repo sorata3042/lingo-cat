@@ -1,21 +1,24 @@
 import type { Page } from '@playwright/test';
 
-import { expect, expectHome, gotoHome, LEVEL_1, levelCard, test } from './fixtures';
+import { expect, expectHome, gotoHome, LEVEL_1, openLanguages, openUnit, test, unitButton } from './fixtures';
 
 test.describe('home view', () => {
     test('renders the header, stats and level path for the default EN → JA pair', async ({ page }) => {
         await gotoHome(page);
 
         await expect(page.getByRole('heading', { name: 'LingoCat', level: 1 })).toBeVisible();
-        await expect(page.getByLabel('I speak')).toHaveValue('en');
-        await expect(page.getByLabel("I'm learning")).toHaveValue('ja');
-        await expect(page.getByRole('button', { name: 'Nothing due right now' })).toBeDisabled();
+        const languages = await openLanguages(page);
+        await expect(languages.getByLabel('I speak')).toHaveValue('en');
+        await expect(languages.getByLabel("I'm learning")).toHaveValue('ja');
+        await page.keyboard.press('Escape');
+        await expect(page.getByRole('button', { name: /^Review/ })).toHaveCount(0);
+        await expect(page.getByRole('button', { name: /Tough Cats|tough cats/ })).toHaveCount(0);
 
-        const level1 = levelCard(page, LEVEL_1);
-        await expect(level1.getByRole('button', { name: 'Learn (8)' })).toBeVisible();
-        await expect(level1.getByRole('button', { name: 'Quiz' })).toBeVisible();
-        await expect(page.getByRole('heading', { name: 'Beginner 1 · ≈ JLPT N5' })).toBeVisible();
-        await expect(page.getByRole('list', { name: 'Level path' }).getByRole('heading')).toHaveCount(4);
+        await expect(page.getByRole('button', { name: /^Beginner 1 Units 1–30 · Japanese ≈ JLPT N5$/ })).toBeVisible();
+        await expect(page.getByRole('list', { name: /^Level path/ }).getByRole('button')).toHaveCount(4);
+        const unit = await openUnit(page, LEVEL_1);
+        await expect(unit.getByRole('button', { name: 'Learn (8)' })).toBeVisible();
+        await expect(unit.getByRole('button', { name: 'Vocabulary' })).toBeVisible();
     });
 
     test('has no horizontal overflow', async ({ page }) => {
@@ -35,7 +38,10 @@ test.describe('home view', () => {
             expect(title).not.toBeNull();
             expect(theme).not.toBeNull();
             if (!title || !theme) return;
-            expect(Math.abs(theme.y - title.y), `same row at ${width}px`).toBeLessThan(5);
+            expect(
+                Math.abs(theme.y + theme.height / 2 - (title.y + title.height / 2)),
+                `same row at ${width}px`,
+            ).toBeLessThan(5);
             expect(theme.x + theme.width, `right edge at ${width}px`).toBeGreaterThan(width - 24);
         }
     });
@@ -52,22 +58,34 @@ test.describe('home view', () => {
     test('switching the target language filters levels and marks untranslated ones', async ({ page }) => {
         await gotoHome(page);
 
-        await page.getByLabel("I'm learning").selectOption('es');
-        await expect(levelCard(page, LEVEL_1).getByRole('button', { name: 'Learn (8)' })).toBeVisible();
-        await expect(page.getByText('Coming soon for this pair')).toHaveCount(2);
+        const languages = await openLanguages(page);
+        await languages.getByLabel("I'm learning").selectOption('es');
+        await expect(languages).toBeVisible();
+        await page.keyboard.press('Escape');
+        await expect(page.getByRole('button', { name: /^Unit \d+: .*, coming soon$/ })).toHaveCount(2);
         await expect(page.getByRole('switch', { name: /Furigana/ })).toHaveCount(0);
+        const unit = await openUnit(page, LEVEL_1);
+        await expect(unit.getByRole('button', { name: 'Learn (8)' })).toBeVisible();
+        await page.keyboard.press('Escape');
+        await page.getByRole('button', { name: /^Unit 2: .*, coming soon$/ }).click();
+        await expect(page.getByRole('dialog')).toContainText('Coming soon for this pair');
+        await expect(page.getByRole('dialog').getByRole('button')).toHaveCount(0);
 
-        await page.getByRole('button', { name: 'Swap languages' }).click();
-        await expect(page.getByLabel('I speak')).toHaveValue('es');
-        await expect(page.getByLabel("I'm learning")).toHaveValue('en');
+        const reopened = await openLanguages(page);
+        await expect(page.getByRole('dialog')).toHaveCount(1);
+        await reopened.getByRole('button', { name: 'Swap languages' }).click();
+        await expect(reopened.getByLabel('I speak')).toHaveValue('es');
+        await expect(reopened.getByLabel("I'm learning")).toHaveValue('en');
     });
 
     test('a pair with no cards shows the empty state', async ({ page }) => {
         await gotoHome(page);
 
-        await page.getByLabel("I'm learning").selectOption('ko');
+        const languages = await openLanguages(page);
+        await languages.getByLabel("I'm learning").selectOption('ko');
         await expect(page.getByText('Our cats are still learning this pair.', { exact: false })).toBeVisible();
         await expect(page.getByRole('heading', { name: 'Your path' })).toHaveCount(0);
+        await expect(unitButton(page, LEVEL_1)).toHaveCount(0);
     });
 });
 

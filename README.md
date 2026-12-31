@@ -44,20 +44,20 @@ set of checks again. Before changes go to production, I try them myself on the d
 
 ## Features
 
-- **Language pair switcher:** "I speak" → "I'm learning" dropdowns with a swap button. Progress is kept separately
-  for each pair.
-- **Level path:** one vertical list of levels, grouped into difficulty sections with an approximate exam level (such as
-  JLPT N5). A level opens when you've learned the one before it. Each has **Learn**, **Quiz**, and **Vocabulary**, and a
-  review button at the top runs the cards that are due, up to 10 at a time.
-- **Test out:** already know a locked level or section? Get at least 80% right on the first try to skip it.
+- **Language pair switcher:** the pair in the top bar opens "I speak" and "I'm learning" dropdowns with a swap button.
+  Progress is kept separately for each pair.
+- **Skill tree:** numbered units as round icons with progress rings, in sections of up to 30 units with an approximate
+  exam level (such as JLPT N5). A unit opens when you've learned the one before it. Tap it for **Learn** (or **Quiz** once
+  you've learned it all) and **Vocabulary**. A review button runs the cards that are due, up to 10 at a time.
+- **Test out:** already know a locked unit or section? Get at least 80% right on the first try to skip it.
 - **Checkpoints:** a mixed quiz at the end of each section, over up to 15 of its cards.
-- **Learn mode:** steps through a level's cards: cat photo, target phrase, optional reading aid, translation.
+- **Learn mode:** steps through a unit's cards: cat photo, target phrase, optional reading aid, translation.
 - **Quiz mode:** three recognition games: _Cat-to-Phrase_ (pick the target phrase), _Reading Recognition_ (pick the
   correct furigana, for languages with a reading aid), and _Phrase-to-Meaning_ (pick the matching cat and
   translation).
 - **Cat Paw hint:** stuck on a quiz question? Remove two wrong answers. If you then get it right, the card counts as
   `Hard`, so it comes back sooner than a clean answer would.
-- **Stats bar:** cards due for review and mastered cards (for the active pair).
+- **Stats:** due and mastered counts in the top bar (for the active pair).
 - **Tough Cats:** an extra drill of your hardest cards, meaning ones you've forgotten at least twice or that FSRS rates
   as difficult. It's ungraded, so practicing never changes your review schedule.
 - **Installable app:** add LingoCat to your phone or computer like any other app. After one visit, the whole app, photos
@@ -255,7 +255,7 @@ content/
 - **Add a language:** create `translations/<lang>/` with a file per level (`ja`, `es`, `ko`, or `vi`). A file can
   hold only a `title` and `"phrases": {}`; that level then shows "Coming soon" with a translated title.
 - **Add, reorder, or resize a level:** add `levels/<level-id>.json` and list its id in one section of
-  `levels.json`. A level's number is its position along the whole path, and it can hold any number of concepts (the tests keep it between 4 and 12).
+  `levels.json`. A level's number is 30 × its section's index plus its position in the section (at most 30 levels per section), and it can hold any number of concepts (the tests keep it between 4 and 12).
 - **Pick a level's icon:** use a name from `src/data/levelIcons.ts`. For a new one, add its Fluent Emoji SVG to
   `src/assets/fluent-emoji/`, then its name to that list and to `schema/level.schema.json`.
 - **Move a concept to another level:** move its entry between level files, and its phrase between the matching

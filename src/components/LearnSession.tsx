@@ -6,7 +6,7 @@ import { useState } from 'react';
 import { useHotkeys } from '@/hooks/useHotkeys';
 import { useScrollToTop } from '@/hooks/useScrollToTop';
 import { useSessionFeedback } from '@/hooks/useSessionFeedback';
-import type { PairLevel } from '@/lib/pair';
+import type { PairCard, PairLevel } from '@/lib/pair';
 import type { LearnProgressState } from '@/lib/sessionState';
 
 import { CatImage } from './CatImage';
@@ -21,6 +21,10 @@ const TEXT_LINK =
 
 interface LearnSessionProps {
     level: PairLevel;
+    cards: readonly PairCard[];
+    /** Size of the next batch; 0 once every card of the unit is learned. */
+    nextBatchSize: number;
+    onLearnNext: () => void;
     showReading: boolean;
     readingLabel: string | null;
     onToggleReading: () => void;
@@ -34,6 +38,9 @@ interface LearnSessionProps {
 
 export function LearnSession({
     level,
+    cards,
+    nextBatchSize,
+    onLearnNext,
     showReading,
     readingLabel,
     onToggleReading,
@@ -44,7 +51,6 @@ export function LearnSession({
     initialState,
     onStateChange,
 }: LearnSessionProps) {
-    const cards = level.cards;
     const [index, setIndex] = useState(() => clampIndex(initialState?.index ?? 0, cards.length));
     const [finished, setFinished] = useState(() => initialState?.finished ?? false);
     const feedback = useSessionFeedback(soundEffects);
@@ -57,9 +63,11 @@ export function LearnSession({
         onStateChange?.(state);
     };
 
+    const advance = nextBatchSize > 0 ? onLearnNext : onStartQuiz;
+
     const next = () => {
         if (finished) {
-            onStartQuiz();
+            advance();
             return;
         }
         onCardsSeen([card.id]);
@@ -84,7 +92,7 @@ export function LearnSession({
         <div className="flex flex-col">
             <SessionHeader
                 title={`Learn · ${level.title}`}
-                subtitle={`Level ${level.level}`}
+                subtitle={`Unit ${level.level}`}
                 current={finished ? cards.length : index}
                 total={cards.length}
                 showReading={showReading}
@@ -99,12 +107,19 @@ export function LearnSession({
                     <span className="inline-flex h-16 w-16 items-center justify-center rounded-full bg-blue-100 text-blue-600 dark:bg-blue-950/60 dark:text-blue-400">
                         <PartyPopper size={32} aria-hidden />
                     </span>
-                    <h2 className="text-2xl font-extrabold text-ink">Level {level.level} learned!</h2>
+                    <h2 className="text-2xl font-extrabold text-ink">
+                        {nextBatchSize > 0
+                            ? `${cards.length} ${cards.length === 1 ? 'cat' : 'cats'} learned!`
+                            : `Unit ${level.level} learned!`}
+                    </h2>
                     <p className="max-w-sm text-ink/70">
-                        You met {cards.length} new phrases. Lock them in with a quick quiz while they&apos;re fresh.
+                        {nextBatchSize > 0
+                            ? 'Meet the rest of this unit, then lock them in with a quiz.'
+                            : `You met ${cards.length} new ${cards.length === 1 ? 'phrase' : 'phrases'}. Lock them in with a quick quiz while they're fresh.`}
                     </p>
-                    <button type="button" onClick={onStartQuiz} className={GOT_IT}>
-                        Take the Quiz <Kbd tone="onColor">Enter</Kbd>
+                    <button type="button" onClick={advance} className={GOT_IT}>
+                        {nextBatchSize > 0 ? `Learn next (${nextBatchSize})` : 'Take the Quiz'}{' '}
+                        <Kbd tone="onColor">Enter</Kbd>
                     </button>
                     <button type="button" onClick={onExit} className={TEXT_LINK}>
                         Back to path

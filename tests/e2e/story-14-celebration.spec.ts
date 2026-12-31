@@ -1,6 +1,18 @@
 import type { Page } from '@playwright/test';
 
-import { captureState, expect, expectHome, gotoHome, LEVEL_1, levelCard, quizSummary, test } from './fixtures';
+import {
+    captureState,
+    expect,
+    expectHome,
+    gotoHome,
+    LEVEL_1,
+    quizSummary,
+    test,
+    startLearn,
+    startQuiz,
+    unitCardIds,
+    introduceCardsNow,
+} from './fixtures';
 
 const SLUGS = [
     'hello',
@@ -178,9 +190,14 @@ const pawLayer = (page: Page) => page.getByTestId('paw-celebration');
 const badge = (page: Page) => page.getByTestId('celebration-badge');
 const stats = (page: Page) => page.getByRole('group', { name: 'Session stats' });
 
-async function startLevelQuiz(page: Page): Promise<void> {
+/** Call with `seeded` ids when the test stored its own progress for them. */
+async function startLevelQuiz(page: Page, seeded: readonly string[] = []): Promise<void> {
     await gotoHome(page);
-    await levelCard(page, LEVEL_1).getByRole('button', { name: 'Quiz' }).click();
+    await introduceCardsNow(
+        page,
+        unitCardIds('greetings').filter((id) => !seeded.includes(id)),
+    );
+    await startQuiz(page, LEVEL_1);
     await expect(page.getByRole('group', { name: 'Answer options' })).toBeVisible();
 }
 
@@ -365,7 +382,7 @@ test.describe('Session celebrations', () => {
 
     test('a card crossing 21 days is newly mastered and celebrates despite a miss elsewhere', async ({ page }) => {
         await seedCards(page, [{ slug: 'hello', reviewedDaysAgo: 12, dueInDays: -2, intervalDays: 10, stability: 5 }]);
-        await startLevelQuiz(page);
+        await startLevelQuiz(page, [idOf('hello')]);
         const hello = idOf('hello');
         let missed = false;
         await playToSummary(page, (_n, cardId) => {
@@ -479,7 +496,7 @@ test.describe('Sound effects', () => {
         await seedSounds(page);
         await recordAudio(page);
         await gotoHome(page);
-        await levelCard(page, LEVEL_1).getByRole('button', { name: 'Learn (8)' }).click();
+        await startLearn(page, LEVEL_1);
         for (let card = 0; card < 7; card++) await page.getByRole('button', { name: /^Got it/ }).click();
         expect(await audioCounts(page)).toEqual({ created: 0, closed: 0 });
         await page.getByRole('button', { name: /^Got it/ }).click();

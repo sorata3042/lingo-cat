@@ -7,8 +7,10 @@ import {
     buildPairPath,
     CHECKPOINT_SIZE,
     closedRouteReason,
+    getCurrentSectionId,
     getOpenPath,
     pickCheckpointCards,
+    pickLearnCards,
     pickTestOutCards,
 } from './path';
 import type { SessionRoute } from './sessionUrl';
@@ -93,6 +95,14 @@ describe('buildPairPath', () => {
         expect(path[0].levels[1]).toMatchObject({ level: 2, icon: 'luggage' });
         expect(path[0].levels[1].cards).toHaveLength(2);
         expect(path[0].upcoming[0]).toEqual({ id: 'three', level: 3, title: 'three', icon: 'hot-beverage' });
+    });
+
+    it('gives each section its range of 30 unit numbers', () => {
+        expect(pathOf(enJa).map(({ firstUnit, lastUnit }) => [firstUnit, lastUnit])).toEqual([
+            [1, 30],
+            [31, 60],
+            [61, 90],
+        ]);
     });
 
     it('titles sections in the language spoken and labels them for the language learned', () => {
@@ -197,6 +207,63 @@ describe('card sampling', () => {
     });
 });
 
+describe('pickLearnCards', () => {
+    const levelOf = (size: number) => buildPairSyllabus(concepts('long', 1, size), enJa).levels[0];
+    const batch = (size: number, learned: number, pairKey: PairKey = 'en->ja') => {
+        const tracked = progressOf(
+            Array.from({ length: learned }, (_, i) => `long-${i}`),
+            pairKey,
+        );
+        return pickLearnCards(levelOf(size), tracked, 'en->ja').map((c) => c.id);
+    };
+    const ids = (from: number, to: number) => Array.from({ length: to - from }, (_, i) => `long-${from + i}`);
+
+    it('takes every card of a level with 8 or fewer, learned or not', () => {
+        expect(batch(8, 0)).toEqual(ids(0, 8));
+        expect(batch(8, 3)).toEqual(ids(0, 8));
+    });
+
+    it('takes the next 5 unlearned cards of a longer level, in order', () => {
+        expect(batch(9, 0)).toEqual(ids(0, 5));
+        expect(batch(12, 5)).toEqual(ids(5, 10));
+        expect(batch(12, 10)).toEqual(ids(10, 12));
+    });
+
+    it('takes every card once all are learned', () => {
+        expect(batch(12, 12)).toEqual(ids(0, 12));
+    });
+
+    it('ignores progress of another pair', () => {
+        expect(batch(12, 5, 'vi->ja')).toEqual(ids(0, 5));
+    });
+});
+
+describe('getCurrentSectionId', () => {
+    const current = (ids: readonly string[], pair = enJa, pairKey: PairKey = 'en->ja') =>
+        getCurrentSectionId(pathOf(pair), progressOf(ids, pairKey), pairKey);
+
+    it('starts at the first section with playable levels', () => {
+        expect(current([])).toBe('first');
+        const later = buildPairPath(SECTIONS, buildPairSyllabus(concepts('four', 31, 2), enJa));
+        expect(getCurrentSectionId(later, {}, 'en->ja')).toBe('second');
+    });
+
+    it('is the last section with any progress', () => {
+        expect(current(['four-0'])).toBe('second');
+        expect(current(['one-0', 'five-1'])).toBe('third');
+    });
+
+    it('ignores progress of another pair', () => {
+        expect(getCurrentSectionId(pathOf(enJa), progressOf(['five-0'], 'vi->ja'), 'en->ja')).toBe('first');
+    });
+
+    it('falls back to the first section, or null without any', () => {
+        const none = buildPairPath(SECTIONS, buildPairSyllabus([], enJa));
+        expect(getCurrentSectionId(none, {}, 'en->ja')).toBe('first');
+        expect(getCurrentSectionId([], {}, 'en->ja')).toBeNull();
+    });
+});
+
 describe('closedRouteReason', () => {
     const reason = (route: SessionRoute, ids: readonly string[] = []) =>
         closedRouteReason(route, pathOf('pair' in route ? route.pair : enJa), progressOf(ids));
@@ -218,20 +285,20 @@ describe('closedRouteReason', () => {
 
     it.each(['learn', 'quiz'] as const)('names the playable level that opens a locked one (%s)', (view) => {
         expect(reason({ view, levelId: 'four', pair: enJa })).toBe(
-            'Level 4 is still locked, so we took you home. Finish Level 2 or test out of Level 4 to open it.',
+            'Unit 4 is still locked, so we took you home. Finish Unit 2 or test out of Unit 4 to open it.',
         );
     });
 
     it('explains how to open a locked checkpoint', () => {
         expect(reason({ view: 'checkpoint', sectionId: 'first', pair: enJa })).toBe(
             'The Beginner 1 checkpoint is still locked, so we took you home. ' +
-                'Finish its levels or test out of Beginner 1 to open it.',
+                'Finish its units or test out of Beginner 1 to open it.',
         );
     });
 
     it('rejects a test-out of something already open', () => {
         expect(reason({ view: 'testout', levelId: 'one', pair: enJa })).toBe(
-            'Level 1 is already open, so we took you home.',
+            'Unit 1 is already open, so we took you home.',
         );
         expect(reason({ view: 'testout', sectionId: 'first', pair: enJa }, ONE_TWO)).toBe(
             'The Beginner 1 checkpoint is already open, so we took you home.',
@@ -239,6 +306,6 @@ describe('closedRouteReason', () => {
     });
 
     it("uses the route's own pair", () => {
-        expect(reason({ view: 'learn', levelId: 'five', pair: viJa }, ONE_TWO)).toContain('Finish Level 2');
+        expect(reason({ view: 'learn', levelId: 'five', pair: viJa }, ONE_TWO)).toContain('Finish Unit 2');
     });
 });

@@ -13,8 +13,8 @@ export type SessionRouteResult = { ok: true; route: SessionRoute } | { ok: false
 
 const INVALID_LINK = "That lesson link isn't valid, so we took you home.";
 const INVALID_PAIR = "That link's language pair isn't valid, so we took you home.";
-const MISSING_LEVEL = "That lesson link doesn't say which level to open, so we took you home.";
-const UNKNOWN_LEVEL = "That level doesn't exist, so we took you home.";
+const MISSING_LEVEL = "That lesson link doesn't say which unit to open, so we took you home.";
+const UNKNOWN_LEVEL = "That unit doesn't exist, so we took you home.";
 const MISSING_SECTION = "That lesson link doesn't say which section to open, so we took you home.";
 const UNKNOWN_SECTION = "That section doesn't exist, so we took you home.";
 
@@ -79,7 +79,7 @@ export function parseSessionUrl(
     if (!levelId) return { ok: false, reason: MISSING_LEVEL };
     if (!concepts.some((concept) => concept.levelId === levelId)) return { ok: false, reason: UNKNOWN_LEVEL };
     if (!playable.has(levelId)) {
-        return { ok: false, reason: `That level isn't available for ${pairName(pair)} yet, so we took you home.` };
+        return { ok: false, reason: `That unit isn't available for ${pairName(pair)} yet, so we took you home.` };
     }
     return { ok: true, route: { view, levelId, pair } };
 }

@@ -1,6 +1,16 @@
 import type { Page } from '@playwright/test';
 
-import { captureState, expect, expectHome, gotoHome, LEVEL_1, levelCard, test } from './fixtures';
+import {
+    captureState,
+    expect,
+    expectHome,
+    gotoHome,
+    LEVEL_1,
+    test,
+    startQuiz,
+    unitCardIds,
+    introduceCards,
+} from './fixtures';
 
 const PROGRESS_KEY = 'lingocat:progress';
 const SESSION_KEY = 'lingocat:session';
@@ -64,9 +74,10 @@ async function answerRight(page: Page): Promise<void> {
 }
 
 async function openQuestionOfMode(page: Page, mode: Mode): Promise<StoredQuestion> {
+    await introduceCards(page, unitCardIds('greetings'));
     await gotoHome(page);
     for (let attempt = 0; attempt < 20; attempt++) {
-        await levelCard(page, LEVEL_1).getByRole('button', { name: 'Quiz' }).click();
+        await startQuiz(page, LEVEL_1);
         await expect(optionButtons(page).first()).toBeVisible();
         const { queue } = await storedQuiz(page);
         const target = queue.findIndex((question) => question.mode === mode && !question.isRetry);

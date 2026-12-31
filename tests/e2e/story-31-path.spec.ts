@@ -11,10 +11,15 @@ import {
     LEVEL_1,
     LEVEL_2,
     LEVEL_3,
-    levelCard,
     searchParams,
     sessionProgress,
     test,
+    openVocabulary,
+    openUnit,
+    unitButton,
+    openLanguages,
+    testOutUnit,
+    openCheckpoint,
 } from './fixtures';
 
 const PROGRESS_KEY = 'lingocat:progress';
@@ -102,35 +107,41 @@ function expectScheduled(progress: Record<string, UserPairProgress>, ids: string
 }
 
 async function expectLocked(page: Page, name: string, behind: number): Promise<void> {
-    const card = levelCard(page, name);
-    await expect(card).toContainText(`Finish Level ${behind} to open this level, or test out if you already know it`);
-    await expect(card.getByRole('button', { name: /^Test out/ })).toBeVisible();
-    await expect(card.getByRole('button', { name: 'Vocabulary (8)' })).toBeVisible();
-    await expect(card.getByRole('button', { name: /^Learn|^Quiz/ })).toHaveCount(0);
+    const popover = await openUnit(page, name);
+    await expect(unitButton(page, name)).toHaveAccessibleName(`${name}, locked`);
+    await expect(popover).toContainText(`Finish Unit ${behind} to open this one, or test out if you already know it`);
+    await expect(popover.getByRole('button', { name: 'Test out' })).toBeVisible();
+    await expect(popover.getByRole('button', { name: 'Vocabulary' })).toBeVisible();
+    await expect(popover.getByRole('button', { name: /^Learn|^Quiz/ })).toHaveCount(0);
+    await page.keyboard.press('Escape');
+    await expect(popover).toHaveCount(0);
 }
 
-async function expectOpen(page: Page, name: string): Promise<void> {
-    const card = levelCard(page, name);
-    await expect(card.getByRole('button', { name: 'Learn (8)' })).toBeVisible();
-    await expect(card.getByRole('button', { name: 'Quiz' })).toBeVisible();
-    await expect(card.getByRole('button', { name: /^Test out/ })).toHaveCount(0);
+/** An open unit offers Learn until all its cards are learned, then Quiz. */
+async function expectOpen(page: Page, name: string, action: 'Learn (8)' | 'Quiz'): Promise<void> {
+    const popover = await openUnit(page, name);
+    await expect(unitButton(page, name)).not.toHaveAccessibleName(/locked/);
+    await expect(popover.getByRole('button', { name: action, exact: true })).toBeVisible();
+    await expect(popover.getByRole('button', { name: 'Test out' })).toHaveCount(0);
+    await page.keyboard.press('Escape');
+    await expect(popover).toHaveCount(0);
 }
 
 test.describe('unlock order', () => {
     test('a fresh learner sees level 1 open, the rest and the checkpoint locked', async ({ page }) => {
         await gotoHome(page);
 
-        await expect(heading(page, 'Beginner 1 · ≈ JLPT N5')).toBeVisible();
-        await expectOpen(page, LEVEL_1);
+        await expect(page.getByRole('button', { name: 'Beginner 1 Units 1–30 · Japanese ≈ JLPT N5' })).toBeVisible();
+        await expectOpen(page, LEVEL_1, 'Learn (8)');
         await expectLocked(page, LEVEL_2, 1);
         await expectLocked(page, LEVEL_3, 2);
-        await expect(heading(page, 'Beginner 1 checkpoint')).toBeVisible();
-        await expect(button(page, 'Test out of Beginner 1')).toBeVisible();
+        const checkpoint = await openCheckpoint(page);
+        await expect(checkpoint.getByRole('button', { name: 'Test out of Beginner 1' })).toBeVisible();
         await expect(button(page, 'Take checkpoint')).toHaveCount(0);
-        await heading(page, 'Beginner 1 checkpoint').scrollIntoViewIfNeeded();
         await captureState(page, 'story-31-locked-path');
+        await page.keyboard.press('Escape');
 
-        await levelCard(page, LEVEL_2).getByRole('button', { name: 'Vocabulary (8)' }).click();
+        await openVocabulary(page, LEVEL_2);
         await expect(page.getByRole('dialog', { name: 'Lost Cat Travel' })).toBeVisible();
     });
 
@@ -138,12 +149,13 @@ test.describe('unlock order', () => {
         await gotoHome(page);
         await learnLevel(page, LEVEL_1);
 
-        await expectOpen(page, LEVEL_2);
+        await expectOpen(page, LEVEL_2, 'Learn (8)');
         await expectLocked(page, LEVEL_3, 2);
 
-        await page.getByRole('button', { name: 'Swap languages' }).click();
-        await expect(page.getByLabel('I speak')).toHaveValue('ja');
-        await expect(page.getByRole('button', { name: /^Test out of Level/ })).toHaveCount(2);
+        const languages = await openLanguages(page);
+        await languages.getByRole('button', { name: 'Swap languages' }).click();
+        await expect(languages.getByLabel('I speak')).toHaveValue('ja');
+        await expect(page.getByRole('button', { name: /^Unit \d+: .*, locked$/ })).toHaveCount(2);
     });
 
     test('progress written by another tab opens a level without a reload', async ({ page, context }) => {
@@ -157,16 +169,16 @@ test.describe('unlock order', () => {
         await other.close();
 
         await page.bringToFront();
-        await expectOpen(page, LEVEL_2);
+        await expectOpen(page, LEVEL_2, 'Learn (8)');
         expect(await page.evaluate(() => 'notReloaded' in window)).toBe(true);
     });
 
     test('links to locked levels and checkpoints go home with a toast', async ({ page }) => {
         for (const [query, message] of [
-            ['view=learn&level=travel', 'Level 2 is still locked'],
-            ['view=quiz&level=cafe', 'Level 3 is still locked'],
+            ['view=learn&level=travel', 'Unit 2 is still locked'],
+            ['view=quiz&level=cafe', 'Unit 3 is still locked'],
             ['view=checkpoint&section=beginner-1', 'The Beginner 1 checkpoint is still locked'],
-            ['view=testout&level=greetings', 'Level 1 is already open'],
+            ['view=testout&level=greetings', 'Unit 1 is already open'],
         ]) {
             await page.goto(`/?${query}&pair=en-ja`);
             await expectHome(page);
@@ -181,7 +193,7 @@ test.describe('unlock order', () => {
 test.describe('test-out', () => {
     test('passing opens the next level: right answers graded Good once, the rest introduced', async ({ page }) => {
         await gotoHome(page);
-        await button(page, 'Test out of Level 2').click();
+        await testOutUnit(page, LEVEL_2);
         await expect(badge(page)).toHaveText('Test out · 7 of 8 to pass');
         expect(searchParams(page)).toEqual({ view: 'testout', level: 'travel', pair: 'en-ja' });
         await expect(page.getByRole('button', { name: /^Cat Paw hint/ })).toHaveCount(0);
@@ -189,7 +201,7 @@ test.describe('test-out', () => {
 
         const missed = await answerTestOut(page, 8, 1);
 
-        await expect(heading(page, 'You tested out of Level 2!')).toBeVisible();
+        await expect(heading(page, 'You tested out of Unit 2!')).toBeVisible();
         await captureState(page, 'story-31-testout-passed');
         const progress = await storedProgress(page);
         expect(Object.keys(progress)).toHaveLength(8);
@@ -197,13 +209,13 @@ test.describe('test-out', () => {
 
         await page.keyboard.press('Enter');
         await expectHome(page);
-        await expectOpen(page, LEVEL_2);
-        await expectOpen(page, LEVEL_3);
+        await expectOpen(page, LEVEL_2, 'Quiz');
+        await expectOpen(page, LEVEL_3, 'Learn (8)');
     });
 
     test('failing writes nothing and offers another try; so does leaving early', async ({ page }) => {
         await gotoHome(page);
-        await button(page, 'Test out of Level 2').click();
+        await testOutUnit(page, LEVEL_2);
         await answerTestOut(page, 8, 2);
 
         await expect(heading(page, 'Not this time')).toBeVisible();
@@ -222,7 +234,7 @@ test.describe('test-out', () => {
 
     test('a reload resumes on the same question', async ({ page }) => {
         await gotoHome(page);
-        await button(page, 'Test out of Level 2').click();
+        await testOutUnit(page, LEVEL_2);
         await answer(page, true);
         await answer(page, true);
         await expect(sessionProgress(page)).toHaveAttribute('aria-label', '2 of 8');
@@ -236,13 +248,13 @@ test.describe('test-out', () => {
         expect(await rawProgress(page)).toBeNull();
 
         for (let i = 2; i < 8; i++) await answer(page, true);
-        await expect(heading(page, 'You tested out of Level 2!')).toBeVisible();
+        await expect(heading(page, 'You tested out of Unit 2!')).toBeVisible();
         expect(Object.keys(await storedProgress(page))).toHaveLength(8);
     });
 
     test('undoing a miss on the last question asks it again, and the new answer counts', async ({ page }) => {
         await gotoHome(page);
-        await button(page, 'Test out of Level 2').click();
+        await testOutUnit(page, LEVEL_2);
         for (let i = 0; i < 7; i++) await answer(page, true);
 
         await expect(sessionProgress(page)).toHaveAttribute('aria-label', '7 of 8');
@@ -261,7 +273,7 @@ test.describe('test-out', () => {
         expect(await rawProgress(page)).toBeNull();
 
         await answer(page, true);
-        await expect(heading(page, 'You tested out of Level 2!')).toBeVisible();
+        await expect(heading(page, 'You tested out of Unit 2!')).toBeVisible();
         await expect(page.getByText('8 of 8 correct on the first try')).toBeVisible();
         const progress = await storedProgress(page);
         expect(Object.keys(progress)).toHaveLength(8);
@@ -271,7 +283,7 @@ test.describe('test-out', () => {
     test('testing out of the section opens its checkpoint, which is graded', async ({ page }) => {
         test.slow();
         await gotoHome(page);
-        await button(page, 'Test out of Beginner 1').click();
+        await (await openCheckpoint(page)).getByRole('button', { name: 'Test out of Beginner 1' }).click();
         await expect(badge(page)).toHaveText('Test out · 12 of 15 to pass');
         expect(searchParams(page)).toEqual({ view: 'testout', section: 'beginner-1', pair: 'en-ja' });
         await expect(answerGroup(page)).toBeVisible();
@@ -293,9 +305,8 @@ test.describe('test-out', () => {
 
         await page.getByRole('button', { name: /^Back to path/ }).click();
         await expectHome(page);
-        for (const level of [LEVEL_1, LEVEL_2, LEVEL_3]) await expectOpen(page, level);
-        const take = button(page, 'Take checkpoint');
-        await take.scrollIntoViewIfNeeded();
+        for (const level of [LEVEL_1, LEVEL_2, LEVEL_3]) await expectOpen(page, level, 'Quiz');
+        const take = (await openCheckpoint(page)).getByRole('button', { name: 'Take checkpoint' });
         await captureState(page, 'story-31-checkpoint-open');
 
         await take.click();
@@ -324,11 +335,13 @@ test.describe('test-out', () => {
 
     test('works with the keyboard alone', async ({ page }) => {
         await gotoHome(page);
-        const key = button(page, 'Test out of Level 2');
+        const key = unitButton(page, LEVEL_2);
         for (let i = 0; i < 40 && !(await key.evaluate((el) => el === document.activeElement)); i++) {
             await page.keyboard.press('Tab');
         }
         await expect(key).toBeFocused();
+        await page.keyboard.press('Enter');
+        await expect(page.getByRole('button', { name: 'Test out', exact: true })).toBeFocused();
         await page.keyboard.press('Enter');
 
         for (let i = 0; i < 8; i++) {
@@ -338,9 +351,9 @@ test.describe('test-out', () => {
             await expect(gotIt(page)).toBeVisible();
             await page.keyboard.press('Enter');
         }
-        await expect(heading(page, 'You tested out of Level 2!')).toBeVisible();
+        await expect(heading(page, 'You tested out of Unit 2!')).toBeVisible();
         await page.keyboard.press('Enter');
         await expectHome(page);
-        await expectOpen(page, LEVEL_3);
+        await expectOpen(page, LEVEL_3, 'Learn (8)');
     });
 });

@@ -22,13 +22,14 @@ src/app/layout.tsx       fonts, metadata, the pre-paint theme script (THEME_INIT
 src/app/manifest.ts      `/manifest.webmanifest`; icons in public/icons/ and src/app/apple-icon.png
 src/app/sw.js/route.ts   `/sw.js`: src/service-worker/sw.js with a per-build version in front, prerendered at build
 src/service-worker/      sw.js, the service worker (plain JS), tested as-is by sw.test.ts with fake caches/fetch
-src/components/          LingoCatApp (view switcher), AppHeader, LanguageSwitcher, StatsBar, LevelPath,
+src/components/          LingoCatApp (view switcher), AppHeader, LanguageSwitcher, StatsBar, SectionSelector, LevelPath, NodePopover,
                          LearnSession, QuizSession, SessionHeader, PhraseDisplay, ReadingToggle, CatImage,
                          AccountMenu, SignInDialog, Kbd, Toast, ThemeSwitcher, ThemeSync (theme applier + theme-color meta),
                          VocabularyGallery (per-level card dialog) + CardInspector (card details, StagePill, practice),
                          InstallPill, ServiceWorkerRegistration, SessionStatsGrid + PawCelebration (quiz summary),
                          SoundToggle
 src/assets/fluent-emoji/ level icons (Microsoft Fluent Emoji, MIT: THIRD_PARTY_NOTICES.md), bundled into /_next/static/
+src/assets/path-art/     checkpoint, lock and trophy art for the skill tree (Fluent Emoji)
 src/data/                content.ts (load + validate), cards.ts (server-only SECTIONS/LEVELS/CONCEPTS), levelIcons.ts
                          (icon names), languages.ts
 src/hooks/               useLingoCat, useAccount (both useSyncExternalStore), useHotkeys, useSessionHistory,
@@ -214,10 +215,10 @@ All of these run on the single `/` route; `LingoCatApp` switches between the `ho
 - **Session URLs:** Learn, level Quiz, Review All Due and Tough Cats show in the address bar. Reloading resumes the same card or
   question, Back returns Home without a page load, and bad links go Home with a toast.
 
-- **Pick a language pair:** "I speak" and "I'm learning" dropdowns with a swap button, in a card that straddles
-  the blue band. Targets with no cards for the source show "(soon)"; levels with no cards show "Coming soon for
-  this pair". A pair with no cards at all shows an empty state that suggests other targets.
-- **Sections, unlock order & checkpoints (Story 31):** `buildPairPath` groups the pair's levels under section headers.
+- **Pick a language pair:** a button in the home band shows the pair and opens a panel with the "I speak" and "I'm learning"
+  dropdowns and a swap button. Targets with no cards for the source show "(soon)"; levels with no cards show "Coming soon".
+  A pair with no cards at all shows an empty state that suggests other targets.
+- **Sections, unlock order & checkpoints (Story 31):** `buildPairPath` groups the pair's levels by section.
   `getOpenPath` derives what is open from progress alone, per pair, so synced progress opens levels at once and no table
   was added: the first playable level, any level with progress, and a level whose previous playable level is fully
   learned. Until progress has loaded everything shows open. `closedRouteReason` turns away links to locked levels.
@@ -227,11 +228,17 @@ All of these run on the single `/` route; `LingoCatApp` switches between the `ho
   level's other untracked cards are introduced, and cards with progress keep their schedule. Otherwise nothing is written.
 - **Checkpoint (Story 31):** after a section's levels, open once all its playable ones are learned: a graded quiz over up
   to 15 cards spread across them. Passing it isn't recorded, and it doesn't block the next section.
-- **Level path:** each open level has a progress bar, **Learn (n)**, **Quiz** and **Vocabulary (n)**. A review button sits at the top
-  (**Review All Due (N)**, or **Review next 10 (N due)** when more than 10 are due), and a stats bar shows due and
-  mastered counts for the active pair.
+- **Skill tree (Story 27):** Home shows one section at a time. `SectionSelector` (sticky) lists every section and defaults to
+  `getCurrentSectionId` (the last section with progress); the learner's choice is component state, reset on a pair change.
+  Under it are **Review All Due (N)** (or **Review next 10 (N due)**) and **Tough Cats (N)**, each hidden at 0, then
+  `LevelPath`: round icons in rows of 1 and 2, each opening a `NodePopover` under it with **Learn (n)** (or **Quiz** once all
+  cards are learned) and **Vocabulary**. When every unit of the section is learned, a button leads to the next section.
+- **Unit numbers (Story 27):** the UI calls a level a unit. Each section owns 30 numbers (`UNITS_PER_SECTION` in
+  `src/data/units.ts`), so adding units never renumbers later sections; `content.ts` rejects a 31st level.
 - **Learn:** steps through a level's cards (photo, target phrase, optional furigana, translation). Viewing a card
-  creates its progress entry. The last card leads to "Level N learned!" with a **Take the Quiz** button.
+  creates its progress entry. Levels over 8 cards go in batches of 5 unlearned cards (`pickLearnCards`); the batch is saved
+  as `cardIds` in the session, so a reload resumes it. The last card leads to "Unit N learned!" with **Take the Quiz**, or to
+  **Learn next (n)** while cards remain.
 - **Quiz:** a level quiz or a review of all due cards. It mixes three games: Cat-to-Phrase; Reading Recognition
   (only for cards whose reading differs from the text); and Phrase-to-Meaning. A correct answer grades the card
   FSRS `Good` and a wrong one `Again`. A level quiz ends with "Quiz again".
@@ -248,7 +255,7 @@ All of these run on the single `/` route; `LingoCatApp` switches between the `ho
   first (`takeReviewBatch` in `srs.ts`). Its summary offers **Keep going · Review next n (N remaining)** while cards
   are still due (counted from the store snapshot), or **All caught up!** with a green **Back to path**. The next
   round replaces the finished history entry, so Back still lands on Home; a reload resumes the stored round.
-- **Tough Cats (Story 12):** Home's **Tough Cats (N)** button (disabled **No tough cats!** at 0) drills the pair's tough
+- **Tough Cats (Story 12):** Home's **Tough Cats (N)** button (hidden at 0) drills the pair's tough
   cards, most lapses then highest difficulty first (`getToughCardIds`), 10 per round. It is cramming: `QuizSession`'s
   `cram` prop shows a "Cram Mode · Ungraded" badge, never calls `onGrade`, and re-asks every miss until it is answered
   right; its results are stored with null dates. Because drilling never changes the ranking, **Keep going** continues
@@ -261,7 +268,7 @@ All of these run on the single `/` route; `LingoCatApp` switches between the `ho
   (a click-through layer that unmounts on its own `animationend`; only the badge with reduced motion).
 - **Sounds (Story 14):** `useSessionFeedback` chimes on right answers and at the end of a Quiz or Learn session. Sounds are opt-in (**Sound effects** in Home's footer, per device) and synthesized, with
   one `AudioContext` per session, opened on the first sound and closed when the session unmounts or the setting turns off.
-- **Vocabulary gallery (Story 11):** each level card has **Vocabulary (n)**, which opens a native `<dialog>`
+- **Vocabulary gallery (Story 11):** each unit's popover has **Vocabulary**, which opens a native `<dialog>`
   (`VocabularyGallery`; a slide-over on phones, a centred panel on `sm+`) listing the level's cards for the pair with
   a thumbnail, phrase, reading aid, translation and stage pill (`getCardStage` in `srs.ts`: New, Learning, Review,
   Mastered). Picking a card swaps in `CardInspector`: full photo, phrases, an inline reading toggle and memory stats

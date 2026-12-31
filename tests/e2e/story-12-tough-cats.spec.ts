@@ -165,11 +165,9 @@ async function startDrill(page: Page): Promise<void> {
 }
 
 test.describe('Tough Cats', () => {
-    test('Home shows a disabled "No tough cats!" when nothing qualifies', async ({ page }) => {
+    test('Home offers no Tough Cats button when nothing qualifies', async ({ page }) => {
         await gotoHome(page);
-        const button = page.getByRole('button', { name: 'No tough cats!' });
-        await expect(button).toBeVisible();
-        await expect(button).toBeDisabled();
+        await expect(toughButton(page)).toHaveCount(0);
     });
 
     test('Home counts the tough cards; mastered and easy cards do not count', async ({ page }) => {

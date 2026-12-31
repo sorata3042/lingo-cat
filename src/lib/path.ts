@@ -1,4 +1,5 @@
 import type { LevelIcon } from '@/data/levelIcons';
+import { UNITS_PER_SECTION } from '@/data/units';
 import type { PairKey, ProgressMap, SectionInfo } from '@/types/card';
 
 import { localize, toPairKey, type PairCard, type PairLevel, type PairSyllabus, type UpcomingLevel } from './pair';
@@ -7,11 +8,15 @@ import type { SessionRoute } from './sessionUrl';
 import { getPairProgress } from './srs';
 
 export const CHECKPOINT_SIZE = 15;
+const LEARN_ALL_LIMIT = 8;
+const LEARN_BATCH_SIZE = 5;
 
 export interface PairSection {
     id: string;
     title: string;
     examLabel: string | null;
+    firstUnit: number;
+    lastUnit: number;
     levels: (PairLevel & { icon: LevelIcon })[];
     upcoming: (UpcomingLevel & { icon: LevelIcon })[];
 }
@@ -25,8 +30,10 @@ export function buildPairPath(sections: readonly SectionInfo[], syllabus: PairSy
     const { source, target } = syllabus.pair;
     const playable = new Map(syllabus.levels.map((level) => [level.id, level]));
     const upcoming = new Map(syllabus.upcoming.map((level) => [level.id, level]));
-    return sections.map((section) => ({
+    return sections.map((section, i) => ({
         id: section.id,
+        firstUnit: i * UNITS_PER_SECTION + 1,
+        lastUnit: (i + 1) * UNITS_PER_SECTION,
         title: localize(section.title, source) ?? section.id,
         examLabel: section.examLabels[target] ?? null,
         levels: section.levels.flatMap(({ id, icon }) => {
@@ -51,6 +58,26 @@ export function getOpenPath(path: readonly PairSection[], progress: ProgressMap,
         levelIds: new Set(open.map((level) => level.id)),
         checkpointIds: new Set(checkpoints.map((section) => section.id)),
     };
+}
+
+export function pickLearnCards(level: PairLevel, progress: ProgressMap, pairKey: PairKey): PairCard[] {
+    if (level.cards.length <= LEARN_ALL_LIMIT) return level.cards;
+    const unlearned = level.cards.filter((card) => getPairProgress(progress, pairKey, card.id) === undefined);
+    return unlearned.length > 0 ? unlearned.slice(0, LEARN_BATCH_SIZE) : level.cards;
+}
+
+export function getCurrentSectionId(
+    path: readonly PairSection[],
+    progress: ProgressMap,
+    pairKey: PairKey,
+): string | null {
+    const started = path.findLast((section) =>
+        section.levels.some((level) =>
+            level.cards.some((card) => getPairProgress(progress, pairKey, card.id) !== undefined),
+        ),
+    );
+    const current = started ?? path.find((section) => section.levels.length > 0) ?? path[0];
+    return current?.id ?? null;
 }
 
 function sampleEvenly(groups: readonly (readonly PairCard[])[], size: number, rng: Rng): PairCard[] {
@@ -96,15 +123,15 @@ export function closedRouteReason(
         return isTestOut
             ? `The ${section.title} checkpoint is already open, so we took you home.`
             : `The ${section.title} checkpoint is still locked, so we took you home. ` +
-                  `Finish its levels or test out of ${section.title} to open it.`;
+                  `Finish its units or test out of ${section.title} to open it.`;
     }
 
     const levels = path.flatMap((section) => section.levels);
     const index = levels.findIndex(({ id }) => id === route.levelId);
     if (index === -1 || open.levelIds.has(route.levelId) !== isTestOut) return null;
-    const name = `Level ${levels[index].level}`;
+    const name = `Unit ${levels[index].level}`;
     return isTestOut
         ? `${name} is already open, so we took you home.`
         : `${name} is still locked, so we took you home. ` +
-              `Finish Level ${levels[index - 1].level} or test out of ${name} to open it.`;
+              `Finish Unit ${levels[index - 1].level} or test out of ${name} to open it.`;
 }
