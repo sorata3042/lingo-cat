@@ -1,0 +1,43 @@
+{
+    "$schema": "../schema/level.schema.json",
+    "title": "Money",
+    "icon": "money-bag",
+    "concepts": [
+        {
+            "slug": "hundred-yen",
+            "text": "The apple is 100 yen",
+            "photo": {
+                "source": "thecatapi",
+                "id": "24n",
+                "note": "kitten beside apples"
+            }
+        },
+        {
+            "slug": "thousand-yen",
+            "text": "The fish is 1,000 yen",
+            "photo": {
+                "source": "thecatapi",
+                "id": "e5t",
+                "note": "biting a big fish"
+            }
+        },
+        {
+            "slug": "ten-thousand-yen",
+            "text": "The bag is 10,000 yen",
+            "photo": {
+                "source": "thecatapi",
+                "id": "cma",
+                "note": "inside a shopping bag"
+            }
+        },
+        {
+            "slug": "half",
+            "text": "Half an apple, please",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTk4Njc5NQ",
+                "note": "half dark, half light face"
+            }
+        }
+    ]
+}

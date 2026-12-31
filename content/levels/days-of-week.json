@@ -1,0 +1,79 @@
+{
+    "$schema": "../schema/level.schema.json",
+    "title": "Days of the Week",
+    "icon": "calendar",
+    "concepts": [
+        {
+            "slug": "monday",
+            "text": "Monday is homework day",
+            "photo": {
+                "source": "thecatapi",
+                "id": "41n",
+                "note": "asleep on paperwork"
+            }
+        },
+        {
+            "slug": "tuesday",
+            "text": "Tuesday is hospital day",
+            "photo": {
+                "source": "thecatapi",
+                "id": "8or",
+                "note": "hiding at the vet"
+            }
+        },
+        {
+            "slug": "wednesday",
+            "text": "Wednesday is fish day",
+            "photo": {
+                "source": "thecatapi",
+                "id": "9qm",
+                "note": "basket of fish"
+            }
+        },
+        {
+            "slug": "thursday",
+            "text": "Thursday is meat day",
+            "photo": {
+                "source": "thecatapi",
+                "id": "dfm",
+                "note": "sniffing a treat"
+            }
+        },
+        {
+            "slug": "friday",
+            "text": "Friday is sushi day",
+            "photo": {
+                "source": "thecatapi",
+                "id": "6os",
+                "note": "eyeing a tray of sushi"
+            }
+        },
+        {
+            "slug": "saturday",
+            "text": "Saturday is fruit day",
+            "photo": {
+                "source": "thecatapi",
+                "id": "cfk",
+                "note": "next to strawberries"
+            }
+        },
+        {
+            "slug": "sunday",
+            "text": "Sunday is for cats",
+            "photo": {
+                "source": "thecatapi",
+                "id": "dj9",
+                "note": "five cats in the sun"
+            }
+        },
+        {
+            "slug": "today",
+            "text": "Today is Monday",
+            "photo": {
+                "source": "thecatapi",
+                "id": "256",
+                "note": "shocked that it is Monday"
+            }
+        }
+    ]
+}

@@ -82,7 +82,15 @@ export function CardInspector({
                 )}
             </div>
 
-            {showPhoto && <CatImage src={card.imageUrl} shape="wide" framed className="mx-auto w-full max-w-md" />}
+            {showPhoto && (
+                <CatImage
+                    src={card.imageUrl}
+                    shape="wide"
+                    framed
+                    credit={card.photo}
+                    className="mx-auto w-full max-w-md text-ink/60"
+                />
+            )}
 
             {mode === null && (
                 <>

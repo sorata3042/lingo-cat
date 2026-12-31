@@ -12,6 +12,7 @@ const LAZY_JS = '/_next/static/chunks/0z-85~ex.js';
 const FONT = '/_next/static/media/nunito-s.p.woff2';
 const HELLO = '/cats/hello-cat-01.jpg';
 const YES = '/cats/yes-cat-01.jpg';
+const PHOTOS = 'lingocat-photos';
 
 const page = (query = '') => `<!DOCTYPE html><html><head>
 <link rel="stylesheet" href="${CSS}${query}" data-precedence="next"/><script src="${JS}${query}" async=""></script>
@@ -23,10 +24,15 @@ interface FakeResponse {
     status?: number;
     type?: string;
     redirected?: boolean;
+    etag?: string;
 }
 
-function respond(body: string, { status = 200, type = 'text/plain', redirected = false }: FakeResponse = {}): Response {
-    const response = new Response(body, { status, headers: { 'content-type': type, vary: 'rsc' } });
+function respond(
+    body: string | null,
+    { status = 200, type = 'text/plain', redirected = false, etag }: FakeResponse = {},
+): Response {
+    const headers = { 'content-type': type, vary: 'rsc', ...(etag ? { etag } : {}) };
+    const response = new Response(body, { status, headers });
     if (redirected) Object.defineProperty(response, 'redirected', { value: true });
     return response;
 }
@@ -39,6 +45,8 @@ class FakeCaches {
         this.stores.set(name, store);
         return {
             put: async (url: string, response: Response): Promise<void> => void store.set(absolute(url), response),
+            keys: async () => [...store.keys()].map((url) => ({ url })),
+            delete: async ({ url }: { url: string }): Promise<boolean> => store.delete(url),
         };
     }
 
@@ -50,6 +58,7 @@ class FakeCaches {
     }
 
     keys = async (): Promise<string[]> => [...this.stores.keys()];
+    has = async (name: string): Promise<boolean> => this.stores.has(name);
     delete = async (name: string): Promise<boolean> => this.stores.delete(name);
 
     paths = (name: string): string[] =>
@@ -66,15 +75,14 @@ type Handler = (event: Record<string, unknown>) => void;
 
 function createBrowser() {
     const storage = new FakeCaches();
-    const server = new Map<string, () => Response>();
+    const server = new Map<string, (init?: RequestInit) => Response>();
     let online = true;
 
     const fetchMock = vi.fn(async (input: string | RequestLike, init?: RequestInit): Promise<Response> => {
-        void init;
         if (!online) throw new TypeError('Failed to fetch');
         const url = new URL(typeof input === 'string' ? input : input.url, ORIGIN);
         const answer = server.get(url.pathname + url.search) ?? server.get(url.pathname);
-        return answer ? answer() : respond('not found', { status: 404 });
+        return answer ? answer(init) : respond('not found', { status: 404 });
     });
 
     function deploy({ html = page(), photos = [HELLO, YES], label = 'v1' } = {}): void {
@@ -86,7 +94,15 @@ function createBrowser() {
                 { type: 'text/css' },
             ),
         );
-        for (const path of [JS, LAZY_JS, FONT, ...photos]) server.set(path, () => respond(`${label} ${path}`));
+        for (const path of [JS, LAZY_JS, FONT]) server.set(path, () => respond(`${label} ${path}`));
+        for (const path of photos) {
+            const etag = `"${label}"`;
+            server.set(path, (init) =>
+                new Headers(init?.headers).get('if-none-match') === etag
+                    ? respond(null, { status: 304 })
+                    : respond(`${label} ${path}`, { etag }),
+            );
+        }
     }
 
     function startWorker(version: string) {
@@ -127,6 +143,8 @@ function createBrowser() {
             self,
             install: () => dispatch('install'),
             activate: () => dispatch('activate'),
+            message: (data: unknown) => dispatch('message', { data }),
+            keepPhotos: (...urls: string[]) => dispatch('message', { data: { type: 'keep-photos', urls } }),
             request,
             navigate: (url: string) => request(url, { mode: 'navigate' }),
         };
@@ -155,23 +173,18 @@ beforeEach(() => {
 });
 
 describe('install', () => {
-    it('stores the shell, its JS, CSS, fonts and every photo in one cache named after the version', async () => {
+    it('stores a fresh shell, its JS, CSS and fonts in a cache named after the version, and no photos', async () => {
         await browser.startWorker('v1').install();
         expect(await browser.storage.keys()).toEqual(['lingocat-v1']);
-        expect(browser.storage.paths('lingocat-v1')).toEqual(['/', CSS, JS, LAZY_JS, FONT, HELLO, YES].sort());
-    });
-
-    it('fetches the shell fresh and revalidates photos, whose names are stable', async () => {
-        await browser.startWorker('v1').install();
-        const requests = new Map(browser.requests());
-        expect(requests.get('/')).toMatchObject({ cache: 'reload' });
-        expect(requests.get(HELLO)).toMatchObject({ cache: 'no-cache' });
+        expect(browser.storage.paths('lingocat-v1')).toEqual(['/', CSS, JS, LAZY_JS, FONT].sort());
+        expect(new Map(browser.requests()).get('/')).toMatchObject({ cache: 'reload' });
     });
 
     it('keeps a deployment query when fetching, and finds the file with or without it', async () => {
         browser.deploy({ html: page('?dpl=dpl_1') });
         const worker = browser.startWorker('v1');
         await worker.install();
+        await worker.keepPhotos(HELLO);
         expect(browser.requests().map(([path]) => path)).toContain(`${JS}?dpl=dpl_1`);
         browser.goOffline();
         expect(await (await worker.request(JS))?.text()).toBe(`v1 ${JS}`);
@@ -184,11 +197,21 @@ describe('install', () => {
         expect(await browser.storage.keys()).toEqual([]);
     });
 
-    it('still succeeds when a photo is missing', async () => {
-        browser.deploy({ photos: [YES] });
-        await browser.startWorker('v1').install();
-        expect(browser.storage.paths('lingocat-v1')).toContain(YES);
-        expect(browser.storage.paths('lingocat-v1')).not.toContain(HELLO);
+    it('gives up the photos when the browser has no room for the app', async () => {
+        await browser.startWorker('v1').keepPhotos(HELLO);
+        const open = browser.storage.open.bind(browser.storage);
+        vi.spyOn(browser.storage, 'open').mockImplementation(async (name) => {
+            const cache = await open(name);
+            if (await browser.storage.has(PHOTOS)) {
+                cache.put = async () => {
+                    throw new DOMException('No room', 'QuotaExceededError');
+                };
+            }
+            return cache;
+        });
+        await browser.startWorker('v2').install();
+        expect(await browser.storage.keys()).toEqual(['lingocat-v2']);
+        expect(browser.storage.paths('lingocat-v2')).toContain('/');
     });
 
     it.each([
@@ -203,11 +226,81 @@ describe('install', () => {
     });
 });
 
+describe('photos', () => {
+    let worker: ReturnType<typeof browser.startWorker>;
+
+    beforeEach(async () => {
+        worker = browser.startWorker('v1');
+        await worker.install();
+        await worker.activate();
+    });
+
+    it('stores the photos the page asks for, and nothing else', async () => {
+        await worker.keepPhotos(HELLO, '/cats/sources.json', 'https://cdn2.thecatapi.com/images/abc.jpg');
+        expect(browser.storage.paths(PHOTOS)).toEqual([HELLO]);
+        browser.goOffline();
+        expect(await (await worker.request(HELLO))?.text()).toBe(`v1 ${HELLO}`);
+    });
+
+    it('downloads a stored photo only once', async () => {
+        await worker.keepPhotos(HELLO);
+        browser.fetchMock.mockClear();
+        await worker.keepPhotos(HELLO, YES);
+        expect(browser.requests().map(([path]) => path)).toEqual([YES]);
+    });
+
+    it('stores the other photos when one is missing', async () => {
+        browser.server.delete(HELLO);
+        await worker.keepPhotos(HELLO, YES);
+        expect(browser.storage.paths(PHOTOS)).toEqual([YES]);
+    });
+
+    it('ignores other messages', async () => {
+        browser.fetchMock.mockClear();
+        await worker.message({ type: 'something-else', urls: [HELLO] });
+        await worker.message(undefined);
+        expect(browser.fetchMock).not.toHaveBeenCalled();
+    });
+
+    it('a new version keeps unchanged photos and only downloads changed ones', async () => {
+        await worker.keepPhotos(HELLO, YES);
+        browser.deploy({ html: `${page()}<!-- v2 -->` });
+        browser.server.set(YES, () => respond('new yes'));
+        browser.fetchMock.mockClear();
+        const v2 = browser.startWorker('v2');
+        await v2.install();
+        await v2.activate();
+
+        expect(new Map(browser.requests()).get(HELLO)?.headers).toEqual({ 'If-None-Match': '"v1"' });
+        expect(await (await v2.request(HELLO))?.text()).toBe(`v1 ${HELLO}`);
+        expect(await (await v2.request(YES))?.text()).toBe('new yes');
+    });
+
+    it('a new version leaves photos that were never stored alone', async () => {
+        await worker.keepPhotos(HELLO);
+        browser.fetchMock.mockClear();
+        await browser.startWorker('v2').install();
+        expect(browser.requests().map(([path]) => path)).not.toContain(YES);
+        expect(browser.storage.paths(PHOTOS)).toEqual([HELLO]);
+    });
+
+    it('deletes photos the app no longer uses once the new version takes over', async () => {
+        await worker.keepPhotos(HELLO, YES);
+        browser.deploy({ html: page().replace(HELLO, '/cats/bye-cat-01.jpg') });
+        const v2 = browser.startWorker('v2');
+        await v2.install();
+        expect(browser.storage.paths(PHOTOS)).toEqual([HELLO, YES]);
+        await v2.activate();
+        expect(browser.storage.paths(PHOTOS)).toEqual([YES]);
+    });
+});
+
 describe('update', () => {
     it('waits without touching open tabs, which keep the files they were opened with', async () => {
         const v1 = browser.startWorker('v1');
         await v1.install();
         await v1.activate();
+        await v1.keepPhotos(HELLO);
 
         browser.deploy({ html: `${page()}<!-- v2 -->`, label: 'v2' });
         const v2 = browser.startWorker('v2');
@@ -215,12 +308,12 @@ describe('update', () => {
 
         expect(v2.self.skipWaiting).not.toHaveBeenCalled();
         expect(v2.self.clients.claim).not.toHaveBeenCalled();
-        expect(await browser.storage.keys()).toEqual(['lingocat-v1', 'lingocat-v2']);
+        expect(await browser.storage.keys()).toEqual(['lingocat-v1', PHOTOS, 'lingocat-v2']);
         expect(await (await v1.navigate('/'))?.text()).toBe(page());
-        expect(await (await v1.request(HELLO))?.text()).toBe(`v1 ${HELLO}`);
+        expect(await (await v1.request(JS))?.text()).toBe(`v1 ${JS}`);
 
         await v2.activate();
-        expect(await browser.storage.keys()).toEqual(['lingocat-v2']);
+        expect(await browser.storage.keys()).toEqual([PHOTOS, 'lingocat-v2']);
         expect(await (await v2.navigate('/'))?.text()).toContain('v2');
         expect(await (await v2.request(HELLO))?.text()).toBe(`v2 ${HELLO}`);
     });
@@ -265,6 +358,7 @@ describe('fetch', () => {
         worker = browser.startWorker('v1');
         await worker.install();
         await worker.activate();
+        await worker.keepPhotos(HELLO);
         browser.fetchMock.mockClear();
     });
 
@@ -280,7 +374,7 @@ describe('fetch', () => {
     it('opens `/` from the network when the cache is gone, without storing it', async () => {
         await browser.storage.delete('lingocat-v1');
         expect(await (await worker.navigate('/'))?.text()).toBe(page());
-        expect(await browser.storage.keys()).toEqual([]);
+        expect(await browser.storage.keys()).toEqual([PHOTOS]);
     });
 
     it('opens `/` from the network when storage is unreadable', async () => {

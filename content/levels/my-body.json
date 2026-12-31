@@ -1,0 +1,68 @@
+{
+    "$schema": "../schema/level.schema.json",
+    "title": "Me & My Body",
+    "icon": "raised-hand",
+    "concepts": [
+        {
+            "slug": "i-me",
+            "text": "I, me",
+            "photo": {
+                "source": "thecatapi",
+                "id": "IFXsxmXLm",
+                "note": "looking in the mirror"
+            }
+        },
+        {
+            "slug": "hand",
+            "text": "Hand",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTUwMDc5OQ"
+            }
+        },
+        {
+            "slug": "mouth",
+            "text": "Mouth",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTY4NzY1Mg"
+            }
+        },
+        {
+            "slug": "head",
+            "text": "Head",
+            "photo": {
+                "source": "thecatapi",
+                "id": "1u9NDHybY",
+                "note": "big round head"
+            }
+        },
+        {
+            "slug": "belly",
+            "text": "Belly",
+            "photo": {
+                "source": "thecatapi",
+                "id": "4tc",
+                "note": "showing its belly"
+            }
+        },
+        {
+            "slug": "voice",
+            "text": "Voice",
+            "photo": {
+                "source": "thecatapi",
+                "id": "be9",
+                "note": "shouting"
+            }
+        },
+        {
+            "slug": "name",
+            "text": "Name",
+            "photo": {
+                "source": "thecatapi",
+                "id": "j6oFGLpRG",
+                "note": "wearing a name tag"
+            }
+        }
+    ]
+}

@@ -191,6 +191,12 @@ export async function overflowingElements(scope: Locator): Promise<string[]> {
 
 const LATER_LEVEL_CARDS = ['how-much-cat-01', 'delicious-fish-cat-01'];
 
+const { sections } = JSON.parse(readFileSync(path.join(process.cwd(), 'content', 'levels.json'), 'utf8')) as {
+    sections: { levels: string[] }[];
+};
+export const BEGINNER_1_UNITS = sections[0].levels;
+export const BEGINNER_1 = `Beginner 1 Units 1–${BEGINNER_1_UNITS.length} · Japanese ≈ JLPT N5`;
+
 export function unitCardIds(...levelIds: string[]): string[] {
     return levelIds.flatMap((levelId) => {
         const file = path.join(process.cwd(), 'content', 'levels', `${levelId}.json`);

@@ -3,6 +3,8 @@ import type { Page } from '@playwright/test';
 import type { UserPairProgress } from '../../src/types/card';
 import { createProgress, Grade, reviewProgress } from '../../src/lib/srs';
 import {
+    BEGINNER_1,
+    BEGINNER_1_UNITS,
     captureState,
     expect,
     expectHome,
@@ -17,6 +19,7 @@ import {
     openVocabulary,
     openUnit,
     unitButton,
+    unitCardIds,
     openLanguages,
     testOutUnit,
     openCheckpoint,
@@ -63,7 +66,7 @@ async function expectAnswerHidden(page: Page): Promise<void> {
     const outside = await page.evaluate(() => {
         const main = document.querySelector('main')?.cloneNode(true) as HTMLElement;
         main.querySelector('[aria-label="Answer options"]')?.remove();
-        return main.textContent ?? '';
+        return (main.textContent ?? '').replaceAll('Cat Paw hint', '');
     });
     expect(outside).not.toContain(options[correctIndex].text);
     // Furigana over the prompt would give a Reading Recognition answer away.
@@ -139,7 +142,7 @@ test.describe('unlock order', () => {
     test('a fresh learner sees level 1 open, the rest and the checkpoint locked', async ({ page }) => {
         await gotoHome(page);
 
-        await expect(page.getByRole('button', { name: 'Beginner 1 Units 1–30 · Japanese ≈ JLPT N5' })).toBeVisible();
+        await expect(page.getByRole('button', { name: BEGINNER_1, exact: true })).toBeVisible();
         await expectOpen(page, LEVEL_1, 'Learn (8)');
         await expectLocked(page, LEVEL_2, 1);
         await expectLocked(page, LEVEL_3, 2);
@@ -163,7 +166,9 @@ test.describe('unlock order', () => {
         const languages = await openLanguages(page);
         await languages.getByRole('button', { name: 'Swap languages' }).click();
         await expect(languages.getByLabel('I speak')).toHaveValue('ja');
-        await expect(page.getByRole('button', { name: /^Unit \d+: .*, locked$/ })).toHaveCount(2);
+        await expect(page.getByRole('button', { name: /^Unit \d+: .*, locked$/ })).toHaveCount(
+            BEGINNER_1_UNITS.length - 1,
+        );
     });
 
     test('progress written by another tab opens a level without a reload', async ({ page, context }) => {
@@ -311,8 +316,8 @@ test.describe('test-out', () => {
         await expect(heading(page, 'You tested out of Beginner 1!')).toBeVisible();
         await captureState(page, 'story-31-section-testout-passed');
         const passed = await storedProgress(page);
-        const all = [1, 2, 3].flatMap(idsOf);
-        expect(Object.keys(passed)).toHaveLength(24);
+        const all = unitCardIds(...BEGINNER_1_UNITS);
+        expect(Object.keys(passed)).toHaveLength(all.length);
         const graded = all.filter((id) => passed[`en->ja:${id}`].repetitions === 1);
         expect(graded).toHaveLength(15);
         expectScheduled(

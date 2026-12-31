@@ -10,7 +10,22 @@
         "title": { "description": "English level title.", "type": "string", "minLength": 1 },
         "icon": {
             "description": "Emoji shown on the level's node: a file in src/assets/fluent-emoji/ listed in src/data/levelIcons.ts.",
-            "enum": ["waving-hand", "luggage", "hot-beverage"]
+            "enum": [
+                "waving-hand",
+                "luggage",
+                "hot-beverage",
+                "paw-prints",
+                "sushi",
+                "backpack",
+                "school",
+                "cityscape",
+                "newspaper",
+                "evergreen-tree",
+                "raised-hand",
+                "calendar",
+                "input-numbers",
+                "money-bag"
+            ]
         },
         "concepts": {
             "type": "array",
@@ -27,8 +42,8 @@
                     },
                     "text": { "description": "English phrase.", "type": "string", "minLength": 1 },
                     "photo": {
-                        "description": "Hand-picked photo shown when public/cats/<slug>-cat-01.jpg is missing. Pick one with `npm run catapi -- curate`.",
-                        "$ref": "#/definitions/catApiPhoto"
+                        "description": "Hand-picked photo shown when public/cats/<slug>-cat-01.jpg is missing. Pick one with `npm run photos -- curate`.",
+                        "oneOf": [{ "$ref": "#/definitions/catApiPhoto" }, { "$ref": "#/definitions/unsplashPhoto" }]
                     }
                 }
             }
@@ -44,6 +59,17 @@
             "properties": {
                 "source": { "const": "thecatapi" },
                 "id": { "$ref": "#/definitions/photoId" },
+                "note": { "$ref": "#/definitions/note" }
+            }
+        },
+        "unsplashPhoto": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["source", "id", "by"],
+            "properties": {
+                "source": { "const": "unsplash" },
+                "id": { "$ref": "#/definitions/photoId" },
+                "by": { "description": "The photographer.", "type": "string", "minLength": 1 },
                 "note": { "$ref": "#/definitions/note" }
             }
         }

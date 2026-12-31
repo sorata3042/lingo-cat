@@ -21,12 +21,15 @@ interface SectionSelectorProps {
     onSelect: (sectionId: string) => void;
 }
 
+const unitRange = ({ firstUnit, lastUnit }: PairSection) =>
+    firstUnit === lastUnit ? `Unit ${firstUnit}` : `Units ${firstUnit}–${lastUnit}`;
+
 function SectionLabel({ section, targetLang }: { section: PairSection; targetLang: LanguageCode }) {
     return (
         <span className="min-w-0">
             <span className="block text-lg font-extrabold text-ink">{section.title}</span>
             <span className="block text-sm font-semibold text-ink/70">
-                Units {section.firstUnit}–{section.lastUnit}
+                {unitRange(section)}
                 {section.examLabel && ` · ${getLanguage(targetLang).name} ${section.examLabel}`}
             </span>
         </span>

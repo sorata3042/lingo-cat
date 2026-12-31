@@ -1,0 +1,97 @@
+{
+    "$schema": "../../schema/translation.schema.json",
+    "title": "たべもの",
+    "phrases": {
+        "sushi": {
+            "text": "寿司",
+            "readingText": "すし",
+            "readingDistractors": ["すじ", "ずし", "さし"],
+            "segments": [
+                {
+                    "text": "寿",
+                    "reading": "す"
+                },
+                {
+                    "text": "司",
+                    "reading": "し"
+                }
+            ]
+        },
+        "meat": {
+            "text": "肉",
+            "readingText": "にく",
+            "readingDistractors": ["にぐ", "にき", "うし"],
+            "segments": [
+                {
+                    "text": "肉",
+                    "reading": "にく"
+                }
+            ]
+        },
+        "fish": {
+            "text": "魚",
+            "readingText": "さかな",
+            "readingDistractors": ["さかの", "ざかな", "さがな"],
+            "segments": [
+                {
+                    "text": "魚",
+                    "reading": "さかな"
+                }
+            ]
+        },
+        "fruit": {
+            "text": "果物",
+            "readingText": "くだもの",
+            "readingDistractors": ["くたもの", "かもの", "くだぶつ"],
+            "segments": [
+                {
+                    "text": "果物",
+                    "reading": "くだもの"
+                }
+            ]
+        },
+        "apple": {
+            "text": "りんご",
+            "readingText": "りんご"
+        },
+        "salt": {
+            "text": "塩",
+            "readingText": "しお",
+            "readingDistractors": ["しを", "しろ", "えん"],
+            "segments": [
+                {
+                    "text": "塩",
+                    "reading": "しお"
+                }
+            ]
+        },
+        "rice-uncooked": {
+            "text": "お米",
+            "readingText": "おこめ",
+            "readingDistractors": ["おごめ", "おまい", "おこま"],
+            "segments": [
+                {
+                    "text": "お"
+                },
+                {
+                    "text": "米",
+                    "reading": "こめ"
+                }
+            ]
+        },
+        "cooked-rice": {
+            "text": "ご飯",
+            "readingText": "ごはん",
+            "readingDistractors": ["ごばん", "こはん", "ごめし"],
+            "segments": [
+                {
+                    "text": "ご"
+                },
+                {
+                    "text": "飯",
+                    "reading": "はん"
+                }
+            ]
+        }
+    }
+}

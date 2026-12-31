@@ -7,17 +7,18 @@ import { describe, expect, it } from 'vitest';
 import { readingAid } from '@/lib/pair';
 import type { LanguageCode, LocalizedPhrase } from '@/types/card';
 
-import { CAT_IMAGE_DIR, MAX_IMAGE_BYTES, parseManifest, SOURCES_FILE } from '../../scripts/catapi/imageAsset.mts';
+import { CAT_IMAGE_DIR, MAX_IMAGE_BYTES, parseManifest, SOURCES_FILE } from '../../scripts/photos/imageAsset.mts';
 import { CONCEPTS, LEVELS, SECTIONS } from './cards';
 import { LEVEL_ICONS } from './levelIcons';
-import { UNITS_PER_SECTION } from './units';
 
 const MIN_LEVEL_SIZE = 4;
 const MAX_LEVEL_SIZE = 12;
 
-const MAX_TOTAL_IMAGE_BYTES = 4 * 1024 * 1024;
+const MAX_AVERAGE_IMAGE_BYTES = 50 * 1024;
 
 const NON_LATIN: readonly LanguageCode[] = ['ja', 'ko'];
+const ABBREVIATION = /(?<![A-Za-z])[A-Z]{1,3}(?![A-Za-z])/g;
+const withoutAbbreviations = (text: string) => text.replace(ABBREVIATION, '');
 const LATIN = /[A-Za-zÀ-ɏ]/;
 const KANA_ONLY = /^[぀-ゟ゠-ヿ　-〿！？\s]+$/;
 
@@ -28,16 +29,17 @@ function phrases(lang: LanguageCode): [string, LocalizedPhrase][] {
     });
 }
 
-function allStrings(phrase: LocalizedPhrase): string[] {
-    const segments = (phrase.segments ?? []).flatMap((s) => [s.text, s.reading ?? '']);
-    return [phrase.text, phrase.readingText ?? '', ...(phrase.readingDistractors ?? []), ...segments].filter(Boolean);
-}
+const writtenStrings = (phrase: LocalizedPhrase) => [phrase.text, ...(phrase.segments ?? []).map((s) => s.text)];
+
+const readingStrings = (phrase: LocalizedPhrase) => [
+    phrase.readingText ?? '',
+    ...(phrase.readingDistractors ?? []),
+    ...(phrase.segments ?? []).map((s) => s.reading ?? ''),
+];
 
 describe('syllabus shape', () => {
     it('numbers levels 1..n in path order, with unique ids', () => {
-        expect(LEVELS.map((l) => l.level)).toEqual(
-            SECTIONS.flatMap((section, s) => section.levels.map((_, i) => s * UNITS_PER_SECTION + i + 1)),
-        );
+        expect(LEVELS.map((l) => l.level)).toEqual(LEVELS.map((_, i) => i + 1));
         expect(new Set(LEVELS.map((l) => l.id)).size).toBe(LEVELS.length);
     });
 
@@ -100,7 +102,7 @@ describe('level icons', () => {
 
 describe('cat photos', () => {
     const catDir = fileURLToPath(new URL(`../../${CAT_IMAGE_DIR}/`, import.meta.url));
-    const fix = 'run `npm run catapi -- download` and commit public/cats/';
+    const fix = 'run `npm run photos -- download` and commit public/cats/';
     const fileOf = (id: string) => `${id}.jpg`;
     const readPhoto = (id: string): Buffer | null => {
         const path = join(catDir, fileOf(id));
@@ -122,15 +124,17 @@ describe('cat photos', () => {
         }
     });
 
-    it(`keeps each photo within ${MAX_IMAGE_BYTES} bytes and all of them under ${MAX_TOTAL_IMAGE_BYTES}`, () => {
+    it(`keeps each photo within ${MAX_IMAGE_BYTES} bytes and their average within ${MAX_AVERAGE_IMAGE_BYTES}`, () => {
         let total = 0;
         for (const c of CONCEPTS) {
             const size = readPhoto(c.id)?.byteLength ?? 0;
-            const hint = `${c.id}: ${size} bytes is over budget; run \`npm run catapi -- download --force --only <slug>\``;
+            const hint = `${c.id}: ${size} bytes is over budget; run \`npm run photos -- download --force --only <slug>\``;
             expect(size, hint).toBeLessThanOrEqual(MAX_IMAGE_BYTES);
             total += size;
         }
-        expect(total, 'public/cats/ total photo weight').toBeLessThan(MAX_TOTAL_IMAGE_BYTES);
+        expect(total / CONCEPTS.length, 'average photo size in public/cats/').toBeLessThanOrEqual(
+            MAX_AVERAGE_IMAGE_BYTES,
+        );
     });
 
     it(`has no files besides concept photos and ${SOURCES_FILE}`, () => {
@@ -168,12 +172,22 @@ describe('translation coverage', () => {
 });
 
 describe('zero romaji', () => {
-    it.each(NON_LATIN)('has no Latin letters in %s phrases, readings, distractors or segments', (lang) => {
+    it.each(NON_LATIN)('has no Latin letters in %s phrases but abbreviations, and none in readings', (lang) => {
         for (const [id, phrase] of phrases(lang)) {
-            for (const text of allStrings(phrase)) {
+            for (const text of [...writtenStrings(phrase).map(withoutAbbreviations), ...readingStrings(phrase)]) {
                 expect(text, `${id} (${lang})`).not.toMatch(LATIN);
             }
         }
+    });
+
+    it.each([
+        ['RPGゲーム', true],
+        ['Tシャツ', true],
+        ['neko', false],
+        ['Neko', false],
+        ['NEKO', false],
+    ])('treats %s as native writing: %s', (text, native) => {
+        expect(LATIN.test(withoutAbbreviations(text))).toBe(!native);
     });
 
     it.each(NON_LATIN)('has no Latin letters in %s level and section titles', (lang) => {

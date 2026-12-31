@@ -12,7 +12,6 @@ import type {
 } from '@/types/card';
 
 import { LEVEL_ICONS, type LevelIcon } from './levelIcons.ts';
-import { UNITS_PER_SECTION } from './units.ts';
 
 export const CONTENT_DIR = join(process.cwd(), 'content');
 export const LEVELS_FILE = 'levels.json';
@@ -26,6 +25,7 @@ const EXAM_LABEL = /^≈ \S/;
 const SLUG = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 const PHOTO_ID = /^[A-Za-z0-9_-]+$/;
 const KANJI = /\p{Script=Han}/u; // Includes 々
+const LATIN_CAPITAL = /[A-Z]/;
 const HIRAGANA = /\p{Script=Hiragana}/u;
 const PUNCTUATION = /\p{P}/u; // Not ー, 々 or ヶ, which are letters
 
@@ -91,10 +91,13 @@ function segment(value: unknown, where: string): PhraseSegment {
         if (KANJI.test(result.text)) {
             throw new ContentError(where, `"${result.text}" contains kanji and needs a reading`);
         }
+        if (LATIN_CAPITAL.test(result.text)) {
+            throw new ContentError(where, `"${result.text}" contains Latin letters and needs a reading`);
+        }
         return result;
     }
     result.reading = text(raw.reading, `${where}.reading`);
-    if (!KANJI.test(result.text)) {
+    if (!KANJI.test(result.text) && !LATIN_CAPITAL.test(result.text)) {
         throw new ContentError(
             `${where}.reading`,
             `"${result.text}" has no kanji; remove the reading, or join it to the neighbouring kanji segment (e.g. 一ヶ)`,
@@ -164,7 +167,16 @@ function photo(value: unknown, where: string): CatPhoto | null {
         const raw = object(value, where, ['source', 'id', 'note']);
         return { source, id: matching(raw.id, PHOTO_ID, `${where}.id`, 'a photo id'), ...note(raw) };
     }
-    throw new ContentError(`${where}.source`, 'expected "thecatapi"');
+    if (source === 'unsplash') {
+        const raw = object(value, where, ['source', 'id', 'by', 'note']);
+        return {
+            source,
+            id: matching(raw.id, PHOTO_ID, `${where}.id`, 'a photo id'),
+            by: text(raw.by, `${where}.by`),
+            ...note(raw),
+        };
+    }
+    throw new ContentError(`${where}.source`, 'expected "thecatapi" or "unsplash"');
 }
 
 interface BaseSection {
@@ -225,12 +237,6 @@ function parseSections(json: unknown): BaseSection[] {
             sectionOfLevel.set(levelId, id);
             return levelId;
         });
-        if (levelIds.length > UNITS_PER_SECTION) {
-            throw new ContentError(
-                `${where}.levels`,
-                `${levelIds.length} levels, but a section holds at most ${UNITS_PER_SECTION}; start a new section`,
-            );
-        }
         return {
             id,
             title: text(raw.title, `${where}.title`),
@@ -293,10 +299,7 @@ function parseBaseLevel(id: string, json: unknown, levelOfSlug: Map<string, stri
 
 export function buildContent({ levels: levelsJson, levelFiles, translationFiles }: ContentFiles): Content {
     const baseSections = parseSections(levelsJson);
-    const numbered = baseSections.flatMap((section, s) =>
-        section.levelIds.map((id, i) => ({ id, level: s * UNITS_PER_SECTION + i + 1 })),
-    );
-    const order = numbered.map(({ id }) => id);
+    const order = baseSections.flatMap((section) => section.levelIds);
     const stray = Object.keys(levelFiles).filter((id) => !order.includes(id));
     if (stray.length > 0) {
         throw new ContentError(
@@ -306,10 +309,10 @@ export function buildContent({ levels: levelsJson, levelFiles, translationFiles 
     }
 
     const levelOfSlug = new Map<string, string>();
-    const base = numbered.map(({ id, level }) => {
+    const base = order.map((id, i) => {
         if (!(id in levelFiles))
             throw new ContentError(`${LEVELS_FILE} sections`, `level "${id}" has no ${levelPath(id)}`);
-        return { ...parseBaseLevel(id, levelFiles[id], levelOfSlug), level };
+        return { ...parseBaseLevel(id, levelFiles[id], levelOfSlug), level: i + 1 };
     });
 
     const sectionTitles = new Map<string, SectionInfo['title']>();

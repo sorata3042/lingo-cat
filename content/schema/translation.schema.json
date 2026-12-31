@@ -59,7 +59,7 @@
                     "minLength": 1
                 },
                 "reading": {
-                    "description": "Hiragana reading of this segment. Required when it contains kanji, not allowed otherwise. Never romaji.",
+                    "description": "Hiragana reading of this segment. Required when it contains kanji or a Latin abbreviation (RPG アールピージー), not allowed otherwise. Never romaji.",
                     "type": "string",
                     "minLength": 1
                 }

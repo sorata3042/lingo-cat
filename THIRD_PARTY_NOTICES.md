@@ -28,3 +28,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE
 
 ```
+
+## Unsplash
+
+Some cat photos in `public/cats/` come from [Unsplash](https://unsplash.com) under the [Unsplash License](https://unsplash.com/license). Each one's photographer (`by`) and photo id are in its `photo` entry in `content/levels/`.

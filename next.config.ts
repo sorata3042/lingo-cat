@@ -96,7 +96,7 @@ const nextConfig: NextConfig = {
     outputFileTracingIncludes: { '/*': ['content/**/*.json'], '/sw.js': ['src/service-worker/sw.js'] },
     images: {
         // No Next/Vercel Image Optimization anywhere, so Vercel Hobby's 5K transformations/month are never used:
-        // public/cats/ photos are pre-sized by `npm run catapi -- download`, and the rare TheCatAPI fallback
+        // public/cats/ photos are pre-sized by `npm run photos -- download`, and the rare TheCatAPI fallback
         // loads straight from cdn2.thecatapi.com (allowed in CSP `img-src` above).
         unoptimized: true,
     },

@@ -1,5 +1,4 @@
 import type { LevelIcon } from '@/data/levelIcons';
-import { UNITS_PER_SECTION } from '@/data/units';
 import type { PairKey, ProgressMap, SectionInfo } from '@/types/card';
 
 import { localize, toPairKey, type PairCard, type PairLevel, type PairSyllabus, type UpcomingLevel } from './pair';
@@ -30,10 +29,12 @@ export function buildPairPath(sections: readonly SectionInfo[], syllabus: PairSy
     const { source, target } = syllabus.pair;
     const playable = new Map(syllabus.levels.map((level) => [level.id, level]));
     const upcoming = new Map(syllabus.upcoming.map((level) => [level.id, level]));
+    const unitsThrough = (count: number) =>
+        sections.slice(0, count).reduce((units, section) => units + section.levels.length, 0);
     return sections.map((section, i) => ({
         id: section.id,
-        firstUnit: i * UNITS_PER_SECTION + 1,
-        lastUnit: (i + 1) * UNITS_PER_SECTION,
+        firstUnit: unitsThrough(i) + 1,
+        lastUnit: unitsThrough(i + 1),
         title: localize(section.title, source) ?? section.id,
         examLabel: section.examLabels[target] ?? null,
         levels: section.levels.flatMap(({ id, icon }) => {
@@ -66,18 +67,32 @@ export function pickLearnCards(level: PairLevel, progress: ProgressMap, pairKey:
     return unlearned.length > 0 ? unlearned.slice(0, LEARN_BATCH_SIZE) : level.cards;
 }
 
+function isStarted(section: PairSection, progress: ProgressMap, pairKey: PairKey): boolean {
+    return section.levels.some((level) =>
+        level.cards.some((card) => getPairProgress(progress, pairKey, card.id) !== undefined),
+    );
+}
+
 export function getCurrentSectionId(
     path: readonly PairSection[],
     progress: ProgressMap,
     pairKey: PairKey,
 ): string | null {
-    const started = path.findLast((section) =>
-        section.levels.some((level) =>
-            level.cards.some((card) => getPairProgress(progress, pairKey, card.id) !== undefined),
-        ),
-    );
+    const started = path.findLast((section) => isStarted(section, progress, pairKey));
     const current = started ?? path.find((section) => section.levels.length > 0) ?? path[0];
     return current?.id ?? null;
+}
+
+/** The photos of every section the learner is looking at or has progress in, whose cards can come up in a review. */
+export function getOpenedPhotos(
+    path: readonly PairSection[],
+    progress: ProgressMap,
+    pairKey: PairKey,
+    shownSectionId: string | null,
+): string[] {
+    return path
+        .filter((section) => section.id === shownSectionId || isStarted(section, progress, pairKey))
+        .flatMap((section) => section.levels.flatMap((level) => level.cards.map((card) => card.imageUrl)));
 }
 
 function sampleEvenly(groups: readonly (readonly PairCard[])[], size: number, rng: Rng): PairCard[] {

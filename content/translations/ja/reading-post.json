@@ -1,0 +1,107 @@
+{
+    "$schema": "../../schema/translation.schema.json",
+    "title": "ほんと てがみ",
+    "phrases": {
+        "book": {
+            "text": "本",
+            "readingText": "ほん",
+            "readingDistractors": ["ぼん", "ほに", "もと"],
+            "segments": [
+                {
+                    "text": "本",
+                    "reading": "ほん"
+                }
+            ]
+        },
+        "newspaper": {
+            "text": "新聞",
+            "readingText": "しんぶん",
+            "readingDistractors": ["しんもん", "しんふん", "じんぶん"],
+            "segments": [
+                {
+                    "text": "新",
+                    "reading": "しん"
+                },
+                {
+                    "text": "聞",
+                    "reading": "ぶん"
+                }
+            ]
+        },
+        "magazine": {
+            "text": "雑誌",
+            "readingText": "ざっし",
+            "readingDistractors": ["ざし", "さっし", "ざっち"],
+            "segments": [
+                {
+                    "text": "雑",
+                    "reading": "ざっ"
+                },
+                {
+                    "text": "誌",
+                    "reading": "し"
+                }
+            ]
+        },
+        "stamp": {
+            "text": "切手",
+            "readingText": "きって",
+            "readingDistractors": ["きて", "きりて", "きっと"],
+            "segments": [
+                {
+                    "text": "切",
+                    "reading": "きっ"
+                },
+                {
+                    "text": "手",
+                    "reading": "て"
+                }
+            ]
+        },
+        "telephone": {
+            "text": "電話",
+            "readingText": "でんわ",
+            "readingDistractors": ["てんわ", "でんは", "でんばなし"],
+            "segments": [
+                {
+                    "text": "電",
+                    "reading": "でん"
+                },
+                {
+                    "text": "話",
+                    "reading": "わ"
+                }
+            ]
+        },
+        "postcard": {
+            "text": "葉書",
+            "readingText": "はがき",
+            "readingDistractors": ["はかき", "ばがき", "ようしょ"],
+            "segments": [
+                {
+                    "text": "葉",
+                    "reading": "は"
+                },
+                {
+                    "text": "書",
+                    "reading": "がき"
+                }
+            ]
+        },
+        "envelope": {
+            "text": "封筒",
+            "readingText": "ふうとう",
+            "readingDistractors": ["ふとう", "ふうどう", "ほうとう"],
+            "segments": [
+                {
+                    "text": "封",
+                    "reading": "ふう"
+                },
+                {
+                    "text": "筒",
+                    "reading": "とう"
+                }
+            ]
+        }
+    }
+}

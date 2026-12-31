@@ -1,7 +1,7 @@
 'use client';
 
 import { Cat, Keyboard, RotateCcw, Sparkles } from 'lucide-react';
-import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 
 import { getLanguage, LANGUAGES, languageLabel } from '@/data/languages';
 import { useHotkeys } from '@/hooks/useHotkeys';
@@ -16,6 +16,7 @@ import {
     replaceWithHome,
     useSessionHistory,
 } from '@/hooks/useSessionHistory';
+import { keepPhotosOffline } from '@/lib/offlinePhotos';
 import {
     buildPairSyllabus,
     hasPairCards,
@@ -30,6 +31,7 @@ import {
     buildPairPath,
     closedRouteReason,
     getCurrentSectionId,
+    getOpenedPhotos,
     getOpenPath,
     pickCheckpointCards,
     pickLearnCards,
@@ -378,6 +380,11 @@ export function LingoCatApp({
     const overall = ready ? summarizeCards(progress, pairKey, cardIds, clock) : null;
     const readingLabel = readingLabelFor(pairCards, pair.target);
 
+    const path = buildPairPath(sections, syllabus);
+    const shownSectionId =
+        chosenSection?.pairKey === pairKey ? chosenSection.sectionId : getCurrentSectionId(path, progress, pairKey);
+    const openedPhotos = ready ? getOpenedPhotos(path, progress, pairKey, shownSectionId).join(' ') : '';
+
     const vocabularyLevel =
         vocabulary !== null && vocabulary.pairKey === pairKey
             ? syllabus.levels.find((l) => l.id === vocabulary.levelId && l.cards.length > 0)
@@ -528,6 +535,10 @@ export function LingoCatApp({
 
     useHotkeys({ f: store.toggleShowReading });
 
+    useEffect(() => {
+        if (openedPhotos) void keepPhotosOffline(openedPhotos.split(' '));
+    }, [openedPhotos]);
+
     // Put focus back on Home whenever the gallery goes away, however it closed: on the Vocabulary button that
     // opened it (or its re-rendered copy), else on the path heading when that level is gone (the gallery
     // closed by itself after a pair change in another tab). Otherwise focus would fall to <body>.
@@ -625,10 +636,7 @@ export function LingoCatApp({
         );
     }
 
-    const path = buildPairPath(sections, syllabus);
     const open = ready ? getOpenPath(path, progress, pairKey) : null;
-    const shownSectionId =
-        chosenSection?.pairKey === pairKey ? chosenSection.sectionId : getCurrentSectionId(path, progress, pairKey);
     const sectionIndex = Math.max(
         0,
         path.findIndex(({ id }) => id === shownSectionId),
