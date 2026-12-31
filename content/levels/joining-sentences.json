@@ -1,0 +1,63 @@
+{
+    "$schema": "../schema/level.schema.json",
+    "title": "Joining Sentences",
+    "icon": "memo",
+    "concepts": [
+        {
+            "slug": "after-that",
+            "text": "After that, I take a bath",
+            "photo": {
+                "source": "thecatapi",
+                "id": "3d8"
+            }
+        },
+        {
+            "slug": "and-then",
+            "text": "I ate, and then I slept",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTk4MTU4Mw"
+            }
+        },
+        {
+            "slug": "later",
+            "text": "I'll eat it later",
+            "photo": {
+                "source": "thecatapi",
+                "id": "7kg"
+            }
+        },
+        {
+            "slug": "however",
+            "text": "However, the test is difficult",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTgzMDYxNw"
+            }
+        },
+        {
+            "slug": "still-not-yet",
+            "text": "The cat is still sleeping",
+            "photo": {
+                "source": "thecatapi",
+                "id": "677"
+            }
+        },
+        {
+            "slug": "already",
+            "text": "It's already 12 o'clock",
+            "photo": {
+                "source": "thecatapi",
+                "id": "IJyPTBLyU"
+            }
+        },
+        {
+            "slug": "again",
+            "text": "I'll come again",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTY5NDczNA"
+            }
+        }
+    ]
+}

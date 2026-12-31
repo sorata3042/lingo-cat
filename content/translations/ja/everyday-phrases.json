@@ -1,0 +1,133 @@
+{
+    "$schema": "../../schema/translation.schema.json",
+    "title": "毎日の言葉",
+    "phrases": {
+        "lets-eat": {
+            "text": "いただきます",
+            "readingText": "いただきます"
+        },
+        "im-off": {
+            "text": "いってきます",
+            "readingText": "いってきます"
+        },
+        "excuse-me-for-coming-in": {
+            "text": "おじゃまします",
+            "readingText": "おじゃまします"
+        },
+        "im-leaving-before-you": {
+            "text": "お先に失礼します",
+            "readingText": "おさきにしつれいします",
+            "readingDistractors": ["おさきにしつれします", "おせんにしつれいします", "おさきにしちれいします"],
+            "segments": [
+                {
+                    "text": "お"
+                },
+                {
+                    "text": "先",
+                    "reading": "さき"
+                },
+                {
+                    "text": "に"
+                },
+                {
+                    "text": "失",
+                    "reading": "しつ"
+                },
+                {
+                    "text": "礼",
+                    "reading": "れい"
+                },
+                {
+                    "text": "します"
+                }
+            ]
+        },
+        "too-bad": {
+            "text": "残念",
+            "readingText": "ざんねん",
+            "readingDistractors": ["さんねん", "ざねん", "ざんえん"],
+            "segments": [
+                {
+                    "text": "残",
+                    "reading": "ざん"
+                },
+                {
+                    "text": "念",
+                    "reading": "ねん"
+                }
+            ]
+        },
+        "by-oneself": {
+            "text": "猫は一人で遊びます",
+            "readingText": "ねこはひとりであそびます",
+            "readingDistractors": [
+                "ねこはいちにんであそびます",
+                "ねこはひどりであそびます",
+                "ねこはいちじんであそびます"
+            ],
+            "segments": [
+                {
+                    "text": "猫",
+                    "reading": "ねこ"
+                },
+                {
+                    "text": "は"
+                },
+                {
+                    "text": "一人",
+                    "reading": "ひとり"
+                },
+                {
+                    "text": "で"
+                },
+                {
+                    "text": "遊",
+                    "reading": "あそ"
+                },
+                {
+                    "text": "びます"
+                }
+            ]
+        },
+        "both": {
+            "text": "魚も肉も両方好きです",
+            "readingText": "さかなもにくもりょうほうすきです",
+            "readingDistractors": [
+                "さかなもにくもりょほうすきです",
+                "さかなもにくもりょうかたすきです",
+                "さかなもにくもりょうぼうすきです"
+            ],
+            "segments": [
+                {
+                    "text": "魚",
+                    "reading": "さかな"
+                },
+                {
+                    "text": "も"
+                },
+                {
+                    "text": "肉",
+                    "reading": "にく"
+                },
+                {
+                    "text": "も"
+                },
+                {
+                    "text": "両",
+                    "reading": "りょう"
+                },
+                {
+                    "text": "方",
+                    "reading": "ほう"
+                },
+                {
+                    "text": "好",
+                    "reading": "す"
+                },
+                {
+                    "text": "きです"
+                }
+            ]
+        }
+    }
+}

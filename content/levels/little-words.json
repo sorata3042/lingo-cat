@@ -1,0 +1,55 @@
+{
+    "$schema": "../schema/level.schema.json",
+    "title": "Little Words",
+    "icon": "speech-balloon",
+    "concepts": [
+        {
+            "slug": "really",
+            "text": "It's really delicious",
+            "photo": {
+                "source": "thecatapi",
+                "id": "3li"
+            }
+        },
+        {
+            "slug": "various",
+            "text": "There are all kinds of cats",
+            "photo": {
+                "source": "thecatapi",
+                "id": "5p6"
+            }
+        },
+        {
+            "slug": "probably",
+            "text": "It's probably a cat",
+            "photo": {
+                "source": "thecatapi",
+                "id": "hq"
+            }
+        },
+        {
+            "slug": "first-of-all",
+            "text": "First, I wash my hands",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTc3MzI4OA"
+            }
+        },
+        {
+            "slug": "type-of-person",
+            "text": "He's the quiet type",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTcxNTc1MA"
+            }
+        },
+        {
+            "slug": "years-old",
+            "text": "The cat is three years old",
+            "photo": {
+                "source": "thecatapi",
+                "id": "959"
+            }
+        }
+    ]
+}

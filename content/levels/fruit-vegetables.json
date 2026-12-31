@@ -1,0 +1,39 @@
+{
+    "$schema": "../schema/level.schema.json",
+    "title": "Fruit & Vegetables",
+    "icon": "red-apple",
+    "concepts": [
+        {
+            "slug": "cucumber",
+            "text": "Cucumber",
+            "photo": {
+                "source": "thecatapi",
+                "id": "2vu"
+            }
+        },
+        {
+            "slug": "grapes",
+            "text": "Grapes",
+            "photo": {
+                "source": "thecatapi",
+                "id": "3e6"
+            }
+        },
+        {
+            "slug": "daikon-radish",
+            "text": "Daikon radish",
+            "photo": {
+                "source": "thecatapi",
+                "id": "35q"
+            }
+        },
+        {
+            "slug": "strawberry",
+            "text": "Strawberry",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MjA2NDc4OA"
+            }
+        }
+    ]
+}

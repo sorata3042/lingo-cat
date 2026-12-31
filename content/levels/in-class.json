@@ -1,0 +1,87 @@
+{
+    "$schema": "../schema/level.schema.json",
+    "title": "In Class",
+    "icon": "school",
+    "concepts": [
+        {
+            "slug": "letter-character",
+            "text": "Letter, character",
+            "photo": {
+                "source": "thecatapi",
+                "id": "4rk"
+            }
+        },
+        {
+            "slug": "explanation",
+            "text": "The explanation is long",
+            "photo": {
+                "source": "thecatapi",
+                "id": "3g1"
+            }
+        },
+        {
+            "slug": "essay",
+            "text": "Essay",
+            "photo": {
+                "source": "thecatapi",
+                "id": "3ce"
+            }
+        },
+        {
+            "slug": "grammar",
+            "text": "Japanese grammar",
+            "photo": {
+                "source": "thecatapi",
+                "id": "3rk"
+            }
+        },
+        {
+            "slug": "during-class",
+            "text": "Class is going on now",
+            "photo": {
+                "source": "thecatapi",
+                "id": "260"
+            }
+        },
+        {
+            "slug": "easy-to-understand",
+            "text": "A book that's easy to understand",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTkyOTQwNg"
+            }
+        },
+        {
+            "slug": "make-a-mistake",
+            "text": "Make a mistake",
+            "photo": {
+                "source": "thecatapi",
+                "id": "7ok"
+            }
+        },
+        {
+            "slug": "memorize",
+            "text": "Memorize",
+            "photo": {
+                "source": "thecatapi",
+                "id": "3ut"
+            }
+        },
+        {
+            "slug": "answer",
+            "text": "Answer",
+            "photo": {
+                "source": "thecatapi",
+                "id": "O-57OLhn7"
+            }
+        },
+        {
+            "slug": "question",
+            "text": "I ask the teacher a question",
+            "photo": {
+                "source": "thecatapi",
+                "id": "3l5"
+            }
+        }
+    ]
+}

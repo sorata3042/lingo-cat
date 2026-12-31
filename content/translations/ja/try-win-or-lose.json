@@ -1,0 +1,183 @@
+{
+    "$schema": "../../schema/translation.schema.json",
+    "title": "かち・まけ",
+    "phrases": {
+        "prepare": {
+            "text": "準備します",
+            "readingText": "じゅんびします",
+            "readingDistractors": ["しゅんびします", "じゅんひします", "じゅうびします"],
+            "segments": [
+                {
+                    "text": "準",
+                    "reading": "じゅん"
+                },
+                {
+                    "text": "備",
+                    "reading": "び"
+                },
+                {
+                    "text": "します"
+                }
+            ]
+        },
+        "fail": {
+            "text": "失敗します",
+            "readingText": "しっぱいします",
+            "readingDistractors": ["しぱいします", "しつはいします", "しっばいします"],
+            "segments": [
+                {
+                    "text": "失",
+                    "reading": "しっ"
+                },
+                {
+                    "text": "敗",
+                    "reading": "ぱい"
+                },
+                {
+                    "text": "します"
+                }
+            ]
+        },
+        "compete": {
+            "text": "競争します",
+            "readingText": "きょうそうします",
+            "readingDistractors": ["きょそうします", "きょうそします", "きょうぞうします"],
+            "segments": [
+                {
+                    "text": "競",
+                    "reading": "きょう"
+                },
+                {
+                    "text": "争",
+                    "reading": "そう"
+                },
+                {
+                    "text": "します"
+                }
+            ]
+        },
+        "lose-a-match": {
+            "text": "負けます",
+            "readingText": "まけます",
+            "readingDistractors": ["まげます", "まっけます", "ふけます"],
+            "segments": [
+                {
+                    "text": "負",
+                    "reading": "ま"
+                },
+                {
+                    "text": "けます"
+                }
+            ]
+        },
+        "build": {
+            "text": "建てます",
+            "readingText": "たてます",
+            "readingDistractors": ["だてます", "たってます", "けんてます"],
+            "segments": [
+                {
+                    "text": "建",
+                    "reading": "た"
+                },
+                {
+                    "text": "てます"
+                }
+            ]
+        },
+        "grill-bake": {
+            "text": "焼きます",
+            "readingText": "やきます",
+            "readingDistractors": ["いやきます", "やぎます", "しょうきます"],
+            "segments": [
+                {
+                    "text": "焼",
+                    "reading": "や"
+                },
+                {
+                    "text": "きます"
+                }
+            ]
+        },
+        "dry-out": {
+            "text": "乾きます",
+            "readingText": "かわきます",
+            "readingDistractors": ["がわきます", "かあきます", "かんきます"],
+            "segments": [
+                {
+                    "text": "乾",
+                    "reading": "かわ"
+                },
+                {
+                    "text": "きます"
+                }
+            ]
+        },
+        "compare": {
+            "text": "比べます",
+            "readingText": "くらべます",
+            "readingDistractors": ["ぐらべます", "くなべます", "ひべます"],
+            "segments": [
+                {
+                    "text": "比",
+                    "reading": "くら"
+                },
+                {
+                    "text": "べます"
+                }
+            ]
+        },
+        "be-left-over": {
+            "text": "残ります",
+            "readingText": "のこります",
+            "readingDistractors": ["のごります", "のうこります", "ざんります"],
+            "segments": [
+                {
+                    "text": "残",
+                    "reading": "のこ"
+                },
+                {
+                    "text": "ります"
+                }
+            ]
+        },
+        "be-in-time": {
+            "text": "間に合います",
+            "readingText": "まにあいます",
+            "readingDistractors": ["まにわいます", "まみあいます", "あいだにあいます"],
+            "segments": [
+                {
+                    "text": "間",
+                    "reading": "ま"
+                },
+                {
+                    "text": "に"
+                },
+                {
+                    "text": "合",
+                    "reading": "あ"
+                },
+                {
+                    "text": "います"
+                }
+            ]
+        },
+        "forgotten-item": {
+            "text": "忘れ物",
+            "readingText": "わすれもの",
+            "readingDistractors": ["わずれもの", "わすれぶつ", "わすりもの"],
+            "segments": [
+                {
+                    "text": "忘",
+                    "reading": "わす"
+                },
+                {
+                    "text": "れ"
+                },
+                {
+                    "text": "物",
+                    "reading": "もの"
+                }
+            ]
+        }
+    }
+}

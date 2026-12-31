@@ -1,0 +1,69 @@
+{
+    "$schema": "../schema/level.schema.json",
+    "title": "Home",
+    "icon": "house",
+    "concepts": [
+        {
+            "slug": "apartment",
+            "text": "Apartment",
+            "photo": {
+                "source": "thecatapi",
+                "id": "8g9"
+            }
+        },
+        {
+            "slug": "home",
+            "text": "Home",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTc3NDU2MQ",
+                "note": "little wooden house"
+            }
+        },
+        {
+            "slug": "room",
+            "text": "Room",
+            "photo": {
+                "source": "thecatapi",
+                "id": "2m5",
+                "note": "in the bedroom"
+            }
+        },
+        {
+            "slug": "next-door",
+            "text": "Next door",
+            "photo": {
+                "source": "thecatapi",
+                "id": "9vp",
+                "note": "side by side"
+            }
+        },
+        {
+            "slug": "door",
+            "text": "Door",
+            "photo": {
+                "source": "thecatapi",
+                "id": "c8c",
+                "note": "big red door"
+            }
+        },
+        {
+            "slug": "entrance-hall",
+            "text": "Entrance hall",
+            "photo": {
+                "source": "thecatapi",
+                "id": "c00",
+                "note": "on the doormat"
+            }
+        },
+        {
+            "slug": "stairs",
+            "text": "Stairs",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTU4MDQxMQ",
+                "note": "cat on the stairs"
+            }
+        }
+    ]
+}

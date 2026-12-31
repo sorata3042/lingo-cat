@@ -1,0 +1,95 @@
+{
+    "$schema": "../schema/level.schema.json",
+    "title": "Food & Drink",
+    "icon": "soft-ice-cream",
+    "concepts": [
+        {
+            "slug": "sweets",
+            "text": "Sweets",
+            "photo": {
+                "source": "thecatapi",
+                "id": "2vl"
+            }
+        },
+        {
+            "slug": "western-food",
+            "text": "Western food",
+            "photo": {
+                "source": "thecatapi",
+                "id": "2tb"
+            }
+        },
+        {
+            "slug": "japanese-food",
+            "text": "Japanese food",
+            "photo": {
+                "source": "thecatapi",
+                "id": "52n"
+            }
+        },
+        {
+            "slug": "ice-cream",
+            "text": "Ice cream",
+            "photo": {
+                "source": "thecatapi",
+                "id": "7rh"
+            }
+        },
+        {
+            "slug": "ham",
+            "text": "Ham",
+            "photo": {
+                "source": "thecatapi",
+                "id": "6m4"
+            }
+        },
+        {
+            "slug": "milk-cows",
+            "text": "Milk (cow's)",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTY0NzA1NA"
+            }
+        },
+        {
+            "slug": "milk",
+            "text": "Milk",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTg4NjA4OA"
+            }
+        },
+        {
+            "slug": "rice-ball",
+            "text": "Rice ball",
+            "photo": {
+                "source": "thecatapi",
+                "id": "TuXvdAni3"
+            }
+        },
+        {
+            "slug": "drink-a-drink",
+            "text": "Drink (a drink)",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTU1NDY0MA"
+            }
+        },
+        {
+            "slug": "meal",
+            "text": "Meal",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTgzMzI1Mw"
+            }
+        },
+        {
+            "slug": "bitter",
+            "text": "Bitter",
+            "photo": {
+                "source": "thecatapi",
+                "id": "6mm"
+            }
+        }
+    ]
+}

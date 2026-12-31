@@ -1,0 +1,79 @@
+{
+    "$schema": "../schema/level.schema.json",
+    "title": "Helping & Talking",
+    "icon": "handshake",
+    "concepts": [
+        {
+            "slug": "wait",
+            "text": "Wait",
+            "photo": {
+                "source": "thecatapi",
+                "id": "68s"
+            }
+        },
+        {
+            "slug": "call-someone",
+            "text": "Call (someone)",
+            "photo": {
+                "source": "thecatapi",
+                "id": "7bg"
+            }
+        },
+        {
+            "slug": "help-word",
+            "text": "Help",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MjA4Njg5Mw"
+            }
+        },
+        {
+            "slug": "lend",
+            "text": "I lend an umbrella",
+            "photo": {
+                "source": "thecatapi",
+                "id": "3ar"
+            }
+        },
+        {
+            "slug": "borrow",
+            "text": "I borrow a book",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTYyMjg4OQ"
+            }
+        },
+        {
+            "slug": "say",
+            "text": "Say",
+            "photo": {
+                "source": "thecatapi",
+                "id": "23q"
+            }
+        },
+        {
+            "slug": "teach",
+            "text": "Teach",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTg3NDQzNg"
+            }
+        },
+        {
+            "slug": "show",
+            "text": "Show",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTYwMjk0Mw"
+            }
+        },
+        {
+            "slug": "forget",
+            "text": "I forget my homework",
+            "photo": {
+                "source": "thecatapi",
+                "id": "O4zh8w0vB"
+            }
+        }
+    ]
+}

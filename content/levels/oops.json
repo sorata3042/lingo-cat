@@ -1,0 +1,87 @@
+{
+    "$schema": "../schema/level.schema.json",
+    "title": "Oops!",
+    "icon": "collision",
+    "concepts": [
+        {
+            "slug": "break-a-glass",
+            "text": "Break (a glass)",
+            "photo": {
+                "source": "thecatapi",
+                "id": "2l3"
+            }
+        },
+        {
+            "slug": "break-a-machine",
+            "text": "Break (a machine)",
+            "photo": {
+                "source": "thecatapi",
+                "id": "EEf-L2ubj"
+            }
+        },
+        {
+            "slug": "lose-something",
+            "text": "Lose (something)",
+            "photo": {
+                "source": "thecatapi",
+                "id": "1nv"
+            }
+        },
+        {
+            "slug": "spill",
+            "text": "Spill",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTg1MTQwMQ"
+            }
+        },
+        {
+            "slug": "get-dirty",
+            "text": "Get dirty",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTkxNjczNw"
+            }
+        },
+        {
+            "slug": "stain",
+            "text": "Stain",
+            "photo": {
+                "source": "thecatapi",
+                "id": "4uk"
+            }
+        },
+        {
+            "slug": "fix",
+            "text": "Fix",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MjAxMzk4OQ"
+            }
+        },
+        {
+            "slug": "scold",
+            "text": "Scold",
+            "photo": {
+                "source": "thecatapi",
+                "id": "5ck"
+            }
+        },
+        {
+            "slug": "apologize",
+            "text": "Apologize",
+            "photo": {
+                "source": "thecatapi",
+                "id": "btNeFAWNP"
+            }
+        },
+        {
+            "slug": "forgive",
+            "text": "Forgive",
+            "photo": {
+                "source": "thecatapi",
+                "id": "6ps"
+            }
+        }
+    ]
+}

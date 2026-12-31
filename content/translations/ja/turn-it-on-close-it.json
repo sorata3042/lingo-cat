@@ -1,0 +1,143 @@
+{
+    "$schema": "../../schema/translation.schema.json",
+    "title": "あけます・しめます",
+    "phrases": {
+        "open": {
+            "text": "開けます",
+            "readingText": "あけます",
+            "readingDistractors": ["あげます", "おけます", "かいけます"],
+            "segments": [
+                {
+                    "text": "開",
+                    "reading": "あ"
+                },
+                {
+                    "text": "けます"
+                }
+            ]
+        },
+        "close": {
+            "text": "閉めます",
+            "readingText": "しめます",
+            "readingDistractors": ["じめます", "しねます", "へいめます"],
+            "segments": [
+                {
+                    "text": "閉",
+                    "reading": "し"
+                },
+                {
+                    "text": "めます"
+                }
+            ]
+        },
+        "turn-on": {
+            "text": "点けます",
+            "readingText": "つけます",
+            "readingDistractors": ["つげます", "てんけます", "すけます"],
+            "segments": [
+                {
+                    "text": "点",
+                    "reading": "つ"
+                },
+                {
+                    "text": "けます"
+                }
+            ]
+        },
+        "turn-off-erase": {
+            "text": "消します",
+            "readingText": "けします",
+            "readingDistractors": ["げします", "きします", "しょうします"],
+            "segments": [
+                {
+                    "text": "消",
+                    "reading": "け"
+                },
+                {
+                    "text": "します"
+                }
+            ]
+        },
+        "hold": {
+            "text": "持ちます",
+            "readingText": "もちます",
+            "readingDistractors": ["まちます", "もじます", "じちます"],
+            "segments": [
+                {
+                    "text": "持",
+                    "reading": "も"
+                },
+                {
+                    "text": "ちます"
+                }
+            ]
+        },
+        "take-pick-up": {
+            "text": "取ります",
+            "readingText": "とります",
+            "readingDistractors": ["どります", "しゅります", "とおります"],
+            "segments": [
+                {
+                    "text": "取",
+                    "reading": "と"
+                },
+                {
+                    "text": "ります"
+                }
+            ]
+        },
+        "take-out": {
+            "text": "出します",
+            "readingText": "だします",
+            "readingDistractors": ["たします", "でします", "たぜします"],
+            "segments": [
+                {
+                    "text": "出",
+                    "reading": "だ"
+                },
+                {
+                    "text": "します"
+                }
+            ]
+        },
+        "go-out-leave": {
+            "text": "出ます",
+            "readingText": "でます",
+            "readingDistractors": ["てます", "だます", "でえます"],
+            "segments": [
+                {
+                    "text": "出",
+                    "reading": "で"
+                },
+                {
+                    "text": "ます"
+                }
+            ]
+        },
+        "go-out-a-light": {
+            "text": "電気が消えます",
+            "readingText": "でんきがきえます",
+            "readingDistractors": ["でんきがけえます", "でんきがぎえます", "でんきがきいます"],
+            "segments": [
+                {
+                    "text": "電",
+                    "reading": "でん"
+                },
+                {
+                    "text": "気",
+                    "reading": "き"
+                },
+                {
+                    "text": "が"
+                },
+                {
+                    "text": "消",
+                    "reading": "き"
+                },
+                {
+                    "text": "えます"
+                }
+            ]
+        }
+    }
+}

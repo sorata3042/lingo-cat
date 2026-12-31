@@ -1,0 +1,164 @@
+{
+    "$schema": "../../schema/translation.schema.json",
+    "title": "つなぐ ことば",
+    "phrases": {
+        "after-that": {
+            "text": "それから、お風呂に入ります",
+            "readingText": "それから、おふろにはいります",
+            "readingDistractors": [
+                "それから、おふうろにはいります",
+                "それから、おぶろにはいります",
+                "それから、おふろにはえります"
+            ],
+            "segments": [
+                {
+                    "text": "それから、お"
+                },
+                {
+                    "text": "風",
+                    "reading": "ふ"
+                },
+                {
+                    "text": "呂",
+                    "reading": "ろ"
+                },
+                {
+                    "text": "に"
+                },
+                {
+                    "text": "入",
+                    "reading": "はい"
+                },
+                {
+                    "text": "ります"
+                }
+            ]
+        },
+        "and-then": {
+            "text": "食べました。そして、寝ました",
+            "readingText": "たべました。そして、ねました",
+            "readingDistractors": [
+                "だべました。そして、ねました",
+                "たべました。そして、ねいました",
+                "たべました。そして、ねりました"
+            ],
+            "segments": [
+                {
+                    "text": "食",
+                    "reading": "た"
+                },
+                {
+                    "text": "べました。そして、"
+                },
+                {
+                    "text": "寝",
+                    "reading": "ね"
+                },
+                {
+                    "text": "ました"
+                }
+            ]
+        },
+        "later": {
+            "text": "あとで食べます",
+            "readingText": "あとでたべます",
+            "readingDistractors": ["あとでだべます", "あとでたびます", "あとでしょくべます"],
+            "segments": [
+                {
+                    "text": "あとで"
+                },
+                {
+                    "text": "食",
+                    "reading": "た"
+                },
+                {
+                    "text": "べます"
+                }
+            ]
+        },
+        "however": {
+            "text": "しかし、テストは難しいです",
+            "readingText": "しかし、テストはむずかしいです",
+            "readingDistractors": [
+                "しかし、テストはむすかしいです",
+                "しかし、テストはむずがしいです",
+                "しかし、テストはなんしいです"
+            ],
+            "segments": [
+                {
+                    "text": "しかし、テストは"
+                },
+                {
+                    "text": "難",
+                    "reading": "むずか"
+                },
+                {
+                    "text": "しいです"
+                }
+            ]
+        },
+        "still-not-yet": {
+            "text": "猫はまだ寝ています",
+            "readingText": "ねこはまだねています",
+            "readingDistractors": ["ねこはまだねいています", "ねこはまだねっています", "ねごはまだねています"],
+            "segments": [
+                {
+                    "text": "猫",
+                    "reading": "ねこ"
+                },
+                {
+                    "text": "はまだ"
+                },
+                {
+                    "text": "寝",
+                    "reading": "ね"
+                },
+                {
+                    "text": "ています"
+                }
+            ]
+        },
+        "already": {
+            "text": "もう十二時です",
+            "readingText": "もうじゅうにじです",
+            "readingDistractors": ["もうじゅにじです", "もうじゅうにしです", "もうじゅうにときです"],
+            "segments": [
+                {
+                    "text": "もう"
+                },
+                {
+                    "text": "十",
+                    "reading": "じゅう"
+                },
+                {
+                    "text": "二",
+                    "reading": "に"
+                },
+                {
+                    "text": "時",
+                    "reading": "じ"
+                },
+                {
+                    "text": "です"
+                }
+            ]
+        },
+        "again": {
+            "text": "また来ます",
+            "readingText": "またきます",
+            "readingDistractors": ["またくます", "またこます", "またらいます"],
+            "segments": [
+                {
+                    "text": "また"
+                },
+                {
+                    "text": "来",
+                    "reading": "き"
+                },
+                {
+                    "text": "ます"
+                }
+            ]
+        }
+    }
+}

@@ -1,0 +1,71 @@
+{
+    "$schema": "../schema/level.schema.json",
+    "title": "Drinks",
+    "icon": "beer-mug",
+    "concepts": [
+        {
+            "slug": "beer",
+            "text": "Beer",
+            "photo": {
+                "source": "thecatapi",
+                "id": "10g"
+            }
+        },
+        {
+            "slug": "whisky",
+            "text": "Whisky",
+            "photo": {
+                "source": "thecatapi",
+                "id": "Di0Re6lYl"
+            }
+        },
+        {
+            "slug": "sake",
+            "text": "Sake",
+            "photo": {
+                "source": "thecatapi",
+                "id": "1n6"
+            }
+        },
+        {
+            "slug": "black-tea",
+            "text": "Black tea",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTYwODEwMg"
+            }
+        },
+        {
+            "slug": "juice",
+            "text": "Juice",
+            "photo": {
+                "source": "thecatapi",
+                "id": "9ql"
+            }
+        },
+        {
+            "slug": "orange-juice",
+            "text": "Orange juice",
+            "photo": {
+                "source": "thecatapi",
+                "id": "u0"
+            }
+        },
+        {
+            "slug": "cola",
+            "text": "Cola",
+            "photo": {
+                "source": "thecatapi",
+                "id": "6bt"
+            }
+        },
+        {
+            "slug": "drink",
+            "text": "Drink",
+            "photo": {
+                "source": "thecatapi",
+                "id": "1dp"
+            }
+        }
+    ]
+}

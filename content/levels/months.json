@@ -1,0 +1,103 @@
+{
+    "$schema": "../schema/level.schema.json",
+    "title": "Months",
+    "icon": "calendar",
+    "concepts": [
+        {
+            "slug": "january",
+            "text": "January is cold",
+            "photo": {
+                "source": "thecatapi",
+                "id": "4pp"
+            }
+        },
+        {
+            "slug": "february",
+            "text": "I go skiing in February",
+            "photo": {
+                "source": "thecatapi",
+                "id": "475"
+            }
+        },
+        {
+            "slug": "march",
+            "text": "My birthday is in March",
+            "photo": {
+                "source": "thecatapi",
+                "id": "qr"
+            }
+        },
+        {
+            "slug": "april",
+            "text": "We go cherry-blossom viewing in April",
+            "photo": {
+                "source": "thecatapi",
+                "id": "9at"
+            }
+        },
+        {
+            "slug": "may",
+            "text": "May is warm",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTg5ODYzMg"
+            }
+        },
+        {
+            "slug": "june",
+            "text": "I'm busy in June",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTYzMDkyMg"
+            }
+        },
+        {
+            "slug": "july",
+            "text": "I swim in the sea in July",
+            "photo": {
+                "source": "thecatapi",
+                "id": "2kt"
+            }
+        },
+        {
+            "slug": "august",
+            "text": "August is summer vacation",
+            "photo": {
+                "source": "thecatapi",
+                "id": "bo"
+            }
+        },
+        {
+            "slug": "september",
+            "text": "The test is in September",
+            "photo": {
+                "source": "thecatapi",
+                "id": "9fm"
+            }
+        },
+        {
+            "slug": "october",
+            "text": "I go to the mountains in October",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MjAwMjk5MQ"
+            }
+        },
+        {
+            "slug": "november",
+            "text": "I stay at a Japanese inn in November",
+            "photo": {
+                "source": "thecatapi",
+                "id": "9d5"
+            }
+        },
+        {
+            "slug": "december",
+            "text": "I make a cake in December",
+            "photo": {
+                "source": "thecatapi",
+                "id": "nHrt_0PV3"
+            }
+        }
+    ]
+}

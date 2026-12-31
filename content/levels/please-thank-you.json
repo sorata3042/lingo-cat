@@ -1,0 +1,47 @@
+{
+    "$schema": "../schema/level.schema.json",
+    "title": "Please & Thank You",
+    "icon": "waving-hand",
+    "concepts": [
+        {
+            "slug": "how-about",
+            "text": "How about some cake?",
+            "photo": {
+                "source": "thecatapi",
+                "id": "1v1"
+            }
+        },
+        {
+            "slug": "no-thank-you",
+            "text": "No more, thank you",
+            "photo": {
+                "source": "thecatapi",
+                "id": "S-1YzA7-_"
+            }
+        },
+        {
+            "slug": "here-you-go",
+            "text": "Yes, here you go",
+            "photo": {
+                "source": "thecatapi",
+                "id": "6gg"
+            }
+        },
+        {
+            "slug": "thanks-casual",
+            "text": "Thanks a lot",
+            "photo": {
+                "source": "thecatapi",
+                "id": "9q5"
+            }
+        },
+        {
+            "slug": "ask-for",
+            "text": "Ask for",
+            "photo": {
+                "source": "thecatapi",
+                "id": "ja"
+            }
+        }
+    ]
+}

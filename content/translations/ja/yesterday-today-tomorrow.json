@@ -1,0 +1,200 @@
+{
+    "$schema": "../../schema/translation.schema.json",
+    "title": "きのう・きょう・あした",
+    "phrases": {
+        "yesterday": {
+            "text": "昨日は日曜日でした",
+            "readingText": "きのうはにちようびでした",
+            "readingDistractors": ["きのはにちようびでした", "ぎのうはにちようびでした", "きんのうはにちようびでした"],
+            "segments": [
+                {
+                    "text": "昨日",
+                    "reading": "きのう"
+                },
+                {
+                    "text": "は"
+                },
+                {
+                    "text": "日",
+                    "reading": "にち"
+                },
+                {
+                    "text": "曜",
+                    "reading": "よう"
+                },
+                {
+                    "text": "日",
+                    "reading": "び"
+                },
+                {
+                    "text": "でした"
+                }
+            ]
+        },
+        "the-day-before-yesterday": {
+            "text": "おとといはテストでした",
+            "readingText": "おとといはテストでした"
+        },
+        "tomorrow": {
+            "text": "明日は休みです",
+            "readingText": "あしたはやすみです",
+            "readingDistractors": ["あしだはやすみです", "あじたはやすみです", "めいにちはやすみです"],
+            "segments": [
+                {
+                    "text": "明日",
+                    "reading": "あした"
+                },
+                {
+                    "text": "は"
+                },
+                {
+                    "text": "休",
+                    "reading": "やす"
+                },
+                {
+                    "text": "みです"
+                }
+            ]
+        },
+        "the-day-after-tomorrow": {
+            "text": "デートはあさってです",
+            "readingText": "デートはあさってです"
+        },
+        "every-day": {
+            "text": "毎日コーヒーを飲みます",
+            "readingText": "まいにちコーヒーをのみます",
+            "readingDistractors": [
+                "めいにちコーヒーをのみます",
+                "まいひコーヒーをのみます",
+                "まにちコーヒーをのみます"
+            ],
+            "segments": [
+                {
+                    "text": "毎",
+                    "reading": "まい"
+                },
+                {
+                    "text": "日",
+                    "reading": "にち"
+                },
+                {
+                    "text": "コーヒーを"
+                },
+                {
+                    "text": "飲",
+                    "reading": "の"
+                },
+                {
+                    "text": "みます"
+                }
+            ]
+        },
+        "this-morning": {
+            "text": "今朝、魚を食べました",
+            "readingText": "けさ、さかなをたべました",
+            "readingDistractors": [
+                "いまあさ、さかなをたべました",
+                "げさ、さかなをたべました",
+                "けざ、さかなをたべました"
+            ],
+            "segments": [
+                {
+                    "text": "今朝",
+                    "reading": "けさ"
+                },
+                {
+                    "text": "、"
+                },
+                {
+                    "text": "魚",
+                    "reading": "さかな"
+                },
+                {
+                    "text": "を"
+                },
+                {
+                    "text": "食",
+                    "reading": "た"
+                },
+                {
+                    "text": "べました"
+                }
+            ]
+        },
+        "tonight": {
+            "text": "今晩はカレーです",
+            "readingText": "こんばんはカレーです",
+            "readingDistractors": ["こんはんはカレーです", "いまばんはカレーです", "こんぱんはカレーです"],
+            "segments": [
+                {
+                    "text": "今",
+                    "reading": "こん"
+                },
+                {
+                    "text": "晩",
+                    "reading": "ばん"
+                },
+                {
+                    "text": "はカレーです"
+                }
+            ]
+        },
+        "last-night": {
+            "text": "夕べは暑かったです",
+            "readingText": "ゆうべはあつかったです",
+            "readingDistractors": ["ゆべはあつかったです", "ゆうぺはあつかったです", "たべはあつかったです"],
+            "segments": [
+                {
+                    "text": "夕",
+                    "reading": "ゆう"
+                },
+                {
+                    "text": "べは"
+                },
+                {
+                    "text": "暑",
+                    "reading": "あつ"
+                },
+                {
+                    "text": "かったです"
+                }
+            ]
+        },
+        "afternoon-p-m": {
+            "text": "午後は暇です",
+            "readingText": "ごごはひまです",
+            "readingDistractors": ["ごこはひまです", "こごはひまです", "ごごうはひまです"],
+            "segments": [
+                {
+                    "text": "午",
+                    "reading": "ご"
+                },
+                {
+                    "text": "後",
+                    "reading": "ご"
+                },
+                {
+                    "text": "は"
+                },
+                {
+                    "text": "暇",
+                    "reading": "ひま"
+                },
+                {
+                    "text": "です"
+                }
+            ]
+        },
+        "morning": {
+            "text": "朝",
+            "readingText": "あさ",
+            "readingDistractors": ["あざ", "あす", "あそ"],
+            "segments": [
+                {
+                    "text": "朝",
+                    "reading": "あさ"
+                }
+            ]
+        }
+    }
+}

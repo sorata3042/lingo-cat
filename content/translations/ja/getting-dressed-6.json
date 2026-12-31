@@ -1,0 +1,98 @@
+{
+    "$schema": "../../schema/translation.schema.json",
+    "title": "服を着ます",
+    "phrases": {
+        "jacket": {
+            "text": "上着",
+            "readingText": "うわぎ",
+            "readingDistractors": ["うえぎ", "うわき", "じょうぎ"],
+            "segments": [
+                {
+                    "text": "上",
+                    "reading": "うわ"
+                },
+                {
+                    "text": "着",
+                    "reading": "ぎ"
+                }
+            ]
+        },
+        "underwear": {
+            "text": "下着",
+            "readingText": "したぎ",
+            "readingDistractors": ["したき", "しもぎ", "かぎ"],
+            "segments": [
+                {
+                    "text": "下",
+                    "reading": "した"
+                },
+                {
+                    "text": "着",
+                    "reading": "ぎ"
+                }
+            ]
+        },
+        "japanese-clothes": {
+            "text": "和服",
+            "readingText": "わふく",
+            "readingDistractors": ["わぶく", "かふく", "わふうく"],
+            "segments": [
+                {
+                    "text": "和",
+                    "reading": "わ"
+                },
+                {
+                    "text": "服",
+                    "reading": "ふく"
+                }
+            ]
+        },
+        "put-on-a-hat": {
+            "text": "かぶります",
+            "readingText": "かぶります"
+        },
+        "put-on-glasses": {
+            "text": "かけます",
+            "readingText": "かけます"
+        },
+        "handmade": {
+            "text": "手作り",
+            "readingText": "てづくり",
+            "readingDistractors": ["てつくり", "しゅづくり", "てさくり"],
+            "segments": [
+                {
+                    "text": "手",
+                    "reading": "て"
+                },
+                {
+                    "text": "作",
+                    "reading": "づく"
+                },
+                {
+                    "text": "り"
+                }
+            ]
+        },
+        "one-pair-of-shoes": {
+            "text": "くつが一足あります",
+            "readingText": "くつがいっそくあります",
+            "readingDistractors": ["くつがいちそくあります", "くつがいちあしあります", "くつがひとそくあります"],
+            "segments": [
+                {
+                    "text": "くつが"
+                },
+                {
+                    "text": "一",
+                    "reading": "いっ"
+                },
+                {
+                    "text": "足",
+                    "reading": "そく"
+                },
+                {
+                    "text": "あります"
+                }
+            ]
+        }
+    }
+}

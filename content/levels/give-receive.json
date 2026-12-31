@@ -1,0 +1,95 @@
+{
+    "$schema": "../schema/level.schema.json",
+    "title": "Give & Receive",
+    "icon": "wrapped-gift",
+    "concepts": [
+        {
+            "slug": "receive",
+            "text": "Receive",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTk0Njc0MQ"
+            }
+        },
+        {
+            "slug": "give-to-me",
+            "text": "Give (to me)",
+            "photo": {
+                "source": "thecatapi",
+                "id": "9hb"
+            }
+        },
+        {
+            "slug": "present",
+            "text": "Present",
+            "photo": {
+                "source": "thecatapi",
+                "id": "e0sS4bZcP"
+            }
+        },
+        {
+            "slug": "celebration",
+            "text": "Celebration",
+            "photo": {
+                "source": "thecatapi",
+                "id": "103"
+            }
+        },
+        {
+            "slug": "token-of-thanks",
+            "text": "Token of thanks",
+            "photo": {
+                "source": "thecatapi",
+                "id": "8li"
+            }
+        },
+        {
+            "slug": "promise",
+            "text": "Promise",
+            "photo": {
+                "source": "thecatapi",
+                "id": "8jl"
+            }
+        },
+        {
+            "slug": "be-delighted",
+            "text": "Be delighted",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MjAzOTQ2MA"
+            }
+        },
+        {
+            "slug": "praise",
+            "text": "Praise",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTY1MzkwOQ"
+            }
+        },
+        {
+            "slug": "part-break-up",
+            "text": "Part, break up",
+            "photo": {
+                "source": "thecatapi",
+                "id": "7b7"
+            }
+        },
+        {
+            "slug": "pass-on-a-message",
+            "text": "Pass on (a message)",
+            "photo": {
+                "source": "thecatapi",
+                "id": "3k3"
+            }
+        },
+        {
+            "slug": "deliver",
+            "text": "Deliver",
+            "photo": {
+                "source": "thecatapi",
+                "id": "5u9"
+            }
+        }
+    ]
+}

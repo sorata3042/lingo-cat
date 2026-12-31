@@ -1,0 +1,79 @@
+{
+    "$schema": "../schema/level.schema.json",
+    "title": "Sports & Outdoors",
+    "icon": "soccer-ball",
+    "concepts": [
+        {
+            "slug": "sports",
+            "text": "Sports",
+            "photo": {
+                "source": "thecatapi",
+                "id": "9l8"
+            }
+        },
+        {
+            "slug": "soccer",
+            "text": "Soccer",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTg2OTQxMA"
+            }
+        },
+        {
+            "slug": "play-tennis",
+            "text": "Play tennis",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MjA1MDEyMQ"
+            }
+        },
+        {
+            "slug": "skiing",
+            "text": "Skiing",
+            "photo": {
+                "source": "thecatapi",
+                "id": "mOUZSsI8a"
+            }
+        },
+        {
+            "slug": "ski-resort",
+            "text": "Ski resort",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTY4OTk4OQ"
+            }
+        },
+        {
+            "slug": "camping",
+            "text": "Camping",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTkwMDAxMw"
+            }
+        },
+        {
+            "slug": "swim",
+            "text": "Swim",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTg5ODIxNg"
+            }
+        },
+        {
+            "slug": "do",
+            "text": "I do my homework",
+            "photo": {
+                "source": "thecatapi",
+                "id": "4uf"
+            }
+        },
+        {
+            "slug": "good-at",
+            "text": "Good at",
+            "photo": {
+                "source": "thecatapi",
+                "id": "7jj"
+            }
+        }
+    ]
+}

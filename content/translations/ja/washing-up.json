@@ -1,0 +1,56 @@
+{
+    "$schema": "../../schema/translation.schema.json",
+    "title": "あらいます",
+    "phrases": {
+        "wash": {
+            "text": "洗います",
+            "readingText": "あらいます",
+            "readingDistractors": ["わらいます", "あれいます", "せんいます"],
+            "segments": [
+                {
+                    "text": "洗",
+                    "reading": "あら"
+                },
+                {
+                    "text": "います"
+                }
+            ]
+        },
+        "shower": {
+            "text": "シャワー",
+            "readingText": "シャワー"
+        },
+        "take-a-shower": {
+            "text": "浴びます",
+            "readingText": "あびます",
+            "readingDistractors": ["あみます", "あぴます", "よくびます"],
+            "segments": [
+                {
+                    "text": "浴",
+                    "reading": "あ"
+                },
+                {
+                    "text": "びます"
+                }
+            ]
+        },
+        "eraser": {
+            "text": "消しゴム",
+            "readingText": "けしゴム",
+            "readingDistractors": ["げしゴム", "きえしゴム", "きしゴム"],
+            "segments": [
+                {
+                    "text": "消",
+                    "reading": "け"
+                },
+                {
+                    "text": "しゴム"
+                }
+            ]
+        },
+        "ballpoint-pen": {
+            "text": "ボールペン",
+            "readingText": "ボールペン"
+        }
+    }
+}

@@ -1,0 +1,63 @@
+{
+    "$schema": "../schema/level.schema.json",
+    "title": "Doing Things",
+    "icon": "raised-hand",
+    "concepts": [
+        {
+            "slug": "cut",
+            "text": "Cut",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MjAyNDIwOQ"
+            }
+        },
+        {
+            "slug": "hit-tap",
+            "text": "Hit, tap",
+            "photo": {
+                "source": "thecatapi",
+                "id": "75q"
+            }
+        },
+        {
+            "slug": "blow-play-a-flute",
+            "text": "Blow, play (a flute)",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTgxNTk2MQ"
+            }
+        },
+        {
+            "slug": "put-in-between",
+            "text": "Put in between",
+            "photo": {
+                "source": "thecatapi",
+                "id": "NuSl1fmU9"
+            }
+        },
+        {
+            "slug": "copy",
+            "text": "Copy",
+            "photo": {
+                "source": "thecatapi",
+                "id": "27g"
+            }
+        },
+        {
+            "slug": "send",
+            "text": "Send",
+            "photo": {
+                "source": "thecatapi",
+                "id": "5kr"
+            }
+        },
+        {
+            "slug": "take-notes",
+            "text": "Take (notes)",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTYzMDM2OQ"
+            }
+        }
+    ]
+}

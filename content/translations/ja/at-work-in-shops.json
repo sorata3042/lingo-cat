@@ -1,0 +1,69 @@
+{
+    "$schema": "../../schema/translation.schema.json",
+    "title": "しごととみせ",
+    "phrases": {
+        "shop-clerk": {
+            "text": "店員",
+            "readingText": "てんいん",
+            "readingDistractors": ["でんいん", "みせいん", "てにん"],
+            "segments": [
+                {
+                    "text": "店",
+                    "reading": "てん"
+                },
+                {
+                    "text": "員",
+                    "reading": "いん"
+                }
+            ]
+        },
+        "service-freebie": {
+            "text": "コーヒーはサービスです",
+            "readingText": "コーヒーはサービスです"
+        },
+        "prices": {
+            "text": "スイスは物価が高いです",
+            "readingText": "スイスはぶっかがたかいです",
+            "readingDistractors": [
+                "スイスはぶかがたかいです",
+                "スイスはぶつかがたかいです",
+                "スイスはものかがたかいです"
+            ],
+            "segments": [
+                {
+                    "text": "スイスは"
+                },
+                {
+                    "text": "物",
+                    "reading": "ぶっ"
+                },
+                {
+                    "text": "価",
+                    "reading": "か"
+                },
+                {
+                    "text": "が"
+                },
+                {
+                    "text": "高",
+                    "reading": "たか"
+                },
+                {
+                    "text": "いです"
+                }
+            ]
+        },
+        "model": {
+            "text": "モデル",
+            "readingText": "モデル"
+        },
+        "photographer": {
+            "text": "カメラマン",
+            "readingText": "カメラマン"
+        },
+        "app": {
+            "text": "アプリ",
+            "readingText": "アプリ"
+        }
+    }
+}

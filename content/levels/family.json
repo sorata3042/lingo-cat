@@ -1,0 +1,103 @@
+{
+    "$schema": "../schema/level.schema.json",
+    "title": "Family",
+    "icon": "house-with-garden",
+    "concepts": [
+        {
+            "slug": "my-father",
+            "text": "My father",
+            "photo": {
+                "source": "thecatapi",
+                "id": "755"
+            }
+        },
+        {
+            "slug": "my-mother",
+            "text": "My mother",
+            "photo": {
+                "source": "thecatapi",
+                "id": "5p2"
+            }
+        },
+        {
+            "slug": "younger-sister",
+            "text": "Younger sister",
+            "photo": {
+                "source": "thecatapi",
+                "id": "5pf"
+            }
+        },
+        {
+            "slug": "my-older-sister",
+            "text": "My older sister",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTcxNTQ1OQ"
+            }
+        },
+        {
+            "slug": "my-older-brother",
+            "text": "My older brother",
+            "photo": {
+                "source": "thecatapi",
+                "id": "43a"
+            }
+        },
+        {
+            "slug": "younger-brother",
+            "text": "Younger brother",
+            "photo": {
+                "source": "thecatapi",
+                "id": "22v"
+            }
+        },
+        {
+            "slug": "family",
+            "text": "Family",
+            "photo": {
+                "source": "thecatapi",
+                "id": "25i"
+            }
+        },
+        {
+            "slug": "parents",
+            "text": "Parents",
+            "photo": {
+                "source": "thecatapi",
+                "id": "vXb2jdNoo"
+            }
+        },
+        {
+            "slug": "siblings",
+            "text": "Siblings",
+            "photo": {
+                "source": "thecatapi",
+                "id": "76u"
+            }
+        },
+        {
+            "slug": "boyfriend-girlfriend",
+            "text": "Boyfriend, girlfriend",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTg1NDE0Mg"
+            }
+        },
+        {
+            "slug": "one-person-alone",
+            "text": "One person, alone",
+            "photo": {
+                "source": "thecatapi",
+                "id": "24e"
+            }
+        },
+        {
+            "slug": "two-people",
+            "text": "Two people",
+            "photo": {
+                "source": "thecatapi",
+                "id": "2de"
+            }
+        }
+    ]
+}

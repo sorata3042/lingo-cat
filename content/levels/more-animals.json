@@ -1,0 +1,63 @@
+{
+    "$schema": "../schema/level.schema.json",
+    "title": "More Animals",
+    "icon": "ewe",
+    "concepts": [
+        {
+            "slug": "sheep",
+            "text": "Sheep",
+            "photo": {
+                "source": "thecatapi",
+                "id": "7iv"
+            }
+        },
+        {
+            "slug": "pig",
+            "text": "Pig",
+            "photo": {
+                "source": "thecatapi",
+                "id": "24g"
+            }
+        },
+        {
+            "slug": "small-bird",
+            "text": "Small bird",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTgxOTYzMg"
+            }
+        },
+        {
+            "slug": "puppy",
+            "text": "Puppy",
+            "photo": {
+                "source": "thecatapi",
+                "id": "3r1"
+            }
+        },
+        {
+            "slug": "goldfish",
+            "text": "Goldfish",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MjA1NzQ3OQ"
+            }
+        },
+        {
+            "slug": "baby",
+            "text": "Baby",
+            "photo": {
+                "source": "thecatapi",
+                "id": "2dc"
+            }
+        },
+        {
+            "slug": "meow-chirp",
+            "text": "Meow, chirp",
+            "photo": {
+                "source": "thecatapi",
+                "id": "798"
+            }
+        }
+    ]
+}

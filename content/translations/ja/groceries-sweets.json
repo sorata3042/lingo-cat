@@ -1,0 +1,55 @@
+{
+    "$schema": "../../schema/translation.schema.json",
+    "title": "しょくひんと おかし",
+    "phrases": {
+        "egg": {
+            "text": "たまご",
+            "readingText": "たまご"
+        },
+        "cheese": {
+            "text": "チーズ",
+            "readingText": "チーズ"
+        },
+        "tomato": {
+            "text": "トマト",
+            "readingText": "トマト"
+        },
+        "vegetables": {
+            "text": "野菜",
+            "readingText": "やさい",
+            "readingDistractors": ["やざい", "のさい", "やせい"],
+            "segments": [
+                {
+                    "text": "野",
+                    "reading": "や"
+                },
+                {
+                    "text": "菜",
+                    "reading": "さい"
+                }
+            ]
+        },
+        "butter": {
+            "text": "バター",
+            "readingText": "バター"
+        },
+        "chicken-meat": {
+            "text": "とり肉",
+            "readingText": "とりにく",
+            "readingDistractors": ["とりにぐ", "とりじく", "とりみく"],
+            "segments": [
+                {
+                    "text": "とり"
+                },
+                {
+                    "text": "肉",
+                    "reading": "にく"
+                }
+            ]
+        },
+        "steamed-bun": {
+            "text": "おまんじゅう",
+            "readingText": "おまんじゅう"
+        }
+    }
+}

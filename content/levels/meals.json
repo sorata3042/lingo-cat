@@ -1,0 +1,71 @@
+{
+    "$schema": "../schema/level.schema.json",
+    "title": "Meals",
+    "icon": "bento-box",
+    "concepts": [
+        {
+            "slug": "breakfast",
+            "text": "Breakfast",
+            "photo": {
+                "source": "thecatapi",
+                "id": "7ln"
+            }
+        },
+        {
+            "slug": "lunch",
+            "text": "Lunch",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTYzMDE5Mg"
+            }
+        },
+        {
+            "slug": "dinner",
+            "text": "Dinner",
+            "photo": {
+                "source": "thecatapi",
+                "id": "9K-Lvmafl"
+            }
+        },
+        {
+            "slug": "food",
+            "text": "Food",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTU0NDc5Ng"
+            }
+        },
+        {
+            "slug": "cooking",
+            "text": "Cooking",
+            "photo": {
+                "source": "thecatapi",
+                "id": "8f6"
+            }
+        },
+        {
+            "slug": "boxed-lunch",
+            "text": "Boxed lunch",
+            "photo": {
+                "source": "thecatapi",
+                "id": "3q"
+            }
+        },
+        {
+            "slug": "eat",
+            "text": "Eat",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTY1OTg4MQ"
+            }
+        },
+        {
+            "slug": "make",
+            "text": "Make",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTc0MzI1OA"
+            }
+        }
+    ]
+}

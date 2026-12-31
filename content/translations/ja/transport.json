@@ -1,0 +1,117 @@
+{
+    "$schema": "../../schema/translation.schema.json",
+    "title": "のりもの",
+    "phrases": {
+        "taxi": {
+            "text": "タクシー",
+            "readingText": "タクシー"
+        },
+        "bus": {
+            "text": "バス",
+            "readingText": "バス"
+        },
+        "get-on-ride": {
+            "text": "乗ります",
+            "readingText": "のります",
+            "readingDistractors": ["ぬります", "のうります", "じょうります"],
+            "segments": [
+                {
+                    "text": "乗",
+                    "reading": "の"
+                },
+                {
+                    "text": "ります"
+                }
+            ]
+        },
+        "get-off": {
+            "text": "降ります",
+            "readingText": "おります",
+            "readingDistractors": ["のります", "おろります", "こうります"],
+            "segments": [
+                {
+                    "text": "降",
+                    "reading": "お"
+                },
+                {
+                    "text": "ります"
+                }
+            ]
+        },
+        "change-trains": {
+            "text": "乗り換えます",
+            "readingText": "のりかえます",
+            "readingDistractors": ["のりがえます", "のりかいます", "のりこえます"],
+            "segments": [
+                {
+                    "text": "乗",
+                    "reading": "の"
+                },
+                {
+                    "text": "り"
+                },
+                {
+                    "text": "換",
+                    "reading": "か"
+                },
+                {
+                    "text": "えます"
+                }
+            ]
+        },
+        "take-time-money": {
+            "text": "時間がかかります",
+            "readingText": "じかんがかかります",
+            "readingDistractors": ["しかんがかかります", "じがんがかかります", "じけんがかかります"],
+            "segments": [
+                {
+                    "text": "時",
+                    "reading": "じ"
+                },
+                {
+                    "text": "間",
+                    "reading": "かん"
+                },
+                {
+                    "text": "がかかります"
+                }
+            ]
+        },
+        "stop-park": {
+            "text": "止めます",
+            "readingText": "とめます",
+            "readingDistractors": ["どめます", "とねます", "しめます"],
+            "segments": [
+                {
+                    "text": "止",
+                    "reading": "と"
+                },
+                {
+                    "text": "めます"
+                }
+            ]
+        },
+        "road": {
+            "text": "道",
+            "readingText": "みち",
+            "readingDistractors": ["みし", "みぢ", "めち"],
+            "segments": [
+                {
+                    "text": "道",
+                    "reading": "みち"
+                }
+            ]
+        },
+        "bridge": {
+            "text": "橋",
+            "readingText": "はし",
+            "readingDistractors": ["はじ", "はっし", "はす"],
+            "segments": [
+                {
+                    "text": "橋",
+                    "reading": "はし"
+                }
+            ]
+        }
+    }
+}

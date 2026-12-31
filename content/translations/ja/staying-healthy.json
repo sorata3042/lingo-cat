@@ -1,0 +1,125 @@
+{
+    "$schema": "../../schema/translation.schema.json",
+    "title": "元気な体",
+    "phrases": {
+        "cavity-tooth": {
+            "text": "虫歯",
+            "readingText": "むしば",
+            "readingDistractors": ["むしは", "ちゅうば", "むちば"],
+            "segments": [
+                {
+                    "text": "虫",
+                    "reading": "むし"
+                },
+                {
+                    "text": "歯",
+                    "reading": "ば"
+                }
+            ]
+        },
+        "powdered-medicine": {
+            "text": "こな薬",
+            "readingText": "こなぐすり",
+            "readingDistractors": ["こなくすり", "こなやく", "こなぐずり"],
+            "segments": [
+                {
+                    "text": "こな"
+                },
+                {
+                    "text": "薬",
+                    "reading": "ぐすり"
+                }
+            ]
+        },
+        "patient": {
+            "text": "患者",
+            "readingText": "かんじゃ",
+            "readingDistractors": ["かんしゃ", "かじゃ", "がんじゃ"],
+            "segments": [
+                {
+                    "text": "患",
+                    "reading": "かん"
+                },
+                {
+                    "text": "者",
+                    "reading": "じゃ"
+                }
+            ]
+        },
+        "nurse": {
+            "text": "看護師",
+            "readingText": "かんごし",
+            "readingDistractors": ["かんこし", "かごし", "かんごうし"],
+            "segments": [
+                {
+                    "text": "看",
+                    "reading": "かん"
+                },
+                {
+                    "text": "護",
+                    "reading": "ご"
+                },
+                {
+                    "text": "師",
+                    "reading": "し"
+                }
+            ]
+        },
+        "gain-weight": {
+            "text": "太ります",
+            "readingText": "ふとります",
+            "readingDistractors": ["ふどります", "おおります", "ぶとります"],
+            "segments": [
+                {
+                    "text": "太",
+                    "reading": "ふと"
+                },
+                {
+                    "text": "ります"
+                }
+            ]
+        },
+        "lose-weight": {
+            "text": "痩せます",
+            "readingText": "やせます",
+            "readingDistractors": ["そうせます", "あせます", "よせます"],
+            "segments": [
+                {
+                    "text": "痩",
+                    "reading": "や"
+                },
+                {
+                    "text": "せます"
+                }
+            ]
+        },
+        "fall-over": {
+            "text": "転びます",
+            "readingText": "ころびます",
+            "readingDistractors": ["てんびます", "ごろびます", "ころんびます"],
+            "segments": [
+                {
+                    "text": "転",
+                    "reading": "ころ"
+                },
+                {
+                    "text": "びます"
+                }
+            ]
+        },
+        "be-careful": {
+            "text": "気をつけます",
+            "readingText": "きをつけます",
+            "readingDistractors": ["けをつけます", "くをつけます", "きいをつけます"],
+            "segments": [
+                {
+                    "text": "気",
+                    "reading": "き"
+                },
+                {
+                    "text": "をつけます"
+                }
+            ]
+        }
+    }
+}

@@ -1,0 +1,58 @@
+{
+    "$schema": "../../schema/translation.schema.json",
+    "title": "どうぶつえんとペット",
+    "phrases": {
+        "elephant": {
+            "text": "象",
+            "readingText": "ぞう",
+            "readingDistractors": ["そう", "ぞお", "しょう"],
+            "segments": [
+                {
+                    "text": "象",
+                    "reading": "ぞう"
+                }
+            ]
+        },
+        "giraffe": {
+            "text": "きりん",
+            "readingText": "きりん"
+        },
+        "rabbit": {
+            "text": "うさぎ",
+            "readingText": "うさぎ"
+        },
+        "monkey": {
+            "text": "猿",
+            "readingText": "さる",
+            "readingDistractors": ["ざる", "さろ", "しる"],
+            "segments": [
+                {
+                    "text": "猿",
+                    "reading": "さる"
+                }
+            ]
+        },
+        "lion": {
+            "text": "ライオン",
+            "readingText": "ライオン"
+        },
+        "pet": {
+            "text": "ペット",
+            "readingText": "ペット"
+        },
+        "raise-grow": {
+            "text": "育てます",
+            "readingText": "そだてます",
+            "readingDistractors": ["そたてます", "いくてます", "すだてます"],
+            "segments": [
+                {
+                    "text": "育",
+                    "reading": "そだ"
+                },
+                {
+                    "text": "てます"
+                }
+            ]
+        }
+    }
+}

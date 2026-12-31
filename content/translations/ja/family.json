@@ -1,0 +1,154 @@
+{
+    "$schema": "../../schema/translation.schema.json",
+    "title": "かぞく",
+    "phrases": {
+        "my-father": {
+            "text": "父",
+            "readingText": "ちち",
+            "readingDistractors": ["ちぢ", "はち", "ちっち"],
+            "segments": [
+                {
+                    "text": "父",
+                    "reading": "ちち"
+                }
+            ]
+        },
+        "my-mother": {
+            "text": "母",
+            "readingText": "はは",
+            "readingDistractors": ["はば", "ばは", "はほ"],
+            "segments": [
+                {
+                    "text": "母",
+                    "reading": "はは"
+                }
+            ]
+        },
+        "younger-sister": {
+            "text": "妹",
+            "readingText": "いもうと",
+            "readingDistractors": ["いもうど", "いもおと", "いもとう"],
+            "segments": [
+                {
+                    "text": "妹",
+                    "reading": "いもうと"
+                }
+            ]
+        },
+        "my-older-sister": {
+            "text": "姉",
+            "readingText": "あね",
+            "readingDistractors": ["あに", "あめ", "あねえ"],
+            "segments": [
+                {
+                    "text": "姉",
+                    "reading": "あね"
+                }
+            ]
+        },
+        "my-older-brother": {
+            "text": "兄",
+            "readingText": "あに",
+            "readingDistractors": ["あね", "あにい", "おに"],
+            "segments": [
+                {
+                    "text": "兄",
+                    "reading": "あに"
+                }
+            ]
+        },
+        "younger-brother": {
+            "text": "弟",
+            "readingText": "おとうと",
+            "readingDistractors": ["おとおと", "おとうど", "おどうと"],
+            "segments": [
+                {
+                    "text": "弟",
+                    "reading": "おとうと"
+                }
+            ]
+        },
+        "family": {
+            "text": "家族",
+            "readingText": "かぞく",
+            "readingDistractors": ["かそく", "がぞく", "いえぞく"],
+            "segments": [
+                {
+                    "text": "家",
+                    "reading": "か"
+                },
+                {
+                    "text": "族",
+                    "reading": "ぞく"
+                }
+            ]
+        },
+        "parents": {
+            "text": "両親",
+            "readingText": "りょうしん",
+            "readingDistractors": ["りょしん", "りょうじん", "りょうおや"],
+            "segments": [
+                {
+                    "text": "両",
+                    "reading": "りょう"
+                },
+                {
+                    "text": "親",
+                    "reading": "しん"
+                }
+            ]
+        },
+        "siblings": {
+            "text": "兄弟",
+            "readingText": "きょうだい",
+            "readingDistractors": ["きょうたい", "きょだい", "けいだい"],
+            "segments": [
+                {
+                    "text": "兄",
+                    "reading": "きょう"
+                },
+                {
+                    "text": "弟",
+                    "reading": "だい"
+                }
+            ]
+        },
+        "boyfriend-girlfriend": {
+            "text": "恋人",
+            "readingText": "こいびと",
+            "readingDistractors": ["こいひと", "れんじん", "こびと"],
+            "segments": [
+                {
+                    "text": "恋",
+                    "reading": "こい"
+                },
+                {
+                    "text": "人",
+                    "reading": "びと"
+                }
+            ]
+        },
+        "one-person-alone": {
+            "text": "一人",
+            "readingText": "ひとり",
+            "readingDistractors": ["ひどり", "ひとつり", "いちり"],
+            "segments": [
+                {
+                    "text": "一人",
+                    "reading": "ひとり"
+                }
+            ]
+        },
+        "two-people": {
+            "text": "二人",
+            "readingText": "ふたり",
+            "readingDistractors": ["ふだり", "ふたつり", "にり"],
+            "segments": [
+                {
+                    "text": "二人",
+                    "reading": "ふたり"
+                }
+            ]
+        }
+    }
+}

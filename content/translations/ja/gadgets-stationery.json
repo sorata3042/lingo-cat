@@ -1,0 +1,64 @@
+{
+    "$schema": "../../schema/translation.schema.json",
+    "title": "きかい・ぶんぼうぐ",
+    "phrases": {
+        "pen": {
+            "text": "ペン",
+            "readingText": "ペン"
+        },
+        "notebook": {
+            "text": "ノート",
+            "readingText": "ノート"
+        },
+        "tv": {
+            "text": "テレビ",
+            "readingText": "テレビ"
+        },
+        "computer": {
+            "text": "パソコン",
+            "readingText": "パソコン"
+        },
+        "camera": {
+            "text": "カメラ",
+            "readingText": "カメラ"
+        },
+        "phone-number": {
+            "text": "電話番号",
+            "readingText": "でんわばんごう",
+            "readingDistractors": ["でんわばんご", "でんわはんごう", "てんわばんごう"],
+            "segments": [
+                {
+                    "text": "電",
+                    "reading": "でん"
+                },
+                {
+                    "text": "話",
+                    "reading": "わ"
+                },
+                {
+                    "text": "番",
+                    "reading": "ばん"
+                },
+                {
+                    "text": "号",
+                    "reading": "ごう"
+                }
+            ]
+        },
+        "battery": {
+            "text": "電池",
+            "readingText": "でんち",
+            "readingDistractors": ["てんち", "でんし", "でんいけ"],
+            "segments": [
+                {
+                    "text": "電",
+                    "reading": "でん"
+                },
+                {
+                    "text": "池",
+                    "reading": "ち"
+                }
+            ]
+        }
+    }
+}

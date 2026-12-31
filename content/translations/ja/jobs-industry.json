@@ -1,0 +1,219 @@
+{
+    "$schema": "../../schema/translation.schema.json",
+    "title": "しごとと さんぎょう",
+    "phrases": {
+        "occupation": {
+            "text": "猫の職業は社長です",
+            "readingText": "ねこのしょくぎょうはしゃちょうです",
+            "readingDistractors": [
+                "ねこのしょくぎょはしゃちょうです",
+                "ねこのしょっきょうはしゃちょうです",
+                "ねこのしきぎょうはしゃちょうです"
+            ],
+            "segments": [
+                {
+                    "text": "猫",
+                    "reading": "ねこ"
+                },
+                {
+                    "text": "の"
+                },
+                {
+                    "text": "職",
+                    "reading": "しょく"
+                },
+                {
+                    "text": "業",
+                    "reading": "ぎょう"
+                },
+                {
+                    "text": "は"
+                },
+                {
+                    "text": "社",
+                    "reading": "しゃ"
+                },
+                {
+                    "text": "長",
+                    "reading": "ちょう"
+                },
+                {
+                    "text": "です"
+                }
+            ]
+        },
+        "bank-clerk": {
+            "text": "銀行員",
+            "readingText": "ぎんこういん",
+            "readingDistractors": ["きんこういん", "ぎんこいん", "ぎんぎょういん"],
+            "segments": [
+                {
+                    "text": "銀",
+                    "reading": "ぎん"
+                },
+                {
+                    "text": "行",
+                    "reading": "こう"
+                },
+                {
+                    "text": "員",
+                    "reading": "いん"
+                }
+            ]
+        },
+        "police-officer-short-form": {
+            "text": "警官",
+            "readingText": "けいかん",
+            "readingDistractors": ["けかん", "けいがん", "きょうかん"],
+            "segments": [
+                {
+                    "text": "警",
+                    "reading": "けい"
+                },
+                {
+                    "text": "官",
+                    "reading": "かん"
+                }
+            ]
+        },
+        "researcher": {
+            "text": "研究者",
+            "readingText": "けんきゅうしゃ",
+            "readingDistractors": ["けんきゅしゃ", "げんきゅうしゃ", "けんきゅうもの"],
+            "segments": [
+                {
+                    "text": "研",
+                    "reading": "けん"
+                },
+                {
+                    "text": "究",
+                    "reading": "きゅう"
+                },
+                {
+                    "text": "者",
+                    "reading": "しゃ"
+                }
+            ]
+        },
+        "samurai": {
+            "text": "武士",
+            "readingText": "ぶし",
+            "readingDistractors": ["ぶじ", "ぶうし", "ぷし"],
+            "segments": [
+                {
+                    "text": "武",
+                    "reading": "ぶ"
+                },
+                {
+                    "text": "士",
+                    "reading": "し"
+                }
+            ]
+        },
+        "manufacturing": {
+            "text": "ここは工業の町です",
+            "readingText": "ここはこうぎょうのまちです",
+            "readingDistractors": ["ここはこぎょうのまちです", "ここはこうぎょのまちです", "ここはくぎょうのまちです"],
+            "segments": [
+                {
+                    "text": "ここは"
+                },
+                {
+                    "text": "工",
+                    "reading": "こう"
+                },
+                {
+                    "text": "業",
+                    "reading": "ぎょう"
+                },
+                {
+                    "text": "の"
+                },
+                {
+                    "text": "町",
+                    "reading": "まち"
+                },
+                {
+                    "text": "です"
+                }
+            ]
+        },
+        "industry": {
+            "text": "観光は大切な産業です",
+            "readingText": "かんこうはたいせつなさんぎょうです",
+            "readingDistractors": [
+                "かんこうはたいせつなさんきょうです",
+                "かんこうはたいせつなざんぎょうです",
+                "かんこうはたいせつなさんぎょです"
+            ],
+            "segments": [
+                {
+                    "text": "観",
+                    "reading": "かん"
+                },
+                {
+                    "text": "光",
+                    "reading": "こう"
+                },
+                {
+                    "text": "は"
+                },
+                {
+                    "text": "大",
+                    "reading": "たい"
+                },
+                {
+                    "text": "切",
+                    "reading": "せつ"
+                },
+                {
+                    "text": "な"
+                },
+                {
+                    "text": "産",
+                    "reading": "さん"
+                },
+                {
+                    "text": "業",
+                    "reading": "ぎょう"
+                },
+                {
+                    "text": "です"
+                }
+            ]
+        },
+        "produce": {
+            "text": "生産します",
+            "readingText": "せいさんします",
+            "readingDistractors": ["せいざんします", "せさんします", "しょうさんします"],
+            "segments": [
+                {
+                    "text": "生",
+                    "reading": "せい"
+                },
+                {
+                    "text": "産",
+                    "reading": "さん"
+                },
+                {
+                    "text": "します"
+                }
+            ]
+        },
+        "machine": {
+            "text": "機械",
+            "readingText": "きかい",
+            "readingDistractors": ["ぎかい", "きがい", "きっかい"],
+            "segments": [
+                {
+                    "text": "機",
+                    "reading": "き"
+                },
+                {
+                    "text": "械",
+                    "reading": "かい"
+                }
+            ]
+        }
+    }
+}

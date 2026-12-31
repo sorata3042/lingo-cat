@@ -1,0 +1,147 @@
+{
+    "$schema": "../../schema/translation.schema.json",
+    "title": "まちといなか",
+    "phrases": {
+        "city": {
+            "text": "都会",
+            "readingText": "とかい",
+            "readingDistractors": ["とがい", "とうかい", "とっかい"],
+            "segments": [
+                {
+                    "text": "都",
+                    "reading": "と"
+                },
+                {
+                    "text": "会",
+                    "reading": "かい"
+                }
+            ]
+        },
+        "countryside": {
+            "text": "田舎",
+            "readingText": "いなか",
+            "readingDistractors": ["いなが", "たしゃ", "いなっか"],
+            "segments": [
+                {
+                    "text": "田舎",
+                    "reading": "いなか"
+                }
+            ]
+        },
+        "country-nation": {
+            "text": "国",
+            "readingText": "くに",
+            "readingDistractors": ["ぐに", "くみ", "くにい"],
+            "segments": [
+                {
+                    "text": "国",
+                    "reading": "くに"
+                }
+            ]
+        },
+        "river": {
+            "text": "川",
+            "readingText": "かわ",
+            "readingDistractors": ["かは", "かっわ", "こわ"],
+            "segments": [
+                {
+                    "text": "川",
+                    "reading": "かわ"
+                }
+            ]
+        },
+        "desert-island": {
+            "text": "無人島",
+            "readingText": "むじんとう",
+            "readingDistractors": ["むにんとう", "ぶじんとう", "むじんしま"],
+            "segments": [
+                {
+                    "text": "無",
+                    "reading": "む"
+                },
+                {
+                    "text": "人",
+                    "reading": "じん"
+                },
+                {
+                    "text": "島",
+                    "reading": "とう"
+                }
+            ]
+        },
+        "rain": {
+            "text": "雨",
+            "readingText": "あめ",
+            "readingDistractors": ["あね", "うめ", "あみ"],
+            "segments": [
+                {
+                    "text": "雨",
+                    "reading": "あめ"
+                }
+            ]
+        },
+        "art-museum": {
+            "text": "美術館",
+            "readingText": "びじゅつかん",
+            "readingDistractors": ["びじゅつがん", "みじゅつかん", "びじゅうつかん"],
+            "segments": [
+                {
+                    "text": "美",
+                    "reading": "び"
+                },
+                {
+                    "text": "術",
+                    "reading": "じゅつ"
+                },
+                {
+                    "text": "館",
+                    "reading": "かん"
+                }
+            ]
+        },
+        "stationery-shop": {
+            "text": "文房具屋",
+            "readingText": "ぶんぼうぐや",
+            "readingDistractors": ["ぶんぼぐや", "ぶんぼうくや", "もんぼうぐや"],
+            "segments": [
+                {
+                    "text": "文",
+                    "reading": "ぶん"
+                },
+                {
+                    "text": "房",
+                    "reading": "ぼう"
+                },
+                {
+                    "text": "具",
+                    "reading": "ぐ"
+                },
+                {
+                    "text": "屋",
+                    "reading": "や"
+                }
+            ]
+        },
+        "place": {
+            "text": "静かな所です",
+            "readingText": "しずかなところです",
+            "readingDistractors": ["しずかなとごろです", "しずかなとくろです", "しずかなしょです"],
+            "segments": [
+                {
+                    "text": "静",
+                    "reading": "しず"
+                },
+                {
+                    "text": "かな"
+                },
+                {
+                    "text": "所",
+                    "reading": "ところ"
+                },
+                {
+                    "text": "です"
+                }
+            ]
+        }
+    }
+}

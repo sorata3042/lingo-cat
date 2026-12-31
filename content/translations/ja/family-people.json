@@ -1,0 +1,98 @@
+{
+    "$schema": "../../schema/translation.schema.json",
+    "title": "かぞくと ひと",
+    "phrases": {
+        "mother": {
+            "text": "お母さん",
+            "readingText": "おかあさん",
+            "readingDistractors": ["おかさん", "おがあさん", "おはあさん"],
+            "segments": [
+                {
+                    "text": "お"
+                },
+                {
+                    "text": "母",
+                    "reading": "かあ"
+                },
+                {
+                    "text": "さん"
+                }
+            ]
+        },
+        "father": {
+            "text": "お父さん",
+            "readingText": "おとうさん",
+            "readingDistractors": ["おとさん", "おどうさん", "おちちさん"],
+            "segments": [
+                {
+                    "text": "お"
+                },
+                {
+                    "text": "父",
+                    "reading": "とう"
+                },
+                {
+                    "text": "さん"
+                }
+            ]
+        },
+        "child": {
+            "text": "子ども",
+            "readingText": "こども",
+            "readingDistractors": ["ごども", "しども", "ごうども"],
+            "segments": [
+                {
+                    "text": "子",
+                    "reading": "こ"
+                },
+                {
+                    "text": "ども"
+                }
+            ]
+        },
+        "male": {
+            "text": "男",
+            "readingText": "おとこ",
+            "readingDistractors": ["おどこ", "おとご", "おっとこ"],
+            "segments": [
+                {
+                    "text": "男",
+                    "reading": "おとこ"
+                }
+            ]
+        },
+        "female": {
+            "text": "女",
+            "readingText": "おんな",
+            "readingDistractors": ["おなん", "おんあ", "おんま"],
+            "segments": [
+                {
+                    "text": "女",
+                    "reading": "おんな"
+                }
+            ]
+        },
+        "thief": {
+            "text": "どろぼう",
+            "readingText": "どろぼう"
+        },
+        "lively-bustling": {
+            "text": "にぎやか",
+            "readingText": "にぎやか"
+        },
+        "fun": {
+            "text": "楽しい",
+            "readingText": "たのしい",
+            "readingDistractors": ["たのうしい", "だのしい", "らくしい"],
+            "segments": [
+                {
+                    "text": "楽",
+                    "reading": "たの"
+                },
+                {
+                    "text": "しい"
+                }
+            ]
+        }
+    }
+}

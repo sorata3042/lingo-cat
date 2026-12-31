@@ -1,0 +1,87 @@
+{
+    "$schema": "../schema/level.schema.json",
+    "title": "Reading & Writing",
+    "icon": "books",
+    "concepts": [
+        {
+            "slug": "novel",
+            "text": "Novel",
+            "photo": {
+                "source": "thecatapi",
+                "id": "GOvziuOyw"
+            }
+        },
+        {
+            "slug": "literature",
+            "text": "Literature",
+            "photo": {
+                "source": "thecatapi",
+                "id": "wWZPyq5Jm"
+            }
+        },
+        {
+            "slug": "diary",
+            "text": "Diary",
+            "photo": {
+                "source": "thecatapi",
+                "id": "79o"
+            }
+        },
+        {
+            "slug": "thesis",
+            "text": "Thesis",
+            "photo": {
+                "source": "thecatapi",
+                "id": "41g"
+            }
+        },
+        {
+            "slug": "article",
+            "text": "Article",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTc2MzgyMA"
+            }
+        },
+        {
+            "slug": "book-cover",
+            "text": "Book cover",
+            "photo": {
+                "source": "thecatapi",
+                "id": "1ep"
+            }
+        },
+        {
+            "slug": "paper",
+            "text": "Paper",
+            "photo": {
+                "source": "thecatapi",
+                "id": "6gh"
+            }
+        },
+        {
+            "slug": "kanji-dictionary",
+            "text": "Kanji dictionary",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MjAxOTAzNA"
+            }
+        },
+        {
+            "slug": "english-text",
+            "text": "English text",
+            "photo": {
+                "source": "thecatapi",
+                "id": "2b0"
+            }
+        },
+        {
+            "slug": "author-of-a-work",
+            "text": "Author (of a work)",
+            "photo": {
+                "source": "thecatapi",
+                "id": "1dm"
+            }
+        }
+    ]
+}

@@ -1,0 +1,170 @@
+{
+    "$schema": "../../schema/translation.schema.json",
+    "title": "食事",
+    "phrases": {
+        "breakfast-formal": {
+            "text": "猫の朝食は魚です",
+            "readingText": "ねこのちょうしょくはさかなです",
+            "readingDistractors": [
+                "ねこのあさしょくはさかなです",
+                "ねこのちょしょくはさかなです",
+                "ねこのちょうしょうはさかなです"
+            ],
+            "segments": [
+                {
+                    "text": "猫",
+                    "reading": "ねこ"
+                },
+                {
+                    "text": "の"
+                },
+                {
+                    "text": "朝",
+                    "reading": "ちょう"
+                },
+                {
+                    "text": "食",
+                    "reading": "しょく"
+                },
+                {
+                    "text": "は"
+                },
+                {
+                    "text": "魚",
+                    "reading": "さかな"
+                },
+                {
+                    "text": "です"
+                }
+            ]
+        },
+        "lunch-formal": {
+            "text": "公園で昼食を食べます",
+            "readingText": "こうえんでちゅうしょくをたべます",
+            "readingDistractors": [
+                "こうえんでひるしょくをたべます",
+                "こうえんでちゅしょくをたべます",
+                "こうえんでちょうしょくをたべます"
+            ],
+            "segments": [
+                {
+                    "text": "公",
+                    "reading": "こう"
+                },
+                {
+                    "text": "園",
+                    "reading": "えん"
+                },
+                {
+                    "text": "で"
+                },
+                {
+                    "text": "昼",
+                    "reading": "ちゅう"
+                },
+                {
+                    "text": "食",
+                    "reading": "しょく"
+                },
+                {
+                    "text": "を"
+                },
+                {
+                    "text": "食",
+                    "reading": "た"
+                },
+                {
+                    "text": "べます"
+                }
+            ]
+        },
+        "dinner-formal": {
+            "text": "今晩の夕食はステーキです",
+            "readingText": "こんばんのゆうしょくはステーキです",
+            "readingDistractors": [
+                "こんばんのゆしょくはステーキです",
+                "こんばんのゆうしょうはステーキです",
+                "こんばんのゆうじょくはステーキです"
+            ],
+            "segments": [
+                {
+                    "text": "今",
+                    "reading": "こん"
+                },
+                {
+                    "text": "晩",
+                    "reading": "ばん"
+                },
+                {
+                    "text": "の"
+                },
+                {
+                    "text": "夕",
+                    "reading": "ゆう"
+                },
+                {
+                    "text": "食",
+                    "reading": "しょく"
+                },
+                {
+                    "text": "はステーキです"
+                }
+            ]
+        },
+        "feast": {
+            "text": "ごちそう",
+            "readingText": "ごちそう"
+        },
+        "eat-out": {
+            "text": "週末は外食します",
+            "readingText": "しゅうまつはがいしょくします",
+            "readingDistractors": [
+                "しゅうまつはそとしょくします",
+                "しゅうまつはがしょくします",
+                "しゅうまつはがいしょうします"
+            ],
+            "segments": [
+                {
+                    "text": "週",
+                    "reading": "しゅう"
+                },
+                {
+                    "text": "末",
+                    "reading": "まつ"
+                },
+                {
+                    "text": "は"
+                },
+                {
+                    "text": "外",
+                    "reading": "がい"
+                },
+                {
+                    "text": "食",
+                    "reading": "しょく"
+                },
+                {
+                    "text": "します"
+                }
+            ]
+        },
+        "make-a-toast": {
+            "text": "乾杯します",
+            "readingText": "かんぱいします",
+            "readingDistractors": ["かんはいします", "かんばいします", "かんぱします"],
+            "segments": [
+                {
+                    "text": "乾",
+                    "reading": "かん"
+                },
+                {
+                    "text": "杯",
+                    "reading": "ぱい"
+                },
+                {
+                    "text": "します"
+                }
+            ]
+        }
+    }
+}

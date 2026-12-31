@@ -1,0 +1,95 @@
+{
+    "$schema": "../schema/level.schema.json",
+    "title": "Places to Shop",
+    "icon": "shopping-bags",
+    "concepts": [
+        {
+            "slug": "bookstore",
+            "text": "Bookstore",
+            "photo": {
+                "source": "thecatapi",
+                "id": "9qb"
+            }
+        },
+        {
+            "slug": "bakery",
+            "text": "Bakery",
+            "photo": {
+                "source": "thecatapi",
+                "id": "7os"
+            }
+        },
+        {
+            "slug": "cake-shop",
+            "text": "Cake shop",
+            "photo": {
+                "source": "thecatapi",
+                "id": "8u0"
+            }
+        },
+        {
+            "slug": "soba-restaurant",
+            "text": "Soba restaurant",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTY1NDA3OA"
+            }
+        },
+        {
+            "slug": "shopping",
+            "text": "Shopping",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTYxMjQ0OA"
+            }
+        },
+        {
+            "slug": "buy",
+            "text": "Buy",
+            "photo": {
+                "source": "thecatapi",
+                "id": "9am"
+            }
+        },
+        {
+            "slug": "yen",
+            "text": "The umbrella is 500 yen",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTgzNTk1Nw"
+            }
+        },
+        {
+            "slug": "change-money",
+            "text": "Change (money)",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTkzMDM2MQ"
+            }
+        },
+        {
+            "slug": "wallet",
+            "text": "Wallet",
+            "photo": {
+                "source": "thecatapi",
+                "id": "9m6"
+            }
+        },
+        {
+            "slug": "ticket-event",
+            "text": "Ticket (event)",
+            "photo": {
+                "source": "thecatapi",
+                "id": "9jf"
+            }
+        },
+        {
+            "slug": "souvenir",
+            "text": "Souvenir",
+            "photo": {
+                "source": "thecatapi",
+                "id": "RsRpITZgA"
+            }
+        }
+    ]
+}

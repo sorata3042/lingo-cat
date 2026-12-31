@@ -1,0 +1,64 @@
+{
+    "$schema": "../../schema/translation.schema.json",
+    "title": "うちに ある もの",
+    "phrases": {
+        "box": {
+            "text": "箱",
+            "readingText": "はこ",
+            "readingDistractors": ["ばこ", "はご", "はっこ"],
+            "segments": [
+                {
+                    "text": "箱",
+                    "reading": "はこ"
+                }
+            ]
+        },
+        "pocket": {
+            "text": "ポケット",
+            "readingText": "ポケット"
+        },
+        "toy": {
+            "text": "おもちゃ",
+            "readingText": "おもちゃ"
+        },
+        "slippers": {
+            "text": "スリッパ",
+            "readingText": "スリッパ"
+        },
+        "towel": {
+            "text": "タオル",
+            "readingText": "タオル"
+        },
+        "trash": {
+            "text": "ごみ",
+            "readingText": "ごみ"
+        },
+        "trash-can": {
+            "text": "ごみばこ",
+            "readingText": "ごみばこ"
+        },
+        "vase": {
+            "text": "花瓶",
+            "readingText": "かびん",
+            "readingDistractors": ["はなびん", "かひん", "かべん"],
+            "segments": [
+                {
+                    "text": "花",
+                    "reading": "か"
+                },
+                {
+                    "text": "瓶",
+                    "reading": "びん"
+                }
+            ]
+        },
+        "there-is-things": {
+            "text": "あります",
+            "readingText": "あります"
+        },
+        "there-is-living-things": {
+            "text": "います",
+            "readingText": "います"
+        }
+    }
+}

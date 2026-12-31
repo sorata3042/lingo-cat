@@ -1,0 +1,71 @@
+{
+    "$schema": "../schema/level.schema.json",
+    "title": "Visits & Parties",
+    "icon": "handshake",
+    "concepts": [
+        {
+            "slug": "invite-formally",
+            "text": "Invite (formally)",
+            "photo": {
+                "source": "thecatapi",
+                "id": "il"
+            }
+        },
+        {
+            "slug": "treat-someone-to-a-meal",
+            "text": "Treat someone to a meal",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTkyNjU3NQ"
+            }
+        },
+        {
+            "slug": "meeting-up",
+            "text": "Meeting up",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTg1NDIwNQ"
+            }
+        },
+        {
+            "slug": "drop-by",
+            "text": "Drop by",
+            "photo": {
+                "source": "thecatapi",
+                "id": "2ln"
+            }
+        },
+        {
+            "slug": "order-food",
+            "text": "Order (food)",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MPnl26tDB"
+            }
+        },
+        {
+            "slug": "get-ready",
+            "text": "Get ready",
+            "photo": {
+                "source": "thecatapi",
+                "id": "HxENheThN"
+            }
+        },
+        {
+            "slug": "private-booking",
+            "text": "Private booking",
+            "photo": {
+                "source": "thecatapi",
+                "id": "6kb"
+            }
+        },
+        {
+            "slug": "all-members",
+            "text": "All members",
+            "photo": {
+                "source": "thecatapi",
+                "id": "16g"
+            }
+        }
+    ]
+}

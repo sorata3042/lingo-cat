@@ -1,0 +1,71 @@
+{
+    "$schema": "../schema/level.schema.json",
+    "title": "Around the House",
+    "icon": "shower",
+    "concepts": [
+        {
+            "slug": "drawer",
+            "text": "Drawer",
+            "photo": {
+                "source": "thecatapi",
+                "id": "2sd"
+            }
+        },
+        {
+            "slug": "oil-heater",
+            "text": "Oil heater",
+            "photo": {
+                "source": "thecatapi",
+                "id": "zfVWBciUH"
+            }
+        },
+        {
+            "slug": "electricity-bill",
+            "text": "The electricity bill is high in winter",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MjA2NjAyOA"
+            }
+        },
+        {
+            "slug": "away-from-home",
+            "text": "Away from home",
+            "photo": {
+                "source": "thecatapi",
+                "id": "em"
+            }
+        },
+        {
+            "slug": "answering-machine",
+            "text": "Answering machine",
+            "photo": {
+                "source": "thecatapi",
+                "id": "2co"
+            }
+        },
+        {
+            "slug": "take-care-of",
+            "text": "Take care of",
+            "photo": {
+                "source": "thecatapi",
+                "id": "44l"
+            }
+        },
+        {
+            "slug": "cosmetics",
+            "text": "Cosmetics",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTYxNzUwOA"
+            }
+        },
+        {
+            "slug": "hot-and-humid",
+            "text": "Hot and humid",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MjAwOTE2NA"
+            }
+        }
+    ]
+}

@@ -1,0 +1,132 @@
+{
+    "$schema": "../../schema/translation.schema.json",
+    "title": "たべものとのみもの",
+    "phrases": {
+        "sweets": {
+            "text": "甘い物",
+            "readingText": "あまいもの",
+            "readingDistractors": ["あもいもの", "あまいぶつ", "あめいもの"],
+            "segments": [
+                {
+                    "text": "甘",
+                    "reading": "あま"
+                },
+                {
+                    "text": "い"
+                },
+                {
+                    "text": "物",
+                    "reading": "もの"
+                }
+            ]
+        },
+        "western-food": {
+            "text": "洋食",
+            "readingText": "ようしょく",
+            "readingDistractors": ["よしょく", "ようしょうく", "ようじょく"],
+            "segments": [
+                {
+                    "text": "洋",
+                    "reading": "よう"
+                },
+                {
+                    "text": "食",
+                    "reading": "しょく"
+                }
+            ]
+        },
+        "japanese-food": {
+            "text": "和食",
+            "readingText": "わしょく",
+            "readingDistractors": ["わじょく", "わしょうく", "わしゅく"],
+            "segments": [
+                {
+                    "text": "和",
+                    "reading": "わ"
+                },
+                {
+                    "text": "食",
+                    "reading": "しょく"
+                }
+            ]
+        },
+        "ice-cream": {
+            "text": "アイスクリーム",
+            "readingText": "アイスクリーム"
+        },
+        "ham": {
+            "text": "ハム",
+            "readingText": "ハム"
+        },
+        "milk-cows": {
+            "text": "牛乳",
+            "readingText": "ぎゅうにゅう",
+            "readingDistractors": ["ぎゅうにゅ", "ぎゅにゅう", "きゅうにゅう"],
+            "segments": [
+                {
+                    "text": "牛",
+                    "reading": "ぎゅう"
+                },
+                {
+                    "text": "乳",
+                    "reading": "にゅう"
+                }
+            ]
+        },
+        "milk": {
+            "text": "ミルク",
+            "readingText": "ミルク"
+        },
+        "rice-ball": {
+            "text": "おにぎり",
+            "readingText": "おにぎり"
+        },
+        "drink-a-drink": {
+            "text": "飲み物",
+            "readingText": "のみもの",
+            "readingDistractors": ["のみぶつ", "のめもの", "のみもん"],
+            "segments": [
+                {
+                    "text": "飲",
+                    "reading": "の"
+                },
+                {
+                    "text": "み"
+                },
+                {
+                    "text": "物",
+                    "reading": "もの"
+                }
+            ]
+        },
+        "meal": {
+            "text": "食事",
+            "readingText": "しょくじ",
+            "readingDistractors": ["しょくし", "しょうくじ", "しょくごと"],
+            "segments": [
+                {
+                    "text": "食",
+                    "reading": "しょく"
+                },
+                {
+                    "text": "事",
+                    "reading": "じ"
+                }
+            ]
+        },
+        "bitter": {
+            "text": "苦い",
+            "readingText": "にがい",
+            "readingDistractors": ["にかい", "くるい", "にごい"],
+            "segments": [
+                {
+                    "text": "苦",
+                    "reading": "にが"
+                },
+                {
+                    "text": "い"
+                }
+            ]
+        }
+    }
+}

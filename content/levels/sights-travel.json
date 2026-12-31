@@ -1,0 +1,95 @@
+{
+    "$schema": "../schema/level.schema.json",
+    "title": "Sights & Travel",
+    "icon": "national-park",
+    "concepts": [
+        {
+            "slug": "sea",
+            "text": "Sea",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MjA3NDMzMg"
+            }
+        },
+        {
+            "slug": "mountain",
+            "text": "Mountain",
+            "photo": {
+                "source": "thecatapi",
+                "id": "udZiLDG_E"
+            }
+        },
+        {
+            "slug": "volcano",
+            "text": "Volcano",
+            "photo": {
+                "source": "thecatapi",
+                "id": "5eg"
+            }
+        },
+        {
+            "slug": "hot-spring",
+            "text": "Hot spring",
+            "photo": {
+                "source": "thecatapi",
+                "id": "9d0"
+            }
+        },
+        {
+            "slug": "temple",
+            "text": "Temple",
+            "photo": {
+                "source": "thecatapi",
+                "id": "40m"
+            }
+        },
+        {
+            "slug": "shrine",
+            "text": "Shrine",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTk4NTc0NQ"
+            }
+        },
+        {
+            "slug": "japanese-inn",
+            "text": "Japanese inn",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTg5ODU1MQ"
+            }
+        },
+        {
+            "slug": "hotel",
+            "text": "Hotel",
+            "photo": {
+                "source": "thecatapi",
+                "id": "10m"
+            }
+        },
+        {
+            "slug": "stay-overnight",
+            "text": "Stay overnight",
+            "photo": {
+                "source": "thecatapi",
+                "id": "9ha"
+            }
+        },
+        {
+            "slug": "tourist",
+            "text": "Tourist",
+            "photo": {
+                "source": "thecatapi",
+                "id": "bj"
+            }
+        },
+        {
+            "slug": "famous",
+            "text": "Famous",
+            "photo": {
+                "source": "thecatapi",
+                "id": "380"
+            }
+        }
+    ]
+}

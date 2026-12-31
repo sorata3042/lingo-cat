@@ -1,0 +1,167 @@
+{
+    "$schema": "../../schema/translation.schema.json",
+    "title": "どんなもの？",
+    "phrases": {
+        "kind": {
+            "text": "親切",
+            "readingText": "しんせつ",
+            "readingDistractors": ["しんぜつ", "しんせい", "おやせつ"],
+            "segments": [
+                {
+                    "text": "親",
+                    "reading": "しん"
+                },
+                {
+                    "text": "切",
+                    "reading": "せつ"
+                }
+            ]
+        },
+        "convenient": {
+            "text": "便利",
+            "readingText": "べんり",
+            "readingDistractors": ["へんり", "びんり", "べんに"],
+            "segments": [
+                {
+                    "text": "便",
+                    "reading": "べん"
+                },
+                {
+                    "text": "利",
+                    "reading": "り"
+                }
+            ]
+        },
+        "pretty-clean": {
+            "text": "きれい",
+            "readingText": "きれい"
+        },
+        "quiet": {
+            "text": "静か",
+            "readingText": "しずか",
+            "readingDistractors": ["しすか", "しずが", "せいか"],
+            "segments": [
+                {
+                    "text": "静",
+                    "reading": "しず"
+                },
+                {
+                    "text": "か"
+                }
+            ]
+        },
+        "lively-well": {
+            "text": "元気",
+            "readingText": "げんき",
+            "readingDistractors": ["けんき", "げんぎ", "がんき"],
+            "segments": [
+                {
+                    "text": "元",
+                    "reading": "げん"
+                },
+                {
+                    "text": "気",
+                    "reading": "き"
+                }
+            ]
+        },
+        "important": {
+            "text": "大切",
+            "readingText": "たいせつ",
+            "readingDistractors": ["だいせつ", "たいぜつ", "たせつ"],
+            "segments": [
+                {
+                    "text": "大",
+                    "reading": "たい"
+                },
+                {
+                    "text": "切",
+                    "reading": "せつ"
+                }
+            ]
+        },
+        "handsome": {
+            "text": "ハンサム",
+            "readingText": "ハンサム"
+        },
+        "free-not-busy": {
+            "text": "暇",
+            "readingText": "ひま",
+            "readingDistractors": ["びま", "ひな", "いま"],
+            "segments": [
+                {
+                    "text": "暇",
+                    "reading": "ひま"
+                }
+            ]
+        },
+        "tough-hard-work": {
+            "text": "大変",
+            "readingText": "たいへん",
+            "readingDistractors": ["だいへん", "たいべん", "たいへい"],
+            "segments": [
+                {
+                    "text": "大",
+                    "reading": "たい"
+                },
+                {
+                    "text": "変",
+                    "reading": "へん"
+                }
+            ]
+        },
+        "very": {
+            "text": "とても大きい猫です",
+            "readingText": "とてもおおきいねこです",
+            "readingDistractors": ["とてもおきいねこです", "とてもおうきいねこです", "とてもだいきいねこです"],
+            "segments": [
+                {
+                    "text": "とても"
+                },
+                {
+                    "text": "大",
+                    "reading": "おお"
+                },
+                {
+                    "text": "きい"
+                },
+                {
+                    "text": "猫",
+                    "reading": "ねこ"
+                },
+                {
+                    "text": "です"
+                }
+            ]
+        },
+        "but": {
+            "text": "小さいです。でも、元気です",
+            "readingText": "ちいさいです。でも、げんきです",
+            "readingDistractors": [
+                "ちいさいです。でも、けんきです",
+                "ちいさいです。でも、げんぎです",
+                "ちいさいです。でも、がんきです"
+            ],
+            "segments": [
+                {
+                    "text": "小",
+                    "reading": "ちい"
+                },
+                {
+                    "text": "さいです。でも、"
+                },
+                {
+                    "text": "元",
+                    "reading": "げん"
+                },
+                {
+                    "text": "気",
+                    "reading": "き"
+                },
+                {
+                    "text": "です"
+                }
+            ]
+        }
+    }
+}

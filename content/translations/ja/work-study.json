@@ -1,0 +1,138 @@
+{
+    "$schema": "../../schema/translation.schema.json",
+    "title": "しごとと べんきょう",
+    "phrases": {
+        "company": {
+            "text": "会社",
+            "readingText": "かいしゃ",
+            "readingDistractors": ["がいしゃ", "かいしや", "かいじゃ"],
+            "segments": [
+                {
+                    "text": "会",
+                    "reading": "かい"
+                },
+                {
+                    "text": "社",
+                    "reading": "しゃ"
+                }
+            ]
+        },
+        "work-job": {
+            "text": "仕事",
+            "readingText": "しごと",
+            "readingDistractors": ["しこと", "しじ", "じごと"],
+            "segments": [
+                {
+                    "text": "仕",
+                    "reading": "し"
+                },
+                {
+                    "text": "事",
+                    "reading": "ごと"
+                }
+            ]
+        },
+        "part-time-job": {
+            "text": "アルバイト",
+            "readingText": "アルバイト"
+        },
+        "library": {
+            "text": "図書館",
+            "readingText": "としょかん",
+            "readingDistractors": ["としょがん", "ずしょかん", "としょうかん"],
+            "segments": [
+                {
+                    "text": "図",
+                    "reading": "と"
+                },
+                {
+                    "text": "書",
+                    "reading": "しょ"
+                },
+                {
+                    "text": "館",
+                    "reading": "かん"
+                }
+            ]
+        },
+        "read": {
+            "text": "読みます",
+            "readingText": "よみます",
+            "readingDistractors": ["よびます", "よいます", "どくみます"],
+            "segments": [
+                {
+                    "text": "読",
+                    "reading": "よ"
+                },
+                {
+                    "text": "みます"
+                }
+            ]
+        },
+        "write": {
+            "text": "書きます",
+            "readingText": "かきます",
+            "readingDistractors": ["がきます", "かぎます", "しょきます"],
+            "segments": [
+                {
+                    "text": "書",
+                    "reading": "か"
+                },
+                {
+                    "text": "きます"
+                }
+            ]
+        },
+        "study": {
+            "text": "勉強をします",
+            "readingText": "べんきょうをします",
+            "readingDistractors": ["べんきょをします", "べんぎょうをします", "へんきょうをします"],
+            "segments": [
+                {
+                    "text": "勉",
+                    "reading": "べん"
+                },
+                {
+                    "text": "強",
+                    "reading": "きょう"
+                },
+                {
+                    "text": "をします"
+                }
+            ]
+        },
+        "to-work": {
+            "text": "仕事をします",
+            "readingText": "しごとをします",
+            "readingDistractors": ["しことをします", "しじをします", "じごとをします"],
+            "segments": [
+                {
+                    "text": "仕",
+                    "reading": "し"
+                },
+                {
+                    "text": "事",
+                    "reading": "ごと"
+                },
+                {
+                    "text": "をします"
+                }
+            ]
+        },
+        "letter": {
+            "text": "手紙",
+            "readingText": "てがみ",
+            "readingDistractors": ["てかみ", "でがみ", "しゅし"],
+            "segments": [
+                {
+                    "text": "手",
+                    "reading": "て"
+                },
+                {
+                    "text": "紙",
+                    "reading": "がみ"
+                }
+            ]
+        }
+    }
+}

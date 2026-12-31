@@ -1,0 +1,129 @@
+{
+    "$schema": "../../schema/translation.schema.json",
+    "title": "うんが いい",
+    "phrases": {
+        "lottery-ticket": {
+            "text": "宝くじ",
+            "readingText": "たからくじ",
+            "readingDistractors": ["だからくじ", "たがらくじ", "ほうくじ"],
+            "segments": [
+                {
+                    "text": "宝",
+                    "reading": "たから"
+                },
+                {
+                    "text": "くじ"
+                }
+            ]
+        },
+        "win-a-prize": {
+            "text": "当たります",
+            "readingText": "あたります",
+            "readingDistractors": ["あだります", "とうたります", "わたります"],
+            "segments": [
+                {
+                    "text": "当",
+                    "reading": "あ"
+                },
+                {
+                    "text": "たります"
+                }
+            ]
+        },
+        "lucky": {
+            "text": "運がいい",
+            "readingText": "うんがいい",
+            "readingDistractors": ["うがいい", "ぐんがいい", "おんがいい"],
+            "segments": [
+                {
+                    "text": "運",
+                    "reading": "うん"
+                },
+                {
+                    "text": "がいい"
+                }
+            ]
+        },
+        "by-chance": {
+            "text": "駅で偶然友達に会いました",
+            "readingText": "えきでぐうぜんともだちにあいました",
+            "readingDistractors": [
+                "えきでぐぜんともだちにあいました",
+                "えきでくうぜんともだちにあいました",
+                "えきでぐうねんともだちにあいました"
+            ],
+            "segments": [
+                {
+                    "text": "駅",
+                    "reading": "えき"
+                },
+                {
+                    "text": "で"
+                },
+                {
+                    "text": "偶",
+                    "reading": "ぐう"
+                },
+                {
+                    "text": "然",
+                    "reading": "ぜん"
+                },
+                {
+                    "text": "友",
+                    "reading": "とも"
+                },
+                {
+                    "text": "達",
+                    "reading": "だち"
+                },
+                {
+                    "text": "に"
+                },
+                {
+                    "text": "会",
+                    "reading": "あ"
+                },
+                {
+                    "text": "いました"
+                }
+            ]
+        },
+        "god": {
+            "text": "神様",
+            "readingText": "かみさま",
+            "readingDistractors": ["がみさま", "かみざま", "しんさま"],
+            "segments": [
+                {
+                    "text": "神",
+                    "reading": "かみ"
+                },
+                {
+                    "text": "様",
+                    "reading": "さま"
+                }
+            ]
+        },
+        "save-money": {
+            "text": "貯金します",
+            "readingText": "ちょきんします",
+            "readingDistractors": ["ちょうきんします", "ちょぎんします", "ちょかねします"],
+            "segments": [
+                {
+                    "text": "貯",
+                    "reading": "ちょ"
+                },
+                {
+                    "text": "金",
+                    "reading": "きん"
+                },
+                {
+                    "text": "します"
+                }
+            ]
+        },
+        "freebie": {
+            "text": "おまけ",
+            "readingText": "おまけ"
+        }
+    }
+}

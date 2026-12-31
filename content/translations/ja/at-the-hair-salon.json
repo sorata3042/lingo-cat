@@ -1,0 +1,30 @@
+{
+    "$schema": "../../schema/translation.schema.json",
+    "title": "美容院で",
+    "phrases": {
+        "haircut": {
+            "text": "カット",
+            "readingText": "カット"
+        },
+        "perm": {
+            "text": "パーマ",
+            "readingText": "パーマ"
+        },
+        "hair-color": {
+            "text": "カラー",
+            "readingText": "カラー"
+        },
+        "hairstyle": {
+            "text": "スタイル",
+            "readingText": "スタイル"
+        },
+        "decoration": {
+            "text": "デコレーション",
+            "readingText": "デコレーション"
+        },
+        "performance": {
+            "text": "パフォーマンス",
+            "readingText": "パフォーマンス"
+        }
+    }
+}

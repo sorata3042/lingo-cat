@@ -1,0 +1,79 @@
+{
+    "$schema": "../schema/level.schema.json",
+    "title": "At the Office",
+    "icon": "office-building",
+    "concepts": [
+        {
+            "slug": "meeting",
+            "text": "Meeting",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTY0NjU4Mg"
+            }
+        },
+        {
+            "slug": "reception-desk",
+            "text": "Reception desk",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTkzMzI2MA"
+            }
+        },
+        {
+            "slug": "office-room",
+            "text": "Office (room)",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTU1MTczMQ"
+            }
+        },
+        {
+            "slug": "documents",
+            "text": "Documents",
+            "photo": {
+                "source": "thecatapi",
+                "id": "3cp"
+            }
+        },
+        {
+            "slug": "business-trip",
+            "text": "Business trip",
+            "photo": {
+                "source": "thecatapi",
+                "id": "7a6"
+            }
+        },
+        {
+            "slug": "get-in-touch",
+            "text": "Get in touch",
+            "photo": {
+                "source": "thecatapi",
+                "id": "1bn"
+            }
+        },
+        {
+            "slug": "errand",
+            "text": "I have an errand today",
+            "photo": {
+                "source": "thecatapi",
+                "id": "46s"
+            }
+        },
+        {
+            "slug": "be-finished",
+            "text": "Be finished",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MjA0NTcxNg"
+            }
+        },
+        {
+            "slug": "reply",
+            "text": "Reply",
+            "photo": {
+                "source": "thecatapi",
+                "id": "9gh"
+            }
+        }
+    ]
+}

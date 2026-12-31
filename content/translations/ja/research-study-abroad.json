@@ -1,0 +1,197 @@
+{
+    "$schema": "../../schema/translation.schema.json",
+    "title": "けんきゅうと りゅうがく",
+    "phrases": {
+        "do-research": {
+            "text": "研究します",
+            "readingText": "けんきゅうします",
+            "readingDistractors": ["けんきゅします", "げんきゅうします", "けんきょうします"],
+            "segments": [
+                {
+                    "text": "研",
+                    "reading": "けん"
+                },
+                {
+                    "text": "究",
+                    "reading": "きゅう"
+                },
+                {
+                    "text": "します"
+                }
+            ]
+        },
+        "laboratory": {
+            "text": "研究室",
+            "readingText": "けんきゅうしつ",
+            "readingDistractors": ["けんきゅうじつ", "けんきゅしつ", "けんくしつ"],
+            "segments": [
+                {
+                    "text": "研",
+                    "reading": "けん"
+                },
+                {
+                    "text": "究",
+                    "reading": "きゅう"
+                },
+                {
+                    "text": "室",
+                    "reading": "しつ"
+                }
+            ]
+        },
+        "study-abroad": {
+            "text": "留学します",
+            "readingText": "りゅうがくします",
+            "readingDistractors": ["りゅがくします", "りゅうかくします", "るがくします"],
+            "segments": [
+                {
+                    "text": "留",
+                    "reading": "りゅう"
+                },
+                {
+                    "text": "学",
+                    "reading": "がく"
+                },
+                {
+                    "text": "します"
+                }
+            ]
+        },
+        "geography": {
+            "text": "地理",
+            "readingText": "ちり",
+            "readingDistractors": ["じり", "ちいり", "しり"],
+            "segments": [
+                {
+                    "text": "地",
+                    "reading": "ち"
+                },
+                {
+                    "text": "理",
+                    "reading": "り"
+                }
+            ]
+        },
+        "look-up-check": {
+            "text": "調べます",
+            "readingText": "しらべます",
+            "readingDistractors": ["しなべます", "ちょうべます", "じらべます"],
+            "segments": [
+                {
+                    "text": "調",
+                    "reading": "しら"
+                },
+                {
+                    "text": "べます"
+                }
+            ]
+        },
+        "lecture-public": {
+            "text": "講演会",
+            "readingText": "こうえんかい",
+            "readingDistractors": ["こえんかい", "こうえんがい", "こうねんかい"],
+            "segments": [
+                {
+                    "text": "講",
+                    "reading": "こう"
+                },
+                {
+                    "text": "演",
+                    "reading": "えん"
+                },
+                {
+                    "text": "会",
+                    "reading": "かい"
+                }
+            ]
+        },
+        "jlpt-the-exam": {
+            "text": "日本語能力試験",
+            "readingText": "にほんごのうりょくしけん",
+            "readingDistractors": ["にほんごのうりきしけん", "にほんごのりょくしけん", "にほんごのうりょくじけん"],
+            "segments": [
+                {
+                    "text": "日",
+                    "reading": "に"
+                },
+                {
+                    "text": "本",
+                    "reading": "ほん"
+                },
+                {
+                    "text": "語",
+                    "reading": "ご"
+                },
+                {
+                    "text": "能",
+                    "reading": "のう"
+                },
+                {
+                    "text": "力",
+                    "reading": "りょく"
+                },
+                {
+                    "text": "試",
+                    "reading": "し"
+                },
+                {
+                    "text": "験",
+                    "reading": "けん"
+                }
+            ]
+        },
+        "opinion": {
+            "text": "猫の意見を聞きます",
+            "readingText": "ねこのいけんをききます",
+            "readingDistractors": ["ねこのいみをききます", "ねこのいげんをききます", "ねこのいっけんをききます"],
+            "segments": [
+                {
+                    "text": "猫",
+                    "reading": "ねこ"
+                },
+                {
+                    "text": "の"
+                },
+                {
+                    "text": "意",
+                    "reading": "い"
+                },
+                {
+                    "text": "見",
+                    "reading": "けん"
+                },
+                {
+                    "text": "を"
+                },
+                {
+                    "text": "聞",
+                    "reading": "き"
+                },
+                {
+                    "text": "きます"
+                }
+            ]
+        },
+        "correct": {
+            "text": "猫はいつも正しいです",
+            "readingText": "ねこはいつもただしいです",
+            "readingDistractors": ["ねこはいつもたのしいです", "ねこはいつもただいです", "ねこはいつもまさしいです"],
+            "segments": [
+                {
+                    "text": "猫",
+                    "reading": "ねこ"
+                },
+                {
+                    "text": "はいつも"
+                },
+                {
+                    "text": "正",
+                    "reading": "ただ"
+                },
+                {
+                    "text": "しいです"
+                }
+            ]
+        }
+    }
+}

@@ -1,0 +1,167 @@
+{
+    "$schema": "../../schema/translation.schema.json",
+    "title": "あく・しまる",
+    "phrases": {
+        "store-opening": {
+            "text": "開店",
+            "readingText": "かいてん",
+            "readingDistractors": ["がいてん", "かいでん", "かいみせ"],
+            "segments": [
+                {
+                    "text": "開",
+                    "reading": "かい"
+                },
+                {
+                    "text": "店",
+                    "reading": "てん"
+                }
+            ]
+        },
+        "store-closing": {
+            "text": "閉店",
+            "readingText": "へいてん",
+            "readingDistractors": ["へいでん", "へてん", "べいてん"],
+            "segments": [
+                {
+                    "text": "閉",
+                    "reading": "へい"
+                },
+                {
+                    "text": "店",
+                    "reading": "てん"
+                }
+            ]
+        },
+        "paid-not-free": {
+            "text": "この駐車場は有料です",
+            "readingText": "このちゅうしゃじょうはゆうりょうです",
+            "readingDistractors": [
+                "このちゅうしゃじょうはゆりょうです",
+                "このちゅうしゃじょうはゆうりょです",
+                "このちゅうしゃじょうはありりょうです"
+            ],
+            "segments": [
+                {
+                    "text": "この"
+                },
+                {
+                    "text": "駐",
+                    "reading": "ちゅう"
+                },
+                {
+                    "text": "車",
+                    "reading": "しゃ"
+                },
+                {
+                    "text": "場",
+                    "reading": "じょう"
+                },
+                {
+                    "text": "は"
+                },
+                {
+                    "text": "有",
+                    "reading": "ゆう"
+                },
+                {
+                    "text": "料",
+                    "reading": "りょう"
+                },
+                {
+                    "text": "です"
+                }
+            ]
+        },
+        "cancellation": {
+            "text": "ピクニックは中止です",
+            "readingText": "ピクニックはちゅうしです",
+            "readingDistractors": ["ピクニックはちゅしです", "ピクニックはちゅうじです", "ピクニックはじゅうしです"],
+            "segments": [
+                {
+                    "text": "ピクニックは"
+                },
+                {
+                    "text": "中",
+                    "reading": "ちゅう"
+                },
+                {
+                    "text": "止",
+                    "reading": "し"
+                },
+                {
+                    "text": "です"
+                }
+            ]
+        },
+        "the-end": {
+            "text": "終わり",
+            "readingText": "おわり",
+            "readingDistractors": ["おはり", "おうわり", "しゅうわり"],
+            "segments": [
+                {
+                    "text": "終",
+                    "reading": "お"
+                },
+                {
+                    "text": "わり"
+                }
+            ]
+        },
+        "continue": {
+            "text": "続けます",
+            "readingText": "つづけます",
+            "readingDistractors": ["つつけます", "づつけます", "ぞくけます"],
+            "segments": [
+                {
+                    "text": "続",
+                    "reading": "つづ"
+                },
+                {
+                    "text": "けます"
+                }
+            ]
+        },
+        "hurry": {
+            "text": "急ぎます",
+            "readingText": "いそぎます",
+            "readingDistractors": ["いそきます", "いぞぎます", "きゅうぎます"],
+            "segments": [
+                {
+                    "text": "急",
+                    "reading": "いそ"
+                },
+                {
+                    "text": "ぎます"
+                }
+            ]
+        },
+        "win-a-match": {
+            "text": "勝ちます",
+            "readingText": "かちます",
+            "readingDistractors": ["がちます", "かじます", "しょうちます"],
+            "segments": [
+                {
+                    "text": "勝",
+                    "reading": "か"
+                },
+                {
+                    "text": "ちます"
+                }
+            ]
+        },
+        "pull": {
+            "text": "引きます",
+            "readingText": "ひきます",
+            "readingDistractors": ["びきます", "ひっきます", "いんきます"],
+            "segments": [
+                {
+                    "text": "引",
+                    "reading": "ひ"
+                },
+                {
+                    "text": "きます"
+                }
+            ]
+        }
+    }
+}

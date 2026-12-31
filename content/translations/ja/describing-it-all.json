@@ -1,0 +1,158 @@
+{
+    "$schema": "../../schema/translation.schema.json",
+    "title": "どんな もの？",
+    "phrases": {
+        "scary": {
+            "text": "怖い",
+            "readingText": "こわい",
+            "readingDistractors": ["ごわい", "こあい", "こうわい"],
+            "segments": [
+                {
+                    "text": "怖",
+                    "reading": "こわ"
+                },
+                {
+                    "text": "い"
+                }
+            ]
+        },
+        "deep": {
+            "text": "深い",
+            "readingText": "ふかい",
+            "readingDistractors": ["ふがい", "ぶかい", "しんい"],
+            "segments": [
+                {
+                    "text": "深",
+                    "reading": "ふか"
+                },
+                {
+                    "text": "い"
+                }
+            ]
+        },
+        "shallow": {
+            "text": "浅い",
+            "readingText": "あさい",
+            "readingDistractors": ["あざい", "あっさい", "せんい"],
+            "segments": [
+                {
+                    "text": "浅",
+                    "reading": "あさ"
+                },
+                {
+                    "text": "い"
+                }
+            ]
+        },
+        "soft": {
+            "text": "柔らかい",
+            "readingText": "やわらかい",
+            "readingDistractors": ["やはらかい", "やわかい", "じゅうらかい"],
+            "segments": [
+                {
+                    "text": "柔",
+                    "reading": "やわ"
+                },
+                {
+                    "text": "らかい"
+                }
+            ]
+        },
+        "hard-firm": {
+            "text": "固い",
+            "readingText": "かたい",
+            "readingDistractors": ["がたい", "かだい", "こい"],
+            "segments": [
+                {
+                    "text": "固",
+                    "reading": "かた"
+                },
+                {
+                    "text": "い"
+                }
+            ]
+        },
+        "fine-detailed": {
+            "text": "細かい",
+            "readingText": "こまかい",
+            "readingDistractors": ["ほそかい", "こまがい", "ごまかい"],
+            "segments": [
+                {
+                    "text": "細",
+                    "reading": "こま"
+                },
+                {
+                    "text": "かい"
+                }
+            ]
+        },
+        "wonderful": {
+            "text": "すばらしい",
+            "readingText": "すばらしい"
+        },
+        "funny-odd": {
+            "text": "おかしい",
+            "readingText": "おかしい"
+        },
+        "simple": {
+            "text": "簡単",
+            "readingText": "かんたん",
+            "readingDistractors": ["がんたん", "かんだん", "かたん"],
+            "segments": [
+                {
+                    "text": "簡",
+                    "reading": "かん"
+                },
+                {
+                    "text": "単",
+                    "reading": "たん"
+                }
+            ]
+        },
+        "complicated": {
+            "text": "複雑",
+            "readingText": "ふくざつ",
+            "readingDistractors": ["ふくさつ", "ふっざつ", "ぶくざつ"],
+            "segments": [
+                {
+                    "text": "複",
+                    "reading": "ふく"
+                },
+                {
+                    "text": "雑",
+                    "reading": "ざつ"
+                }
+            ]
+        },
+        "inconvenient": {
+            "text": "不便",
+            "readingText": "ふべん",
+            "readingDistractors": ["ぶべん", "ふへん", "ふうべん"],
+            "segments": [
+                {
+                    "text": "不",
+                    "reading": "ふ"
+                },
+                {
+                    "text": "便",
+                    "reading": "べん"
+                }
+            ]
+        },
+        "special": {
+            "text": "特別",
+            "readingText": "とくべつ",
+            "readingDistractors": ["どくべつ", "とくへつ", "とっべつ"],
+            "segments": [
+                {
+                    "text": "特",
+                    "reading": "とく"
+                },
+                {
+                    "text": "別",
+                    "reading": "べつ"
+                }
+            ]
+        }
+    }
+}

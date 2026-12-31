@@ -1,0 +1,63 @@
+{
+    "$schema": "../schema/level.schema.json",
+    "title": "Getting Dressed",
+    "icon": "necktie",
+    "concepts": [
+        {
+            "slug": "sweater",
+            "text": "Sweater",
+            "photo": {
+                "source": "thecatapi",
+                "id": "55p"
+            }
+        },
+        {
+            "slug": "western-clothes",
+            "text": "Western clothes",
+            "photo": {
+                "source": "thecatapi",
+                "id": "552"
+            }
+        },
+        {
+            "slug": "coat",
+            "text": "Coat",
+            "photo": {
+                "source": "thecatapi",
+                "id": "wQz67QCme"
+            }
+        },
+        {
+            "slug": "swimsuit",
+            "text": "Swimsuit",
+            "photo": {
+                "source": "thecatapi",
+                "id": "bk"
+            }
+        },
+        {
+            "slug": "button",
+            "text": "Button",
+            "photo": {
+                "source": "thecatapi",
+                "id": "8vo"
+            }
+        },
+        {
+            "slug": "take-off-clothes",
+            "text": "Take off (clothes)",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MjA4NzU0Ng"
+            }
+        },
+        {
+            "slug": "knit",
+            "text": "Knit",
+            "photo": {
+                "source": "thecatapi",
+                "id": "4nn"
+            }
+        }
+    ]
+}

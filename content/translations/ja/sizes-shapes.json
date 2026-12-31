@@ -1,0 +1,143 @@
+{
+    "$schema": "../../schema/translation.schema.json",
+    "title": "おおきさ・かたち",
+    "phrases": {
+        "big": {
+            "text": "大きい",
+            "readingText": "おおきい",
+            "readingDistractors": ["おきい", "おうきい", "だいきい"],
+            "segments": [
+                {
+                    "text": "大",
+                    "reading": "おお"
+                },
+                {
+                    "text": "きい"
+                }
+            ]
+        },
+        "small": {
+            "text": "小さい",
+            "readingText": "ちいさい",
+            "readingDistractors": ["ちさい", "ちいざい", "しょうさい"],
+            "segments": [
+                {
+                    "text": "小",
+                    "reading": "ちい"
+                },
+                {
+                    "text": "さい"
+                }
+            ]
+        },
+        "high-expensive": {
+            "text": "高い",
+            "readingText": "たかい",
+            "readingDistractors": ["たがい", "だかい", "こうい"],
+            "segments": [
+                {
+                    "text": "高",
+                    "reading": "たか"
+                },
+                {
+                    "text": "い"
+                }
+            ]
+        },
+        "cheap": {
+            "text": "安い",
+            "readingText": "やすい",
+            "readingDistractors": ["やずい", "やつい", "あんい"],
+            "segments": [
+                {
+                    "text": "安",
+                    "reading": "やす"
+                },
+                {
+                    "text": "い"
+                }
+            ]
+        },
+        "low": {
+            "text": "低い",
+            "readingText": "ひくい",
+            "readingDistractors": ["ひぐい", "びくい", "ていい"],
+            "segments": [
+                {
+                    "text": "低",
+                    "reading": "ひく"
+                },
+                {
+                    "text": "い"
+                }
+            ]
+        },
+        "long": {
+            "text": "長い",
+            "readingText": "ながい",
+            "readingDistractors": ["なかい", "なおい", "ちょうい"],
+            "segments": [
+                {
+                    "text": "長",
+                    "reading": "なが"
+                },
+                {
+                    "text": "い"
+                }
+            ]
+        },
+        "short": {
+            "text": "短い",
+            "readingText": "みじかい",
+            "readingDistractors": ["みちかい", "みじがい", "みしかい"],
+            "segments": [
+                {
+                    "text": "短",
+                    "reading": "みじか"
+                },
+                {
+                    "text": "い"
+                }
+            ]
+        },
+        "heavy": {
+            "text": "重い",
+            "readingText": "おもい",
+            "readingDistractors": ["おまい", "おぼい", "じゅうい"],
+            "segments": [
+                {
+                    "text": "重",
+                    "reading": "おも"
+                },
+                {
+                    "text": "い"
+                }
+            ]
+        },
+        "light-weight": {
+            "text": "軽い",
+            "readingText": "かるい",
+            "readingDistractors": ["がるい", "かりい", "けいい"],
+            "segments": [
+                {
+                    "text": "軽",
+                    "reading": "かる"
+                },
+                {
+                    "text": "い"
+                }
+            ]
+        },
+        "hair": {
+            "text": "髪",
+            "readingText": "かみ",
+            "readingDistractors": ["がみ", "かめ", "はつ"],
+            "segments": [
+                {
+                    "text": "髪",
+                    "reading": "かみ"
+                }
+            ]
+        }
+    }
+}

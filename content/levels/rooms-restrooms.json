@@ -1,0 +1,39 @@
+{
+    "$schema": "../schema/level.schema.json",
+    "title": "Rooms & Restrooms",
+    "icon": "door",
+    "concepts": [
+        {
+            "slug": "meeting-room",
+            "text": "Meeting room",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTY4MDU5MA"
+            }
+        },
+        {
+            "slug": "washroom-with-a-sink",
+            "text": "Washroom (with a sink)",
+            "photo": {
+                "source": "thecatapi",
+                "id": "1co"
+            }
+        },
+        {
+            "slug": "smoking-area",
+            "text": "Smoking area",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTg2NDA5OQ"
+            }
+        },
+        {
+            "slug": "one-machine-vehicle",
+            "text": "There is one car",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTU1MTM1Mg"
+            }
+        }
+    ]
+}

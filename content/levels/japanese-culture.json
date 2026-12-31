@@ -1,0 +1,79 @@
+{
+    "$schema": "../schema/level.schema.json",
+    "title": "Japanese Culture",
+    "icon": "kimono",
+    "concepts": [
+        {
+            "slug": "sumo",
+            "text": "Sumo",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTg2NzgzOQ"
+            }
+        },
+        {
+            "slug": "kabuki",
+            "text": "Kabuki",
+            "photo": {
+                "source": "thecatapi",
+                "id": "uvkLAW4Yj"
+            }
+        },
+        {
+            "slug": "baseball",
+            "text": "Baseball",
+            "photo": {
+                "source": "thecatapi",
+                "id": "1uk"
+            }
+        },
+        {
+            "slug": "soccer-player",
+            "text": "Soccer player",
+            "photo": {
+                "source": "thecatapi",
+                "id": "6vq"
+            }
+        },
+        {
+            "slug": "karaoke",
+            "text": "Karaoke",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTg5MDM1OA"
+            }
+        },
+        {
+            "slug": "history",
+            "text": "A book on Japanese history",
+            "photo": {
+                "source": "thecatapi",
+                "id": "7CGV6WVXq"
+            }
+        },
+        {
+            "slug": "reading-hobby",
+            "text": "Reading (hobby)",
+            "photo": {
+                "source": "thecatapi",
+                "id": "1ss"
+            }
+        },
+        {
+            "slug": "story",
+            "text": "Story",
+            "photo": {
+                "source": "thecatapi",
+                "id": "6mg"
+            }
+        },
+        {
+            "slug": "popular",
+            "text": "Cats are popular",
+            "photo": {
+                "source": "thecatapi",
+                "id": "1jk"
+            }
+        }
+    ]
+}

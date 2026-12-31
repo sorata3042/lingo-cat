@@ -1,0 +1,79 @@
+{
+    "$schema": "../schema/level.schema.json",
+    "title": "More to Wear",
+    "icon": "kimono",
+    "concepts": [
+        {
+            "slug": "kimono",
+            "text": "Kimono",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTgxOTc5MQ"
+            }
+        },
+        {
+            "slug": "gloves",
+            "text": "Gloves",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTQ5OTU5Nw"
+            }
+        },
+        {
+            "slug": "sandals",
+            "text": "Sandals",
+            "photo": {
+                "source": "thecatapi",
+                "id": "7hk"
+            }
+        },
+        {
+            "slug": "suit",
+            "text": "Suit",
+            "photo": {
+                "source": "thecatapi",
+                "id": "Ycnj9T-JJ"
+            }
+        },
+        {
+            "slug": "accessory-jewelry",
+            "text": "Accessory, jewelry",
+            "photo": {
+                "source": "thecatapi",
+                "id": "2N4PhyqTG"
+            }
+        },
+        {
+            "slug": "handbag",
+            "text": "Handbag",
+            "photo": {
+                "source": "thecatapi",
+                "id": "297"
+            }
+        },
+        {
+            "slug": "suitcase",
+            "text": "Suitcase",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTc0OTIyNA"
+            }
+        },
+        {
+            "slug": "silk",
+            "text": "Silk",
+            "photo": {
+                "source": "thecatapi",
+                "id": "smuGD4z2U"
+            }
+        },
+        {
+            "slug": "cotton",
+            "text": "Cotton",
+            "photo": {
+                "source": "thecatapi",
+                "id": "PgUVo_1n4"
+            }
+        }
+    ]
+}

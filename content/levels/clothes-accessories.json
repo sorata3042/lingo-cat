@@ -1,0 +1,58 @@
+{
+    "$schema": "../schema/level.schema.json",
+    "title": "Clothes & Accessories",
+    "icon": "necktie",
+    "concepts": [
+        {
+            "slug": "ring",
+            "text": "Ring",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTUyODg0OQ"
+            }
+        },
+        {
+            "slug": "shirt",
+            "text": "Shirt",
+            "photo": {
+                "source": "thecatapi",
+                "id": "55l",
+                "note": "striped shirt"
+            }
+        },
+        {
+            "slug": "clothes",
+            "text": "Clothes",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTgwNjIwNQ",
+                "note": "dressed up"
+            }
+        },
+        {
+            "slug": "socks",
+            "text": "Socks",
+            "photo": {
+                "source": "thecatapi",
+                "id": "59k"
+            }
+        },
+        {
+            "slug": "necktie",
+            "text": "Necktie",
+            "photo": {
+                "source": "thecatapi",
+                "id": "tr",
+                "note": "red necktie"
+            }
+        },
+        {
+            "slug": "handkerchief",
+            "text": "Handkerchief",
+            "photo": {
+                "source": "thecatapi",
+                "id": "7g4"
+            }
+        }
+    ]
+}

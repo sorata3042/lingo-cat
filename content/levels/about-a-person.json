@@ -1,0 +1,103 @@
+{
+    "$schema": "../schema/level.schema.json",
+    "title": "About a Person",
+    "icon": "magnifying-glass-tilted-left",
+    "concepts": [
+        {
+            "slug": "height-body",
+            "text": "Height (body)",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTU2MDA2Mg"
+            }
+        },
+        {
+            "slug": "weight-body",
+            "text": "Weight (body)",
+            "photo": {
+                "source": "thecatapi",
+                "id": "8nb"
+            }
+        },
+        {
+            "slug": "age",
+            "text": "The cat's age",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTY1MzQzMw"
+            }
+        },
+        {
+            "slug": "body",
+            "text": "Body",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTg2NjU5NA"
+            }
+        },
+        {
+            "slug": "young",
+            "text": "Young",
+            "photo": {
+                "source": "thecatapi",
+                "id": "1st"
+            }
+        },
+        {
+            "slug": "cool-good-looking",
+            "text": "Cool, good-looking",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTY0Mjk0Mw"
+            }
+        },
+        {
+            "slug": "beautiful-woman",
+            "text": "Beautiful woman",
+            "photo": {
+                "source": "thecatapi",
+                "id": "9cv"
+            }
+        },
+        {
+            "slug": "rich-person",
+            "text": "Rich person",
+            "photo": {
+                "source": "thecatapi",
+                "id": "2qb"
+            }
+        },
+        {
+            "slug": "gentle-kind",
+            "text": "Gentle, kind",
+            "photo": {
+                "source": "thecatapi",
+                "id": "247"
+            }
+        },
+        {
+            "slug": "grandfather",
+            "text": "Grandfather",
+            "photo": {
+                "source": "thecatapi",
+                "id": "34u"
+            }
+        },
+        {
+            "slug": "grandmother",
+            "text": "Grandmother",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTc5NzMzNg"
+            }
+        },
+        {
+            "slug": "person-polite",
+            "text": "A kind person (polite)",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTY1Mzg2OA"
+            }
+        }
+    ]
+}

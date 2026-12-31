@@ -1,0 +1,87 @@
+{
+    "$schema": "../schema/level.schema.json",
+    "title": "How Often & How Much",
+    "icon": "thinking-face",
+    "concepts": [
+        {
+            "slug": "sometimes",
+            "text": "I sometimes have a picnic",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTk1NTE4Ng"
+            }
+        },
+        {
+            "slug": "often",
+            "text": "I often go to the cafe",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTY5NTg3OA"
+            }
+        },
+        {
+            "slug": "not-very",
+            "text": "It's not very cold today",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTgzODA0OA"
+            }
+        },
+        {
+            "slug": "not-at-all",
+            "text": "I don't understand at all",
+            "photo": {
+                "source": "thecatapi",
+                "id": "mj"
+            }
+        },
+        {
+            "slug": "always",
+            "text": "The cat is always lively",
+            "photo": {
+                "source": "thecatapi",
+                "id": "5EDC-TDcN"
+            }
+        },
+        {
+            "slug": "a-little",
+            "text": "I drink a little water",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTkzNjQzMw"
+            }
+        },
+        {
+            "slug": "a-lot",
+            "text": "A lot",
+            "photo": {
+                "source": "thecatapi",
+                "id": "26c"
+            }
+        },
+        {
+            "slug": "all",
+            "text": "All",
+            "photo": {
+                "source": "thecatapi",
+                "id": "3b4"
+            }
+        },
+        {
+            "slug": "only",
+            "text": "I only eat fish",
+            "photo": {
+                "source": "thecatapi",
+                "id": "7g2"
+            }
+        },
+        {
+            "slug": "around-a-time",
+            "text": "I wake up around 8 o'clock",
+            "photo": {
+                "source": "thecatapi",
+                "id": "9jg"
+            }
+        }
+    ]
+}

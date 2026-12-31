@@ -35,4 +35,4 @@ Some cat photos in `public/cats/` come from [Unsplash](https://unsplash.com) und
 
 ## JLPT vocabulary lists
 
-Some words were chosen with [Jonathan Waller's JLPT Resources](https://www.tanos.co.uk/jlpt/) (Creative Commons BY), in the form published by [Bluskyo/JLPT_Vocabulary](https://github.com/Bluskyo/JLPT_Vocabulary). The words were regrouped by subject and given new English texts and phrases.
+Some words were chosen from the N5 and N4 lists of [Jonathan Waller's JLPT Resources](https://www.tanos.co.uk/jlpt/) (Creative Commons BY), in the form published by [Bluskyo/JLPT_Vocabulary](https://github.com/Bluskyo/JLPT_Vocabulary). The words were regrouped by subject and given new English texts and phrases.

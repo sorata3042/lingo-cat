@@ -1,0 +1,300 @@
+{
+    "$schema": "../../schema/translation.schema.json",
+    "title": "くに",
+    "phrases": {
+        "country": {
+            "text": "猫の国です",
+            "readingText": "ねこのくにです",
+            "readingDistractors": ["ねこのぐにです", "ねこのこくです", "ねこのくねです"],
+            "segments": [
+                {
+                    "text": "猫",
+                    "reading": "ねこ"
+                },
+                {
+                    "text": "の"
+                },
+                {
+                    "text": "国",
+                    "reading": "くに"
+                },
+                {
+                    "text": "です"
+                }
+            ]
+        },
+        "japan": {
+            "text": "日本の猫です",
+            "readingText": "にほんのねこです",
+            "readingDistractors": ["にぼんのねこです", "ひほんのねこです", "にほのねこです"],
+            "segments": [
+                {
+                    "text": "日",
+                    "reading": "に"
+                },
+                {
+                    "text": "本",
+                    "reading": "ほん"
+                },
+                {
+                    "text": "の"
+                },
+                {
+                    "text": "猫",
+                    "reading": "ねこ"
+                },
+                {
+                    "text": "です"
+                }
+            ]
+        },
+        "japanese-person": {
+            "text": "社長は日本人です",
+            "readingText": "しゃちょうはにほんじんです",
+            "readingDistractors": [
+                "しゃちょうはにほんにんです",
+                "しゃちょうはにほんひとです",
+                "しゃちょうはにほんしんです"
+            ],
+            "segments": [
+                {
+                    "text": "社",
+                    "reading": "しゃ"
+                },
+                {
+                    "text": "長",
+                    "reading": "ちょう"
+                },
+                {
+                    "text": "は"
+                },
+                {
+                    "text": "日",
+                    "reading": "に"
+                },
+                {
+                    "text": "本",
+                    "reading": "ほん"
+                },
+                {
+                    "text": "人",
+                    "reading": "じん"
+                },
+                {
+                    "text": "です"
+                }
+            ]
+        },
+        "south-korea": {
+            "text": "韓国の辛い魚です",
+            "readingText": "かんこくのからいさかなです",
+            "readingDistractors": [
+                "かんごくのからいさかなです",
+                "がんこくのからいさかなです",
+                "かんくにのからいさかなです"
+            ],
+            "segments": [
+                {
+                    "text": "韓",
+                    "reading": "かん"
+                },
+                {
+                    "text": "国",
+                    "reading": "こく"
+                },
+                {
+                    "text": "の"
+                },
+                {
+                    "text": "辛",
+                    "reading": "から"
+                },
+                {
+                    "text": "い"
+                },
+                {
+                    "text": "魚",
+                    "reading": "さかな"
+                },
+                {
+                    "text": "です"
+                }
+            ]
+        },
+        "china": {
+            "text": "中国の動物です",
+            "readingText": "ちゅうごくのどうぶつです",
+            "readingDistractors": ["ちゅごくのどうぶつです", "ちゅうこくのどうぶつです", "なかくにのどうぶつです"],
+            "segments": [
+                {
+                    "text": "中",
+                    "reading": "ちゅう"
+                },
+                {
+                    "text": "国",
+                    "reading": "ごく"
+                },
+                {
+                    "text": "の"
+                },
+                {
+                    "text": "動",
+                    "reading": "どう"
+                },
+                {
+                    "text": "物",
+                    "reading": "ぶつ"
+                },
+                {
+                    "text": "です"
+                }
+            ]
+        },
+        "united-kingdom": {
+            "text": "イギリスの帽子です",
+            "readingText": "イギリスのぼうしです",
+            "readingDistractors": ["イギリスのぼしです", "イギリスのぼうじです", "イギリスのほうしです"],
+            "segments": [
+                {
+                    "text": "イギリスの"
+                },
+                {
+                    "text": "帽",
+                    "reading": "ぼう"
+                },
+                {
+                    "text": "子",
+                    "reading": "し"
+                },
+                {
+                    "text": "です"
+                }
+            ]
+        },
+        "france": {
+            "text": "彼はフランスの歌手です",
+            "readingText": "かれはフランスのかしゅです",
+            "readingDistractors": [
+                "かれはフランスのかしゅうです",
+                "かれはフランスのうたてです",
+                "かれはフランスのがしゅです"
+            ],
+            "segments": [
+                {
+                    "text": "彼",
+                    "reading": "かれ"
+                },
+                {
+                    "text": "はフランスの"
+                },
+                {
+                    "text": "歌",
+                    "reading": "か"
+                },
+                {
+                    "text": "手",
+                    "reading": "しゅ"
+                },
+                {
+                    "text": "です"
+                }
+            ]
+        },
+        "america": {
+            "text": "彼女はアメリカの学生です",
+            "readingText": "かのじょはアメリカのがくせいです",
+            "readingDistractors": [
+                "かのじょはアメリカのがっせいです",
+                "かのじょはアメリカのかくせいです",
+                "かのじょはアメリカのがくせです"
+            ],
+            "segments": [
+                {
+                    "text": "彼",
+                    "reading": "かの"
+                },
+                {
+                    "text": "女",
+                    "reading": "じょ"
+                },
+                {
+                    "text": "はアメリカの"
+                },
+                {
+                    "text": "学",
+                    "reading": "がく"
+                },
+                {
+                    "text": "生",
+                    "reading": "せい"
+                },
+                {
+                    "text": "です"
+                }
+            ]
+        },
+        "germany": {
+            "text": "ドイツの車です",
+            "readingText": "ドイツのくるまです",
+            "readingDistractors": ["ドイツのぐるまです", "ドイツのくろまです", "ドイツのくるばです"],
+            "segments": [
+                {
+                    "text": "ドイツの"
+                },
+                {
+                    "text": "車",
+                    "reading": "くるま"
+                },
+                {
+                    "text": "です"
+                }
+            ]
+        },
+        "switzerland": {
+            "text": "スイスのご飯はおいしいです",
+            "readingText": "スイスのごはんはおいしいです",
+            "readingDistractors": [
+                "スイスのごばんはおいしいです",
+                "スイスのごほんはおいしいです",
+                "スイスのごははおいしいです"
+            ],
+            "segments": [
+                {
+                    "text": "スイスのご"
+                },
+                {
+                    "text": "飯",
+                    "reading": "はん"
+                },
+                {
+                    "text": "はおいしいです"
+                }
+            ]
+        },
+        "italy": {
+            "text": "私はイタリアの猫です",
+            "readingText": "わたしはイタリアのねこです",
+            "readingDistractors": [
+                "わたしはイタリアのねごです",
+                "わたしはイタリアのねっこです",
+                "わたしはイタリアのめこです"
+            ],
+            "segments": [
+                {
+                    "text": "私",
+                    "reading": "わたし"
+                },
+                {
+                    "text": "はイタリアの"
+                },
+                {
+                    "text": "猫",
+                    "reading": "ねこ"
+                },
+                {
+                    "text": "です"
+                }
+            ]
+        }
+    }
+}

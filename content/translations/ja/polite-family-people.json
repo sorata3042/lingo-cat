@@ -1,0 +1,110 @@
+{
+    "$schema": "../../schema/translation.schema.json",
+    "title": "ひとのよびかた",
+    "phrases": {
+        "older-brother-polite": {
+            "text": "お兄さん",
+            "readingText": "おにいさん",
+            "readingDistractors": ["おにさん", "おあにさん", "おにえさん"],
+            "segments": [
+                {
+                    "text": "お"
+                },
+                {
+                    "text": "兄",
+                    "reading": "にい"
+                },
+                {
+                    "text": "さん"
+                }
+            ]
+        },
+        "older-sister-polite": {
+            "text": "お姉さん",
+            "readingText": "おねえさん",
+            "readingDistractors": ["おねさん", "おあねさん", "おねいさん"],
+            "segments": [
+                {
+                    "text": "お"
+                },
+                {
+                    "text": "姉",
+                    "reading": "ねえ"
+                },
+                {
+                    "text": "さん"
+                }
+            ]
+        },
+        "uncle-older-man": {
+            "text": "おじさん",
+            "readingText": "おじさん"
+        },
+        "aunt-older-woman": {
+            "text": "おばさん",
+            "readingText": "おばさん"
+        },
+        "wife-someone-elses": {
+            "text": "奥さん",
+            "readingText": "おくさん",
+            "readingDistractors": ["おぐさん", "おうくさん", "おっくさん"],
+            "segments": [
+                {
+                    "text": "奥",
+                    "reading": "おく"
+                },
+                {
+                    "text": "さん"
+                }
+            ]
+        },
+        "pupil": {
+            "text": "生徒",
+            "readingText": "せいと",
+            "readingDistractors": ["せいど", "せと", "しょうと"],
+            "segments": [
+                {
+                    "text": "生",
+                    "reading": "せい"
+                },
+                {
+                    "text": "徒",
+                    "reading": "と"
+                }
+            ]
+        },
+        "international-student": {
+            "text": "留学生",
+            "readingText": "りゅうがくせい",
+            "readingDistractors": ["りゅがくせい", "りゅうかくせい", "るがくせい"],
+            "segments": [
+                {
+                    "text": "留",
+                    "reading": "りゅう"
+                },
+                {
+                    "text": "学",
+                    "reading": "がく"
+                },
+                {
+                    "text": "生",
+                    "reading": "せい"
+                }
+            ]
+        },
+        "everyone": {
+            "text": "皆さん",
+            "readingText": "みなさん",
+            "readingDistractors": ["みんなさん", "みねさん", "みならさん"],
+            "segments": [
+                {
+                    "text": "皆",
+                    "reading": "みな"
+                },
+                {
+                    "text": "さん"
+                }
+            ]
+        }
+    }
+}

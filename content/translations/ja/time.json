@@ -1,0 +1,203 @@
+{
+    "$schema": "../../schema/translation.schema.json",
+    "title": "じかん",
+    "phrases": {
+        "oclock": {
+            "text": "ご飯は四時です",
+            "readingText": "ごはんはよじです",
+            "readingDistractors": ["ごはんはよんじです", "ごはんはしじです", "ごはんはよときです"],
+            "segments": [
+                {
+                    "text": "ご"
+                },
+                {
+                    "text": "飯",
+                    "reading": "はん"
+                },
+                {
+                    "text": "は"
+                },
+                {
+                    "text": "四",
+                    "reading": "よ"
+                },
+                {
+                    "text": "時",
+                    "reading": "じ"
+                },
+                {
+                    "text": "です"
+                }
+            ]
+        },
+        "minutes": {
+            "text": "電車は四時五分です",
+            "readingText": "でんしゃはよじごふんです",
+            "readingDistractors": ["でんしゃはよじごぶんです", "でんしゃはよじごぷんです", "でんしゃはよじごふです"],
+            "segments": [
+                {
+                    "text": "電",
+                    "reading": "でん"
+                },
+                {
+                    "text": "車",
+                    "reading": "しゃ"
+                },
+                {
+                    "text": "は"
+                },
+                {
+                    "text": "四",
+                    "reading": "よ"
+                },
+                {
+                    "text": "時",
+                    "reading": "じ"
+                },
+                {
+                    "text": "五",
+                    "reading": "ご"
+                },
+                {
+                    "text": "分",
+                    "reading": "ふん"
+                },
+                {
+                    "text": "です"
+                }
+            ]
+        },
+        "half-past": {
+            "text": "デートは七時半です",
+            "readingText": "デートはしちじはんです",
+            "readingDistractors": ["デートはしちじばんです", "デートはしちじぱんです", "デートはしちじなかばです"],
+            "segments": [
+                {
+                    "text": "デートは"
+                },
+                {
+                    "text": "七",
+                    "reading": "しち"
+                },
+                {
+                    "text": "時",
+                    "reading": "じ"
+                },
+                {
+                    "text": "半",
+                    "reading": "はん"
+                },
+                {
+                    "text": "です"
+                }
+            ]
+        },
+        "now": {
+            "text": "今は忙しいです",
+            "readingText": "いまはいそがしいです",
+            "readingDistractors": ["いなはいそがしいです", "ひまはいそがしいです", "こんはいそがしいです"],
+            "segments": [
+                {
+                    "text": "今",
+                    "reading": "いま"
+                },
+                {
+                    "text": "は"
+                },
+                {
+                    "text": "忙",
+                    "reading": "いそが"
+                },
+                {
+                    "text": "しいです"
+                }
+            ]
+        },
+        "morning-a-m": {
+            "text": "午前は静かです",
+            "readingText": "ごぜんはしずかです",
+            "readingDistractors": ["ごせんはしずかです", "こぜんはしずかです", "ごまえはしずかです"],
+            "segments": [
+                {
+                    "text": "午",
+                    "reading": "ご"
+                },
+                {
+                    "text": "前",
+                    "reading": "ぜん"
+                },
+                {
+                    "text": "は"
+                },
+                {
+                    "text": "静",
+                    "reading": "しず"
+                },
+                {
+                    "text": "かです"
+                }
+            ]
+        },
+        "what-time": {
+            "text": "映画は何時ですか",
+            "readingText": "えいがはなんじですか",
+            "readingDistractors": ["えいがはなにじですか", "えいがはなんしですか", "えいがはなじですか"],
+            "segments": [
+                {
+                    "text": "映",
+                    "reading": "えい"
+                },
+                {
+                    "text": "画",
+                    "reading": "が"
+                },
+                {
+                    "text": "は"
+                },
+                {
+                    "text": "何",
+                    "reading": "なん"
+                },
+                {
+                    "text": "時",
+                    "reading": "じ"
+                },
+                {
+                    "text": "ですか"
+                }
+            ]
+        },
+        "time": {
+            "text": "ご飯の時間です",
+            "readingText": "ごはんのじかんです",
+            "readingDistractors": ["ごはんのしかんです", "ごはんのじがんです", "ごはんのときかんです"],
+            "segments": [
+                {
+                    "text": "ご"
+                },
+                {
+                    "text": "飯",
+                    "reading": "はん"
+                },
+                {
+                    "text": "の"
+                },
+                {
+                    "text": "時",
+                    "reading": "じ"
+                },
+                {
+                    "text": "間",
+                    "reading": "かん"
+                },
+                {
+                    "text": "です"
+                }
+            ]
+        },
+        "schedule": {
+            "text": "スケジュール",
+            "readingText": "スケジュール"
+        }
+    }
+}

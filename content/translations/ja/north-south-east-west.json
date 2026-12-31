@@ -1,0 +1,180 @@
+{
+    "$schema": "../../schema/translation.schema.json",
+    "title": "きた・みなみ・ひがし・にし",
+    "phrases": {
+        "north": {
+            "text": "北は寒いです",
+            "readingText": "きたはさむいです",
+            "readingDistractors": ["きだはさむいです", "ほくはさむいです", "ぎたはさむいです"],
+            "segments": [
+                {
+                    "text": "北",
+                    "reading": "きた"
+                },
+                {
+                    "text": "は"
+                },
+                {
+                    "text": "寒",
+                    "reading": "さむ"
+                },
+                {
+                    "text": "いです"
+                }
+            ]
+        },
+        "south": {
+            "text": "南は暖かいです",
+            "readingText": "みなみはあたたかいです",
+            "readingDistractors": ["みなにはあたたかいです", "みなむはあたたかいです", "なんはあたたかいです"],
+            "segments": [
+                {
+                    "text": "南",
+                    "reading": "みなみ"
+                },
+                {
+                    "text": "は"
+                },
+                {
+                    "text": "暖",
+                    "reading": "あたた"
+                },
+                {
+                    "text": "かいです"
+                }
+            ]
+        },
+        "east": {
+            "text": "東の空はきれいです",
+            "readingText": "ひがしのそらはきれいです",
+            "readingDistractors": ["ひかしのそらはきれいです", "ひがじのそらはきれいです", "とうのそらはきれいです"],
+            "segments": [
+                {
+                    "text": "東",
+                    "reading": "ひがし"
+                },
+                {
+                    "text": "の"
+                },
+                {
+                    "text": "空",
+                    "reading": "そら"
+                },
+                {
+                    "text": "はきれいです"
+                }
+            ]
+        },
+        "west": {
+            "text": "西に山があります",
+            "readingText": "にしにやまがあります",
+            "readingDistractors": ["にじにやまがあります", "にすにやまがあります", "せいにやまがあります"],
+            "segments": [
+                {
+                    "text": "西",
+                    "reading": "にし"
+                },
+                {
+                    "text": "に"
+                },
+                {
+                    "text": "山",
+                    "reading": "やま"
+                },
+                {
+                    "text": "があります"
+                }
+            ]
+        },
+        "north-exit": {
+            "text": "北口はどこですか",
+            "readingText": "きたぐちはどこですか",
+            "readingDistractors": ["きたくちはどこですか", "ほくこうはどこですか", "きだぐちはどこですか"],
+            "segments": [
+                {
+                    "text": "北",
+                    "reading": "きた"
+                },
+                {
+                    "text": "口",
+                    "reading": "ぐち"
+                },
+                {
+                    "text": "はどこですか"
+                }
+            ]
+        },
+        "south-exit": {
+            "text": "南口で会います",
+            "readingText": "みなみぐちであいます",
+            "readingDistractors": ["みなみくちであいます", "なんこうであいます", "みなにぐちであいます"],
+            "segments": [
+                {
+                    "text": "南",
+                    "reading": "みなみ"
+                },
+                {
+                    "text": "口",
+                    "reading": "ぐち"
+                },
+                {
+                    "text": "で"
+                },
+                {
+                    "text": "会",
+                    "reading": "あ"
+                },
+                {
+                    "text": "います"
+                }
+            ]
+        },
+        "east-exit": {
+            "text": "東口にコンビニがあります",
+            "readingText": "ひがしぐちにコンビニがあります",
+            "readingDistractors": [
+                "ひがしくちにコンビニがあります",
+                "とうこうにコンビニがあります",
+                "ひかしぐちにコンビニがあります"
+            ],
+            "segments": [
+                {
+                    "text": "東",
+                    "reading": "ひがし"
+                },
+                {
+                    "text": "口",
+                    "reading": "ぐち"
+                },
+                {
+                    "text": "にコンビニがあります"
+                }
+            ]
+        },
+        "west-exit": {
+            "text": "西口は左です",
+            "readingText": "にしぐちはひだりです",
+            "readingDistractors": ["にしくちはひだりです", "せいこうはひだりです", "にじぐちはひだりです"],
+            "segments": [
+                {
+                    "text": "西",
+                    "reading": "にし"
+                },
+                {
+                    "text": "口",
+                    "reading": "ぐち"
+                },
+                {
+                    "text": "は"
+                },
+                {
+                    "text": "左",
+                    "reading": "ひだり"
+                },
+                {
+                    "text": "です"
+                }
+            ]
+        }
+    }
+}

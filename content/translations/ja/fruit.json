@@ -1,0 +1,22 @@
+{
+    "$schema": "../../schema/translation.schema.json",
+    "title": "くだもの",
+    "phrases": {
+        "pineapple": {
+            "text": "パイナップル",
+            "readingText": "パイナップル"
+        },
+        "mandarin-orange": {
+            "text": "みかん",
+            "readingText": "みかん"
+        },
+        "banana": {
+            "text": "バナナ",
+            "readingText": "バナナ"
+        },
+        "lemon": {
+            "text": "レモン",
+            "readingText": "レモン"
+        }
+    }
+}

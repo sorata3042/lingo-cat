@@ -1,0 +1,63 @@
+{
+    "$schema": "../schema/level.schema.json",
+    "title": "Meat & Taste",
+    "icon": "meat-on-bone",
+    "concepts": [
+        {
+            "slug": "grilled-chicken-skewers",
+            "text": "Grilled chicken skewers",
+            "photo": {
+                "source": "thecatapi",
+                "id": "1i5"
+            }
+        },
+        {
+            "slug": "pork-cutlet",
+            "text": "Pork cutlet",
+            "photo": {
+                "source": "thecatapi",
+                "id": "251"
+            }
+        },
+        {
+            "slug": "conveyor-belt-sushi",
+            "text": "Conveyor-belt sushi",
+            "photo": {
+                "source": "thecatapi",
+                "id": "6b9"
+            }
+        },
+        {
+            "slug": "butcher",
+            "text": "Butcher",
+            "photo": {
+                "source": "thecatapi",
+                "id": "2so"
+            }
+        },
+        {
+            "slug": "taste",
+            "text": "It tastes strange",
+            "photo": {
+                "source": "thecatapi",
+                "id": "8lr"
+            }
+        },
+        {
+            "slug": "weak-flavor-thin",
+            "text": "Weak (flavor), thin",
+            "photo": {
+                "source": "thecatapi",
+                "id": "3ij"
+            }
+        },
+        {
+            "slug": "raw",
+            "text": "Raw",
+            "photo": {
+                "source": "thecatapi",
+                "id": "7lb"
+            }
+        }
+    ]
+}

@@ -1,0 +1,95 @@
+{
+    "$schema": "../schema/level.schema.json",
+    "title": "Dishes",
+    "icon": "steaming-bowl",
+    "concepts": [
+        {
+            "slug": "tempura",
+            "text": "Tempura",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTg3NTc4OA"
+            }
+        },
+        {
+            "slug": "spaghetti",
+            "text": "Spaghetti",
+            "photo": {
+                "source": "thecatapi",
+                "id": "7kp"
+            }
+        },
+        {
+            "slug": "steak",
+            "text": "Steak",
+            "photo": {
+                "source": "thecatapi",
+                "id": "u1"
+            }
+        },
+        {
+            "slug": "sashimi",
+            "text": "Sashimi",
+            "photo": {
+                "source": "thecatapi",
+                "id": "gzUKqQvXV"
+            }
+        },
+        {
+            "slug": "salad",
+            "text": "Salad",
+            "photo": {
+                "source": "thecatapi",
+                "id": "455"
+            }
+        },
+        {
+            "slug": "sandwich",
+            "text": "Sandwich",
+            "photo": {
+                "source": "thecatapi",
+                "id": "5dc"
+            }
+        },
+        {
+            "slug": "hamburger",
+            "text": "Hamburger",
+            "photo": {
+                "source": "thecatapi",
+                "id": "201"
+            }
+        },
+        {
+            "slug": "curry",
+            "text": "Curry",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTkzNzkxNQ"
+            }
+        },
+        {
+            "slug": "soba-noodles",
+            "text": "Soba noodles",
+            "photo": {
+                "source": "thecatapi",
+                "id": "6rr"
+            }
+        },
+        {
+            "slug": "french-food",
+            "text": "French food",
+            "photo": {
+                "source": "thecatapi",
+                "id": "524"
+            }
+        },
+        {
+            "slug": "fast-food",
+            "text": "Fast food",
+            "photo": {
+                "source": "thecatapi",
+                "id": "453"
+            }
+        }
+    ]
+}

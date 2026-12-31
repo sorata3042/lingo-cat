@@ -1,0 +1,123 @@
+{
+    "$schema": "../../schema/translation.schema.json",
+    "title": "うえ、した、うごき",
+    "phrases": {
+        "move": {
+            "text": "動きます",
+            "readingText": "うごきます",
+            "readingDistractors": ["うこきます", "うごぎます", "どうきます"],
+            "segments": [
+                {
+                    "text": "動",
+                    "reading": "うご"
+                },
+                {
+                    "text": "きます"
+                }
+            ]
+        },
+        "carry": {
+            "text": "運びます",
+            "readingText": "はこびます",
+            "readingDistractors": ["はごびます", "はこみます", "うんびます"],
+            "segments": [
+                {
+                    "text": "運",
+                    "reading": "はこ"
+                },
+                {
+                    "text": "びます"
+                }
+            ]
+        },
+        "go-up": {
+            "text": "上がります",
+            "readingText": "あがります",
+            "readingDistractors": ["うえがります", "あかります", "じょうがります"],
+            "segments": [
+                {
+                    "text": "上",
+                    "reading": "あ"
+                },
+                {
+                    "text": "がります"
+                }
+            ]
+        },
+        "go-down": {
+            "text": "下がります",
+            "readingText": "さがります",
+            "readingDistractors": ["したがります", "さかります", "おがります"],
+            "segments": [
+                {
+                    "text": "下",
+                    "reading": "さ"
+                },
+                {
+                    "text": "がります"
+                }
+            ]
+        },
+        "increase": {
+            "text": "増えます",
+            "readingText": "ふえます",
+            "readingDistractors": ["ぶえます", "ぞうえます", "ふやます"],
+            "segments": [
+                {
+                    "text": "増",
+                    "reading": "ふ"
+                },
+                {
+                    "text": "えます"
+                }
+            ]
+        },
+        "decrease": {
+            "text": "減ります",
+            "readingText": "へります",
+            "readingDistractors": ["べります", "げんります", "へらます"],
+            "segments": [
+                {
+                    "text": "減",
+                    "reading": "へ"
+                },
+                {
+                    "text": "ります"
+                }
+            ]
+        },
+        "automatic-door": {
+            "text": "自動ドア",
+            "readingText": "じどうドア",
+            "readingDistractors": ["じどドア", "しどうドア", "じとうドア"],
+            "segments": [
+                {
+                    "text": "自",
+                    "reading": "じ"
+                },
+                {
+                    "text": "動",
+                    "reading": "どう"
+                },
+                {
+                    "text": "ドア"
+                }
+            ]
+        },
+        "arrow-sign": {
+            "text": "矢印",
+            "readingText": "やじるし",
+            "readingDistractors": ["やしるし", "やいん", "やじろし"],
+            "segments": [
+                {
+                    "text": "矢",
+                    "reading": "や"
+                },
+                {
+                    "text": "印",
+                    "reading": "じるし"
+                }
+            ]
+        }
+    }
+}

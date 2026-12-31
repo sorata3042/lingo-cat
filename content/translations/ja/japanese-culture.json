@@ -1,0 +1,150 @@
+{
+    "$schema": "../../schema/translation.schema.json",
+    "title": "にほんの ぶんか",
+    "phrases": {
+        "sumo": {
+            "text": "相撲",
+            "readingText": "すもう",
+            "readingDistractors": ["すも", "ずもう", "そうもう"],
+            "segments": [
+                {
+                    "text": "相撲",
+                    "reading": "すもう"
+                }
+            ]
+        },
+        "kabuki": {
+            "text": "歌舞伎",
+            "readingText": "かぶき",
+            "readingDistractors": ["かふき", "かぶぎ", "うたぶき"],
+            "segments": [
+                {
+                    "text": "歌",
+                    "reading": "か"
+                },
+                {
+                    "text": "舞",
+                    "reading": "ぶ"
+                },
+                {
+                    "text": "伎",
+                    "reading": "き"
+                }
+            ]
+        },
+        "baseball": {
+            "text": "野球",
+            "readingText": "やきゅう",
+            "readingDistractors": ["やきゅ", "やぎゅう", "のきゅう"],
+            "segments": [
+                {
+                    "text": "野",
+                    "reading": "や"
+                },
+                {
+                    "text": "球",
+                    "reading": "きゅう"
+                }
+            ]
+        },
+        "soccer-player": {
+            "text": "サッカー選手",
+            "readingText": "サッカーせんしゅ",
+            "readingDistractors": ["サッカーせんしゅう", "サッカーせんて", "サッカーぜんしゅ"],
+            "segments": [
+                {
+                    "text": "サッカー"
+                },
+                {
+                    "text": "選",
+                    "reading": "せん"
+                },
+                {
+                    "text": "手",
+                    "reading": "しゅ"
+                }
+            ]
+        },
+        "karaoke": {
+            "text": "カラオケ",
+            "readingText": "カラオケ"
+        },
+        "history": {
+            "text": "日本の歴史の本",
+            "readingText": "にほんのれきしのほん",
+            "readingDistractors": ["にほんのれきじのほん", "にほんのれっしのほん", "にほんのりきしのほん"],
+            "segments": [
+                {
+                    "text": "日",
+                    "reading": "に"
+                },
+                {
+                    "text": "本",
+                    "reading": "ほん"
+                },
+                {
+                    "text": "の"
+                },
+                {
+                    "text": "歴",
+                    "reading": "れき"
+                },
+                {
+                    "text": "史",
+                    "reading": "し"
+                },
+                {
+                    "text": "の"
+                },
+                {
+                    "text": "本",
+                    "reading": "ほん"
+                }
+            ]
+        },
+        "reading-hobby": {
+            "text": "読書",
+            "readingText": "どくしょ",
+            "readingDistractors": ["とくしょ", "どくしょう", "よみしょ"],
+            "segments": [
+                {
+                    "text": "読",
+                    "reading": "どく"
+                },
+                {
+                    "text": "書",
+                    "reading": "しょ"
+                }
+            ]
+        },
+        "story": {
+            "text": "ストーリー",
+            "readingText": "ストーリー"
+        },
+        "popular": {
+            "text": "猫は人気があります",
+            "readingText": "ねこはにんきがあります",
+            "readingDistractors": ["ねこはにんけがあります", "ねこはじんきがあります", "ねこはにんぎがあります"],
+            "segments": [
+                {
+                    "text": "猫",
+                    "reading": "ねこ"
+                },
+                {
+                    "text": "は"
+                },
+                {
+                    "text": "人",
+                    "reading": "にん"
+                },
+                {
+                    "text": "気",
+                    "reading": "き"
+                },
+                {
+                    "text": "があります"
+                }
+            ]
+        }
+    }
+}

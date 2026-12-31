@@ -1,0 +1,79 @@
+{
+    "$schema": "../schema/level.schema.json",
+    "title": "Research & Study Abroad",
+    "icon": "test-tube",
+    "concepts": [
+        {
+            "slug": "do-research",
+            "text": "Do research",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTUyOTY0OQ"
+            }
+        },
+        {
+            "slug": "laboratory",
+            "text": "Laboratory",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTgyMTc3MQ"
+            }
+        },
+        {
+            "slug": "study-abroad",
+            "text": "Study abroad",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTg4Mjk1Ng"
+            }
+        },
+        {
+            "slug": "geography",
+            "text": "Geography",
+            "photo": {
+                "source": "thecatapi",
+                "id": "5muo1rk9l"
+            }
+        },
+        {
+            "slug": "look-up-check",
+            "text": "Look up, check",
+            "photo": {
+                "source": "thecatapi",
+                "id": "1df"
+            }
+        },
+        {
+            "slug": "lecture-public",
+            "text": "Lecture (public)",
+            "photo": {
+                "source": "thecatapi",
+                "id": "3lj"
+            }
+        },
+        {
+            "slug": "jlpt-the-exam",
+            "text": "JLPT (the exam)",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MjAxNTU5MA"
+            }
+        },
+        {
+            "slug": "opinion",
+            "text": "I listen to the cat's opinion",
+            "photo": {
+                "source": "thecatapi",
+                "id": "2k6"
+            }
+        },
+        {
+            "slug": "correct",
+            "text": "The cat is always right",
+            "photo": {
+                "source": "thecatapi",
+                "id": "8fu"
+            }
+        }
+    ]
+}

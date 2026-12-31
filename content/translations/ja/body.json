@@ -1,0 +1,94 @@
+{
+    "$schema": "../../schema/translation.schema.json",
+    "title": "からだ",
+    "phrases": {
+        "nose": {
+            "text": "鼻",
+            "readingText": "はな",
+            "readingDistractors": ["ばな", "はね", "はなあ"],
+            "segments": [
+                {
+                    "text": "鼻",
+                    "reading": "はな"
+                }
+            ]
+        },
+        "neck": {
+            "text": "首",
+            "readingText": "くび",
+            "readingDistractors": ["くひ", "ぐび", "くみ"],
+            "segments": [
+                {
+                    "text": "首",
+                    "reading": "くび"
+                }
+            ]
+        },
+        "leg-foot": {
+            "text": "足",
+            "readingText": "あし",
+            "readingDistractors": ["あじ", "あっし", "あす"],
+            "segments": [
+                {
+                    "text": "足",
+                    "reading": "あし"
+                }
+            ]
+        },
+        "ear": {
+            "text": "耳",
+            "readingText": "みみ",
+            "readingDistractors": ["みに", "みび", "めみ"],
+            "segments": [
+                {
+                    "text": "耳",
+                    "reading": "みみ"
+                }
+            ]
+        },
+        "height-back": {
+            "text": "背",
+            "readingText": "せ",
+            "readingDistractors": ["ぜ", "せん", "し"],
+            "segments": [
+                {
+                    "text": "背",
+                    "reading": "せ"
+                }
+            ]
+        },
+        "face": {
+            "text": "顔",
+            "readingText": "かお",
+            "readingDistractors": ["かう", "こう", "がん"],
+            "segments": [
+                {
+                    "text": "顔",
+                    "reading": "かお"
+                }
+            ]
+        },
+        "heart-mind": {
+            "text": "心",
+            "readingText": "こころ",
+            "readingDistractors": ["ここら", "こごろ", "こうころ"],
+            "segments": [
+                {
+                    "text": "心",
+                    "reading": "こころ"
+                }
+            ]
+        },
+        "strength-power": {
+            "text": "力",
+            "readingText": "ちから",
+            "readingDistractors": ["ちがら", "ちかな", "しから"],
+            "segments": [
+                {
+                    "text": "力",
+                    "reading": "ちから"
+                }
+            ]
+        }
+    }
+}

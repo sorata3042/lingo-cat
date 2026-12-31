@@ -1,0 +1,106 @@
+{
+    "$schema": "../../schema/translation.schema.json",
+    "title": "いい・わるい・まずい",
+    "phrases": {
+        "tastes-bad": {
+            "text": "まずい",
+            "readingText": "まずい"
+        },
+        "good": {
+            "text": "いい",
+            "readingText": "いい"
+        },
+        "bad": {
+            "text": "悪い",
+            "readingText": "わるい",
+            "readingDistractors": ["わぬい", "はるい", "あくい"],
+            "segments": [
+                {
+                    "text": "悪",
+                    "reading": "わる"
+                },
+                {
+                    "text": "い"
+                }
+            ]
+        },
+        "interesting-funny": {
+            "text": "面白い",
+            "readingText": "おもしろい",
+            "readingDistractors": ["おもじろい", "おもしらい", "めんしろい"],
+            "segments": [
+                {
+                    "text": "面",
+                    "reading": "おも"
+                },
+                {
+                    "text": "白",
+                    "reading": "しろ"
+                },
+                {
+                    "text": "い"
+                }
+            ]
+        },
+        "boring": {
+            "text": "つまらない",
+            "readingText": "つまらない"
+        },
+        "difficult": {
+            "text": "難しい",
+            "readingText": "むずかしい",
+            "readingDistractors": ["むずがしい", "むすかしい", "なんしい"],
+            "segments": [
+                {
+                    "text": "難",
+                    "reading": "むずか"
+                },
+                {
+                    "text": "しい"
+                }
+            ]
+        },
+        "easy": {
+            "text": "易しい",
+            "readingText": "やさしい",
+            "readingDistractors": ["やざしい", "やすしい", "いしい"],
+            "segments": [
+                {
+                    "text": "易",
+                    "reading": "やさ"
+                },
+                {
+                    "text": "しい"
+                }
+            ]
+        },
+        "new": {
+            "text": "新しい",
+            "readingText": "あたらしい",
+            "readingDistractors": ["あだらしい", "あたなしい", "しんしい"],
+            "segments": [
+                {
+                    "text": "新",
+                    "reading": "あたら"
+                },
+                {
+                    "text": "しい"
+                }
+            ]
+        },
+        "old-things": {
+            "text": "古い",
+            "readingText": "ふるい",
+            "readingDistractors": ["ぶるい", "ふろい", "こい"],
+            "segments": [
+                {
+                    "text": "古",
+                    "reading": "ふる"
+                },
+                {
+                    "text": "い"
+                }
+            ]
+        }
+    }
+}

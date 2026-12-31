@@ -1,0 +1,87 @@
+{
+    "$schema": "../schema/level.schema.json",
+    "title": "Things at Home",
+    "icon": "package",
+    "concepts": [
+        {
+            "slug": "box",
+            "text": "Box",
+            "photo": {
+                "source": "thecatapi",
+                "id": "5jm"
+            }
+        },
+        {
+            "slug": "pocket",
+            "text": "Pocket",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTcyMzQzMQ"
+            }
+        },
+        {
+            "slug": "toy",
+            "text": "Toy",
+            "photo": {
+                "source": "thecatapi",
+                "id": "1lc"
+            }
+        },
+        {
+            "slug": "slippers",
+            "text": "Slippers",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTk5Mzc4Mw"
+            }
+        },
+        {
+            "slug": "towel",
+            "text": "Towel",
+            "photo": {
+                "source": "thecatapi",
+                "id": "2d9"
+            }
+        },
+        {
+            "slug": "trash",
+            "text": "Trash",
+            "photo": {
+                "source": "thecatapi",
+                "id": "1k9"
+            }
+        },
+        {
+            "slug": "trash-can",
+            "text": "Trash can",
+            "photo": {
+                "source": "thecatapi",
+                "id": "h0"
+            }
+        },
+        {
+            "slug": "vase",
+            "text": "Vase",
+            "photo": {
+                "source": "thecatapi",
+                "id": "4r2"
+            }
+        },
+        {
+            "slug": "there-is-things",
+            "text": "There is (things)",
+            "photo": {
+                "source": "thecatapi",
+                "id": "990"
+            }
+        },
+        {
+            "slug": "there-is-living-things",
+            "text": "There is (living things)",
+            "photo": {
+                "source": "thecatapi",
+                "id": "585"
+            }
+        }
+    ]
+}

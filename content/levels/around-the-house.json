@@ -1,0 +1,88 @@
+{
+    "$schema": "../schema/level.schema.json",
+    "title": "Around the House",
+    "icon": "couch-and-lamp",
+    "concepts": [
+        {
+            "slug": "garden",
+            "text": "Garden",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTU3Njg1Mg",
+                "note": "cat in a garden"
+            }
+        },
+        {
+            "slug": "kitchen",
+            "text": "Kitchen",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MjAzMTg2OQ"
+            }
+        },
+        {
+            "slug": "living-room",
+            "text": "Living room",
+            "photo": {
+                "source": "thecatapi",
+                "id": "9r0"
+            }
+        },
+        {
+            "slug": "childs-room",
+            "text": "Child's room",
+            "photo": {
+                "source": "thecatapi",
+                "id": "3fs"
+            }
+        },
+        {
+            "slug": "table",
+            "text": "Table",
+            "photo": {
+                "source": "thecatapi",
+                "id": "2ep"
+            }
+        },
+        {
+            "slug": "sofa",
+            "text": "Sofa",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MjAyMjM3NA"
+            }
+        },
+        {
+            "slug": "bed",
+            "text": "Bed",
+            "photo": {
+                "source": "thecatapi",
+                "id": "1p3"
+            }
+        },
+        {
+            "slug": "bookshelf",
+            "text": "Bookshelf",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTYwNDk5Mg"
+            }
+        },
+        {
+            "slug": "refrigerator",
+            "text": "Refrigerator",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTc2NjM5NA"
+            }
+        },
+        {
+            "slug": "safe",
+            "text": "Safe",
+            "photo": {
+                "source": "thecatapi",
+                "id": "cf"
+            }
+        }
+    ]
+}

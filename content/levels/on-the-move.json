@@ -1,0 +1,79 @@
+{
+    "$schema": "../schema/level.schema.json",
+    "title": "On the Move",
+    "icon": "running-shoe",
+    "concepts": [
+        {
+            "slug": "walk",
+            "text": "Walk",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTY2OTE3MA"
+            }
+        },
+        {
+            "slug": "run",
+            "text": "Run",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTgzNTU1MQ"
+            }
+        },
+        {
+            "slug": "stand-up",
+            "text": "Stand up",
+            "photo": {
+                "source": "thecatapi",
+                "id": "kSL4yIF2D"
+            }
+        },
+        {
+            "slug": "fly-jump",
+            "text": "Fly, jump",
+            "photo": {
+                "source": "thecatapi",
+                "id": "99k"
+            }
+        },
+        {
+            "slug": "walk-stroll",
+            "text": "Walk, stroll",
+            "photo": {
+                "source": "thecatapi",
+                "id": "U-B3L9JWm"
+            }
+        },
+        {
+            "slug": "jogging",
+            "text": "Jogging",
+            "photo": {
+                "source": "thecatapi",
+                "id": "9qv"
+            }
+        },
+        {
+            "slug": "athletic-person",
+            "text": "Athletic person",
+            "photo": {
+                "source": "thecatapi",
+                "id": "53j"
+            }
+        },
+        {
+            "slug": "slowly",
+            "text": "I walk slowly",
+            "photo": {
+                "source": "thecatapi",
+                "id": "5vm"
+            }
+        },
+        {
+            "slug": "quickly-early",
+            "text": "I wake up early",
+            "photo": {
+                "source": "thecatapi",
+                "id": "zXYdWjjy4"
+            }
+        }
+    ]
+}

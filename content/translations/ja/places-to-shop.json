@@ -1,0 +1,151 @@
+{
+    "$schema": "../../schema/translation.schema.json",
+    "title": "かいもの",
+    "phrases": {
+        "bookstore": {
+            "text": "本屋",
+            "readingText": "ほんや",
+            "readingDistractors": ["ほんおく", "もとや", "ぼんや"],
+            "segments": [
+                {
+                    "text": "本",
+                    "reading": "ほん"
+                },
+                {
+                    "text": "屋",
+                    "reading": "や"
+                }
+            ]
+        },
+        "bakery": {
+            "text": "パン屋",
+            "readingText": "パンや",
+            "readingDistractors": ["パンおく", "パンいえ", "パンよ"],
+            "segments": [
+                {
+                    "text": "パン"
+                },
+                {
+                    "text": "屋",
+                    "reading": "や"
+                }
+            ]
+        },
+        "cake-shop": {
+            "text": "ケーキ屋",
+            "readingText": "ケーキや",
+            "readingDistractors": ["ケーキおく", "ケーキいえ", "ケーキよ"],
+            "segments": [
+                {
+                    "text": "ケーキ"
+                },
+                {
+                    "text": "屋",
+                    "reading": "や"
+                }
+            ]
+        },
+        "soba-restaurant": {
+            "text": "蕎麦屋",
+            "readingText": "そばや",
+            "readingDistractors": ["そばおく", "ぞばや", "そまや"],
+            "segments": [
+                {
+                    "text": "蕎麦",
+                    "reading": "そば"
+                },
+                {
+                    "text": "屋",
+                    "reading": "や"
+                }
+            ]
+        },
+        "shopping": {
+            "text": "買い物",
+            "readingText": "かいもの",
+            "readingDistractors": ["かいぶつ", "がいもの", "かえもの"],
+            "segments": [
+                {
+                    "text": "買",
+                    "reading": "か"
+                },
+                {
+                    "text": "い"
+                },
+                {
+                    "text": "物",
+                    "reading": "もの"
+                }
+            ]
+        },
+        "buy": {
+            "text": "買います",
+            "readingText": "かいます",
+            "readingDistractors": ["がいます", "かえます", "ばいます"],
+            "segments": [
+                {
+                    "text": "買",
+                    "reading": "か"
+                },
+                {
+                    "text": "います"
+                }
+            ]
+        },
+        "yen": {
+            "text": "傘は五百円です",
+            "readingText": "かさはごひゃくえんです",
+            "readingDistractors": ["かさはごひゃくいんです", "かさはごひゃくねんです", "かさはごひゃくまるです"],
+            "segments": [
+                {
+                    "text": "傘",
+                    "reading": "かさ"
+                },
+                {
+                    "text": "は"
+                },
+                {
+                    "text": "五",
+                    "reading": "ご"
+                },
+                {
+                    "text": "百",
+                    "reading": "ひゃく"
+                },
+                {
+                    "text": "円",
+                    "reading": "えん"
+                },
+                {
+                    "text": "です"
+                }
+            ]
+        },
+        "change-money": {
+            "text": "おつり",
+            "readingText": "おつり"
+        },
+        "wallet": {
+            "text": "さいふ",
+            "readingText": "さいふ"
+        },
+        "ticket-event": {
+            "text": "チケット",
+            "readingText": "チケット"
+        },
+        "souvenir": {
+            "text": "お土産",
+            "readingText": "おみやげ",
+            "readingDistractors": ["おみあげ", "おみやけ", "おどさん"],
+            "segments": [
+                {
+                    "text": "お"
+                },
+                {
+                    "text": "土産",
+                    "reading": "みやげ"
+                }
+            ]
+        }
+    }
+}

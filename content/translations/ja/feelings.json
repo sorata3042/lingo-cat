@@ -1,0 +1,158 @@
+{
+    "$schema": "../../schema/translation.schema.json",
+    "title": "きもち",
+    "phrases": {
+        "like": {
+            "text": "好き",
+            "readingText": "すき",
+            "readingDistractors": ["ずき", "すうき", "こうき"],
+            "segments": [
+                {
+                    "text": "好",
+                    "reading": "す"
+                },
+                {
+                    "text": "き"
+                }
+            ]
+        },
+        "dislike": {
+            "text": "嫌い",
+            "readingText": "きらい",
+            "readingDistractors": ["ぎらい", "きあい", "けんい"],
+            "segments": [
+                {
+                    "text": "嫌",
+                    "reading": "きら"
+                },
+                {
+                    "text": "い"
+                }
+            ]
+        },
+        "love": {
+            "text": "大好き",
+            "readingText": "だいすき",
+            "readingDistractors": ["たいすき", "だいずき", "おおすき"],
+            "segments": [
+                {
+                    "text": "大",
+                    "reading": "だい"
+                },
+                {
+                    "text": "好",
+                    "reading": "す"
+                },
+                {
+                    "text": "き"
+                }
+            ]
+        },
+        "want": {
+            "text": "ほしい",
+            "readingText": "ほしい"
+        },
+        "lonely": {
+            "text": "寂しい",
+            "readingText": "さびしい",
+            "readingDistractors": ["さひしい", "さびいしい", "せびしい"],
+            "segments": [
+                {
+                    "text": "寂",
+                    "reading": "さび"
+                },
+                {
+                    "text": "しい"
+                }
+            ]
+        },
+        "sad": {
+            "text": "悲しい",
+            "readingText": "かなしい",
+            "readingDistractors": ["がなしい", "かなじい", "かねしい"],
+            "segments": [
+                {
+                    "text": "悲",
+                    "reading": "かな"
+                },
+                {
+                    "text": "しい"
+                }
+            ]
+        },
+        "happy": {
+            "text": "嬉しい",
+            "readingText": "うれしい",
+            "readingDistractors": ["うれいしい", "うるしい", "おれしい"],
+            "segments": [
+                {
+                    "text": "嬉",
+                    "reading": "うれ"
+                },
+                {
+                    "text": "しい"
+                }
+            ]
+        },
+        "painful-hard-to-bear": {
+            "text": "苦しい",
+            "readingText": "くるしい",
+            "readingDistractors": ["ぐるしい", "くろしい", "にがしい"],
+            "segments": [
+                {
+                    "text": "苦",
+                    "reading": "くる"
+                },
+                {
+                    "text": "しい"
+                }
+            ]
+        },
+        "hurts": {
+            "text": "痛い",
+            "readingText": "いたい",
+            "readingDistractors": ["いだい", "いったい", "つうい"],
+            "segments": [
+                {
+                    "text": "痛",
+                    "reading": "いた"
+                },
+                {
+                    "text": "い"
+                }
+            ]
+        },
+        "feels-good": {
+            "text": "気持ちいい",
+            "readingText": "きもちいい",
+            "readingDistractors": ["きもうちいい", "きぼちいい", "けもちいい"],
+            "segments": [
+                {
+                    "text": "気",
+                    "reading": "き"
+                },
+                {
+                    "text": "持",
+                    "reading": "も"
+                },
+                {
+                    "text": "ちいい"
+                }
+            ]
+        },
+        "laugh": {
+            "text": "笑います",
+            "readingText": "わらいます",
+            "readingDistractors": ["あらいます", "われいます", "わないます"],
+            "segments": [
+                {
+                    "text": "笑",
+                    "reading": "わら"
+                },
+                {
+                    "text": "います"
+                }
+            ]
+        }
+    }
+}

@@ -1,0 +1,103 @@
+{
+    "$schema": "../schema/level.schema.json",
+    "title": "Style & Clothes",
+    "icon": "sparkles",
+    "concepts": [
+        {
+            "slug": "skirt",
+            "text": "Skirt",
+            "photo": {
+                "source": "thecatapi",
+                "id": "8rp"
+            }
+        },
+        {
+            "slug": "trousers",
+            "text": "Trousers",
+            "photo": {
+                "source": "thecatapi",
+                "id": "58o"
+            }
+        },
+        {
+            "slug": "design",
+            "text": "Design",
+            "photo": {
+                "source": "thecatapi",
+                "id": "41a"
+            }
+        },
+        {
+            "slug": "color",
+            "text": "Color",
+            "photo": {
+                "source": "thecatapi",
+                "id": "17q"
+            }
+        },
+        {
+            "slug": "flashy",
+            "text": "Flashy",
+            "photo": {
+                "source": "thecatapi",
+                "id": "54i"
+            }
+        },
+        {
+            "slug": "plain",
+            "text": "Plain",
+            "photo": {
+                "source": "thecatapi",
+                "id": "weHGBmpb0"
+            }
+        },
+        {
+            "slug": "lovely",
+            "text": "Lovely",
+            "photo": {
+                "source": "thecatapi",
+                "id": "10f"
+            }
+        },
+        {
+            "slug": "beautiful",
+            "text": "Beautiful",
+            "photo": {
+                "source": "thecatapi",
+                "id": "XFhRpYS_D"
+            }
+        },
+        {
+            "slug": "wear-upper-body",
+            "text": "Wear (upper body)",
+            "photo": {
+                "source": "thecatapi",
+                "id": "8jc"
+            }
+        },
+        {
+            "slug": "wear-shoes-trousers",
+            "text": "Wear (shoes, trousers)",
+            "photo": {
+                "source": "thecatapi",
+                "id": "24k"
+            }
+        },
+        {
+            "slug": "shoe-shop",
+            "text": "Shoe shop",
+            "photo": {
+                "source": "thecatapi",
+                "id": "301"
+            }
+        },
+        {
+            "slug": "dress-shirt",
+            "text": "Dress shirt",
+            "photo": {
+                "source": "thecatapi",
+                "id": "4vr"
+            }
+        }
+    ]
+}

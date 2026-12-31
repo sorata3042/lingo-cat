@@ -1,0 +1,162 @@
+{
+    "$schema": "../../schema/translation.schema.json",
+    "title": "これ・それ・あれ",
+    "phrases": {
+        "this": {
+            "text": "これは私の魚です",
+            "readingText": "これはわたしのさかなです",
+            "readingDistractors": ["これはわたしのざかなです", "これはわたしのさがなです", "これはわたしのさかまです"],
+            "segments": [
+                {
+                    "text": "これは"
+                },
+                {
+                    "text": "私",
+                    "reading": "わたし"
+                },
+                {
+                    "text": "の"
+                },
+                {
+                    "text": "魚",
+                    "reading": "さかな"
+                },
+                {
+                    "text": "です"
+                }
+            ]
+        },
+        "that-near-you": {
+            "text": "それは猫の椅子です",
+            "readingText": "それはねこのいすです",
+            "readingDistractors": ["それはねこのいずです", "それはねこのいしです", "それはねこのいっすです"],
+            "segments": [
+                {
+                    "text": "それは"
+                },
+                {
+                    "text": "猫",
+                    "reading": "ねこ"
+                },
+                {
+                    "text": "の"
+                },
+                {
+                    "text": "椅",
+                    "reading": "い"
+                },
+                {
+                    "text": "子",
+                    "reading": "す"
+                },
+                {
+                    "text": "です"
+                }
+            ]
+        },
+        "that-over-there": {
+            "text": "あれをください",
+            "readingText": "あれをください"
+        },
+        "which-one": {
+            "text": "猫のくつはどれですか",
+            "readingText": "ねこのくつはどれですか",
+            "readingDistractors": ["ねごのくつはどれですか", "ねっこのくつはどれですか", "めこのくつはどれですか"],
+            "segments": [
+                {
+                    "text": "猫",
+                    "reading": "ねこ"
+                },
+                {
+                    "text": "のくつはどれですか"
+                }
+            ]
+        },
+        "who": {
+            "text": "あなたはだれですか",
+            "readingText": "あなたはだれですか"
+        },
+        "what": {
+            "text": "何がおいしいですか",
+            "readingText": "なにがおいしいですか",
+            "readingDistractors": ["なんがおいしいですか", "なみがおいしいですか", "かがおいしいですか"],
+            "segments": [
+                {
+                    "text": "何",
+                    "reading": "なに"
+                },
+                {
+                    "text": "がおいしいですか"
+                }
+            ]
+        },
+        "where": {
+            "text": "猫はどこですか",
+            "readingText": "ねこはどこですか",
+            "readingDistractors": ["ねごはどこですか", "ねっこはどこですか", "ねこうはどこですか"],
+            "segments": [
+                {
+                    "text": "猫",
+                    "reading": "ねこ"
+                },
+                {
+                    "text": "はどこですか"
+                }
+            ]
+        },
+        "when": {
+            "text": "ご飯はいつですか",
+            "readingText": "ごはんはいつですか",
+            "readingDistractors": ["ごばんはいつですか", "ごほんはいつですか", "ごははいつですか"],
+            "segments": [
+                {
+                    "text": "ご"
+                },
+                {
+                    "text": "飯",
+                    "reading": "はん"
+                },
+                {
+                    "text": "はいつですか"
+                }
+            ]
+        },
+        "why": {
+            "text": "どうしてですか",
+            "readingText": "どうしてですか"
+        },
+        "how-many": {
+            "text": "りんごはいくつですか",
+            "readingText": "りんごはいくつですか"
+        },
+        "which-of-two": {
+            "text": "私の荷物はどちらですか",
+            "readingText": "わたしのにもつはどちらですか",
+            "readingDistractors": [
+                "わたしのにものはどちらですか",
+                "わたしのにぶつはどちらですか",
+                "わたしのかもつはどちらですか"
+            ],
+            "segments": [
+                {
+                    "text": "私",
+                    "reading": "わたし"
+                },
+                {
+                    "text": "の"
+                },
+                {
+                    "text": "荷",
+                    "reading": "に"
+                },
+                {
+                    "text": "物",
+                    "reading": "もつ"
+                },
+                {
+                    "text": "はどちらですか"
+                }
+            ]
+        }
+    }
+}

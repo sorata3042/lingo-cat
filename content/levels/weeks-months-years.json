@@ -1,0 +1,87 @@
+{
+    "$schema": "../schema/level.schema.json",
+    "title": "Weeks, Months & Years",
+    "icon": "hourglass-done",
+    "concepts": [
+        {
+            "slug": "this-week",
+            "text": "I'm busy this week",
+            "photo": {
+                "source": "thecatapi",
+                "id": "1mg"
+            }
+        },
+        {
+            "slug": "last-week",
+            "text": "I went to a hot spring last week",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTg2NDkxMQ"
+            }
+        },
+        {
+            "slug": "next-week",
+            "text": "I'm going to the hospital next week",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTgxNTQwNQ"
+            }
+        },
+        {
+            "slug": "every-week",
+            "text": "I go shopping every week",
+            "photo": {
+                "source": "thecatapi",
+                "id": "99h"
+            }
+        },
+        {
+            "slug": "this-month",
+            "text": "Work is tough this month",
+            "photo": {
+                "source": "thecatapi",
+                "id": "1tq"
+            }
+        },
+        {
+            "slug": "last-month",
+            "text": "I bought a car last month",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MjA0MDAxMA"
+            }
+        },
+        {
+            "slug": "next-month",
+            "text": "I'm going to South Korea next month",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTYxODczMw"
+            }
+        },
+        {
+            "slug": "this-year",
+            "text": "It's warm this year",
+            "photo": {
+                "source": "thecatapi",
+                "id": "3ih"
+            }
+        },
+        {
+            "slug": "last-year",
+            "text": "It was cold last year",
+            "photo": {
+                "source": "thecatapi",
+                "id": "94n"
+            }
+        },
+        {
+            "slug": "next-year",
+            "text": "I'll work in Japan next year",
+            "photo": {
+                "source": "thecatapi",
+                "id": "12p"
+            }
+        }
+    ]
+}

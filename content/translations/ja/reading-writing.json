@@ -1,0 +1,160 @@
+{
+    "$schema": "../../schema/translation.schema.json",
+    "title": "よみかき",
+    "phrases": {
+        "novel": {
+            "text": "小説",
+            "readingText": "しょうせつ",
+            "readingDistractors": ["しょせつ", "こせつ", "しょうぜつ"],
+            "segments": [
+                {
+                    "text": "小",
+                    "reading": "しょう"
+                },
+                {
+                    "text": "説",
+                    "reading": "せつ"
+                }
+            ]
+        },
+        "literature": {
+            "text": "文学",
+            "readingText": "ぶんがく",
+            "readingDistractors": ["もんがく", "ぶんかく", "ふんがく"],
+            "segments": [
+                {
+                    "text": "文",
+                    "reading": "ぶん"
+                },
+                {
+                    "text": "学",
+                    "reading": "がく"
+                }
+            ]
+        },
+        "diary": {
+            "text": "日記",
+            "readingText": "にっき",
+            "readingDistractors": ["にき", "にちき", "ひき"],
+            "segments": [
+                {
+                    "text": "日",
+                    "reading": "にっ"
+                },
+                {
+                    "text": "記",
+                    "reading": "き"
+                }
+            ]
+        },
+        "thesis": {
+            "text": "論文",
+            "readingText": "ろんぶん",
+            "readingDistractors": ["ろうぶん", "ろんもん", "りんぶん"],
+            "segments": [
+                {
+                    "text": "論",
+                    "reading": "ろん"
+                },
+                {
+                    "text": "文",
+                    "reading": "ぶん"
+                }
+            ]
+        },
+        "article": {
+            "text": "記事",
+            "readingText": "きじ",
+            "readingDistractors": ["きこと", "ぎじ", "きし"],
+            "segments": [
+                {
+                    "text": "記",
+                    "reading": "き"
+                },
+                {
+                    "text": "事",
+                    "reading": "じ"
+                }
+            ]
+        },
+        "book-cover": {
+            "text": "表紙",
+            "readingText": "ひょうし",
+            "readingDistractors": ["ひょし", "おもてし", "ひょうかみ"],
+            "segments": [
+                {
+                    "text": "表",
+                    "reading": "ひょう"
+                },
+                {
+                    "text": "紙",
+                    "reading": "し"
+                }
+            ]
+        },
+        "paper": {
+            "text": "紙",
+            "readingText": "かみ",
+            "readingDistractors": ["がみ", "かめ", "し"],
+            "segments": [
+                {
+                    "text": "紙",
+                    "reading": "かみ"
+                }
+            ]
+        },
+        "kanji-dictionary": {
+            "text": "漢和辞典",
+            "readingText": "かんわじてん",
+            "readingDistractors": ["かんわじでん", "かんなじてん", "がんわじてん"],
+            "segments": [
+                {
+                    "text": "漢",
+                    "reading": "かん"
+                },
+                {
+                    "text": "和",
+                    "reading": "わ"
+                },
+                {
+                    "text": "辞",
+                    "reading": "じ"
+                },
+                {
+                    "text": "典",
+                    "reading": "てん"
+                }
+            ]
+        },
+        "english-text": {
+            "text": "英文",
+            "readingText": "えいぶん",
+            "readingDistractors": ["えぶん", "えいもん", "えいふん"],
+            "segments": [
+                {
+                    "text": "英",
+                    "reading": "えい"
+                },
+                {
+                    "text": "文",
+                    "reading": "ぶん"
+                }
+            ]
+        },
+        "author-of-a-work": {
+            "text": "作者",
+            "readingText": "さくしゃ",
+            "readingDistractors": ["さくもの", "さしゃ", "つくしゃ"],
+            "segments": [
+                {
+                    "text": "作",
+                    "reading": "さく"
+                },
+                {
+                    "text": "者",
+                    "reading": "しゃ"
+                }
+            ]
+        }
+    }
+}

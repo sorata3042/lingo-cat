@@ -1,0 +1,135 @@
+{
+    "$schema": "../../schema/translation.schema.json",
+    "title": "おきゃくさんと パーティ",
+    "phrases": {
+        "invite-formally": {
+            "text": "招待します",
+            "readingText": "しょうたいします",
+            "readingDistractors": ["しょたいします", "しょうだいします", "しょうちします"],
+            "segments": [
+                {
+                    "text": "招",
+                    "reading": "しょう"
+                },
+                {
+                    "text": "待",
+                    "reading": "たい"
+                },
+                {
+                    "text": "します"
+                }
+            ]
+        },
+        "treat-someone-to-a-meal": {
+            "text": "ごちそうします",
+            "readingText": "ごちそうします"
+        },
+        "meeting-up": {
+            "text": "待ち合わせ",
+            "readingText": "まちあわせ",
+            "readingDistractors": ["まちわせ", "まちあわぜ", "もちあわせ"],
+            "segments": [
+                {
+                    "text": "待",
+                    "reading": "ま"
+                },
+                {
+                    "text": "ち"
+                },
+                {
+                    "text": "合",
+                    "reading": "あ"
+                },
+                {
+                    "text": "わせ"
+                }
+            ]
+        },
+        "drop-by": {
+            "text": "寄ります",
+            "readingText": "よります",
+            "readingDistractors": ["ようります", "きります", "ゆります"],
+            "segments": [
+                {
+                    "text": "寄",
+                    "reading": "よ"
+                },
+                {
+                    "text": "ります"
+                }
+            ]
+        },
+        "order-food": {
+            "text": "注文します",
+            "readingText": "ちゅうもんします",
+            "readingDistractors": ["ちゅもんします", "ちゅうぶんします", "じゅうもんします"],
+            "segments": [
+                {
+                    "text": "注",
+                    "reading": "ちゅう"
+                },
+                {
+                    "text": "文",
+                    "reading": "もん"
+                },
+                {
+                    "text": "します"
+                }
+            ]
+        },
+        "get-ready": {
+            "text": "用意します",
+            "readingText": "よういします",
+            "readingDistractors": ["よいします", "ようぎします", "ゆういします"],
+            "segments": [
+                {
+                    "text": "用",
+                    "reading": "よう"
+                },
+                {
+                    "text": "意",
+                    "reading": "い"
+                },
+                {
+                    "text": "します"
+                }
+            ]
+        },
+        "private-booking": {
+            "text": "貸し切り",
+            "readingText": "かしきり",
+            "readingDistractors": ["かしぎり", "がしきり", "かりきり"],
+            "segments": [
+                {
+                    "text": "貸",
+                    "reading": "か"
+                },
+                {
+                    "text": "し"
+                },
+                {
+                    "text": "切",
+                    "reading": "き"
+                },
+                {
+                    "text": "り"
+                }
+            ]
+        },
+        "all-members": {
+            "text": "全員",
+            "readingText": "ぜんいん",
+            "readingDistractors": ["せんいん", "ぜいいん", "ぜにん"],
+            "segments": [
+                {
+                    "text": "全",
+                    "reading": "ぜん"
+                },
+                {
+                    "text": "員",
+                    "reading": "いん"
+                }
+            ]
+        }
+    }
+}

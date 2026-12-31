@@ -1,0 +1,155 @@
+{
+    "$schema": "../../schema/translation.schema.json",
+    "title": "おとしもの",
+    "phrases": {
+        "look-for": {
+            "text": "探します",
+            "readingText": "さがします",
+            "readingDistractors": ["さかします", "さがりします", "たんします"],
+            "segments": [
+                {
+                    "text": "探",
+                    "reading": "さが"
+                },
+                {
+                    "text": "します"
+                }
+            ]
+        },
+        "drop": {
+            "text": "落とします",
+            "readingText": "おとします",
+            "readingDistractors": ["おどします", "らくとします", "おたします"],
+            "segments": [
+                {
+                    "text": "落",
+                    "reading": "お"
+                },
+                {
+                    "text": "とします"
+                }
+            ]
+        },
+        "notice": {
+            "text": "気がつきます",
+            "readingText": "きがつきます",
+            "readingDistractors": ["けがつきます", "ぎがつきます", "きいがつきます"],
+            "segments": [
+                {
+                    "text": "気",
+                    "reading": "き"
+                },
+                {
+                    "text": "がつきます"
+                }
+            ]
+        },
+        "panic-rush": {
+            "text": "慌てます",
+            "readingText": "あわてます",
+            "readingDistractors": ["あばてます", "あわでます", "あらてます"],
+            "segments": [
+                {
+                    "text": "慌",
+                    "reading": "あわ"
+                },
+                {
+                    "text": "てます"
+                }
+            ]
+        },
+        "help-rescue": {
+            "text": "助けます",
+            "readingText": "たすけます",
+            "readingDistractors": ["だすけます", "たずけます", "じょけます"],
+            "segments": [
+                {
+                    "text": "助",
+                    "reading": "たす"
+                },
+                {
+                    "text": "けます"
+                }
+            ]
+        },
+        "valuables": {
+            "text": "貴重品",
+            "readingText": "きちょうひん",
+            "readingDistractors": ["きちょひん", "きじゅうひん", "きちょうしな"],
+            "segments": [
+                {
+                    "text": "貴",
+                    "reading": "き"
+                },
+                {
+                    "text": "重",
+                    "reading": "ちょう"
+                },
+                {
+                    "text": "品",
+                    "reading": "ひん"
+                }
+            ]
+        },
+        "be-useful": {
+            "text": "猫は役に立ちます",
+            "readingText": "ねこはやくにたちます",
+            "readingDistractors": ["ねこはえきにたちます", "ねこはやぐにたちます", "ねこはやくにりちます"],
+            "segments": [
+                {
+                    "text": "猫",
+                    "reading": "ねこ"
+                },
+                {
+                    "text": "は"
+                },
+                {
+                    "text": "役",
+                    "reading": "やく"
+                },
+                {
+                    "text": "に"
+                },
+                {
+                    "text": "立",
+                    "reading": "た"
+                },
+                {
+                    "text": "ちます"
+                }
+            ]
+        },
+        "get-used-to": {
+            "text": "新しい家に慣れました",
+            "readingText": "あたらしいいえになれました",
+            "readingDistractors": [
+                "あたらしいいえになりました",
+                "あたらしいいえにかんれました",
+                "あたらしいいえになられました"
+            ],
+            "segments": [
+                {
+                    "text": "新",
+                    "reading": "あたら"
+                },
+                {
+                    "text": "しい"
+                },
+                {
+                    "text": "家",
+                    "reading": "いえ"
+                },
+                {
+                    "text": "に"
+                },
+                {
+                    "text": "慣",
+                    "reading": "な"
+                },
+                {
+                    "text": "れました"
+                }
+            ]
+        }
+    }
+}

@@ -1,0 +1,110 @@
+{
+    "$schema": "../../schema/translation.schema.json",
+    "title": "お金",
+    "phrases": {
+        "exchange-money": {
+            "text": "両替します",
+            "readingText": "りょうがえします",
+            "readingDistractors": ["りょうかえします", "りょがえします", "りょうたいします"],
+            "segments": [
+                {
+                    "text": "両",
+                    "reading": "りょう"
+                },
+                {
+                    "text": "替",
+                    "reading": "がえ"
+                },
+                {
+                    "text": "します"
+                }
+            ]
+        },
+        "cash-card": {
+            "text": "キャッシュカード",
+            "readingText": "キャッシュカード"
+        },
+        "pin": {
+            "text": "暗証番号",
+            "readingText": "あんしょうばんごう",
+            "readingDistractors": ["あんしょばんごう", "くらしょうばんごう", "あんしょうばんこう"],
+            "segments": [
+                {
+                    "text": "暗",
+                    "reading": "あん"
+                },
+                {
+                    "text": "証",
+                    "reading": "しょう"
+                },
+                {
+                    "text": "番",
+                    "reading": "ばん"
+                },
+                {
+                    "text": "号",
+                    "reading": "ごう"
+                }
+            ]
+        },
+        "pay": {
+            "text": "払います",
+            "readingText": "はらいます",
+            "readingDistractors": ["ばらいます", "ほらいます", "ふついます"],
+            "segments": [
+                {
+                    "text": "払",
+                    "reading": "はら"
+                },
+                {
+                    "text": "います"
+                }
+            ]
+        },
+        "tax": {
+            "text": "税金",
+            "readingText": "ぜいきん",
+            "readingDistractors": ["せいきん", "ぜいぎん", "ぜきん"],
+            "segments": [
+                {
+                    "text": "税",
+                    "reading": "ぜい"
+                },
+                {
+                    "text": "金",
+                    "reading": "きん"
+                }
+            ]
+        },
+        "fee": {
+            "text": "料金",
+            "readingText": "りょうきん",
+            "readingDistractors": ["りょきん", "りょうぎん", "りょうかね"],
+            "segments": [
+                {
+                    "text": "料",
+                    "reading": "りょう"
+                },
+                {
+                    "text": "金",
+                    "reading": "きん"
+                }
+            ]
+        },
+        "free-of-charge": {
+            "text": "無料",
+            "readingText": "むりょう",
+            "readingDistractors": ["ぶりょう", "むりょ", "むりょく"],
+            "segments": [
+                {
+                    "text": "無",
+                    "reading": "む"
+                },
+                {
+                    "text": "料",
+                    "reading": "りょう"
+                }
+            ]
+        }
+    }
+}

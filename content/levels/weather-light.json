@@ -1,0 +1,55 @@
+{
+    "$schema": "../schema/level.schema.json",
+    "title": "Weather & Light",
+    "icon": "sun",
+    "concepts": [
+        {
+            "slug": "sun",
+            "text": "Sun",
+            "photo": {
+                "source": "thecatapi",
+                "id": "9cs"
+            }
+        },
+        {
+            "slug": "light",
+            "text": "Light",
+            "photo": {
+                "source": "thecatapi",
+                "id": "3mm"
+            }
+        },
+        {
+            "slug": "shine",
+            "text": "Shine",
+            "photo": {
+                "source": "thecatapi",
+                "id": "4d"
+            }
+        },
+        {
+            "slug": "pitch-dark",
+            "text": "Pitch dark",
+            "photo": {
+                "source": "thecatapi",
+                "id": "480"
+            }
+        },
+        {
+            "slug": "cloudy",
+            "text": "Cloudy",
+            "photo": {
+                "source": "thecatapi",
+                "id": "6kp"
+            }
+        },
+        {
+            "slug": "temperature",
+            "text": "The bath temperature is just right",
+            "photo": {
+                "source": "thecatapi",
+                "id": "oMrk721sl"
+            }
+        }
+    ]
+}

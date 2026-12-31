@@ -1,0 +1,141 @@
+{
+    "$schema": "../../schema/translation.schema.json",
+    "title": "ちいさい もの",
+    "phrases": {
+        "beans": {
+            "text": "豆",
+            "readingText": "まめ",
+            "readingDistractors": ["まみ", "ばめ", "とう"],
+            "segments": [
+                {
+                    "text": "豆",
+                    "reading": "まめ"
+                }
+            ]
+        },
+        "feather-wing": {
+            "text": "羽",
+            "readingText": "はね",
+            "readingDistractors": ["ばね", "はに", "ほね"],
+            "segments": [
+                {
+                    "text": "羽",
+                    "reading": "はね"
+                }
+            ]
+        },
+        "thread": {
+            "text": "糸",
+            "readingText": "いと",
+            "readingDistractors": ["いど", "いっと", "おと"],
+            "segments": [
+                {
+                    "text": "糸",
+                    "reading": "いと"
+                }
+            ]
+        },
+        "try-a-sample": {
+            "text": "試食します",
+            "readingText": "ししょくします",
+            "readingDistractors": ["じしょくします", "しょくします", "しいしょくします"],
+            "segments": [
+                {
+                    "text": "試",
+                    "reading": "し"
+                },
+                {
+                    "text": "食",
+                    "reading": "しょく"
+                },
+                {
+                    "text": "します"
+                }
+            ]
+        },
+        "staple-food": {
+            "text": "日本の主食はお米です",
+            "readingText": "にほんのしゅしょくはおこめです",
+            "readingDistractors": [
+                "にほんのしゅうしょくはおこめです",
+                "にほんのしゅじょくはおこめです",
+                "にほんのおもしょくはおこめです"
+            ],
+            "segments": [
+                {
+                    "text": "日",
+                    "reading": "に"
+                },
+                {
+                    "text": "本",
+                    "reading": "ほん"
+                },
+                {
+                    "text": "の"
+                },
+                {
+                    "text": "主",
+                    "reading": "しゅ"
+                },
+                {
+                    "text": "食",
+                    "reading": "しょく"
+                },
+                {
+                    "text": "はお"
+                },
+                {
+                    "text": "米",
+                    "reading": "こめ"
+                },
+                {
+                    "text": "です"
+                }
+            ]
+        },
+        "detergent": {
+            "text": "洗剤",
+            "readingText": "せんざい",
+            "readingDistractors": ["せんさい", "せざい", "ぜんざい"],
+            "segments": [
+                {
+                    "text": "洗",
+                    "reading": "せん"
+                },
+                {
+                    "text": "剤",
+                    "reading": "ざい"
+                }
+            ]
+        },
+        "shipping-fee": {
+            "text": "送料は無料です",
+            "readingText": "そうりょうはむりょうです",
+            "readingDistractors": ["そりょうはむりょうです", "そうりょはむりょうです", "おくりょうはむりょうです"],
+            "segments": [
+                {
+                    "text": "送",
+                    "reading": "そう"
+                },
+                {
+                    "text": "料",
+                    "reading": "りょう"
+                },
+                {
+                    "text": "は"
+                },
+                {
+                    "text": "無",
+                    "reading": "む"
+                },
+                {
+                    "text": "料",
+                    "reading": "りょう"
+                },
+                {
+                    "text": "です"
+                }
+            ]
+        }
+    }
+}

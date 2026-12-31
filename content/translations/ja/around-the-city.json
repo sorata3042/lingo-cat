@@ -1,0 +1,163 @@
+{
+    "$schema": "../../schema/translation.schema.json",
+    "title": "まちの なか",
+    "phrases": {
+        "factory": {
+            "text": "工場",
+            "readingText": "こうじょう",
+            "readingDistractors": ["こじょう", "こうじょ", "こうしょう"],
+            "segments": [
+                {
+                    "text": "工",
+                    "reading": "こう"
+                },
+                {
+                    "text": "場",
+                    "reading": "じょう"
+                }
+            ]
+        },
+        "police": {
+            "text": "警察",
+            "readingText": "けいさつ",
+            "readingDistractors": ["けさつ", "けいざつ", "げいさつ"],
+            "segments": [
+                {
+                    "text": "警",
+                    "reading": "けい"
+                },
+                {
+                    "text": "察",
+                    "reading": "さつ"
+                }
+            ]
+        },
+        "zoo": {
+            "text": "動物園",
+            "readingText": "どうぶつえん",
+            "readingDistractors": ["どぶつえん", "どうもつえん", "とうぶつえん"],
+            "segments": [
+                {
+                    "text": "動",
+                    "reading": "どう"
+                },
+                {
+                    "text": "物",
+                    "reading": "ぶつ"
+                },
+                {
+                    "text": "園",
+                    "reading": "えん"
+                }
+            ]
+        },
+        "venue": {
+            "text": "会場",
+            "readingText": "かいじょう",
+            "readingDistractors": ["かいじょ", "かいば", "がいじょう"],
+            "segments": [
+                {
+                    "text": "会",
+                    "reading": "かい"
+                },
+                {
+                    "text": "場",
+                    "reading": "じょう"
+                }
+            ]
+        },
+        "location": {
+            "text": "場所",
+            "readingText": "ばしょ",
+            "readingDistractors": ["ばしょう", "じょうしょ", "ばじょ"],
+            "segments": [
+                {
+                    "text": "場",
+                    "reading": "ば"
+                },
+                {
+                    "text": "所",
+                    "reading": "しょ"
+                }
+            ]
+        },
+        "suburbs": {
+            "text": "郊外",
+            "readingText": "こうがい",
+            "readingDistractors": ["こがい", "こうかい", "こうそと"],
+            "segments": [
+                {
+                    "text": "郊",
+                    "reading": "こう"
+                },
+                {
+                    "text": "外",
+                    "reading": "がい"
+                }
+            ]
+        },
+        "exhibition": {
+            "text": "展覧会",
+            "readingText": "てんらんかい",
+            "readingDistractors": ["でんらんかい", "てんらいかい", "てんらんがい"],
+            "segments": [
+                {
+                    "text": "展",
+                    "reading": "てん"
+                },
+                {
+                    "text": "覧",
+                    "reading": "らん"
+                },
+                {
+                    "text": "会",
+                    "reading": "かい"
+                }
+            ]
+        },
+        "festival": {
+            "text": "お祭り",
+            "readingText": "おまつり",
+            "readingDistractors": ["おまづり", "おさいり", "おまちり"],
+            "segments": [
+                {
+                    "text": "お"
+                },
+                {
+                    "text": "祭",
+                    "reading": "まつ"
+                },
+                {
+                    "text": "り"
+                }
+            ]
+        },
+        "junior-high-school": {
+            "text": "中学校",
+            "readingText": "ちゅうがっこう",
+            "readingDistractors": ["ちゅうがくこう", "ちゅがっこう", "なかがっこう"],
+            "segments": [
+                {
+                    "text": "中",
+                    "reading": "ちゅう"
+                },
+                {
+                    "text": "学",
+                    "reading": "がっ"
+                },
+                {
+                    "text": "校",
+                    "reading": "こう"
+                }
+            ]
+        },
+        "escalator": {
+            "text": "エスカレーター",
+            "readingText": "エスカレーター"
+        },
+        "barber": {
+            "text": "とこや",
+            "readingText": "とこや"
+        }
+    }
+}

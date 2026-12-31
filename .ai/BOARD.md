@@ -157,7 +157,7 @@ These Stories have no checkbox, so `run-story` never picks them on its own. Each
 
 - **Story 20: Japanese Vocabulary from School Lessons**
   - **Owner-driven**: agents put photos on the words and draft the content; the owner reviews the words and the Japanese one section at a time.
-  - **Status**: Beginner 1 is live (108 cards). Done only when Beginner 2–8 are live too.
+  - **Status**: all of Beginner 1–8 is drafted with photos (1,441 cards in 164 units); Beginner 2–8 were merged without the per-section checkpoints and wait for the owner to review the Japanese and swap weak photos.
   - **User Goal**: As a learner who has finished the opening 24 cards, I want the vocabulary from my language school, grouped by subject and topped up with JLPT N5 words, so that the app supports my classes and keeps giving me reviews.
   - **Acceptance Criteria**:
     - Beginner 1 is the Warm-up. Beginner 2–5 follow Nihongo1 (Lessons 1–4, 5–7, 8–10, 11–12). Beginner 6–8 follow Nihongo2 with Genki 2, in lesson order. Each unit covers one subject (fruit with fruit) and holds 4–12 cards. A section may ship a few units at a time.

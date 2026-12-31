@@ -1,0 +1,79 @@
+{
+    "$schema": "../schema/level.schema.json",
+    "title": "Feelings & Dreams",
+    "icon": "crying-cat",
+    "concepts": [
+        {
+            "slug": "cry",
+            "text": "Cry",
+            "photo": {
+                "source": "thecatapi",
+                "id": "kicxL3aW5"
+            }
+        },
+        {
+            "slug": "get-angry",
+            "text": "Get angry",
+            "photo": {
+                "source": "thecatapi",
+                "id": "PcN87lyl1"
+            }
+        },
+        {
+            "slug": "feel-relieved",
+            "text": "Feel relieved",
+            "photo": {
+                "source": "thecatapi",
+                "id": "2o5"
+            }
+        },
+        {
+            "slug": "worry",
+            "text": "Worry",
+            "photo": {
+                "source": "thecatapi",
+                "id": "6o0"
+            }
+        },
+        {
+            "slug": "think-it-over",
+            "text": "Think it over",
+            "photo": {
+                "source": "thecatapi",
+                "id": "tOGSsMx5J"
+            }
+        },
+        {
+            "slug": "dream",
+            "text": "Dream",
+            "photo": {
+                "source": "thecatapi",
+                "id": "3o6"
+            }
+        },
+        {
+            "slug": "easy-comfortable",
+            "text": "Easy, comfortable",
+            "photo": {
+                "source": "thecatapi",
+                "id": "wMndw0twO"
+            }
+        },
+        {
+            "slug": "free-freedom",
+            "text": "Free, freedom",
+            "photo": {
+                "source": "thecatapi",
+                "id": "sPMOo3Jn2"
+            }
+        },
+        {
+            "slug": "live-be-alive",
+            "text": "Cats live freely",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTk0NjI2Mg"
+            }
+        }
+    ]
+}

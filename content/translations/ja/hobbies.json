@@ -1,0 +1,156 @@
+{
+    "$schema": "../../schema/translation.schema.json",
+    "title": "しゅみ",
+    "phrases": {
+        "hobby": {
+            "text": "趣味",
+            "readingText": "しゅみ",
+            "readingDistractors": ["しゅうみ", "しょみ", "じゅみ"],
+            "segments": [
+                {
+                    "text": "趣",
+                    "reading": "しゅ"
+                },
+                {
+                    "text": "味",
+                    "reading": "み"
+                }
+            ]
+        },
+        "piano": {
+            "text": "ピアノ",
+            "readingText": "ピアノ"
+        },
+        "guitar": {
+            "text": "ギター",
+            "readingText": "ギター"
+        },
+        "play-strings-piano": {
+            "text": "弾きます",
+            "readingText": "ひきます",
+            "readingDistractors": ["びきます", "ひけます", "だんきます"],
+            "segments": [
+                {
+                    "text": "弾",
+                    "reading": "ひ"
+                },
+                {
+                    "text": "きます"
+                }
+            ]
+        },
+        "sing": {
+            "text": "歌います",
+            "readingText": "うたいます",
+            "readingDistractors": ["うだいます", "うかいます", "かいます"],
+            "segments": [
+                {
+                    "text": "歌",
+                    "reading": "うた"
+                },
+                {
+                    "text": "います"
+                }
+            ]
+        },
+        "fishing": {
+            "text": "釣り",
+            "readingText": "つり",
+            "readingDistractors": ["づり", "つうり", "ちり"],
+            "segments": [
+                {
+                    "text": "釣",
+                    "reading": "つ"
+                },
+                {
+                    "text": "り"
+                }
+            ]
+        },
+        "to-fish": {
+            "text": "釣りをします",
+            "readingText": "つりをします",
+            "readingDistractors": ["づりをします", "つうりをします", "ちりをします"],
+            "segments": [
+                {
+                    "text": "釣",
+                    "reading": "つ"
+                },
+                {
+                    "text": "りをします"
+                }
+            ]
+        },
+        "photo": {
+            "text": "写真",
+            "readingText": "しゃしん",
+            "readingDistractors": ["しゃじん", "しゃっしん", "さしん"],
+            "segments": [
+                {
+                    "text": "写",
+                    "reading": "しゃ"
+                },
+                {
+                    "text": "真",
+                    "reading": "しん"
+                }
+            ]
+        },
+        "take-a-photo": {
+            "text": "撮ります",
+            "readingText": "とります",
+            "readingDistractors": ["さつります", "どります", "とおります"],
+            "segments": [
+                {
+                    "text": "撮",
+                    "reading": "と"
+                },
+                {
+                    "text": "ります"
+                }
+            ]
+        },
+        "draw": {
+            "text": "描きます",
+            "readingText": "かきます",
+            "readingDistractors": ["がきます", "かけます", "びょうきます"],
+            "segments": [
+                {
+                    "text": "描",
+                    "reading": "か"
+                },
+                {
+                    "text": "きます"
+                }
+            ]
+        },
+        "dance": {
+            "text": "踊ります",
+            "readingText": "おどります",
+            "readingDistractors": ["おとります", "おごります", "ようります"],
+            "segments": [
+                {
+                    "text": "踊",
+                    "reading": "おど"
+                },
+                {
+                    "text": "ります"
+                }
+            ]
+        },
+        "play": {
+            "text": "遊びます",
+            "readingText": "あそびます",
+            "readingDistractors": ["あぞびます", "あすびます", "ゆうびます"],
+            "segments": [
+                {
+                    "text": "遊",
+                    "reading": "あそ"
+                },
+                {
+                    "text": "びます"
+                }
+            ]
+        }
+    }
+}

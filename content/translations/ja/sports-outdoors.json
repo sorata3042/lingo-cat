@@ -1,0 +1,83 @@
+{
+    "$schema": "../../schema/translation.schema.json",
+    "title": "スポーツと アウトドア",
+    "phrases": {
+        "sports": {
+            "text": "スポーツ",
+            "readingText": "スポーツ"
+        },
+        "soccer": {
+            "text": "サッカー",
+            "readingText": "サッカー"
+        },
+        "play-tennis": {
+            "text": "テニスをします",
+            "readingText": "テニスをします"
+        },
+        "skiing": {
+            "text": "スキー",
+            "readingText": "スキー"
+        },
+        "ski-resort": {
+            "text": "スキー場",
+            "readingText": "スキーじょう",
+            "readingDistractors": ["スキーば", "スキーじょ", "スキーしょう"],
+            "segments": [
+                {
+                    "text": "スキー"
+                },
+                {
+                    "text": "場",
+                    "reading": "じょう"
+                }
+            ]
+        },
+        "camping": {
+            "text": "キャンプ",
+            "readingText": "キャンプ"
+        },
+        "swim": {
+            "text": "泳ぎます",
+            "readingText": "およぎます",
+            "readingDistractors": ["およきます", "おようぎます", "えいぎます"],
+            "segments": [
+                {
+                    "text": "泳",
+                    "reading": "およ"
+                },
+                {
+                    "text": "ぎます"
+                }
+            ]
+        },
+        "do": {
+            "text": "宿題をします",
+            "readingText": "しゅくだいをします",
+            "readingDistractors": ["しゅくたいをします", "しゅうくだいをします", "じゅくだいをします"],
+            "segments": [
+                {
+                    "text": "宿",
+                    "reading": "しゅく"
+                },
+                {
+                    "text": "題",
+                    "reading": "だい"
+                },
+                {
+                    "text": "をします"
+                }
+            ]
+        },
+        "good-at": {
+            "text": "上手",
+            "readingText": "じょうず",
+            "readingDistractors": ["じょず", "しょうず", "じょうす"],
+            "segments": [
+                {
+                    "text": "上手",
+                    "reading": "じょうず"
+                }
+            ]
+        }
+    }
+}

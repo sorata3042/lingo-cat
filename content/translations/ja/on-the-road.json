@@ -1,0 +1,179 @@
+{
+    "$schema": "../../schema/translation.schema.json",
+    "title": "みちで",
+    "phrases": {
+        "accident": {
+            "text": "事故",
+            "readingText": "じこ",
+            "readingDistractors": ["じご", "しこ", "じこう"],
+            "segments": [
+                {
+                    "text": "事",
+                    "reading": "じ"
+                },
+                {
+                    "text": "故",
+                    "reading": "こ"
+                }
+            ]
+        },
+        "sidewalk": {
+            "text": "歩道",
+            "readingText": "ほどう",
+            "readingDistractors": ["ほど", "ほうどう", "ほとう"],
+            "segments": [
+                {
+                    "text": "歩",
+                    "reading": "ほ"
+                },
+                {
+                    "text": "道",
+                    "reading": "どう"
+                }
+            ]
+        },
+        "pedestrian": {
+            "text": "歩行者",
+            "readingText": "ほこうしゃ",
+            "readingDistractors": ["ほこしゃ", "ほぎょうしゃ", "ほうこうしゃ"],
+            "segments": [
+                {
+                    "text": "歩",
+                    "reading": "ほ"
+                },
+                {
+                    "text": "行",
+                    "reading": "こう"
+                },
+                {
+                    "text": "者",
+                    "reading": "しゃ"
+                }
+            ]
+        },
+        "express-train": {
+            "text": "急行",
+            "readingText": "きゅうこう",
+            "readingDistractors": ["きゅこう", "きゅうぎょう", "きゅうごう"],
+            "segments": [
+                {
+                    "text": "急",
+                    "reading": "きゅう"
+                },
+                {
+                    "text": "行",
+                    "reading": "こう"
+                }
+            ]
+        },
+        "new-car": {
+            "text": "新車",
+            "readingText": "しんしゃ",
+            "readingDistractors": ["しんくるま", "しんじゃ", "しんしゅ"],
+            "segments": [
+                {
+                    "text": "新",
+                    "reading": "しん"
+                },
+                {
+                    "text": "車",
+                    "reading": "しゃ"
+                }
+            ]
+        },
+        "suddenly": {
+            "text": "猫が急に止まりました",
+            "readingText": "ねこがきゅうにとまりました",
+            "readingDistractors": [
+                "ねこがきゅにとまりました",
+                "ねこがぎゅうにとまりました",
+                "ねこがきょうにとまりました"
+            ],
+            "segments": [
+                {
+                    "text": "猫",
+                    "reading": "ねこ"
+                },
+                {
+                    "text": "が"
+                },
+                {
+                    "text": "急",
+                    "reading": "きゅう"
+                },
+                {
+                    "text": "に"
+                },
+                {
+                    "text": "止",
+                    "reading": "と"
+                },
+                {
+                    "text": "まりました"
+                }
+            ]
+        },
+        "prohibited": {
+            "text": "禁止",
+            "readingText": "きんし",
+            "readingDistractors": ["きんじ", "ぎんし", "きし"],
+            "segments": [
+                {
+                    "text": "禁",
+                    "reading": "きん"
+                },
+                {
+                    "text": "止",
+                    "reading": "し"
+                }
+            ]
+        },
+        "in-use-occupied": {
+            "text": "使用中",
+            "readingText": "しようちゅう",
+            "readingDistractors": ["しよちゅう", "しようなか", "しようじゅう"],
+            "segments": [
+                {
+                    "text": "使",
+                    "reading": "し"
+                },
+                {
+                    "text": "用",
+                    "reading": "よう"
+                },
+                {
+                    "text": "中",
+                    "reading": "ちゅう"
+                }
+            ]
+        },
+        "regulation": {
+            "text": "この規則は変です",
+            "readingText": "このきそくはへんです",
+            "readingDistractors": ["このきぞくはへんです", "このぎそくはへんです", "このきそうはへんです"],
+            "segments": [
+                {
+                    "text": "この"
+                },
+                {
+                    "text": "規",
+                    "reading": "き"
+                },
+                {
+                    "text": "則",
+                    "reading": "そく"
+                },
+                {
+                    "text": "は"
+                },
+                {
+                    "text": "変",
+                    "reading": "へん"
+                },
+                {
+                    "text": "です"
+                }
+            ]
+        }
+    }
+}

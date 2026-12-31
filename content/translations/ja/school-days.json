@@ -1,0 +1,205 @@
+{
+    "$schema": "../../schema/translation.schema.json",
+    "title": "がっこうの まいにち",
+    "phrases": {
+        "lesson": {
+            "text": "授業",
+            "readingText": "じゅぎょう",
+            "readingDistractors": ["じゅうぎょう", "じゅぎょ", "じゅきょう"],
+            "segments": [
+                {
+                    "text": "授",
+                    "reading": "じゅ"
+                },
+                {
+                    "text": "業",
+                    "reading": "ぎょう"
+                }
+            ]
+        },
+        "exam": {
+            "text": "試験",
+            "readingText": "しけん",
+            "readingDistractors": ["しげん", "じけん", "しっけん"],
+            "segments": [
+                {
+                    "text": "試",
+                    "reading": "し"
+                },
+                {
+                    "text": "験",
+                    "reading": "けん"
+                }
+            ]
+        },
+        "review-a-lesson": {
+            "text": "復習します",
+            "readingText": "ふくしゅうします",
+            "readingDistractors": ["ふくしゅします", "ふくじゅうします", "ふっしゅうします"],
+            "segments": [
+                {
+                    "text": "復",
+                    "reading": "ふく"
+                },
+                {
+                    "text": "習",
+                    "reading": "しゅう"
+                },
+                {
+                    "text": "します"
+                }
+            ]
+        },
+        "study-by-oneself": {
+            "text": "自習します",
+            "readingText": "じしゅうします",
+            "readingDistractors": ["じしゅします", "じじゅうします", "ししゅうします"],
+            "segments": [
+                {
+                    "text": "自",
+                    "reading": "じ"
+                },
+                {
+                    "text": "習",
+                    "reading": "しゅう"
+                },
+                {
+                    "text": "します"
+                }
+            ]
+        },
+        "learn-by-heart": {
+            "text": "暗記します",
+            "readingText": "あんきします",
+            "readingDistractors": ["あんぎします", "あきします", "くらきします"],
+            "segments": [
+                {
+                    "text": "暗",
+                    "reading": "あん"
+                },
+                {
+                    "text": "記",
+                    "reading": "き"
+                },
+                {
+                    "text": "します"
+                }
+            ]
+        },
+        "graduate": {
+            "text": "卒業します",
+            "readingText": "そつぎょうします",
+            "readingDistractors": ["そつぎょします", "そっきょうします", "そつごうします"],
+            "segments": [
+                {
+                    "text": "卒",
+                    "reading": "そつ"
+                },
+                {
+                    "text": "業",
+                    "reading": "ぎょう"
+                },
+                {
+                    "text": "します"
+                }
+            ]
+        },
+        "school-entrance-ceremony": {
+            "text": "入学式",
+            "readingText": "にゅうがくしき",
+            "readingDistractors": ["にゅがくしき", "にゅうかくしき", "いりがくしき"],
+            "segments": [
+                {
+                    "text": "入",
+                    "reading": "にゅう"
+                },
+                {
+                    "text": "学",
+                    "reading": "がく"
+                },
+                {
+                    "text": "式",
+                    "reading": "しき"
+                }
+            ]
+        },
+        "private-university": {
+            "text": "私立大学",
+            "readingText": "しりつだいがく",
+            "readingDistractors": ["しりつたいがく", "しだちだいがく", "しりゅうだいがく"],
+            "segments": [
+                {
+                    "text": "私",
+                    "reading": "し"
+                },
+                {
+                    "text": "立",
+                    "reading": "りつ"
+                },
+                {
+                    "text": "大",
+                    "reading": "だい"
+                },
+                {
+                    "text": "学",
+                    "reading": "がく"
+                }
+            ]
+        },
+        "education": {
+            "text": "子どもの教育は大切です",
+            "readingText": "こどものきょういくはたいせつです",
+            "readingDistractors": [
+                "こどものきょうゆくはたいせつです",
+                "こどものきょいくはたいせつです",
+                "こどものきゅういくはたいせつです"
+            ],
+            "segments": [
+                {
+                    "text": "子",
+                    "reading": "こ"
+                },
+                {
+                    "text": "どもの"
+                },
+                {
+                    "text": "教",
+                    "reading": "きょう"
+                },
+                {
+                    "text": "育",
+                    "reading": "いく"
+                },
+                {
+                    "text": "は"
+                },
+                {
+                    "text": "大",
+                    "reading": "たい"
+                },
+                {
+                    "text": "切",
+                    "reading": "せつ"
+                },
+                {
+                    "text": "です"
+                }
+            ]
+        },
+        "digit-number": {
+            "text": "数字",
+            "readingText": "すうじ",
+            "readingDistractors": ["すじ", "すうし", "かずじ"],
+            "segments": [
+                {
+                    "text": "数",
+                    "reading": "すう"
+                },
+                {
+                    "text": "字",
+                    "reading": "じ"
+                }
+            ]
+        }
+    }
+}

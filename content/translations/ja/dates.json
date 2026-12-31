@@ -1,0 +1,314 @@
+{
+    "$schema": "../../schema/translation.schema.json",
+    "title": "なんにち",
+    "phrases": {
+        "the-1st": {
+            "text": "今日は一日です",
+            "readingText": "きょうはついたちです",
+            "readingDistractors": ["きょうはついだちです", "きょうはつきたちです", "きょうはひとかです"],
+            "segments": [
+                {
+                    "text": "今日",
+                    "reading": "きょう"
+                },
+                {
+                    "text": "は"
+                },
+                {
+                    "text": "一日",
+                    "reading": "ついたち"
+                },
+                {
+                    "text": "です"
+                }
+            ]
+        },
+        "the-2nd": {
+            "text": "テストは二日です",
+            "readingText": "テストはふつかです",
+            "readingDistractors": ["テストはふっかです", "テストはふたかです", "テストはににちです"],
+            "segments": [
+                {
+                    "text": "テストは"
+                },
+                {
+                    "text": "二",
+                    "reading": "ふつ"
+                },
+                {
+                    "text": "日",
+                    "reading": "か"
+                },
+                {
+                    "text": "です"
+                }
+            ]
+        },
+        "the-3rd": {
+            "text": "三日は休みです",
+            "readingText": "みっかはやすみです",
+            "readingDistractors": ["みつかはやすみです", "みかはやすみです", "さんにちはやすみです"],
+            "segments": [
+                {
+                    "text": "三",
+                    "reading": "みっ"
+                },
+                {
+                    "text": "日",
+                    "reading": "か"
+                },
+                {
+                    "text": "は"
+                },
+                {
+                    "text": "休",
+                    "reading": "やす"
+                },
+                {
+                    "text": "みです"
+                }
+            ]
+        },
+        "the-4th": {
+            "text": "誕生日は四日です",
+            "readingText": "たんじょうびはよっかです",
+            "readingDistractors": [
+                "たんじょうびはようかです",
+                "たんじょうびはよつかです",
+                "たんじょうびはよんにちです"
+            ],
+            "segments": [
+                {
+                    "text": "誕",
+                    "reading": "たん"
+                },
+                {
+                    "text": "生",
+                    "reading": "じょう"
+                },
+                {
+                    "text": "日",
+                    "reading": "び"
+                },
+                {
+                    "text": "は"
+                },
+                {
+                    "text": "四",
+                    "reading": "よっ"
+                },
+                {
+                    "text": "日",
+                    "reading": "か"
+                },
+                {
+                    "text": "です"
+                }
+            ]
+        },
+        "the-5th": {
+            "text": "五日に友達に会います",
+            "readingText": "いつかにともだちにあいます",
+            "readingDistractors": [
+                "いっかにともだちにあいます",
+                "ごにちにともだちにあいます",
+                "いつがにともだちにあいます"
+            ],
+            "segments": [
+                {
+                    "text": "五",
+                    "reading": "いつ"
+                },
+                {
+                    "text": "日",
+                    "reading": "か"
+                },
+                {
+                    "text": "に"
+                },
+                {
+                    "text": "友",
+                    "reading": "とも"
+                },
+                {
+                    "text": "達",
+                    "reading": "だち"
+                },
+                {
+                    "text": "に"
+                },
+                {
+                    "text": "会",
+                    "reading": "あ"
+                },
+                {
+                    "text": "います"
+                }
+            ]
+        },
+        "the-6th": {
+            "text": "六日に映画を見ます",
+            "readingText": "むいかにえいがをみます",
+            "readingDistractors": ["むっかにえいがをみます", "ろくにちにえいがをみます", "むつかにえいがをみます"],
+            "segments": [
+                {
+                    "text": "六",
+                    "reading": "むい"
+                },
+                {
+                    "text": "日",
+                    "reading": "か"
+                },
+                {
+                    "text": "に"
+                },
+                {
+                    "text": "映",
+                    "reading": "えい"
+                },
+                {
+                    "text": "画",
+                    "reading": "が"
+                },
+                {
+                    "text": "を"
+                },
+                {
+                    "text": "見",
+                    "reading": "み"
+                },
+                {
+                    "text": "ます"
+                }
+            ]
+        },
+        "the-7th": {
+            "text": "デートは七日です",
+            "readingText": "デートはなのかです",
+            "readingDistractors": ["デートはななにちです", "デートはなのがです", "デートはななかです"],
+            "segments": [
+                {
+                    "text": "デートは"
+                },
+                {
+                    "text": "七",
+                    "reading": "なの"
+                },
+                {
+                    "text": "日",
+                    "reading": "か"
+                },
+                {
+                    "text": "です"
+                }
+            ]
+        },
+        "the-8th": {
+            "text": "八日に掃除をします",
+            "readingText": "ようかにそうじをします",
+            "readingDistractors": ["よっかにそうじをします", "はちにちにそうじをします", "やっかにそうじをします"],
+            "segments": [
+                {
+                    "text": "八",
+                    "reading": "よう"
+                },
+                {
+                    "text": "日",
+                    "reading": "か"
+                },
+                {
+                    "text": "に"
+                },
+                {
+                    "text": "掃",
+                    "reading": "そう"
+                },
+                {
+                    "text": "除",
+                    "reading": "じ"
+                },
+                {
+                    "text": "をします"
+                }
+            ]
+        },
+        "the-9th": {
+            "text": "コンサートは九日です",
+            "readingText": "コンサートはここのかです",
+            "readingDistractors": ["コンサートはきゅうにちです", "コンサートはくにちです", "コンサートはこのかです"],
+            "segments": [
+                {
+                    "text": "コンサートは"
+                },
+                {
+                    "text": "九",
+                    "reading": "ここの"
+                },
+                {
+                    "text": "日",
+                    "reading": "か"
+                },
+                {
+                    "text": "です"
+                }
+            ]
+        },
+        "the-10th": {
+            "text": "パーティは十日です",
+            "readingText": "パーティはとおかです",
+            "readingDistractors": ["パーティはとうかです", "パーティはとかです", "パーティはじゅうにちです"],
+            "segments": [
+                {
+                    "text": "パーティは"
+                },
+                {
+                    "text": "十",
+                    "reading": "とお"
+                },
+                {
+                    "text": "日",
+                    "reading": "か"
+                },
+                {
+                    "text": "です"
+                }
+            ]
+        },
+        "the-20th": {
+            "text": "二十日に旅行に行きます",
+            "readingText": "はつかにりょこうにいきます",
+            "readingDistractors": [
+                "はっかにりょこうにいきます",
+                "はたちにりょこうにいきます",
+                "にじゅうにちにりょこうにいきます"
+            ],
+            "segments": [
+                {
+                    "text": "二十日",
+                    "reading": "はつか"
+                },
+                {
+                    "text": "に"
+                },
+                {
+                    "text": "旅",
+                    "reading": "りょ"
+                },
+                {
+                    "text": "行",
+                    "reading": "こう"
+                },
+                {
+                    "text": "に"
+                },
+                {
+                    "text": "行",
+                    "reading": "い"
+                },
+                {
+                    "text": "きます"
+                }
+            ]
+        }
+    }
+}

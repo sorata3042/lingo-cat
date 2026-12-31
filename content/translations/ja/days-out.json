@@ -1,0 +1,174 @@
+{
+    "$schema": "../../schema/translation.schema.json",
+    "title": "おでかけ",
+    "phrases": {
+        "aquarium": {
+            "text": "水族館",
+            "readingText": "すいぞくかん",
+            "readingDistractors": ["みずぞくかん", "すいそくかん", "すいぞくがん"],
+            "segments": [
+                {
+                    "text": "水",
+                    "reading": "すい"
+                },
+                {
+                    "text": "族",
+                    "reading": "ぞく"
+                },
+                {
+                    "text": "館",
+                    "reading": "かん"
+                }
+            ]
+        },
+        "museum": {
+            "text": "博物館",
+            "readingText": "はくぶつかん",
+            "readingDistractors": ["はくものかん", "ばくぶつかん", "はくふつかん"],
+            "segments": [
+                {
+                    "text": "博",
+                    "reading": "はく"
+                },
+                {
+                    "text": "物",
+                    "reading": "ぶつ"
+                },
+                {
+                    "text": "館",
+                    "reading": "かん"
+                }
+            ]
+        },
+        "church": {
+            "text": "教会",
+            "readingText": "きょうかい",
+            "readingDistractors": ["きょかい", "きょうがい", "きゅうかい"],
+            "segments": [
+                {
+                    "text": "教",
+                    "reading": "きょう"
+                },
+                {
+                    "text": "会",
+                    "reading": "かい"
+                }
+            ]
+        },
+        "sightseeing": {
+            "text": "観光",
+            "readingText": "かんこう",
+            "readingDistractors": ["かんこ", "がんこう", "かんひかり"],
+            "segments": [
+                {
+                    "text": "観",
+                    "reading": "かん"
+                },
+                {
+                    "text": "光",
+                    "reading": "こう"
+                }
+            ]
+        },
+        "stay-at-a-hotel": {
+            "text": "宿泊します",
+            "readingText": "しゅくはくします",
+            "readingDistractors": ["しゅくぱくします", "やどはくします", "しゅっはくします"],
+            "segments": [
+                {
+                    "text": "宿",
+                    "reading": "しゅく"
+                },
+                {
+                    "text": "泊",
+                    "reading": "はく"
+                },
+                {
+                    "text": "します"
+                }
+            ]
+        },
+        "event": {
+            "text": "行事",
+            "readingText": "ぎょうじ",
+            "readingDistractors": ["こうじ", "ぎょじ", "きょうじ"],
+            "segments": [
+                {
+                    "text": "行",
+                    "reading": "ぎょう"
+                },
+                {
+                    "text": "事",
+                    "reading": "じ"
+                }
+            ]
+        },
+        "enjoy": {
+            "text": "楽しみます",
+            "readingText": "たのしみます",
+            "readingDistractors": ["だのしみます", "たぬしみます", "がくしみます"],
+            "segments": [
+                {
+                    "text": "楽",
+                    "reading": "たの"
+                },
+                {
+                    "text": "しみます"
+                }
+            ]
+        },
+        "be-in-fashion-go-around": {
+            "text": "この帽子が流行っています",
+            "readingText": "このぼうしがはやっています",
+            "readingDistractors": [
+                "このぼうしがりゅうこうっています",
+                "このぼうしがながれっています",
+                "このぼうしがばやっています"
+            ],
+            "segments": [
+                {
+                    "text": "この"
+                },
+                {
+                    "text": "帽",
+                    "reading": "ぼう"
+                },
+                {
+                    "text": "子",
+                    "reading": "し"
+                },
+                {
+                    "text": "が"
+                },
+                {
+                    "text": "流行",
+                    "reading": "はや"
+                },
+                {
+                    "text": "っています"
+                }
+            ]
+        },
+        "get-lively": {
+            "text": "盛り上がります",
+            "readingText": "もりあがります",
+            "readingDistractors": ["もりうえがります", "むりあがります", "もりさがります"],
+            "segments": [
+                {
+                    "text": "盛",
+                    "reading": "も"
+                },
+                {
+                    "text": "り"
+                },
+                {
+                    "text": "上",
+                    "reading": "あ"
+                },
+                {
+                    "text": "がります"
+                }
+            ]
+        }
+    }
+}

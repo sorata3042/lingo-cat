@@ -1,0 +1,153 @@
+{
+    "$schema": "../../schema/translation.schema.json",
+    "title": "みせと まち",
+    "phrases": {
+        "shop": {
+            "text": "店",
+            "readingText": "みせ",
+            "readingDistractors": ["みぜ", "みせい", "にせ"],
+            "segments": [
+                {
+                    "text": "店",
+                    "reading": "みせ"
+                }
+            ]
+        },
+        "town-downtown": {
+            "text": "街",
+            "readingText": "まち",
+            "readingDistractors": ["みち", "まじ", "まっち"],
+            "segments": [
+                {
+                    "text": "街",
+                    "reading": "まち"
+                }
+            ]
+        },
+        "in-front-of-the-station": {
+            "text": "駅前",
+            "readingText": "えきまえ",
+            "readingDistractors": ["えきぜん", "えぎまえ", "えきまい"],
+            "segments": [
+                {
+                    "text": "駅",
+                    "reading": "えき"
+                },
+                {
+                    "text": "前",
+                    "reading": "まえ"
+                }
+            ]
+        },
+        "hair-salon": {
+            "text": "美容院",
+            "readingText": "びよういん",
+            "readingDistractors": ["びょういん", "びよいん", "みよういん"],
+            "segments": [
+                {
+                    "text": "美",
+                    "reading": "び"
+                },
+                {
+                    "text": "容",
+                    "reading": "よう"
+                },
+                {
+                    "text": "院",
+                    "reading": "いん"
+                }
+            ]
+        },
+        "real-estate-agency": {
+            "text": "不動産屋",
+            "readingText": "ふどうさんや",
+            "readingDistractors": ["ふどさんや", "ぶどうさんや", "ふとうさんや"],
+            "segments": [
+                {
+                    "text": "不",
+                    "reading": "ふ"
+                },
+                {
+                    "text": "動",
+                    "reading": "どう"
+                },
+                {
+                    "text": "産",
+                    "reading": "さん"
+                },
+                {
+                    "text": "屋",
+                    "reading": "や"
+                }
+            ]
+        },
+        "seat": {
+            "text": "席",
+            "readingText": "せき",
+            "readingDistractors": ["せぎ", "ぜき", "しき"],
+            "segments": [
+                {
+                    "text": "席",
+                    "reading": "せき"
+                }
+            ]
+        },
+        "goods": {
+            "text": "品物",
+            "readingText": "しなもの",
+            "readingDistractors": ["しなぶつ", "ひんもの", "しなもつ"],
+            "segments": [
+                {
+                    "text": "品",
+                    "reading": "しな"
+                },
+                {
+                    "text": "物",
+                    "reading": "もの"
+                }
+            ]
+        },
+        "soap": {
+            "text": "石けん",
+            "readingText": "せっけん",
+            "readingDistractors": ["せけん", "せきけん", "いしけん"],
+            "segments": [
+                {
+                    "text": "石",
+                    "reading": "せっ"
+                },
+                {
+                    "text": "けん"
+                }
+            ]
+        },
+        "far": {
+            "text": "遠い",
+            "readingText": "とおい",
+            "readingDistractors": ["とうい", "どおい", "とい"],
+            "segments": [
+                {
+                    "text": "遠",
+                    "reading": "とお"
+                },
+                {
+                    "text": "い"
+                }
+            ]
+        },
+        "get-lost": {
+            "text": "迷います",
+            "readingText": "まよいます",
+            "readingDistractors": ["まゆいます", "まおいます", "まいます"],
+            "segments": [
+                {
+                    "text": "迷",
+                    "reading": "まよ"
+                },
+                {
+                    "text": "います"
+                }
+            ]
+        }
+    }
+}

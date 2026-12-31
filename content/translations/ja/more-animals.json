@@ -1,0 +1,101 @@
+{
+    "$schema": "../../schema/translation.schema.json",
+    "title": "もっと動物",
+    "phrases": {
+        "sheep": {
+            "text": "羊",
+            "readingText": "ひつじ",
+            "readingDistractors": ["ひつし", "びつじ", "ひすじ"],
+            "segments": [
+                {
+                    "text": "羊",
+                    "reading": "ひつじ"
+                }
+            ]
+        },
+        "pig": {
+            "text": "豚",
+            "readingText": "ぶた",
+            "readingDistractors": ["ふた", "ぶだ", "ぶうた"],
+            "segments": [
+                {
+                    "text": "豚",
+                    "reading": "ぶた"
+                }
+            ]
+        },
+        "small-bird": {
+            "text": "小鳥",
+            "readingText": "ことり",
+            "readingDistractors": ["こどり", "しょうとり", "おとり"],
+            "segments": [
+                {
+                    "text": "小",
+                    "reading": "こ"
+                },
+                {
+                    "text": "鳥",
+                    "reading": "とり"
+                }
+            ]
+        },
+        "puppy": {
+            "text": "子犬",
+            "readingText": "こいぬ",
+            "readingDistractors": ["こいん", "しいぬ", "こけん"],
+            "segments": [
+                {
+                    "text": "子",
+                    "reading": "こ"
+                },
+                {
+                    "text": "犬",
+                    "reading": "いぬ"
+                }
+            ]
+        },
+        "goldfish": {
+            "text": "金魚",
+            "readingText": "きんぎょ",
+            "readingDistractors": ["きんぎょう", "きんきょ", "かねうお"],
+            "segments": [
+                {
+                    "text": "金",
+                    "reading": "きん"
+                },
+                {
+                    "text": "魚",
+                    "reading": "ぎょ"
+                }
+            ]
+        },
+        "baby": {
+            "text": "赤ちゃん",
+            "readingText": "あかちゃん",
+            "readingDistractors": ["あがちゃん", "せきちゃん", "あっかちゃん"],
+            "segments": [
+                {
+                    "text": "赤",
+                    "reading": "あか"
+                },
+                {
+                    "text": "ちゃん"
+                }
+            ]
+        },
+        "meow-chirp": {
+            "text": "鳴きます",
+            "readingText": "なきます",
+            "readingDistractors": ["めいきます", "とりきます", "のきます"],
+            "segments": [
+                {
+                    "text": "鳴",
+                    "reading": "な"
+                },
+                {
+                    "text": "きます"
+                }
+            ]
+        }
+    }
+}

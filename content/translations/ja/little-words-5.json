@@ -1,0 +1,238 @@
+{
+    "$schema": "../../schema/translation.schema.json",
+    "title": "みじかい ことば",
+    "phrases": {
+        "much-more-all-along": {
+            "text": "ずっとここにいます",
+            "readingText": "ずっとここにいます"
+        },
+        "exactly": {
+            "text": "ちょうど三時です",
+            "readingText": "ちょうどさんじです",
+            "readingDistractors": ["ちょうどさんしです", "ちょうどみじです", "ちょうどさんときです"],
+            "segments": [
+                {
+                    "text": "ちょうど"
+                },
+                {
+                    "text": "三",
+                    "reading": "さん"
+                },
+                {
+                    "text": "時",
+                    "reading": "じ"
+                },
+                {
+                    "text": "です"
+                }
+            ]
+        },
+        "a-bit": {
+            "text": "ちょっと小さいです",
+            "readingText": "ちょっとちいさいです",
+            "readingDistractors": ["ちょっとちさいです", "ちょっとじいさいです", "ちょっとしょうさいです"],
+            "segments": [
+                {
+                    "text": "ちょっと"
+                },
+                {
+                    "text": "小",
+                    "reading": "ちい"
+                },
+                {
+                    "text": "さいです"
+                }
+            ]
+        },
+        "still-without-moving": {
+            "text": "じっと",
+            "readingText": "じっと"
+        },
+        "a-moment-ago": {
+            "text": "さっき食べました",
+            "readingText": "さっきたべました",
+            "readingDistractors": ["さっきだべました", "さっきたへました", "さっきしょくべました"],
+            "segments": [
+                {
+                    "text": "さっき"
+                },
+                {
+                    "text": "食",
+                    "reading": "た"
+                },
+                {
+                    "text": "べました"
+                }
+            ]
+        },
+        "recently": {
+            "text": "最近忙しいです",
+            "readingText": "さいきんいそがしいです",
+            "readingDistractors": ["さいぎんいそがしいです", "さきんいそがしいです", "さいちかいそがしいです"],
+            "segments": [
+                {
+                    "text": "最",
+                    "reading": "さい"
+                },
+                {
+                    "text": "近",
+                    "reading": "きん"
+                },
+                {
+                    "text": "忙",
+                    "reading": "いそが"
+                },
+                {
+                    "text": "しいです"
+                }
+            ]
+        },
+        "beginning": {
+            "text": "夏の初めです",
+            "readingText": "なつのはじめです",
+            "readingDistractors": ["なつのはしめです", "なつのばじめです", "なつのはつめです"],
+            "segments": [
+                {
+                    "text": "夏",
+                    "reading": "なつ"
+                },
+                {
+                    "text": "の"
+                },
+                {
+                    "text": "初",
+                    "reading": "はじ"
+                },
+                {
+                    "text": "めです"
+                }
+            ]
+        },
+        "first-time": {
+            "text": "初めての雪です",
+            "readingText": "はじめてのゆきです",
+            "readingDistractors": ["はしめてのゆきです", "はじめでのゆきです", "はつめてのゆきです"],
+            "segments": [
+                {
+                    "text": "初",
+                    "reading": "はじ"
+                },
+                {
+                    "text": "めての"
+                },
+                {
+                    "text": "雪",
+                    "reading": "ゆき"
+                },
+                {
+                    "text": "です"
+                }
+            ]
+        },
+        "all-day-long": {
+            "text": "一日中寝ます",
+            "readingText": "いちにちじゅうねます",
+            "readingDistractors": ["いちにちちゅうねます", "ついたちじゅうねます", "いちにちなかねます"],
+            "segments": [
+                {
+                    "text": "一",
+                    "reading": "いち"
+                },
+                {
+                    "text": "日",
+                    "reading": "にち"
+                },
+                {
+                    "text": "中",
+                    "reading": "じゅう"
+                },
+                {
+                    "text": "寝",
+                    "reading": "ね"
+                },
+                {
+                    "text": "ます"
+                }
+            ]
+        },
+        "on-time": {
+            "text": "電車は時間通りです",
+            "readingText": "でんしゃはじかんどおりです",
+            "readingDistractors": [
+                "でんしゃはじかんとおりです",
+                "でんしゃはじかんどうりです",
+                "でんしゃはじかんつうりです"
+            ],
+            "segments": [
+                {
+                    "text": "電",
+                    "reading": "でん"
+                },
+                {
+                    "text": "車",
+                    "reading": "しゃ"
+                },
+                {
+                    "text": "は"
+                },
+                {
+                    "text": "時",
+                    "reading": "じ"
+                },
+                {
+                    "text": "間",
+                    "reading": "かん"
+                },
+                {
+                    "text": "通",
+                    "reading": "どお"
+                },
+                {
+                    "text": "りです"
+                }
+            ]
+        },
+        "about-a-topic": {
+            "text": "猫について話します",
+            "readingText": "ねこについてはなします",
+            "readingDistractors": ["ねこについてはなじます", "ねこについてわします", "ねごについてはなします"],
+            "segments": [
+                {
+                    "text": "猫",
+                    "reading": "ねこ"
+                },
+                {
+                    "text": "について"
+                },
+                {
+                    "text": "話",
+                    "reading": "はな"
+                },
+                {
+                    "text": "します"
+                }
+            ]
+        },
+        "next": {
+            "text": "次は私です",
+            "readingText": "つぎはわたしです",
+            "readingDistractors": ["つきはわたしです", "すぎはわたしです", "つげはわたしです"],
+            "segments": [
+                {
+                    "text": "次",
+                    "reading": "つぎ"
+                },
+                {
+                    "text": "は"
+                },
+                {
+                    "text": "私",
+                    "reading": "わたし"
+                },
+                {
+                    "text": "です"
+                }
+            ]
+        }
+    }
+}
