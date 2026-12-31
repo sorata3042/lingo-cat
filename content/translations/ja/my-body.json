@@ -1,0 +1,80 @@
+{
+    "$schema": "../../schema/translation.schema.json",
+    "title": "わたしと からだ",
+    "phrases": {
+        "i-me": {
+            "text": "私",
+            "readingText": "わたし",
+            "readingDistractors": ["わだし", "わたす", "あなた"],
+            "segments": [
+                {
+                    "text": "私",
+                    "reading": "わたし"
+                }
+            ]
+        },
+        "hand": {
+            "text": "手",
+            "readingText": "て",
+            "readingDistractors": ["で", "た", "しゅ"],
+            "segments": [
+                {
+                    "text": "手",
+                    "reading": "て"
+                }
+            ]
+        },
+        "mouth": {
+            "text": "口",
+            "readingText": "くち",
+            "readingDistractors": ["ぐち", "くし", "こう"],
+            "segments": [
+                {
+                    "text": "口",
+                    "reading": "くち"
+                }
+            ]
+        },
+        "head": {
+            "text": "頭",
+            "readingText": "あたま",
+            "readingDistractors": ["あだま", "あたみ", "あまた"],
+            "segments": [
+                {
+                    "text": "頭",
+                    "reading": "あたま"
+                }
+            ]
+        },
+        "belly": {
+            "text": "おなか",
+            "readingText": "おなか"
+        },
+        "voice": {
+            "text": "声",
+            "readingText": "こえ",
+            "readingDistractors": ["ごえ", "こい", "せい"],
+            "segments": [
+                {
+                    "text": "声",
+                    "reading": "こえ"
+                }
+            ]
+        },
+        "name": {
+            "text": "名前",
+            "readingText": "なまえ",
+            "readingDistractors": ["なまい", "めいまえ", "なばえ"],
+            "segments": [
+                {
+                    "text": "名",
+                    "reading": "な"
+                },
+                {
+                    "text": "前",
+                    "reading": "まえ"
+                }
+            ]
+        }
+    }
+}

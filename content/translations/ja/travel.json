@@ -5,42 +5,59 @@
         "where-station": {
             "text": "駅はどこですか",
             "readingText": "えきはどこですか",
-            "readingDistractors": ["いきはどこですか", "ゆきはどこですか", "えいはどこですか"]
+            "readingDistractors": ["いきはどこですか", "ゆきはどこですか", "えいはどこですか"],
+            "segments": [{ "text": "駅", "reading": "えき" }, { "text": "はどこですか" }]
         },
         "toilet": {
             "text": "お手洗い",
             "readingText": "おてあらい",
-            "readingDistractors": ["おしゅあらい", "おてせんい", "おてわらい"]
+            "readingDistractors": ["おしゅあらい", "おてせんい", "おてわらい"],
+            "segments": [
+                { "text": "お" },
+                { "text": "手", "reading": "て" },
+                { "text": "洗", "reading": "あら" },
+                { "text": "い" }
+            ]
         },
         "help": {
             "text": "助けて！",
             "readingText": "たすけて！",
-            "readingDistractors": ["じょけて！", "たすかって！", "たすけで！"]
+            "readingDistractors": ["じょけて！", "たすかって！", "たすけで！"],
+            "segments": [{ "text": "助", "reading": "たす" }, { "text": "けて！" }]
         },
         "left": {
             "text": "左",
             "readingText": "ひだり",
-            "readingDistractors": ["みぎ", "ひたり", "さ"]
+            "readingDistractors": ["みぎ", "ひたり", "さ"],
+            "segments": [{ "text": "左", "reading": "ひだり" }]
         },
         "right": {
             "text": "右",
             "readingText": "みぎ",
-            "readingDistractors": ["ひだり", "う", "ゆう"]
+            "readingDistractors": ["ひだり", "う", "ゆう"],
+            "segments": [{ "text": "右", "reading": "みぎ" }]
         },
         "ticket": {
             "text": "切符",
             "readingText": "きっぷ",
-            "readingDistractors": ["きりふ", "せっぷ", "きっふ"]
+            "readingDistractors": ["きりふ", "せっぷ", "きっふ"],
+            "segments": [
+                { "text": "切", "reading": "きっ" },
+                { "text": "符", "reading": "ぷ" }
+            ]
         },
         "train": {
             "text": "電車",
             "readingText": "でんしゃ",
-            "readingDistractors": ["てんしゃ", "でんくるま", "でんじゃ"]
+            "readingDistractors": ["てんしゃ", "でんくるま", "でんじゃ"],
+            "segments": [
+                { "text": "電", "reading": "でん" },
+                { "text": "車", "reading": "しゃ" }
+            ]
         },
         "how-much": {
             "text": "いくらですか",
-            "readingText": "いくらですか",
-            "readingDistractors": ["いくつですか", "いぐらですか", "いくらでしか"]
+            "readingText": "いくらですか"
         }
     }
 }

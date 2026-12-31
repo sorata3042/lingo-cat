@@ -4,10 +4,8 @@ import { CONCEPTS } from '@/data/cards';
 
 import { fetchCatImage } from './catApi';
 
-/** Local image path (`ConceptCard.imageUrl`) -> TheCatAPI CDN URL used when that file is missing. */
 export type CatImageFallbacks = Record<string, string>;
 
-/** CDN URL for a TheCatAPI image id, or null (logged) if it can't be resolved right now. */
 async function resolveCatApiImage(imageId: string): Promise<string | null> {
     try {
         const image = await fetchCatImage({ imageId });
@@ -22,7 +20,7 @@ async function resolveCatApiImage(imageId: string): Promise<string | null> {
 /**
  * Server-only: each concept's hand-picked `photo`, keyed by the concept's
  * local `imageUrl`, with TheCatAPI ids resolved to CDN URLs via
- * `GET /v1/images/{id}`. Cached so a deploy prerenders a fixed set. If any
+ * `GET /v1/images/{id}`. Unsplash photos have no fallback: only our own copy is used. Cached so a deploy prerenders a fixed set. If any
  * photo fails to resolve, the result is cached only briefly so it retries;
  * those concepts show the placeholder.
  */
@@ -31,7 +29,9 @@ export async function getCatImageFallbacks(): Promise<CatImageFallbacks> {
 
     const resolved = await Promise.all(
         CONCEPTS.flatMap((concept) =>
-            concept.photo ? [resolveCatApiImage(concept.photo.id).then((url) => ({ key: concept.imageUrl, url }))] : [],
+            concept.photo?.source === 'thecatapi'
+                ? [resolveCatApiImage(concept.photo.id).then((url) => ({ key: concept.imageUrl, url }))]
+                : [],
         ),
     );
 

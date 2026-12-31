@@ -1,0 +1,67 @@
+{
+    "$schema": "../schema/level.schema.json",
+    "title": "Animals",
+    "icon": "paw-prints",
+    "concepts": [
+        {
+            "slug": "cat",
+            "text": "Cat",
+            "photo": {
+                "source": "thecatapi",
+                "id": "kmvetZsyr"
+            }
+        },
+        {
+            "slug": "dog",
+            "text": "Dog",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTg4MTUxOA"
+            }
+        },
+        {
+            "slug": "cow",
+            "text": "Cow",
+            "photo": {
+                "source": "thecatapi",
+                "id": "al3",
+                "note": "sitting on a toy cow"
+            }
+        },
+        {
+            "slug": "horse",
+            "text": "Horse",
+            "photo": {
+                "source": "thecatapi",
+                "id": "ck1",
+                "note": "cuddling a horse"
+            }
+        },
+        {
+            "slug": "insect",
+            "text": "Insect",
+            "photo": {
+                "source": "thecatapi",
+                "id": "c9o"
+            }
+        },
+        {
+            "slug": "shellfish",
+            "text": "Shellfish",
+            "photo": {
+                "source": "thecatapi",
+                "id": "53h",
+                "note": "lobster costume in a pot"
+            }
+        },
+        {
+            "slug": "animal",
+            "text": "Animal",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTg0OTAxMw",
+                "note": "with a dog, bird, rabbit and turtle"
+            }
+        }
+    ]
+}

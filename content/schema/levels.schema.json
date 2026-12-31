@@ -1,20 +1,57 @@
 {
     "$schema": "http://json-schema.org/draft-07/schema#",
     "title": "LingoCat path",
-    "description": "Level ids in path order. Each id has an English file at content/levels/<id>.json; a level's number is its position here.",
+    "description": "Difficulty sections in path order, each with its levels in order. Every level is in exactly one section and has an English file at content/levels/<id>.json; each section owns 30 unit numbers, so a level's number is 30 * (section index) + its position in the section (the second section starts at 31).",
     "type": "object",
     "additionalProperties": false,
-    "required": ["levels"],
+    "required": ["sections"],
     "properties": {
-        "$schema": { "type": "string" },
-        "levels": {
+        "$schema": {
+            "type": "string"
+        },
+        "sections": {
             "type": "array",
             "minItems": 1,
-            "uniqueItems": true,
             "items": {
-                "description": "Stable kebab-case level id (the file name in levels/ and translations/<lang>/).",
-                "type": "string",
-                "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["id", "title", "levels"],
+                "properties": {
+                    "id": {
+                        "description": "Stable, unique kebab-case section id.",
+                        "type": "string",
+                        "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+                    },
+                    "title": {
+                        "description": "Neutral English title, e.g. \"Beginner 1\". Other languages go in content/translations/<lang>/sections.json.",
+                        "type": "string",
+                        "minLength": 1
+                    },
+                    "examLabels": {
+                        "description": "Approximate exam level per learned language, e.g. \"ja\": \"≈ JLPT N5\". Our own judgement, so each starts with \"≈ \".",
+                        "type": "object",
+                        "propertyNames": {
+                            "enum": ["en", "ja", "es", "ko", "vi"]
+                        },
+                        "additionalProperties": {
+                            "type": "string",
+                            "pattern": "^≈ \\S"
+                        }
+                    },
+                    "levels": {
+                        "type": "array",
+                        "minItems": 1,
+                        "uniqueItems": true,
+                        "items": {
+                            "description": "Stable kebab-case level id (the file name in levels/ and translations/<lang>/). \"sections\" is reserved.",
+                            "type": "string",
+                            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+                            "not": {
+                                "const": "sections"
+                            }
+                        }
+                    }
+                }
             }
         }
     }

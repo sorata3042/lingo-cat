@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
+import type { PhraseSegment, UserPairProgress } from '@/types/card';
+
 import type { PairCard } from './pair';
 import { buildQuestion, buildQuiz, type QuizQuestion, type Rng } from './quiz';
 import {
@@ -9,12 +11,13 @@ import {
     refreshQuizState,
     savePersistedSession,
     SESSION_STORAGE_KEY,
+    type GradedAnswer,
     type PersistedSession,
     type QuizProgressState,
     type SessionStorageLike,
 } from './sessionState';
+import { Grade, reviewProgress } from './srs';
 
-/** Deterministic PRNG (mulberry32). */
 function seeded(seed: number): Rng {
     let a = seed >>> 0;
     return () => {
@@ -26,7 +29,13 @@ function seeded(seed: number): Rng {
     };
 }
 
-function makeCard(id: string, source: string, target: string, reading: string | null = null): PairCard {
+function makeCard(
+    id: string,
+    source: string,
+    target: string,
+    reading: string | null = null,
+    segments?: PhraseSegment[],
+): PairCard {
     return {
         id,
         level: 1,
@@ -34,15 +43,29 @@ function makeCard(id: string, source: string, target: string, reading: string | 
         sourceLang: 'en',
         targetLang: 'ja',
         source: { text: source },
-        target: { text: target, readingText: reading, readingDistractors: reading ? ['おなかがすいた'] : undefined },
+        target: {
+            text: target,
+            readingText: reading,
+            readingDistractors: reading ? ['おなかがすいた'] : undefined,
+            ...(segments ? { segments } : {}),
+        },
     };
 }
 
 const POOL: PairCard[] = [
     makeCard('hello-cat-01', 'Hello', 'こんにちは'),
     makeCard('thank-you-cat-01', 'Thank you', 'ありがとう'),
-    makeCard('hungry-cat-01', "I'm hungry", 'お腹が空きました', 'おなかがすきました'),
-    makeCard('water-cat-01', 'Water please', '水をください', 'みずをください'),
+    makeCard('hungry-cat-01', "I'm hungry", 'お腹が空きました', 'おなかがすきました', [
+        { text: 'お' },
+        { text: '腹', reading: 'なか' },
+        { text: 'が' },
+        { text: '空', reading: 'す' },
+        { text: 'きました' },
+    ]),
+    makeCard('water-cat-01', 'Water please', '水をください', 'みずをください', [
+        { text: '水', reading: 'みず' },
+        { text: 'をください' },
+    ]),
     makeCard('yes-cat-01', 'Yes', 'はい'),
 ];
 const VALID_IDS: ReadonlySet<string> = new Set(POOL.map((c) => c.id));
@@ -112,14 +135,12 @@ function learnSession(): PersistedSession {
     };
 }
 
-/** Store an arbitrary (possibly invalid) value as JSON and load it back. */
 function roundTrip(value: unknown): PersistedSession | null {
     const storage = new MemoryStorage();
     storage.setItem(SESSION_STORAGE_KEY, JSON.stringify(value));
     return loadPersistedSession(storage, VALID_IDS);
 }
 
-/** A JSON-plain copy of a session to mutate in rejection tests. */
 type Plain = Record<string, unknown> & {
     quiz: Record<string, unknown> & {
         queue: (Record<string, unknown> & { card: Record<string, unknown>; options: Record<string, unknown>[] })[];
@@ -146,6 +167,24 @@ describe('save / load / clear', () => {
         expect(loadPersistedSession(storage, VALID_IDS)).toEqual(session);
     });
 
+    const withCardIds = (cardIds: unknown) => ({ ...learnSession(), learn: { index: 0, finished: false, cardIds } });
+
+    it('round-trips the cards of a learn batch', () => {
+        const session = withCardIds([POOL[1].id, POOL[2].id]);
+        expect(roundTrip(session)).toEqual(session);
+    });
+
+    it.each([
+        ['empty', []],
+        ['repeated', [POOL[0].id, POOL[0].id]],
+        ['unknown', [POOL[0].id, 'gone-cat-01']],
+        ['not strings', [1]],
+        ['not a list', POOL[0].id],
+        ['null', null],
+    ])('rejects learn batch cards that are %s', (_, cardIds) => {
+        expect(roundTrip(withCardIds(cardIds))).toBeNull();
+    });
+
     it('round-trips a done session and a finished quiz', () => {
         const quiz = quizState();
         const finished: PersistedSession = {
@@ -167,6 +206,33 @@ describe('save / load / clear', () => {
         expect(restored).toEqual(cram);
         const refreshed = restored?.quiz ? refreshQuizState(restored.quiz, POOL) : null;
         expect(refreshed).toEqual(cram.quiz);
+    });
+
+    it.each([true, false])('round-trips and refreshes a result with newlyMastered: %s', (newlyMastered) => {
+        const quiz = quizState();
+        const session: PersistedSession = {
+            ...quizSession(),
+            quiz: { ...quiz, results: quiz.results.map((r) => ({ ...r, correct: true, newlyMastered })) },
+        };
+        const restored = roundTrip(session);
+        expect(restored).toEqual(session);
+        const refreshed = restored?.quiz ? refreshQuizState(restored.quiz, POOL) : null;
+        expect(refreshed?.results[0].newlyMastered).toBe(newlyMastered);
+    });
+
+    it('restores a result stored without newlyMastered, without adding it', () => {
+        const restored = roundTrip(quizSession());
+        expect(restored?.quiz?.results).toHaveLength(1);
+        expect(restored?.quiz?.results[0]).not.toHaveProperty('newlyMastered');
+    });
+
+    it('accepts newlyMastered: false on wrong and ungraded results', () => {
+        const wrong = plainQuiz();
+        wrong.quiz.results[0].newlyMastered = false;
+        expect(roundTrip(wrong)).not.toBeNull();
+        const ungraded = plainQuiz();
+        Object.assign(ungraded.quiz.results[0], { nextDue: null, reviewedAt: null, newlyMastered: false });
+        expect(roundTrip(ungraded)).not.toBeNull();
     });
 
     it('clears the stored session', () => {
@@ -249,6 +315,24 @@ describe('loadPersistedSession validation', () => {
         ['card from another pair', (s) => (s.quiz.queue[0].card.targetLang = 'es')],
         ['card missing its target phrase', (s) => delete s.quiz.queue[0].card.target],
         ['non-string reading text', (s) => (s.quiz.queue[0].card.target = { text: 'はい', readingText: 3 })],
+        ...(
+            [
+                ['non-array', 'お水'],
+                ['null', null],
+                ['empty', []],
+                ['non-object', [null]],
+                ['text-less', [{ reading: 'みず' }]],
+                ['empty-text', [{ text: '' }]],
+                ['non-string reading', [{ text: '水', reading: 3 }]],
+                ['null reading', [{ text: '水', reading: null }]],
+            ] as [string, unknown][]
+        ).flatMap(([name, segments]): [string, (s: Plain) => void][] => [
+            [
+                `${name} segments on a phrase`,
+                (s) => (s.quiz.queue[0].card.target = { text: 'お水', readingText: 'おみず', segments }),
+            ],
+            [`${name} segments on an option`, (s) => (s.quiz.queue[0].options[0].segments = segments)],
+        ]),
         ['unknown quiz mode', (s) => (s.quiz.queue[0].mode = 'audio')],
         ['non-boolean isRetry', (s) => (s.quiz.queue[0].isRetry = 'no')],
         ['no options', (s) => (s.quiz.queue[0].options = [])],
@@ -276,6 +360,25 @@ describe('loadPersistedSession validation', () => {
             },
         ],
         ['result with non-boolean correct', (s) => (s.quiz.results[0].correct = 1)],
+        [
+            'result with non-boolean newlyMastered',
+            (s) => Object.assign(s.quiz.results[0], { correct: true, newlyMastered: 'yes' }),
+        ],
+        [
+            'result with null newlyMastered',
+            (s) => Object.assign(s.quiz.results[0], { correct: true, newlyMastered: null }),
+        ],
+        ['wrong result marked newly mastered', (s) => (s.quiz.results[0].newlyMastered = true)],
+        [
+            'ungraded result marked newly mastered',
+            (s) =>
+                Object.assign(s.quiz.results[0], {
+                    correct: true,
+                    nextDue: null,
+                    reviewedAt: null,
+                    newlyMastered: true,
+                }),
+        ],
     ])('rejects a quiz session with %s', (_, mutate) => {
         const session = plainQuiz();
         mutate(session);
@@ -290,10 +393,180 @@ describe('loadPersistedSession validation', () => {
     });
 });
 
+describe('Cat Paw hint', () => {
+    function hintedState(answer: 'open' | 'correct' | 'wrong' = 'open'): QuizProgressState {
+        const [hello, thanks] = POOL;
+        const question = buildQuestion(thanks, 'match', POOL, seeded(3));
+        expect(question.options).toHaveLength(4);
+        const [standing, ...eliminated] = [0, 1, 2, 3].filter((i) => i !== question.correctIndex);
+        return {
+            queue: [
+                buildQuestion(hello, 'match', POOL, seeded(4)),
+                question,
+                buildQuestion(hello, 'match', POOL, seeded(5), true),
+            ],
+            index: 1,
+            selected: { open: null, correct: question.correctIndex, wrong: standing }[answer],
+            results: [],
+            hint: { eliminated },
+        };
+    }
+
+    function load(quiz: unknown): PersistedSession | null {
+        return roundTrip({ ...quizSession(), quiz });
+    }
+
+    it.each(['open', 'correct', 'wrong'] as const)('survives save, load and refresh (%s)', (answer) => {
+        const state = hintedState(answer);
+        const restored = load(state)?.quiz;
+        expect(restored).toEqual(state);
+        expect(restored && refreshQuizState(restored, POOL)).toEqual(state);
+    });
+
+    it('accepts a session stored without a hint', () => {
+        const state = hintedState();
+        delete state.hint;
+        const restored = load(state)?.quiz;
+        expect(restored).toEqual(state);
+        expect(restored).not.toHaveProperty('hint');
+        expect(restored && refreshQuizState(restored, POOL)).not.toHaveProperty('hint');
+    });
+
+    it('expects one eliminated option when the question has three', () => {
+        const state = hintedState();
+        const question = state.queue[1];
+        const dropped = question.correctIndex === 3 ? 0 : 3;
+        question.options.splice(dropped, 1);
+        if (dropped < question.correctIndex) question.correctIndex -= 1;
+        const wrong = [0, 1, 2].filter((i) => i !== question.correctIndex);
+        expect(load({ ...state, hint: { eliminated: [wrong[0]] } })).not.toBeNull();
+        expect(load({ ...state, hint: { eliminated: wrong } })).toBeNull();
+    });
+
+    it.each<[string, (s: QuizProgressState, eliminated: number[]) => unknown]>([
+        ['a null hint', () => null],
+        ['a non-object hint', () => true],
+        ['an array hint', (_, eliminated) => eliminated],
+        ['no eliminated list', () => ({})],
+        ['a non-array eliminated list', () => ({ eliminated: '01' })],
+        ['nothing eliminated', () => ({ eliminated: [] })],
+        ['too few eliminated', (_, [a]) => ({ eliminated: [a] })],
+        [
+            'every wrong option eliminated',
+            (s) => ({ eliminated: [0, 1, 2, 3].filter((i) => i !== s.queue[1].correctIndex) }),
+        ],
+        ['the same option twice', (_, [a]) => ({ eliminated: [a, a] })],
+        ['the correct option eliminated', (s, [a]) => ({ eliminated: [a, s.queue[1].correctIndex] })],
+        ['an index past the options', (_, [a]) => ({ eliminated: [a, 4] })],
+        ['a negative index', (_, [a]) => ({ eliminated: [-1, a] })],
+        ['a fractional index', (_, [a]) => ({ eliminated: [a, 0.5] })],
+        ['a string index', (_, [a, b]) => ({ eliminated: [a, String(b)] })],
+    ])('rejects %s, open or answered', (_, makeHint) => {
+        for (const answer of ['open', 'correct'] as const) {
+            const state = hintedState(answer);
+            expect(load({ ...state, hint: makeHint(state, state.hint?.eliminated ?? []) })).toBeNull();
+        }
+    });
+
+    it('rejects an eliminated option as the picked one', () => {
+        const state = hintedState();
+        expect(load({ ...state, selected: state.hint?.eliminated[0] })).toBeNull();
+    });
+
+    it('rejects a hint on a retry', () => {
+        const state = hintedState();
+        state.queue[1].isRetry = true;
+        expect(load(state)).toBeNull();
+    });
+
+    it('rejects a hint on a finished quiz', () => {
+        const state = hintedState();
+        expect(load({ ...state, index: state.queue.length })).toBeNull();
+    });
+
+    it('rejects a hint on a question with too few options to eliminate any', () => {
+        const state = hintedState();
+        const question = state.queue[1];
+        const correct = question.options[question.correctIndex];
+        const other = question.options[(question.correctIndex + 1) % 4];
+        state.queue[1] = { ...question, options: [correct, other], correctIndex: 0 };
+        expect(load({ ...state, hint: undefined })).not.toBeNull();
+        expect(load({ ...state, hint: { eliminated: [] } })).toBeNull();
+        expect(load({ ...state, hint: { eliminated: [1] } })).toBeNull();
+    });
+});
+
+describe('graded answer', () => {
+    const REVIEWED_AT = '2026-11-25T10:00:00.000Z';
+
+    function progressOf(cardId: string, pairKey: UserPairProgress['pairKey'] = 'en->ja'): UserPairProgress {
+        return reviewProgress(pairKey, cardId, undefined, Grade.Good, new Date('2026-11-20T10:00:00.000Z'));
+    }
+
+    function gradedState(tracked: boolean, selected: number | null): QuizProgressState & { graded: GradedAnswer } {
+        const state = quizState();
+        const before = tracked ? progressOf(state.queue[state.index].card.id) : null;
+        return { ...state, selected, graded: { before, reviewedAt: REVIEWED_AT } };
+    }
+
+    function load(quiz: unknown): QuizProgressState | undefined {
+        return roundTrip({ ...quizSession(), quiz })?.quiz;
+    }
+
+    it.each([
+        ['answered, tracked before', true, 2],
+        ['answered, untracked before', false, 2],
+        ['undone, tracked before', true, null],
+        ['undone, untracked before', false, null],
+    ])('survives save, load and refresh (%s)', (_, tracked, selected) => {
+        const state = gradedState(tracked, selected);
+        const restored = load(state);
+        expect(restored).toEqual(state);
+        expect(restored && refreshQuizState(restored, POOL)).toEqual(state);
+    });
+
+    it('accepts an answer stored without it (older build)', () => {
+        const restored = load(quizState());
+        expect(restored?.selected).toBe(2);
+        expect(restored).not.toHaveProperty('graded');
+    });
+
+    it.each<[string, (graded: GradedAnswer) => unknown]>([
+        ['a null value', () => null],
+        ['a non-object', () => true],
+        ['an array', (g) => [g]],
+        ['no reviewedAt', ({ before }) => ({ before })],
+        ['a bad reviewedAt', (g) => ({ ...g, reviewedAt: 'soon' })],
+        ['a non-string reviewedAt', (g) => ({ ...g, reviewedAt: 5 })],
+        ['no before', ({ reviewedAt }) => ({ reviewedAt })],
+        ['an incomplete before', (g) => ({ ...g, before: { ...g.before, fsrs: undefined } })],
+        ['a non-numeric repetitions', (g) => ({ ...g, before: { ...g.before, repetitions: '1' } })],
+        ['the progress of another card', (g) => ({ ...g, before: progressOf('yes-cat-01') })],
+        ['the progress of another pair', (g) => ({ ...g, before: { ...g.before, pairKey: 'vi->ja' } })],
+    ])('rejects %s, answered or undone', (_, tamper) => {
+        for (const selected of [2, null]) {
+            const state = gradedState(true, selected);
+            expect(state.queue[state.index].card.id).not.toBe('yes-cat-01');
+            expect(load({ ...state, graded: tamper(state.graded) })).toBeUndefined();
+        }
+    });
+
+    it('rejects it on a retry', () => {
+        const state = gradedState(false, null);
+        const index = state.queue.findIndex((q) => q.isRetry);
+        expect(load({ ...state, index, graded: undefined })).toBeDefined();
+        expect(load({ ...state, index })).toBeUndefined();
+    });
+
+    it('rejects it on a finished quiz', () => {
+        const state = gradedState(false, null);
+        expect(load({ ...state, index: state.queue.length })).toBeUndefined();
+    });
+});
+
 describe('refreshQuizState', () => {
     const [hello, thanks, hungry] = POOL;
 
-    /** One question per mode, plus a graded result, as plain JSON (like a restored session). */
     function storedState(): QuizProgressState {
         const rng = seeded(11);
         const state: QuizProgressState = {
@@ -316,17 +589,14 @@ describe('refreshQuizState', () => {
         return JSON.parse(JSON.stringify(state)) as QuizProgressState;
     }
 
-    /** POOL with the card `id` replaced by `edit(card)`. */
     function poolWith(id: string, edit: (card: PairCard) => PairCard): PairCard[] {
         return POOL.map((card) => (card.id === id ? edit(card) : card));
     }
 
-    /** Index of an incorrect option of `question`. */
     function wrong(question: QuizQuestion): number {
         return (question.correctIndex + 1) % question.options.length;
     }
 
-    /** The pool card a distractor of a `match` question was drawn from. */
     function distractorCard(question: QuizQuestion): PairCard {
         const option = question.options.find((_, i) => i !== question.correctIndex);
         const card = POOL.find((c) => c.target.text === option?.text);
@@ -399,6 +669,68 @@ describe('refreshQuizState', () => {
         const stored = storedState();
         mutate(stored);
         expect(refreshQuizState(stored, POOL)).toBeNull();
+    });
+});
+
+describe('option segments', () => {
+    const hungry = POOL[2];
+
+    function restored(): { quiz: QuizProgressState; question: QuizQuestion } {
+        const question = buildQuestion(hungry, 'match', POOL, seeded(3));
+        const quiz: QuizProgressState = { queue: [question], index: 0, selected: null, results: [] };
+        const loaded = roundTrip({ ...quizSession(), quiz })?.quiz;
+        if (!loaded) throw new Error('session was rejected');
+        expect(loaded).toEqual(quiz);
+        return { quiz: loaded, question: loaded.queue[0] };
+    }
+
+    it('survive save, load and refresh', () => {
+        const { quiz, question } = restored();
+        expect(question.options[question.correctIndex].segments).toEqual(hungry.target.segments);
+        expect(refreshQuizState(quiz, POOL)).toEqual(quiz);
+    });
+
+    it.each<[string, (question: QuizQuestion) => void]>([
+        [
+            'a tampered segment reading',
+            (q) =>
+                (q.options[q.correctIndex].segments = hungry.target.segments?.map((s) =>
+                    s.reading === 'なか' ? { ...s, reading: 'はら' } : s,
+                )),
+        ],
+        [
+            'a tampered segment text',
+            (q) =>
+                (q.options[q.correctIndex].segments = hungry.target.segments?.map((s) =>
+                    s.text === 'が' ? { text: 'は' } : s,
+                )),
+        ],
+        ['its segments removed (stored before they existed)', (q) => delete q.options[q.correctIndex].segments],
+        [
+            'segments added to an option without any',
+            (q) => {
+                const plain = q.options.find((o) => o.reading === null);
+                if (!plain) throw new Error('no kana-only option');
+                plain.segments = [{ text: plain.text }];
+            },
+        ],
+    ])('rejects a stored option with %s', (_, mutate) => {
+        const { quiz, question } = restored();
+        mutate(question);
+        expect(refreshQuizState(quiz, POOL)).toBeNull();
+    });
+
+    it('rejects segments on a Reading Recognition option', () => {
+        const question = buildQuestion(hungry, 'reading', POOL, seeded(3));
+        const quiz: QuizProgressState = { queue: [question], index: 0, selected: null, results: [] };
+        expect(refreshQuizState(quiz, POOL)).toEqual(quiz);
+        question.options[question.correctIndex].segments = hungry.target.segments;
+        expect(refreshQuizState(quiz, POOL)).toBeNull();
+    });
+
+    it('rejects content whose segments changed since the quiz was stored', () => {
+        const pool = POOL.map((c) => (c.id === hungry.id ? { ...c, target: { ...c.target, segments: undefined } } : c));
+        expect(refreshQuizState(restored().quiz, pool)).toBeNull();
     });
 });
 

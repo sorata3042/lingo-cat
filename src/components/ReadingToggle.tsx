@@ -6,14 +6,11 @@ import { Kbd } from './Kbd';
 
 interface ReadingToggleProps {
     showReading: boolean;
-    /** "Furigana" for Japanese, "Reading" otherwise. */
     label: string;
     onToggle: () => void;
-    /** 'onBlue' for use on the session band. */
     tone?: 'light' | 'onBlue';
 }
 
-/** Global reading-aid switch (also bound to the F key). */
 export function ReadingToggle({ showReading, label, onToggle, tone = 'light' }: ReadingToggleProps) {
     const toneClasses =
         tone === 'onBlue'

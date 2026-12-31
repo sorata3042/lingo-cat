@@ -1,9 +1,11 @@
 import { Check, X } from 'lucide-react';
+import type { Ref } from 'react';
 
 import { getLanguage } from '@/data/languages';
 import type { QuizOption, QuizQuestion } from '@/lib/quiz';
 
 import { CatImage } from './CatImage';
+import { PhraseText } from './PhraseText';
 
 const WRAP = 'min-w-0 break-words [overflow-wrap:anywhere]';
 const ANSWER =
@@ -14,31 +16,28 @@ const ANSWER_WRONG = 'animate-wiggle border-rose-800 bg-rose-600';
 
 interface AnswerOptionsProps {
     question: QuizQuestion;
-    /** Index of the picked option, or null while unanswered. */
     selected: number | null;
     onChoose: (optionIndex: number) => void;
     showReading: boolean;
+    eliminated?: readonly number[];
+    groupRef?: Ref<HTMLDivElement>;
 }
 
-/**
- * The 4 answer buttons of a quiz question, shared by the quiz and the inspector's practice check so both
- * play the same game: stacked blue buttons, or (Phrase-to-Meaning) a 2×2 grid of cat photos with their
- * translations. Once answered, the right option turns green and a wrong pick rose. Keys `1`–`4` are
- * handled by the caller.
- */
-export function AnswerOptions({ question, selected, onChoose, showReading }: AnswerOptionsProps) {
+export function AnswerOptions({ question, selected, onChoose, showReading, eliminated, groupRef }: AnswerOptionsProps) {
     const answered = selected !== null;
     const isImageGrid = question.mode === 'meaning';
 
     return (
         <div
+            ref={groupRef}
+            tabIndex={groupRef ? -1 : undefined}
             role="group"
             aria-label="Answer options"
-            className={
+            className={`rounded-md focus:outline-none focus-visible:ring-4 focus-visible:ring-blue-200 dark:focus-visible:ring-blue-400/40 ${
                 isImageGrid
                     ? 'grid w-full max-w-md min-w-0 grid-cols-2 gap-3 sm:gap-4'
                     : 'mx-auto flex w-full max-w-md min-w-0 flex-col gap-3'
-            }
+            }`}
         >
             {question.options.map((option, i) => {
                 const isAnswer = i === question.correctIndex;
@@ -51,17 +50,20 @@ export function AnswerOptions({ question, selected, onChoose, showReading }: Ans
                     ) : (
                         i + 1
                     );
+                const removed = eliminated?.includes(i) ?? false;
                 const common = {
                     type: 'button',
                     onClick: () => onChoose(i),
-                    disabled: answered,
-                    'aria-label': `Option ${i + 1}: ${option.text}`,
+                    disabled: answered || removed,
+                    'aria-label': `Option ${i + 1}: ${option.text}${removed ? ' (removed by Cat Paw hint)' : ''}`,
+                    'data-removed': removed ? 'true' : undefined,
                     'data-correct': answered && isAnswer ? 'true' : undefined,
                 } as const;
 
                 if (isImageGrid) {
                     let ring = 'hover:ring-4 hover:ring-blue-300';
-                    if (answered && isAnswer) ring = 'ring-4 ring-green-500';
+                    if (removed) ring = 'opacity-30 grayscale';
+                    else if (answered && isAnswer) ring = 'ring-4 ring-green-500';
                     else if (answered && isPicked) ring = 'animate-wiggle ring-4 ring-rose-500';
                     else if (answered) ring = 'opacity-50';
                     return (
@@ -79,7 +81,8 @@ export function AnswerOptions({ question, selected, onChoose, showReading }: Ans
                 }
 
                 let state = ANSWER_IDLE;
-                if (answered && isAnswer) state = ANSWER_CORRECT;
+                if (removed) state = `${ANSWER_IDLE} border-dashed opacity-30 line-through`;
+                else if (answered && isAnswer) state = ANSWER_CORRECT;
                 else if (answered && isPicked) state = ANSWER_WRONG;
                 else if (answered) state = `${ANSWER_IDLE} opacity-50`;
                 return (
@@ -101,7 +104,7 @@ function OptionContent({ option, showReading }: { option: QuizOption; showReadin
     if (option.imageUrl) {
         return (
             <>
-                <CatImage src={option.imageUrl} shape="square" framed sizes="(max-width: 640px) 45vw, 200px" />
+                <CatImage src={option.imageUrl} shape="square" framed />
                 <span
                     lang={option.lang}
                     className={`px-1 pb-1 text-sm font-semibold text-ink sm:text-base ${font} ${WRAP}`}
@@ -114,13 +117,16 @@ function OptionContent({ option, showReading }: { option: QuizOption; showReadin
 
     return (
         <span className={`flex flex-col ${WRAP}`}>
-            {showReading && option.reading && (
+            {showReading && option.reading && !option.segments && (
                 <span lang={option.lang} className={`text-xs text-white/90 sm:text-sm ${font}`}>
                     {option.reading}
                 </span>
             )}
-            <span lang={option.lang} className={`text-lg font-bold sm:text-xl ${font}`}>
-                {option.text}
+            <span
+                lang={option.lang}
+                className={`text-lg font-bold sm:text-xl ${option.segments ? 'leading-[2.6]' : ''} ${font}`}
+            >
+                <PhraseText text={option.text} segments={option.segments} showReading={showReading} />
             </span>
         </span>
     );

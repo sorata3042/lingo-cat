@@ -1,0 +1,92 @@
+{
+    "$schema": "../schema/level.schema.json",
+    "title": "Things You Carry",
+    "icon": "backpack",
+    "concepts": [
+        {
+            "slug": "key",
+            "text": "Key",
+            "photo": {
+                "source": "unsplash",
+                "id": "qYVXSmPOvoE",
+                "by": "Andrew Lvov"
+            }
+        },
+        {
+            "slug": "umbrella",
+            "text": "Umbrella",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTU3MTA2OQ"
+            }
+        },
+        {
+            "slug": "glasses",
+            "text": "Glasses",
+            "photo": {
+                "source": "thecatapi",
+                "id": "4eh"
+            }
+        },
+        {
+            "slug": "hat",
+            "text": "Hat",
+            "photo": {
+                "source": "thecatapi",
+                "id": "7hc"
+            }
+        },
+        {
+            "slug": "shoes",
+            "text": "Shoes",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MjAzMTMwNw"
+            }
+        },
+        {
+            "slug": "bag",
+            "text": "Bag",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTU5MzAxNA",
+                "note": "cat in a bag"
+            }
+        },
+        {
+            "slug": "money",
+            "text": "Money",
+            "photo": {
+                "source": "thecatapi",
+                "id": "d9r",
+                "note": "covered in banknotes"
+            }
+        },
+        {
+            "slug": "clock",
+            "text": "Clock, watch",
+            "photo": {
+                "source": "thecatapi",
+                "id": "n5",
+                "note": "reaching for the clock"
+            }
+        },
+        {
+            "slug": "cigarette",
+            "text": "Cigarette",
+            "photo": {
+                "source": "thecatapi",
+                "id": "bl0",
+                "note": "hat and tobacco pipe"
+            }
+        },
+        {
+            "slug": "luggage",
+            "text": "Luggage",
+            "photo": {
+                "source": "thecatapi",
+                "id": "eid"
+            }
+        }
+    ]
+}

@@ -1,0 +1,68 @@
+{
+    "$schema": "../schema/level.schema.json",
+    "title": "Reading & Post",
+    "icon": "newspaper",
+    "concepts": [
+        {
+            "slug": "book",
+            "text": "Book",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTY4ODAyMQ"
+            }
+        },
+        {
+            "slug": "newspaper",
+            "text": "Newspaper",
+            "photo": {
+                "source": "thecatapi",
+                "id": "2sf",
+                "note": "behind the newspaper at breakfast"
+            }
+        },
+        {
+            "slug": "magazine",
+            "text": "Magazine",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTYxODU2Mw"
+            }
+        },
+        {
+            "slug": "stamp",
+            "text": "Stamp",
+            "photo": {
+                "source": "unsplash",
+                "id": "BM_Y0Zyl4zA",
+                "by": "Tolga Deniz Aran"
+            }
+        },
+        {
+            "slug": "telephone",
+            "text": "Telephone",
+            "photo": {
+                "source": "thecatapi",
+                "id": "b02",
+                "note": "two cats at a pay phone"
+            }
+        },
+        {
+            "slug": "postcard",
+            "text": "Postcard",
+            "photo": {
+                "source": "thecatapi",
+                "id": "a6b",
+                "note": "by the sea with Mt. Fuji"
+            }
+        },
+        {
+            "slug": "envelope",
+            "text": "Envelope",
+            "photo": {
+                "source": "thecatapi",
+                "id": "nb",
+                "note": "holding a love letter"
+            }
+        }
+    ]
+}

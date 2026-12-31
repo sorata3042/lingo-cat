@@ -1,0 +1,113 @@
+{
+    "$schema": "../../schema/translation.schema.json",
+    "title": "もちもの",
+    "phrases": {
+        "key": {
+            "text": "鍵",
+            "readingText": "かぎ",
+            "readingDistractors": ["かき", "がき", "かに"],
+            "segments": [
+                {
+                    "text": "鍵",
+                    "reading": "かぎ"
+                }
+            ]
+        },
+        "umbrella": {
+            "text": "傘",
+            "readingText": "かさ",
+            "readingDistractors": ["かざ", "がさ", "さか"],
+            "segments": [
+                {
+                    "text": "傘",
+                    "reading": "かさ"
+                }
+            ]
+        },
+        "glasses": {
+            "text": "眼鏡",
+            "readingText": "めがね",
+            "readingDistractors": ["めかね", "めがに", "みがね"],
+            "segments": [
+                {
+                    "text": "眼鏡",
+                    "reading": "めがね"
+                }
+            ]
+        },
+        "hat": {
+            "text": "帽子",
+            "readingText": "ぼうし",
+            "readingDistractors": ["ほうし", "ぼし", "ぼうこ"],
+            "segments": [
+                {
+                    "text": "帽",
+                    "reading": "ぼう"
+                },
+                {
+                    "text": "子",
+                    "reading": "し"
+                }
+            ]
+        },
+        "shoes": {
+            "text": "くつ",
+            "readingText": "くつ"
+        },
+        "bag": {
+            "text": "鞄",
+            "readingText": "かばん",
+            "readingDistractors": ["がばん", "かはん", "かぱん"],
+            "segments": [
+                {
+                    "text": "鞄",
+                    "reading": "かばん"
+                }
+            ]
+        },
+        "money": {
+            "text": "お金",
+            "readingText": "おかね",
+            "readingDistractors": ["おがね", "おきん", "おかに"],
+            "segments": [
+                {
+                    "text": "お"
+                },
+                {
+                    "text": "金",
+                    "reading": "かね"
+                }
+            ]
+        },
+        "clock": {
+            "text": "時計",
+            "readingText": "とけい",
+            "readingDistractors": ["とげい", "じけい", "とけ"],
+            "segments": [
+                {
+                    "text": "時計",
+                    "reading": "とけい"
+                }
+            ]
+        },
+        "cigarette": {
+            "text": "たばこ",
+            "readingText": "たばこ"
+        },
+        "luggage": {
+            "text": "荷物",
+            "readingText": "にもつ",
+            "readingDistractors": ["にもの", "かもつ", "にぶつ"],
+            "segments": [
+                {
+                    "text": "荷",
+                    "reading": "に"
+                },
+                {
+                    "text": "物",
+                    "reading": "もつ"
+                }
+            ]
+        }
+    }
+}

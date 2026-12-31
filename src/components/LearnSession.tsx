@@ -5,7 +5,8 @@ import { useState } from 'react';
 
 import { useHotkeys } from '@/hooks/useHotkeys';
 import { useScrollToTop } from '@/hooks/useScrollToTop';
-import type { PairLevel } from '@/lib/pair';
+import { useSessionFeedback } from '@/hooks/useSessionFeedback';
+import type { PairCard, PairLevel } from '@/lib/pair';
 import type { LearnProgressState } from '@/lib/sessionState';
 
 import { CatImage } from './CatImage';
@@ -20,34 +21,39 @@ const TEXT_LINK =
 
 interface LearnSessionProps {
     level: PairLevel;
+    cards: readonly PairCard[];
+    /** Size of the next batch; 0 once every card of the unit is learned. */
+    nextBatchSize: number;
+    onLearnNext: () => void;
     showReading: boolean;
     readingLabel: string | null;
     onToggleReading: () => void;
-    /** Called once per card after the learner has seen it. */
+    soundEffects: boolean;
     onCardsSeen: (cardIds: string[]) => void;
     onStartQuiz: () => void;
     onExit: () => void;
-    /** Progress to resume from (read on mount only; remount with a new `key` to restore another session). */
     initialState?: LearnProgressState;
-    /** Called from the navigation handlers with the new progress, so it can be persisted. */
     onStateChange?: (state: LearnProgressState) => void;
 }
 
-/** Visual mnemonic discovery: step through the level's cards one by one. */
 export function LearnSession({
     level,
+    cards,
+    nextBatchSize,
+    onLearnNext,
     showReading,
     readingLabel,
     onToggleReading,
+    soundEffects,
     onCardsSeen,
     onStartQuiz,
     onExit,
     initialState,
     onStateChange,
 }: LearnSessionProps) {
-    const cards = level.cards;
     const [index, setIndex] = useState(() => clampIndex(initialState?.index ?? 0, cards.length));
     const [finished, setFinished] = useState(() => initialState?.finished ?? false);
+    const feedback = useSessionFeedback(soundEffects);
     const card = cards[index];
     const isLast = index === cards.length - 1;
 
@@ -57,12 +63,15 @@ export function LearnSession({
         onStateChange?.(state);
     };
 
+    const advance = nextBatchSize > 0 ? onLearnNext : onStartQuiz;
+
     const next = () => {
         if (finished) {
-            onStartQuiz();
+            advance();
             return;
         }
         onCardsSeen([card.id]);
+        if (isLast) feedback.complete(false);
         update(isLast ? { index, finished: true } : { index: index + 1, finished: false });
     };
 
@@ -77,14 +86,13 @@ export function LearnSession({
         Escape: onExit,
     });
 
-    // Each card and the "learned!" screen start at the top of the page.
     useScrollToTop(finished ? 'finished' : index);
 
     return (
         <div className="flex flex-col">
             <SessionHeader
                 title={`Learn · ${level.title}`}
-                subtitle={`Level ${level.level}`}
+                subtitle={`Unit ${level.level}`}
                 current={finished ? cards.length : index}
                 total={cards.length}
                 showReading={showReading}
@@ -99,12 +107,19 @@ export function LearnSession({
                     <span className="inline-flex h-16 w-16 items-center justify-center rounded-full bg-blue-100 text-blue-600 dark:bg-blue-950/60 dark:text-blue-400">
                         <PartyPopper size={32} aria-hidden />
                     </span>
-                    <h2 className="text-2xl font-extrabold text-ink">Level {level.level} learned!</h2>
+                    <h2 className="text-2xl font-extrabold text-ink">
+                        {nextBatchSize > 0
+                            ? `${cards.length} ${cards.length === 1 ? 'cat' : 'cats'} learned!`
+                            : `Unit ${level.level} learned!`}
+                    </h2>
                     <p className="max-w-sm text-ink/70">
-                        You met {cards.length} new phrases. Lock them in with a quick quiz while they&apos;re fresh.
+                        {nextBatchSize > 0
+                            ? 'Meet the rest of this unit, then lock them in with a quiz.'
+                            : `You met ${cards.length} new ${cards.length === 1 ? 'phrase' : 'phrases'}. Lock them in with a quick quiz while they're fresh.`}
                     </p>
-                    <button type="button" onClick={onStartQuiz} className={GOT_IT}>
-                        Take the Quiz <Kbd tone="onColor">Enter</Kbd>
+                    <button type="button" onClick={advance} className={GOT_IT}>
+                        {nextBatchSize > 0 ? `Learn next (${nextBatchSize})` : 'Take the Quiz'}{' '}
+                        <Kbd tone="onColor">Enter</Kbd>
                     </button>
                     <button type="button" onClick={onExit} className={TEXT_LINK}>
                         Back to path
@@ -118,8 +133,8 @@ export function LearnSession({
                             priority
                             shape="square"
                             framed
-                            sizes="(max-width: 640px) 256px, 288px"
-                            className="relative z-10 -mt-32 w-64 sm:-mt-36 sm:w-72"
+                            credit={card.photo}
+                            className="z-10 -mt-32 w-64 text-white sm:-mt-36 sm:w-72"
                         />
                         <PhraseDisplay
                             phrase={card.target}

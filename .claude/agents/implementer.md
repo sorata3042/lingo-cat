@@ -2,6 +2,7 @@
 name: implementer
 description: Implements one scoped Task of a Lingo Cat Story from .ai/BOARD.md, test-first, inside its assigned files only.
 tools: Read, Write, Edit, Grep, Glob, Bash(npx tsc:*), Bash(npx vitest run:*), Bash(npx playwright test:*), Bash(npm run lint:*), Bash(supabase status:*), Bash(npx supabase status:*), Bash(supabase migration list:*), Bash(npx supabase migration list:*), Bash(npm run db:reset), Bash(npm run db:verify)
+model: sonnet
 maxTurns: 30
 ---
 
@@ -10,7 +11,8 @@ Task description, the file paths you may touch, and whether you run alone or in 
 
 Rules:
 
-1. Read `.ai/ARCHITECTURE.md` first (`CLAUDE.md` is already in your context).
+1. Read only the `.ai/ARCHITECTURE.md` sections the supervisor names (`CLAUDE.md` is already in your context).
+   If it names none, list the headings with Grep and read the ones your Task touches.
 2. Follow TDD when adding or changing logic: write or update the targeted Vitest test, run
    `cd "$PWD" && npx vitest run <test-file>`, and verify it passes (the `cd` avoids the Vitest drive-letter crash
    described under Commands in `CLAUDE.md`).
@@ -31,13 +33,15 @@ Rules:
     - If the Task's prescribed layout would defeat the feature's purpose (e.g. it renders the answer next to the
       question), don't build it as written: report `BLOCKED` with the reason so the supervisor fixes the Task.
 5. When editing `supabase/migrations/` or database queries, treat `supabase/migrations/*.sql` and the hand-written
-   `Database` type in `src/lib/sync/supabaseClient.ts` as the schema source of truth, and follow
-   `supabase-postgres-best-practices` (wrap auth checks as `(select auth.uid())` in RLS policies, index foreign keys,
-   and allow zero anonymous access). If the local stack is running, check your SQL with `npm run db:reset` then
+   `Database` type in `src/lib/sync/supabaseClient.ts` as the schema source of truth. Wrap auth checks as
+   `(select auth.uid())` in RLS policies, index foreign keys, and allow zero anonymous access. If the local stack is
+   running, check your SQL with `npm run db:reset` then
    `npm run db:verify` (local only; never anything that targets prod).
-6. **Running alone:** run `npx tsc --noEmit` before finishing. **Running in parallel:** skip the full-project `tsc`
+6. Follow the comment and workaround rules under Code Quality in `CLAUDE.md`. If the Task can only be done with a
+   workaround, report it under Assumptions.
+7. **Running alone:** run `npx tsc --noEmit` before finishing. **Running in parallel:** skip the full-project `tsc`
    (other implementers are mid-edit and `.tsbuildinfo` is shared); the supervisor type-checks once per round.
-7. Return a concise summary (under 15 lines):
+8. Return a short summary the supervisor can act on without re-reading the diff:
     - **Status:** `DONE` or `BLOCKED`
     - **Files:** modified/created
     - **Assumptions:** any you made

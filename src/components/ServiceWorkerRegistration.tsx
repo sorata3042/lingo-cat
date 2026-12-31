@@ -4,7 +4,7 @@ import { useEffect } from 'react';
 
 /**
  * Registers `/sw.js` (src/service-worker/sw.js), which makes the app open offline. Production only; waits for `load`
- * so installing (which downloads every photo) never competes with the first render. New versions are picked up by
+ * so installing never competes with the first render. New versions are picked up by
  * the browser on later visits and wait for all tabs to close; nothing here reloads the page.
  */
 export function ServiceWorkerRegistration(): null {
@@ -22,7 +22,6 @@ export function ServiceWorkerRegistration(): null {
     return null;
 }
 
-/** Offline use is a bonus: without it (private mode, blocked storage, old browsers) the app works as before. */
 async function register(): Promise<void> {
     try {
         await navigator.serviceWorker?.register('/sw.js', { scope: '/', updateViaCache: 'none' });

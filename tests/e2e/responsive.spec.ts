@@ -8,10 +8,22 @@ import {
     forceNextRandom,
     gotoHome,
     LEVEL_1,
-    levelCard,
+    LEVEL_2,
+    LEVEL_3,
+    openLaterLevelsNow,
     overflowingElements,
     quizSummary,
     test,
+    startLearn,
+    startQuiz,
+    openVocabulary,
+    openUnit,
+    openLanguages,
+    unitCardIds,
+    introduceCardsNow,
+    testOutUnit,
+    openCheckpoint,
+    BEGINNER_1_UNITS,
 } from './fixtures';
 
 /**
@@ -32,14 +44,12 @@ const VIEWPORTS = [
 
 type Viewport = (typeof VIEWPORTS)[number];
 
-/** Minimum tap target (Apple HIG 44pt; WCAG 2.5.5). */
 const MIN_TARGET = 44;
 /** iOS Safari zooms into inputs and selects whose text is smaller than this. */
 const MIN_INPUT_FONT = 16;
 
 const LEVEL_1_TITLE = 'Cat Greetings & Basics';
 
-/** All 24 en-ja card ids (content/levels/*.json). */
 const ALL_CARD_IDS = [
     'hello',
     'thank-you',
@@ -67,11 +77,10 @@ const ALL_CARD_IDS = [
     'delicious-fish',
 ].map((slug) => `${slug}-cat-01`);
 
-/** `lingocat:progress` JSON with every card overdue and tough (lapses 5 to 28): the longest Home button labels. */
-function allToughProgress(): string {
+function allToughProgress(cardIds: readonly string[] = ALL_CARD_IDS): string {
     const reviewed = '2026-01-01T00:00:00.000Z';
     const due = '2026-01-02T00:00:00.000Z';
-    const entries = ALL_CARD_IDS.map((cardId, i) => [
+    const entries = cardIds.map((cardId, i) => [
         `en->ja:${cardId}`,
         {
             pairKey: 'en->ja',
@@ -81,7 +90,7 @@ function allToughProgress(): string {
             easeFactor: 5,
             repetitions: 3,
             lastReviewedAt: reviewed,
-            lapses: 28 - i,
+            lapses: cardIds.length + 4 - i,
             fsrs: {
                 stability: 1,
                 stabilityFast: 1,
@@ -97,7 +106,44 @@ function allToughProgress(): string {
     return JSON.stringify(Object.fromEntries(entries));
 }
 
-/** Answer the open cram question right, using the correct index kept in the stored session, then advance. */
+function masteryCrossingProgress(): string {
+    const now = Date.now();
+    const reviewed = new Date(now - 12 * 86_400_000).toISOString();
+    const due = new Date(now - 2 * 86_400_000).toISOString();
+    return JSON.stringify({
+        'en->ja:hello-cat-01': {
+            pairKey: 'en->ja',
+            cardId: 'hello-cat-01',
+            dueDate: due,
+            intervalDays: 10,
+            easeFactor: 5,
+            repetitions: 3,
+            lastReviewedAt: reviewed,
+            lapses: 0,
+            fsrs: {
+                stability: 5,
+                stabilityFast: 5,
+                difficulty: 5,
+                state: 2,
+                scheduleStatus: 'review',
+                learningStep: 0,
+                dueAt: due,
+                lastReviewAt: reviewed,
+            },
+        },
+    });
+}
+
+async function answerStoredQuestionRight(page: Page): Promise<void> {
+    const correctIndex = await page.evaluate(() => {
+        const session = JSON.parse(window.sessionStorage.getItem('lingocat:session') ?? '{}') as {
+            quiz: { index: number; queue: { correctIndex: number }[] };
+        };
+        return session.quiz.queue[session.quiz.index].correctIndex;
+    });
+    await page.getByRole('group', { name: 'Answer options' }).getByRole('button').nth(correctIndex).click();
+}
+
 async function answerCramQuestionRight(page: Page): Promise<void> {
     const correctIndex = await page.evaluate(() => {
         const session = JSON.parse(window.sessionStorage.getItem('lingocat:session') ?? '{}') as {
@@ -109,7 +155,6 @@ async function answerCramQuestionRight(page: Page): Promise<void> {
     await page.getByRole('button', { name: /^Got it/ }).click();
 }
 
-/** Interactive elements in `scope` (visible, not visually hidden) smaller than {@link MIN_TARGET} either way. */
 async function smallTapTargets(scope: Locator): Promise<string[]> {
     return scope.evaluate((root, min) => {
         const selector =
@@ -118,7 +163,6 @@ async function smallTapTargets(scope: Locator): Promise<string[]> {
         for (const el of Array.from(root.querySelectorAll<HTMLElement>(selector))) {
             const rect = el.getBoundingClientRect();
             const style = getComputedStyle(el);
-            // Skip what isn't drawn, and visually hidden inputs whose <label> is the target.
             if (rect.width <= 1 || rect.height <= 1 || style.visibility === 'hidden') continue;
             if (el.closest('[inert], [aria-hidden="true"]')) continue;
             if (rect.width >= min && rect.height >= min) continue;
@@ -131,7 +175,6 @@ async function smallTapTargets(scope: Locator): Promise<string[]> {
     }, MIN_TARGET);
 }
 
-/** Inputs, selects and text areas in `scope` with text smaller than {@link MIN_INPUT_FONT}. */
 async function smallInputText(scope: Locator): Promise<string[]> {
     return scope.evaluate((root, min) => {
         const found: string[] = [];
@@ -147,7 +190,6 @@ async function smallInputText(scope: Locator): Promise<string[]> {
     }, MIN_INPUT_FONT);
 }
 
-/** Capture the state and check its layout. `scope` is what's interactive: an open modal dialog, else the page. */
 async function checkState(
     page: Page,
     viewport: Viewport,
@@ -173,7 +215,6 @@ async function checkState(
 const IPHONE_UA =
     'Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Mobile/15E148 Safari/604.1';
 
-// The iOS "Add to Home Screen" popover under the install pill, at the sizes iPhones and iPads have.
 test.describe('iOS install popover', () => {
     test.use({ userAgent: IPHONE_UA });
 
@@ -194,6 +235,7 @@ test.describe('iOS install popover', () => {
 
 for (const viewport of VIEWPORTS) {
     test(`layout at ${viewport.name} ${viewport.width}×${viewport.height}`, async ({ page }, testInfo) => {
+        test.setTimeout(90_000);
         test.skip(
             testInfo.project.name === 'mobile' && !viewport.mobile,
             'desktop sizes only run in the desktop project',
@@ -207,7 +249,20 @@ for (const viewport of VIEWPORTS) {
         await gotoHome(page);
         await checkState(page, viewport, 'home', body, touch);
 
-        // Home with the install pill showing (a Chromium-style install offer).
+        await openUnit(page, LEVEL_1);
+        await checkState(page, viewport, 'unit-popover', body, touch);
+        await page.keyboard.press('Escape');
+
+        await page.getByRole('button', { name: /^Beginner 1 Units/ }).click();
+        await expect(page.getByRole('list', { name: 'Sections' })).toBeVisible();
+        await checkState(page, viewport, 'section-selector', body, touch);
+        await page.keyboard.press('Escape');
+
+        // Scoped to the panel: it is meant to be wider than the header button it hangs from.
+        const languages = await openLanguages(page);
+        await checkState(page, viewport, 'language-panel', languages, touch);
+        await page.keyboard.press('Escape');
+
         await page.evaluate(() => {
             const event = new Event('beforeinstallprompt', { cancelable: true });
             Object.assign(event, { prompt: () => Promise.resolve() });
@@ -216,8 +271,7 @@ for (const viewport of VIEWPORTS) {
         await expect(page.getByRole('button', { name: 'Install App' })).toBeVisible();
         await checkState(page, viewport, 'home-install', body, touch);
 
-        // Vocabulary gallery → card inspector → Phrase-to-Meaning practice (the tallest practice question).
-        await levelCard(page, LEVEL_1).getByRole('button', { name: 'Vocabulary (8)' }).click();
+        await openVocabulary(page, LEVEL_1);
         const dialog = page.getByRole('dialog', { name: LEVEL_1_TITLE });
         await expect(dialog.getByRole('list', { name: `${LEVEL_1_TITLE} cards` }).getByRole('button')).toHaveCount(8);
         await checkState(page, viewport, 'gallery', dialog, touch);
@@ -234,31 +288,65 @@ for (const viewport of VIEWPORTS) {
         await dialog.getByRole('button', { name: 'Close' }).click();
         await expect(dialog).toHaveCount(0);
 
-        // A Learn card.
-        await levelCard(page, LEVEL_1).getByRole('button', { name: 'Learn (8)' }).click();
+        await startLearn(page, LEVEL_1);
         await expect(page.getByRole('button', { name: /^Got it/ })).toBeVisible();
         await checkState(page, viewport, 'learn', body, touch);
         await page.keyboard.press('Escape');
         await expectHome(page);
 
-        // Quiz: modes rotate per question, so a stacked-answer question and the photo grid both come up early.
-        await levelCard(page, LEVEL_1).getByRole('button', { name: 'Quiz' }).click();
+        await openLaterLevelsNow(page);
+        await openVocabulary(page, LEVEL_3);
+        const cafe = page.getByRole('dialog', { name: 'Hungry Cat Cafe' });
+        await expect(cafe.locator('rt').first()).toBeVisible();
+        await checkState(page, viewport, 'gallery-furigana', cafe, touch);
+        await cafe.getByRole('button', { name: 'Close' }).click();
+        await expect(cafe).toHaveCount(0);
+
+        await startLearn(page, LEVEL_3);
+        await expect(page.locator('article rt')).toHaveText('みず');
+        await checkState(page, viewport, 'learn-furigana', body, touch);
+        await page.keyboard.press('Escape');
+        await expectHome(page);
+
+        await introduceCardsNow(page, unitCardIds('greetings'));
+        await startQuiz(page, LEVEL_1);
         const firstOption = page.getByRole('button', { name: /^Option 1:/ });
-        const pending = new Set(['quiz-choices', 'quiz-photos']);
-        for (let question = 0; question < 8 && pending.size > 0; question++) {
+        const pending = new Set(['quiz-choices', 'quiz-photos', 'quiz-hint-choices', 'quiz-hint-photos']);
+        let clawChecked = false;
+        for (let question = 0; question < 12 && (pending.size > 0 || !clawChecked); question++) {
             await expect(firstOption).toBeVisible();
             const photos = (await page.getByText('Phrase-to-Meaning Match', { exact: true }).count()) > 0;
             const state = photos ? 'quiz-photos' : 'quiz-choices';
             if (pending.delete(state)) await checkState(page, viewport, state, body, touch);
-            await firstOption.click();
+            const hintState = photos ? 'quiz-hint-photos' : 'quiz-hint-choices';
+            if (pending.delete(hintState)) {
+                await page.getByRole('button', { name: /^Cat Paw hint/ }).click();
+                await expect(
+                    page.getByRole('group', { name: 'Answer options' }).getByRole('button', { disabled: false }),
+                ).toHaveCount(2);
+                await checkState(page, viewport, hintState, body, touch);
+                await answerStoredQuestionRight(page);
+                await expect(page.getByText('Claw-sisted! (Marked as Hard)')).toBeVisible();
+                if (!clawChecked) {
+                    clawChecked = true;
+                    await expect(page.getByRole('button', { name: /^Undo/ })).toBeVisible();
+                    await checkState(page, viewport, 'quiz-claw-sisted', body, touch);
+                }
+            } else {
+                await page
+                    .getByRole('group', { name: 'Answer options' })
+                    .getByRole('button', { disabled: false })
+                    .first()
+                    .click();
+            }
             await page.getByRole('button', { name: /^Got it/ }).click();
         }
+        expect(clawChecked, 'claw-sisted feedback never shown').toBe(true);
         expect(pending, 'quiz states never shown').toEqual(new Set());
 
         await finishQuiz(page);
         await checkState(page, viewport, 'quiz-summary', body, touch);
 
-        // Tough Cats: Home with both action buttons at their longest, a cram question and the cram summary.
         await page.evaluate(
             (progress) => window.localStorage.setItem('lingocat:progress', progress),
             allToughProgress(),
@@ -278,5 +366,91 @@ for (const viewport of VIEWPORTS) {
         await expect(quizSummary(page)).toBeVisible();
         await expect(page.getByRole('button', { name: /^Keep going · Next 10 tough cats \(14 more\)/ })).toBeVisible();
         await checkState(page, viewport, 'cram-summary', body, touch);
+
+        await page.evaluate(
+            (progress) => window.localStorage.setItem('lingocat:progress', progress),
+            masteryCrossingProgress(),
+        );
+        await page.goto('/');
+        await expectHome(page);
+        await introduceCardsNow(
+            page,
+            unitCardIds('greetings').filter((id) => id !== 'hello-cat-01'),
+        );
+        await startQuiz(page, LEVEL_1);
+        await expect(firstOption).toBeVisible();
+        for (let step = 0; step < 8; step++) await answerCramQuestionRight(page);
+        await expect(page.getByRole('heading', { name: 'Flawless, cool cat!' })).toBeVisible();
+        await expect(page.getByTestId('celebration-badge')).toBeVisible();
+        await expect(page.getByText('Mastered', { exact: true })).toBeVisible();
+        await expect(page.getByTestId('paw-celebration')).toHaveCount(0, { timeout: 10_000 });
+        await expect(page.getByRole('group', { name: 'Session stats' })).toContainText(/1\s*newly mastered/);
+        await checkState(page, viewport, 'celebrated-summary', body, touch);
     });
 }
+
+for (const viewport of VIEWPORTS) {
+    test(`locked path, test-outs and checkpoint at ${viewport.name} ${viewport.width}×${viewport.height}`, async ({
+        page,
+    }, testInfo) => {
+        test.skip(
+            testInfo.project.name === 'mobile' && !viewport.mobile,
+            'desktop sizes only run in the desktop project',
+        );
+        await page.setViewportSize({ width: viewport.width, height: viewport.height });
+        const body = page.locator('body');
+        const touch = testInfo.project.name === 'mobile';
+        const answers = page.getByRole('group', { name: 'Answer options' });
+
+        await gotoHome(page);
+        await openUnit(page, LEVEL_3);
+        await checkState(page, viewport, 'path-locked', body, touch);
+        await page.keyboard.press('Escape');
+
+        const locked = await openCheckpoint(page);
+        await checkState(page, viewport, 'checkpoint-locked', body, touch);
+        await locked.getByRole('button', { name: 'Test out of Beginner 1' }).click();
+        await expect(page.getByTestId('session-badge')).toHaveText('Test out · 12 of 15 to pass');
+        await expect(answers).toBeVisible();
+        await checkState(page, viewport, 'section-testout-question', body, touch);
+        await page.keyboard.press('Escape');
+        await expect.poll(() => new URL(page.url()).search).toBe('');
+        await expectHome(page);
+
+        await testOutUnit(page, LEVEL_2);
+        await expect(page.getByTestId('session-badge')).toContainText('Test out');
+        await checkState(page, viewport, 'testout-question', body, touch);
+
+        for (let step = 0; step < 8; step++) {
+            await page.getByRole('button', { name: /^Option 1:/ }).click();
+            await page.getByRole('button', { name: /^Got it/ }).click();
+        }
+        await expect(page.getByRole('heading', { name: /Not this time|You tested out/ })).toBeVisible();
+        await checkState(page, viewport, 'testout-summary', body, touch);
+
+        await page.evaluate(
+            (progress) => window.localStorage.setItem('lingocat:progress', progress),
+            allToughProgress(unitCardIds(...BEGINNER_1_UNITS)),
+        );
+        await page.goto('/');
+        await expectHome(page);
+        const checkpoint = (await openCheckpoint(page)).getByRole('button', { name: 'Take checkpoint' });
+        await checkState(page, viewport, 'checkpoint-open', body, touch);
+
+        await checkpoint.click();
+        await expect(page.getByText('Checkpoint · Beginner 1')).toBeVisible();
+        await expect(answers).toBeVisible();
+        await checkState(page, viewport, 'checkpoint-question', body, touch);
+    });
+}
+
+test('layout of Home with Vietnamese as the source language at phone 360×800', async ({ page }, testInfo) => {
+    await page.setViewportSize({ width: 360, height: 800 });
+    await page.addInitScript(() => {
+        window.localStorage.setItem('lingocat:settings', JSON.stringify({ sourceLang: 'vi', targetLang: 'ja' }));
+    });
+    const touch = testInfo.project.name === 'mobile';
+    await gotoHome(page);
+    await expect(page.getByRole('button', { name: /^Change languages: Tiếng Việt/ })).toBeVisible();
+    await checkState(page, VIEWPORTS[0], 'home-vi-ja', page.locator('body'), touch);
+});

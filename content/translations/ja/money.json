@@ -1,0 +1,102 @@
+{
+    "$schema": "../../schema/translation.schema.json",
+    "title": "おかね",
+    "phrases": {
+        "hundred-yen": {
+            "text": "りんごは百円です",
+            "readingText": "りんごはひゃくえんです",
+            "readingDistractors": ["りんごはびゃくえんです", "りんごはひゃくねんです", "りんごはしゃくえんです"],
+            "segments": [
+                {
+                    "text": "りんごは"
+                },
+                {
+                    "text": "百",
+                    "reading": "ひゃく"
+                },
+                {
+                    "text": "円",
+                    "reading": "えん"
+                },
+                {
+                    "text": "です"
+                }
+            ]
+        },
+        "thousand-yen": {
+            "text": "魚は千円です",
+            "readingText": "さかなはせんえんです",
+            "readingDistractors": ["さかなはぜんえんです", "さかなはせいえんです", "さかなはせんねんです"],
+            "segments": [
+                {
+                    "text": "魚",
+                    "reading": "さかな"
+                },
+                {
+                    "text": "は"
+                },
+                {
+                    "text": "千",
+                    "reading": "せん"
+                },
+                {
+                    "text": "円",
+                    "reading": "えん"
+                },
+                {
+                    "text": "です"
+                }
+            ]
+        },
+        "ten-thousand-yen": {
+            "text": "鞄は一万円です",
+            "readingText": "かばんはいちまんえんです",
+            "readingDistractors": ["かばんはいちばんえんです", "かばんはいつまんえんです", "かばんはいちまんねんです"],
+            "segments": [
+                {
+                    "text": "鞄",
+                    "reading": "かばん"
+                },
+                {
+                    "text": "は"
+                },
+                {
+                    "text": "一",
+                    "reading": "いち"
+                },
+                {
+                    "text": "万",
+                    "reading": "まん"
+                },
+                {
+                    "text": "円",
+                    "reading": "えん"
+                },
+                {
+                    "text": "です"
+                }
+            ]
+        },
+        "half": {
+            "text": "りんごを半分ください",
+            "readingText": "りんごをはんぶんください",
+            "readingDistractors": ["りんごをばんぶんください", "りんごをはんふんください", "りんごをはぶんください"],
+            "segments": [
+                {
+                    "text": "りんごを"
+                },
+                {
+                    "text": "半",
+                    "reading": "はん"
+                },
+                {
+                    "text": "分",
+                    "reading": "ぶん"
+                },
+                {
+                    "text": "ください"
+                }
+            ]
+        }
+    }
+}

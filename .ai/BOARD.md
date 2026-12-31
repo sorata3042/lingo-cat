@@ -4,110 +4,182 @@ Welcome to the story board for **LingoCat**. This board drives development acros
 
 Story numbers are permanent IDs, assigned when a story is created and never reused or changed (a dropped story is marked dropped, not deleted). Stories stay in sequential ID order, and list order does **not** set priority: each upcoming story carries an explicit `Priority` (`P0` highest through `P3`; within a tier, an explicit `(#n)` rank breaks ties first, then lowest Story ID), which `run-story` reads when no story number is given.
 
+LingoCat is a personal project with no public launch planned. The owner is learning Japanese first, then Spanish and Vietnamese, then Korean, so priorities follow what helps one Japanese learner. The owner chooses the words and approves the Japanese, which agents draft.
+
 This file lists open work only. Shipped Stories, with their acceptance criteria and Tasks, are in [`SHIPPED.md`](SHIPPED.md).
 
 ---
 
 ## Upcoming Stories
 
-- [ ] **Story 08: Quiz Hint System ("Cat Paw") & FSRS "Hard" Grade Integration**
-  - **Priority**: P1
-  - **User Goal**: As a learner struggling to recall a phrase during a quiz, I want to use a "Cat Paw" hint to eliminate half the choices so that I can narrow down the answer without giving up on the card. The system will record my answer as `Hard` in FSRS so I review it sooner without treating a partial recall as a full lapse.
+- [ ] **Story 09: Spanish & Vietnamese for Travel and Cafe**
+  - **Priority**: P2 (#3)
+  - **User Goal**: As a learner moving on from Japanese to Spanish and Vietnamese, I want the Travel and Cafe levels in both languages so that every current level is playable in those pairs, not only Greetings.
   - **Acceptance Criteria**:
-    - A "Cat Paw" hint button (icon + `H` hotkey) appears in the quiz UI across all three game modes (`match`, `reading`, and `meaning`) on first-try (graded) questions, and is hidden on ungraded `"Second chance"` (`isRetry`) retries.
-    - Activating the hint eliminates/disables two randomly chosen incorrect options in every mode (leaving 1 distractor and the correct answer), disabling both click and number hotkeys `1`–`4` for those eliminated options; in Phrase-to-Meaning (`meaning`), the two eliminated cat image tiles are visually dimmed.
-    - Answering correctly after using a hint invokes `gradeAnswer(true, true)` (`src/lib/srs.ts`), grading the card as FSRS `Grade.Hard` instead of `Good`.
-    - Answering incorrectly after using a hint still invokes `gradeAnswer(false, true)`, grading the card as FSRS `Grade.Again` (recording a lapse if learned and queuing an ungraded retry).
-    - Post-answer feedback displays a distinct `"Claw-sisted! (Marked as Hard)"` tag alongside the calculated next review interval.
-    - `QuizProgressState` (`src/lib/sessionState.ts`) persists the active question's `hintUsed` flag and eliminated option indices so reloading mid-question preserves the 50/50 state and `Hard` grading penalty.
+    - Spanish (`es`) and Vietnamese (`vi`) phrases added to `content/translations/{es,vi}/travel.json` and `cafe.json` (their localized `title` values already exist).
+    - `src/data/cards.test.ts` requires `es` and `vi` phrases for every concept of the three original levels (`greetings`, `travel`, `cafe`). Levels added later may lag and show "Coming soon".
+    - Zero romaji; no `readingText`/`readingDistractors` for `es`/`vi` (the existing test already enforces this).
+    - Korean moved to Story 23.
   - **Edge Cases**:
-    - Calling the hint repeatedly in the same turn (via click or `H`) is a no-op once activated.
-    - Using a hint on a brand-new card (repetition 0) calculates a valid FSRS `Hard` interval without `NaN` or negative values.
-    - If a level/pair has fewer than 4 total options (e.g., a partial translation set), the hint eliminates at most `Math.max(0, options.length - 2)` distractors so the correct answer and at least one distractor remain.
-    - Screen readers announce the hint reduction via an `aria-live="polite"` region without stealing keyboard focus from remaining active answer buttons.
+    - Vietnamese diacritics render without vertical clipping in stacked answer buttons (`AnswerOptions.tsx`) and in the level path's phrase preview at 360px.
+    - Vietnamese register stays consistent across levels (e.g. avoid mixing a distant `Tôi` with deferential `Vâng`; prefer natural standalone forms over word-for-word ones such as `Làm ơn` for "Please").
 
-- [ ] **Story 09: Complete 5-Language Matrix (Korean Launch & ES/VI Expansion)**
-  - **Priority**: P1
-  - **User Goal**: As a multi-language learner, I want complete vocabulary sets for Korean, Spanish, and Vietnamese across all levels so that I can study any pairwise combination of the 5 supported languages. I want authentic conversational phrases with native scripts and localized level titles without encountering "Coming soon" placeholders.
+- [ ] **Story 19: Active-Recall "Phrase Builder" Mini-Game (Word/Syllable Tiles)**
+  - **Priority**: P2 (#2)
+  - **User Goal**: As a learner whose cards have progressed past initial recognition, I want a phrase-building challenge where I tap scrambled tiles to construct the target phrase from memory. This strengthens true recall across all five scripts without forcing me to install or switch five phone keyboards.
   - **Acceptance Criteria**:
-    - Korean (`ko`) translation files added for `content/translations/ko/greetings.json`, `cafe.json`, and `travel.json` using natural conversational Hangul and localized Korean level `title` values.
-    - Strict Zero-Romaji policy upheld across all new content (native scripts only; no romanized transcriptions anywhere in JSON, schema, or UI).
-    - Because Hangul is self-phonetic, Korean entries omit `readingText` and `readingDistractors` so `readingAid()` returns `null` and `supportsReadingQuiz` cleanly falls back to `match` and `meaning` games.
-    - Complete Spanish (`es`) and Vietnamese (`vi`) translations (phrases and localized level `title` values) added for `cafe.json` and `travel.json`.
-    - All 20 bidirectional pairwise permutations (`5 × 4 = 20`) have full playable cards across Greetings, Travel, and Cafe with zero "Coming soon" levels or empty pairs.
-    - `npm run build` and `npm test` (`content.test.ts` and `cards.test.ts`) pass with zero `ContentError` validations.
+    - Add a 4th `QuizMode` (`'tiles'`) in `src/lib/quiz.ts`. Tokens are words for `en`/`es`/`vi`; for `ja` (no spaces, no tokenizer) they come from an optional hand-written split in the translation file, separate from the per-kanji `segments` of Story 26, which split by reading rather than by word. Add 2–3 plausible distractor tiles.
+    - `buildQuiz` introduces `'tiles'` only for cards already in `review` schedule status, so brand-new cards still start with 4-choice recognition. `buildQuiz` and `createSessionView` (`LingoCatApp.tsx`) don't receive progress today; pass it in (Story 29 may have done this already).
+    - Learners tap tiles (or press number/Backspace keys) to move chips between the bank and answer tray, then submit to check exact match and grade via FSRS.
+    - `QuizQuestion` (`correctIndex`), `isQuizQuestion` and `refreshQuizState` in `sessionState.ts` accept and validate `'tiles'` payloads across reloads.
+    - The Cat Paw hint is not offered on `'tiles'` questions.
   - **Edge Cases**:
-    - Vietnamese diacritics and tones render cleanly across all viewport sizes without vertical glyph clipping in stacked answer buttons (`QuizSession.tsx`).
-    - Korean phrases maintain a consistent polite conversational register (`해요체`) across all levels to avoid jarring tone shifts.
-    - Swapping source and target (`ko->ja` to `ja->ko`) resolves Japanese furigana when learning `ja`, hides the reading toggle when learning `ko`/`es`/`vi`/`en`, and preserves independent pair schedules.
+    - Phrases with fewer than 2 tokens (`はい`, `Hello`, `Sí`) skip `'tiles'` and fall back to `'match'` or `'meaning'`. Only 10 of the 24 current English phrases have two or more words, so this mode pays off once more multi-word content exists.
+    - Duplicate tokens in one phrase (e.g., repeated particles) track tile identity by chip index rather than string value so tapping one chip doesn't remove both.
+    - A Japanese tile bank never shows the reading aid while the question is unanswered.
 
-- [ ] **Story 14: Session Completion Celebrations, Haptics & Delightful Polish**
+- [ ] **Story 21: Guest JSON Backup & Scoped Pair Reset**
   - **Priority**: P3
-  - **User Goal**: As a learner finishing a study session, I want delightful visual micro-celebrations and tactile haptic feedback so that every completed level and review milestone feels rewarding. I want clear session summaries showing my accuracy and mastered progress so I feel motivated to keep studying.
+  - **User Goal**: As a guest learner who prefers not to sign in, I want to export and import my progress as a JSON file and reset a single language pair without wiping my other languages.
   - **Acceptance Criteria**:
-    - Completing a level quiz (`>= 1` mastered or 100% first-try) or clearing all due reviews triggers a lightweight CSS/SVG paw-print celebration on the summary screen.
-    - Subtle haptic feedback (`navigator.vibrate?.(10)` on correct answer, short double-pulse on session completion) fires on supported mobile browsers.
-    - Quiz summary displays clear, calm session metrics: cards reviewed, first-try accuracy percentage, best in-session answer streak (e.g., `"5 in a row"` — no daily streak/guilt counters, consistent with commit `36d189f`), and cards newly graduated to `"Mastered"`.
-    - Optional UI sound-effects toggle (`soundEffects: boolean`, defaulting to `false`) added to `AppSettings` (`src/lib/storage.ts`) for soft chime/purr feedback, with `CLAUDE.md` updated to clarify UI sound effects vs. zero spoken audio.
-    - JS particle timers/celebration effects check `window.matchMedia('(prefers-reduced-motion: reduce)')` in addition to the existing global `@media (prefers-reduced-motion: reduce)` rule in `src/app/globals.css`.
+    - Replace the all-or-nothing `"Reset progress"` footer action in `LingoCatApp.tsx` with a choice to reset **current pair only** (`${source}->${target}:*`) or **all pairs**.
+    - Signed-in pair resets need a per-pair reset counter (or equivalent) in `user_state`, `merge_progress`, `syncMeta.ts` and `npm run db:verify` cases. A plain selective delete is not enough: `fullSync` (`syncEngine.ts`) only drops local copies when the account-wide `resetEpoch` changes, so an offline device would upload the deleted pair again.
+    - Add `"Export progress (.json)"` and `"Import progress"` actions in a compact Data/Settings menu, validating imported entries with `isUserPairProgress` (`src/lib/storage.ts`) plus known card ids and non-negative counts, and merging them non-destructively with `mergeProgress` (`src/lib/sync/merge.ts`). Imported entries must reach the sync engine as local changes when signed in.
+    - Account deletion is dropped (personal project).
   - **Edge Cases**:
-    - Desktop browsers and iOS Safari (where `navigator.vibrate` is undefined or blocked) fail silently with zero console errors.
-    - Fast-advancing (`Enter`) or hitting browser Back from the summary screen immediately cancels any celebration/sound timers without leaked state or Web Audio contexts.
+    - Importing a corrupt, oversized, or wrong-schema JSON file rejects cleanly with an inline error banner and leaves existing `localStorage` untouched.
+    - Resetting only `en->ja` while signed in never erases `en->es` on another device.
 
-- [ ] **Story 18: Tap-to-Listen Pronunciation (Web Speech API)**
-  - **Priority**: P1
+- [ ] **Story 22: Engineering Housekeeping & Storage Error Notices**
+  - **Priority**: P3
+  - **User Goal**: As the maintainer, I want generated database types and visible storage/sync errors so failures never fail silently, and I want minor content-rule debt cleaned up.
+  - **Acceptance Criteria**:
+    - Replace the hand-written `Database` type in `src/lib/sync/supabaseClient.ts` with types generated from the local stack (`npx supabase gen types typescript --local`) plus a check, run in CI's `db` job (the `check` job has no Docker), that keeps it in sync with `supabase/migrations/`. Keep `merge_progress`'s `entries` typed as `UserPairProgress[]` at the call site (generated types say `Json`).
+    - Surface terminal sync/storage errors (`LC413` 20k row cap, `QuotaExceededError` in `writeJson` in `storage.ts`, `sessionState.ts` writes) via `Toast` or `AccountMenu` status text instead of swallowing them; the account menu shows "error" today but not why.
+    - Enforce the 4–12 card level size rule inside `src/data/content.ts` (if intended as a hard invariant) or document flexible sizing cleanly.
+    - Custom SMTP is out of scope while there is no public launch (the default mailer's limits are documented in `.ai/ARCHITECTURE.md`).
+  - **Edge Cases**:
+    - `localStorage` full during a quiz review: app warns the user with a toast before leaving the session rather than silently dropping the review.
+    - Generated DB types match strict TypeScript checks without requiring a running Docker daemon during `npm run build` / `check` CI job.
+
+- [ ] **Story 23: Korean Launch**
+  - **Priority**: P3
+  - **User Goal**: As a learner adding Korean after Japanese, Spanish and Vietnamese, I want Korean phrases for every original level so that pairs with Korean stop being empty.
+  - **Acceptance Criteria**:
+    - `content/translations/ko/greetings.json`, `travel.json` and `cafe.json` with natural conversational Hangul and localized Korean level `title` values.
+    - Because Hangul is self-phonetic, Korean entries omit `readingText` and `readingDistractors`, so `readingAid()` returns `null` and Reading Recognition falls back to Phrase-to-Meaning.
+    - `cards.test.ts` requires `ko` phrases for the three original levels. Zero romaji anywhere.
+  - **Edge Cases**:
+    - Korean phrases keep a consistent polite register (`해요체`) across levels.
+    - Swapping `ko->ja` to `ja->ko` shows furigana when learning `ja`, hides the reading toggle when learning `ko`, and keeps the two pair schedules independent.
+
+- [ ] **Story 24: Active-Pair Indicators**
+  - **Priority**: P3
+  - **User Goal**: As a learner studying more than one language, I want the language switcher to show which pairs I've started or have cards due in, so switching feels effortless.
+  - **Acceptance Criteria**:
+    - Show started pairs with their due/learned counts, e.g. as a quick-jump row of chips above or inside the switcher. Native `<select>` options can only carry plain text (like today's ` (soon)` suffix), not dots or styling.
+    - Counts render only once the store is hydrated (`ready` in `LingoCatApp.tsx`), so prerendered HTML never differs from the client.
+  - **Edge Cases**:
+    - Pairs with zero progress show no chip, so a new learner sees a clean Home screen.
+    - If Story 27 redesigns Home first, build this into the new layout.
+
+- [ ] **Story 29: "Think, Then Reveal" Recall Mode**
+  - **Priority**: P2 (#1)
+  - **User Goal**: As a learner whose cards have passed the learning stage, I want to recall the Japanese myself before seeing it, then grade how well I knew it, so that "Mastered" means I can produce the phrase, not just pick it out of four options. Today all three games are multiple choice, and a card is Mastered after about three correct picks over ~10 days.
+  - **Acceptance Criteria**:
+    - Add a `QuizMode` `'recall'` in `src/lib/quiz.ts`. The prompt shows the cat photo and the source phrase only. **Show answer** (`Space`/`Enter`) reveals the target phrase, its reading (respecting the reading toggle) and the translation.
+    - After revealing, four grade buttons **Again / Hard / Good / Easy** (keys `1`–`4`) each show the interval they would schedule (e.g. "in 3 days"), from a pure preview function in `srs.ts`. This is the first use of `Grade.Easy`.
+    - Only cards in `review` schedule status get `'recall'`, in Review sessions (default: always, for those cards). New and learning cards, level quizzes and Tough Cats keep the multiple-choice games. `buildQuiz` and `createSessionView` (`LingoCatApp.tsx`) don't receive progress today; pass it in (Story 19 reuses this).
+    - Stats: `Again` counts as a miss and queues an ungraded "Second chance" (as a multiple-choice question); `Hard`/`Good`/`Easy` count as correct on the first try. Newly mastered and the celebration work as for other modes.
+    - The Cat Paw hint is not offered on `'recall'`. Undo (Story 28) applies to the grade press, returning to the revealed state.
+    - `sessionState.ts` persists and validates `'recall'` questions and whether the answer is revealed, so a reload resumes in the same state.
+    - Update `CLAUDE.md` (the list of mini-games, keyboard shortcuts) and `.ai/ARCHITECTURE.md`.
+  - **Edge Cases**:
+    - Nothing on screen gives the answer away before **Show answer**: no target text, reading or answer options, and no speaker button if Story 18 has shipped.
+    - Grade buttons meet the touch-size rule (44×44px) at 360px and don't wrap into an ambiguous order; their colours read in dark mode.
+    - Pressing `1`–`4` before revealing does nothing.
+
+- [ ] **Story 30: Bottom Tab Bar & "My Cats" Words Tab**
+  - **Priority**: P1 (#6)
+  - **User Goal**: As a learner, I want a bottom tab bar with a separate tab for reviewing and for seeing how strong every card is (owner's reference: Memrise's "My words", with a growth icon and ring per word, learned/started tabs and sorting), searchable, so the path stays clean and I can find and check any word.
+  - **Acceptance Criteria**:
+    - A bottom tab bar on Home with **Path** and **My Cats** and **Settings** (theme, sound effects, furigana, account and reset, which today sit in the footer and band). It is hidden during Learn and quiz sessions, which keep their bottom progress bar. The tab lives in the URL (`/?tab=…`) via `history.pushState` and the `sessionUrl.ts` codec, so Back works and `/` stays static.
+    - **My Cats** header: counts of mastered and started cards for the pair, the review button (**Review All Due (N)** or **Review next 10 (N due)**) and **Tough Cats (N)**, all moved here from the path page.
+    - A segmented control **Mastered / Started**, and a list of the pair's cards: a strength ring showing the chance of recalling the card now (FSRS retrievability, as a pure function in `srs.ts`), a stage icon for New, Learning, Review or Mastered (`getCardStage`; Fluent Emoji picked by the owner, e.g. a cat growing up), the target phrase (with reading per the toggle), the translation, and a tough mark for Tough Cats cards. Tapping a card opens `CardInspector`, including its practice question.
+    - Sort by most recently reviewed, weakest first, due soonest, or A–Z.
+    - Search across all levels of the pair, matching the target text, the reading and the source text, case- and accent-insensitive (`cafe` finds `café`, `ca phe` finds `cà phê`), with hiragana and katakana matching each other (`こーひー` finds `コーヒー`). No romaji matching (zero-romaji rule). `/` focuses the field. The matching function is pure, in `src/lib/`, with unit tests.
+    - Update `CLAUDE.md` and `.ai/ARCHITECTURE.md` (views, URL parameters, where Review and Tough Cats live).
+  - **Edge Cases**:
+    - A pair with nothing started shows a short empty state pointing to the Path tab; a search with no results shows "No cats found".
+    - The tab bar uses the safe-area bottom inset and meets touch sizes; the responsive walk covers both tabs and the search state.
+    - The list stays fast with 500+ cards (filtering an in-memory list, no per-keystroke recomputation of every strength).
+    - Strength rings refresh as time passes (the app's clock), without reordering the list while the learner is reading it.
+
+- [ ] **Story 34: One-Click Production Migrations**
+  - **Priority**: P3
+  - **User Goal**: As the owner, I want to apply new migrations to prod from GitHub with one approval, so that I don't forget the step, get the order wrong or need the prod database URL on my machine. Today it is done by hand after merge, and nothing checks that prod matches `supabase/migrations/`.
+  - **Acceptance Criteria**:
+    - A new workflow, `.github/workflows/migrate-prod.yml`, runs only when started by hand (`workflow_dispatch`), never on a push or a pull request.
+    - A first job, without the prod URL, runs the migrations and `npm run db:verify` against a throwaway local database, as CI's `db` job does. Prod is not touched if it fails.
+    - The prod job uses a GitHub `production` environment that requires the owner's approval. The approval page or the job before it shows the commit and the migration files in it.
+    - After approval, the job lists prod's recorded migrations, does a dry run, applies the missing ones with `supabase db push`, then runs `npm run db:verify:prod`. Any failure stops the job and shows as a failed run.
+    - The prod database URL is a secret of the `production` environment only, not a repository secret, and never appears in the logs. TLS to prod stays verified for `db:verify:prod`.
+    - With nothing to apply, the run succeeds and still runs `db:verify:prod`, so it doubles as a check that prod is in order.
+    - `CLAUDE.md`, `README.md` and `.ai/ARCHITECTURE.md` describe the new flow: merge into `dev`, run the workflow on `dev`, then merge `dev` into `main`. The manual commands stay as the fallback.
+  - **Edge Cases**:
+    - GitHub only offers a `workflow_dispatch` workflow once its file is on the default branch, so it can first be used for the release after the one that adds it.
+    - Required approval on an environment depends on the GitHub plan and whether the repo is public. Check this first; if it isn't available, stop and ask the owner rather than dropping the approval.
+    - The environment only accepts runs from `dev` and `main`, so another branch can't reach the secret.
+    - Migrations that were run in the SQL editor aren't in prod's history, so `db push` would run them again. The owner repairs the history once before the first run (see `README.md`).
+    - GitHub's runners have no IPv6, so the URL must be one that is reachable over IPv4.
+    - Two runs can't overlap (a `concurrency` group that never cancels a run in progress).
+    - A migration must work with the app version already live, because prod gets it before the new app.
+  - **Owner setup** (not for an agent): create the `production` environment with its approval and branch rules, add the secret, and repair the migration history if needed.
+
+
+## Owner-driven & On Hold
+
+These Stories have no checkbox, so `run-story` never picks them on its own. Each lists what has to happen before it moves up to Upcoming Stories (with a `- [ ]` and a priority).
+
+- **Story 18: Tap-to-Listen Pronunciation (Web Speech API)**
+  - **On hold until**: the owner decides whether to relax the "no spoken audio" rule in `CLAUDE.md`. A quick test of the built-in Japanese voices on the owner's own devices is the cheapest way to decide.
   - **User Goal**: As a learner studying tonal or unfamiliar scripts like Vietnamese, Japanese, or Korean, I want to tap a speaker button on a phrase to hear how it sounds. Using built-in browser speech keeps the app fast and zero-backend while staying quiet unless I ask to listen.
   - **Acceptance Criteria**:
-    - Add a pure helper (`src/lib/speech.ts`) wrapping `window.speechSynthesis` with language-tag mapping (`en-US`, `ja-JP`, `es-ES`, `ko-KR`, `vi-VN`) and voice-availability detection.
-    - Render a compact speaker icon button (plus optional `A` hotkey) inside `PhraseDisplay` on Learn cards, Quiz post-answer feedback (and `meaning` prompts), and the Vocabulary Gallery—hidden automatically when the browser/OS reports no voices or lacks `speechSynthesis`.
+    - Add a pure helper (`src/lib/speech.ts`) wrapping `window.speechSynthesis` with language-tag mapping (`en-US`, `ja-JP`, `es-ES`, `ko-KR`, `vi-VN`) and voice-availability detection that also listens for `voiceschanged` (voice lists can arrive after first load).
+    - Render a compact speaker icon button (plus optional `A` hotkey) on Learn cards, quiz feedback after answering, and in `CardInspector`. Not inside gallery rows, which are already buttons. Hidden when the browser/OS has no voice for the language.
+    - Never speaks the target phrase while a Reading Recognition or Cat-to-Phrase question is unanswered, since that would give the answer away.
     - Never auto-plays unprompted; playback only fires on explicit click/key press and cancels any prior queued utterance before speaking.
     - Update `CLAUDE.md`'s Audio note to document optional user-triggered `speechSynthesis` playback with zero external audio dependencies.
   - **Edge Cases**:
     - Calling `speechSynthesis` during SSR or on headless browsers where the API is missing degrades silently with zero console errors.
     - Exiting a session (`Esc` / Back) or advancing to the next card calls `speechSynthesis.cancel()` so audio doesn't bleed across cards.
+    - Vietnamese voices are patchy on desktop browsers; the button simply stays hidden there.
 
-- [ ] **Story 19: Active-Recall "Phrase Builder" Mini-Game (Word/Syllable Tiles)**
-  - **Priority**: P2
-  - **User Goal**: As a learner whose cards have progressed past initial recognition, I want a phrase-building challenge where I tap scrambled tiles to construct the target phrase from memory. This strengthens true recall across all five scripts without forcing me to install or switch five phone keyboards.
+- **Story 20: Japanese Vocabulary from School Lessons**
+  - **Owner-driven**: agents draft the content, but it waits for the owner to approve words, review the Japanese and pick photos.
+  - **User Goal**: As a learner who has finished the opening 24 cards, I want the vocabulary from my language school, grouped by subject and topped up with JLPT N5 words, so that the app supports my classes and keeps giving me reviews.
   - **Acceptance Criteria**:
-    - Add a 4th `QuizMode` (`'tiles'`) in `src/lib/quiz.ts` that splits the target phrase into ordered tokens (words for `en`/`es`/`vi`, morpheme/character chunks for `ja`/`ko`) mixed with 2–3 plausible distractor tiles.
-    - `buildQuiz` introduces `'tiles'` only for cards already in `review` schedule status (or when explicitly reviewing due cards) so brand-new Learn cards still start with gentler 4-choice recognition.
-    - Learners tap tiles (or press number/Backspace keys) to move chips between the bank and answer tray, then submit to check exact match and grade via FSRS.
-    - `sessionState.ts` (`QuizProgressState`) validates and persists `'tiles'` question payloads safely across reloads.
+    - Sections (Beginner 1, 2, 3…) follow the school's lessons: Warm-up, then Lessons 1–4, 5–7, 8–10 and 11–12. Each unit covers one subject (fruit with fruit) and holds 4–12 cards.
+    - Sources, drafts and the word list stay in `.vocab/`, which is git-ignored because the repo is public. School example sentences and illustrations are never copied.
+    - A word a cat photo can't show is taught in a short phrase with at most one new word. There are no written mnemonics.
+    - A word may come back in a later unit inside a new phrase, with its own photo.
+    - Checkpoints: the owner approves the word list, then the Japanese one section at a time, then picks photos with `npm run photos -- curate`.
+    - When drafting a section, move its saved photos from `.vocab/photos.json` (keyed `planned:<word>:<reading>`) into the new concepts, and Unsplash JPEGs from `.vocab/photos/` into `public/cats/` with their `sources.json` entries.
+    - Each concept has English, Japanese, reading, three `readingDistractors`, per-kanji `segments` and a photo. Other languages may lag ("Coming soon").
+    - First release: the Warm-up words.
+    - E2E specs stop assuming three units or 24 cards.
+    - If the N5 list is used, credit Jonathan Waller's JLPT Resources (tanos.co.uk, CC BY) in `THIRD_PARTY_NOTICES.md`.
   - **Edge Cases**:
-    - Single-word phrases (`はい`, `Hello`, `Sí`): gracefully skip `'tiles'` mode (requiring `>= 2` tokens) and fall back to `'match'` or `'meaning'`.
-    - Duplicate tokens in one phrase (e.g., repeated particles) track tile identity by chip index rather than string value so tapping one chip doesn't remove both.
+    - Existing `cardId` keys (`<slug>-cat-01`) never change, so current progress keeps working.
+    - Words with the same English need distinct wording ("Hot (weather)", "Hot (to touch)"), since a text can't repeat within a language.
 
-- [ ] **Story 20: Syllabus Expansion (Levels 4–8) & Active-Pair Indicators**
-  - **Priority**: P2
-  - **User Goal**: As a learner who has finished the opening 24 cards, I want more everyday levels like food, numbers, cat moods, and shopping so I can keep building real vocabulary over weeks. I also want `LanguageSwitcher` to highlight pairs where I already have progress or due cards so switching languages feels effortless.
-  - **Acceptance Criteria**:
-    - Author 4–5 new themed levels in `content/levels.json` and `content/levels/*.json` (4–12 concepts each, with curated `photo` picks via `npm run catapi -- curate`) plus complete translations across all 5 languages (`en`, `ja`, `es`, `ko`, `vi`).
-    - Update `LanguageSwitcher` (`src/components/LanguageSwitcher.tsx`) to display active-pair indicators (e.g., subtle dot or `"N due"` / `"M learned"` hint in dropdown options or a quick-jump row of started pairs above the selector).
-    - `npm run build` and `npm test` validate all new levels and keep total concepts well below the 20,000-row sync ceiling.
-  - **Edge Cases**:
-    - Pairs with zero progress hide quick-jump chips so brand-new users still see a clean, uncluttered Home screen.
-    - Adding new levels preserves existing users' `cardId` keys (`<slug>-cat-01`) with zero migration impact on existing `greetings`, `travel`, and `cafe` progress.
+## Parked Ideas
 
-- [ ] **Story 21: Guest JSON Backup, Scoped Pair Reset & Account Deletion**
-  - **Priority**: P3
-  - **User Goal**: As a guest learner who prefers not to sign in, I want to export and import my progress as a JSON file and reset a single language pair without wiping my other languages. As a signed-in user, I also want a self-service option to delete my cloud account and data.
-  - **Acceptance Criteria**:
-    - Replace the all-or-nothing `"Reset progress"` footer action in `LingoCatApp.tsx` with a choice to reset **current pair only** (`${source}->${target}:*`) or **all pairs** (with matching epoch/delete handling when signed in).
-    - Add `"Export progress (.json)"` and `"Import progress"` actions in a compact Data/Settings menu (accessible in guest mode and `dev` preview), validating imported payloads with `isUserPairProgress` (`src/lib/storage.ts`) and merging them non-destructively with `mergeProgress` (`src/lib/sync/merge.ts`).
-    - For signed-in users, add a `"Delete account"` flow in `AccountMenu` (with explicit confirmation) backed by a Supabase RPC / Edge check that deletes the user's progress rows and auth record cleanly and clears local sync metadata.
-  - **Edge Cases**:
-    - Importing a corrupt, oversized, or wrong-schema JSON file rejects cleanly with an inline error banner and leaves existing `localStorage` untouched.
-    - Resetting only `en->ja` while signed in deletes only `pair_key = 'en->ja'` remotely (or increments a per-pair epoch / selective delete RPC) without erasing `en->es` on another device.
+Not Stories yet; promote one by giving it the next free number.
 
-- [ ] **Story 22: Production Launch Ops & Engineering Housekeeping**
-  - **Priority**: P3
-  - **User Goal**: As the maintainer preparing LingoCat for wider public use, I want custom email delivery, generated database types, and visible sync-error notices so magic-link sign-ins don't hit rate limits and failures never fail silently. I also want leftover template files and minor schema debt cleaned up.
-  - **Acceptance Criteria**:
-    - Replace the hand-written `Database` type in `src/lib/sync/supabaseClient.ts` with types generated from the local stack (`npx supabase gen types typescript --local`) plus an npm script or check keeping it synced with `supabase/migrations/`.
-    - Surface terminal sync/storage errors (`LC413` 20k row cap, `QuotaExceededError` in `LocalStorageRepository`) via `Toast` or `AccountMenu` status text instead of swallowing them silently.
-    - Enforce the 4–12 card level size rule inside `src/data/content.ts` (if intended as a hard invariant) or document flexible sizing cleanly; remove unused `create-next-app` SVGs in `public/` (`file`, `globe`, `next`, `vercel`, `window`) and placeholder comments in `next.config.ts`.
-    - Document/verify production custom SMTP setup (Resend/Postmark in Supabase Auth) as a manual owner step so magic links exceed the built-in hourly limit.
-  - **Edge Cases**:
-    - `localStorage` full during a quiz review: app warns the user with a toast before leaving the session rather than silently dropping the review.
-    - Generated DB types match strict TypeScript checks without requiring a running Docker daemon during `npm run build` / `check` CI job.
+- **Ungraded "Quiz again"**: repeating a level quiz counts as reviews, but the effect is small (eight correct answers two minutes apart gave a 14-day wait and never reached Mastered).
+- **Daily pace for new cards**: e.g. 5 new cards a day, respected by a "Continue" action, while each level's Learn still works any time. Progress doesn't record when a card was introduced, so this needs that first.
+- **"I already know this"**: an explicit action in Learn or the inspector that grades a card `Easy`, so known words don't take 10 days to master. Story 29 adds the `Easy` grade for review cards; this would extend it to new ones.
+- **Interface in the learner's language**: buttons and prompts are English only; only worth it if someone who doesn't read English uses the app.
+- **One card in two units**: list the same card, with shared progress, in every unit where its word appears. Needs changes to the content format, `buildPairSyllabus` and the unlock rules.
+- **Rejected**: switching photos to WebP, caching photos only when seen (opened sections are stored whole, Story 36), push review reminders (needs a server), typed answers, user-submitted photos, grammar notes.

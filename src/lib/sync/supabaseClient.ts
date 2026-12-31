@@ -1,7 +1,3 @@
-/**
- * Browser Supabase client for optional account sync. Returns null when the
- * project isn't configured (no env vars), so the app runs in guest mode only.
- */
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 
 import type { UserPairProgress } from '@/types/card';
@@ -35,9 +31,7 @@ export interface Database {
         };
         Views: { [_ in never]: never };
         Functions: {
-            /** `UserPairProgress` is JSON-safe, so it is sent as the jsonb array as-is. */
             merge_progress: { Args: { entries: UserPairProgress[]; expected_epoch: number }; Returns: undefined };
-            /** Returns the account's new reset epoch. */
             reset_progress: { Args: Record<string, never>; Returns: number };
         };
         Enums: { [_ in never]: never };
@@ -49,10 +43,9 @@ export type LingoCatSupabase = SupabaseClient<Database>;
 
 let client: LingoCatSupabase | null | undefined;
 
-/** Lazily-created singleton; only call from client code (effects, handlers, hooks). */
 export function getSupabase(): LingoCatSupabase | null {
     if (client !== undefined) return client;
-    // Written out literally so Next.js inlines them into the client bundle.
+    // Next.js only inlines env vars that are written out literally.
     const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
     const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
     client =
@@ -62,9 +55,4 @@ export function getSupabase(): LingoCatSupabase | null {
               })
             : null;
     return client;
-}
-
-/** Whether account sync is available in this build. */
-export function isSyncConfigured(): boolean {
-    return Boolean(process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY);
 }

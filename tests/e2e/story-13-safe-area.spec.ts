@@ -1,6 +1,18 @@
 import type { Locator, Page } from '@playwright/test';
 
-import { captureState, expect, expectHome, gotoHome, LEVEL_1, levelCard, overflowingElements, test } from './fixtures';
+import {
+    captureState,
+    expect,
+    expectHome,
+    gotoHome,
+    LEVEL_1,
+    overflowingElements,
+    test,
+    startQuiz,
+    openVocabulary,
+    unitCardIds,
+    introduceCardsNow,
+} from './fixtures';
 
 /**
  * Story 13: with `viewport-fit=cover` the page extends under the notch, status bar and home indicator. These tests
@@ -24,7 +36,6 @@ async function setInsets(page: Page, insets: Insets): Promise<void> {
     await cdp.send('Emulation.setSafeAreaInsetsOverride', { insets });
 }
 
-/** The `--safe-*` custom properties as resolved pixel values (probed through padding on a throwaway element). */
 async function resolvedInsets(page: Page): Promise<Insets> {
     return page.evaluate(() => {
         const probe = document.createElement('div');
@@ -53,7 +64,6 @@ async function box(locator: Locator) {
     return rect;
 }
 
-/** The element's box lies between the left and right insets, wherever it is vertically (it may be below the fold). */
 async function expectClearOfSideInsets(page: Page, locator: Locator, insets: Insets): Promise<void> {
     const size = page.viewportSize();
     if (!size) throw new Error('no viewport');
@@ -64,7 +74,6 @@ async function expectClearOfSideInsets(page: Page, locator: Locator, insets: Ins
     );
 }
 
-/** The element's box lies inside the screen minus the insets. */
 async function expectClearOfInsets(page: Page, locator: Locator, insets: Insets): Promise<void> {
     const size = page.viewportSize();
     if (!size) throw new Error('no viewport');
@@ -76,12 +85,10 @@ async function expectClearOfInsets(page: Page, locator: Locator, insets: Insets)
     await expectClearOfSideInsets(page, locator, insets);
 }
 
-/** The progress bar is 8px thin, or 60% of the bottom inset where that is more. */
 function progressHeight(insets: Insets): number {
     return Math.max(8, insets.bottom * 0.6);
 }
 
-/** A theme color as the browser computes it (Tailwind v4 colors don't compute to `rgb()`), for `toHaveCSS`. */
 async function resolveColor(page: Page, variable: string): Promise<string> {
     return page.evaluate((name) => {
         const probe = document.createElement('div');
@@ -94,11 +101,11 @@ async function resolveColor(page: Page, variable: string): Promise<string> {
 }
 
 async function openQuiz(page: Page): Promise<void> {
-    await levelCard(page, LEVEL_1).getByRole('button', { name: 'Quiz', exact: true }).click();
+    await introduceCardsNow(page, unitCardIds('greetings'));
+    await startQuiz(page, LEVEL_1);
     await expect(page.getByRole('button', { name: /^Option 1:/ })).toBeVisible();
 }
 
-/** Answer question 1 and move on, so the progress bar has some yellow in it (it is empty on question 1). */
 async function advanceToSecondQuestion(page: Page): Promise<void> {
     await page.getByRole('button', { name: /^Option 1:/ }).click();
     await page.getByRole('button', { name: /^Got it/ }).click();
@@ -107,16 +114,11 @@ async function advanceToSecondQuestion(page: Page): Promise<void> {
     await page.evaluate(() => window.scrollTo(0, 0));
 }
 
-/**
- * The yellow progress fill is visible and reaches the bottom of the screen, with no empty strip under it, and is
- * thick enough to show beside an iPhone's rounded corners and home indicator.
- */
 async function expectYellowAtScreenBottom(page: Page, insets: Insets): Promise<void> {
     const size = page.viewportSize();
     if (!size) throw new Error('no viewport');
     const fill = page.getByTestId('session-progress-track').locator('> div');
     await expect(fill).toHaveCSS('background-color', await resolveColor(page, '--color-yellow-400'));
-    // Its width animates from zero.
     await expect.poll(async () => (await box(fill)).width).toBeGreaterThan(insets.left + 8);
     const rect = await box(fill);
     expect(rect.height).toBeCloseTo(progressHeight(insets), 0);
@@ -139,7 +141,6 @@ test.describe('safe-area insets, portrait phone', () => {
         expect(band.x).toBeLessThanOrEqual(0.5);
         expect(band.width).toBeGreaterThanOrEqual(390 - 0.5);
 
-        // Every control in the band's top row sits below the inset.
         for (const button of await page.getByTestId('home-band').getByRole('button').all()) {
             await expectClearOfInsets(page, button, PORTRAIT);
         }
@@ -149,7 +150,29 @@ test.describe('safe-area insets, portrait phone', () => {
         await reset.scrollIntoViewIfNeeded();
         await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
         await expectClearOfInsets(page, reset, PORTRAIT);
+        await expectClearOfInsets(page, page.getByRole('button', { name: /^Beginner 1 Units/ }), PORTRAIT);
         await captureState(page, '13-safe-home-end');
+    });
+
+    test('the top bar controls are not covered by the sticky section selector', async ({ page }) => {
+        await setInsets(page, PORTRAIT);
+        await gotoHome(page);
+        await expectInsets(page, PORTRAIT);
+
+        const languages = page.getByRole('button', { name: /^Change languages/ });
+        const stats = page.getByRole('region', { name: 'Your stats' });
+        for (const [locator, vertical] of [
+            [languages, 'centre'],
+            [languages, 'bottom'],
+            [stats, 'centre'],
+        ] as const) {
+            const hit = await locator.evaluate((element, where) => {
+                const rect = element.getBoundingClientRect();
+                const y = where === 'centre' ? rect.y + rect.height / 2 : rect.bottom - 3;
+                return element.contains(document.elementFromPoint(rect.x + rect.width / 2, y));
+            }, vertical);
+            expect(hit, `${vertical} of ${await locator.evaluate((el) => el.tagName)} is on top`).toBe(true);
+        }
     });
 
     test('a short page does not scroll when the insets are zero', async ({ page }) => {
@@ -212,7 +235,7 @@ test.describe('safe-area insets, portrait phone', () => {
     test('the vocabulary gallery header and last row clear the insets', async ({ page }) => {
         await setInsets(page, PORTRAIT);
         await gotoHome(page);
-        await levelCard(page, LEVEL_1).getByRole('button', { name: 'Vocabulary (8)' }).click();
+        await openVocabulary(page, LEVEL_1);
         const dialog = page.getByRole('dialog');
         await expect(dialog).toBeVisible();
         await expectInsets(page, PORTRAIT);
@@ -246,8 +269,6 @@ test.describe('safe-area insets, landscape phone', () => {
 
             await expectClearOfInsets(page, page.getByRole('button', { name: /^Back to level path/ }), insets);
             await expectClearOfInsets(page, page.getByTestId('session-band').locator('p').first(), insets);
-            // The page is taller than a landscape phone, so options may start below the fold: check their sides here
-            // and the bottom once scrolled to the end (below).
             const options = page.getByRole('button', { name: /^Option \d:/ });
             await expect(options).toHaveCount(4);
             for (const option of await options.all()) await expectClearOfSideInsets(page, option, insets);

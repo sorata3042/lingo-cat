@@ -1,0 +1,742 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>LingoCat Curation</title>
+        <style>
+            :root {
+                --bg: #f8fafc;
+                --panel: #ffffff;
+                --text: #0f172a;
+                --muted: #64748b;
+                --line: #e2e8f0;
+                --accent: #2563eb;
+                --accent-soft: #dbeafe;
+                --ok: #16a34a;
+                --warn: #d97706;
+                color-scheme: light dark;
+            }
+            @media (prefers-color-scheme: dark) {
+                :root {
+                    --bg: #0b1120;
+                    --panel: #111827;
+                    --text: #e2e8f0;
+                    --muted: #94a3b8;
+                    --line: #1f2937;
+                    --accent: #60a5fa;
+                    --accent-soft: #1e3a5f;
+                    --ok: #4ade80;
+                    --warn: #fbbf24;
+                }
+            }
+            * {
+                box-sizing: border-box;
+            }
+            body {
+                margin: 0;
+                font:
+                    14px/1.4 system-ui,
+                    sans-serif;
+                background: var(--bg);
+                color: var(--text);
+            }
+            header {
+                display: flex;
+                align-items: baseline;
+                gap: 16px;
+                padding: 12px 16px;
+                border-bottom: 1px solid var(--line);
+                background: var(--panel);
+            }
+            h1 {
+                margin: 0;
+                font-size: 18px;
+            }
+            h1 span {
+                color: var(--muted);
+                font-weight: 400;
+            }
+            #status {
+                margin: 0;
+                color: var(--muted);
+            }
+            .layout {
+                display: grid;
+                grid-template-columns: 300px 1fr;
+                height: calc(100vh - 49px);
+            }
+            aside {
+                overflow-y: auto;
+                border-right: 1px solid var(--line);
+                background: var(--panel);
+            }
+            aside h3 {
+                margin: 0;
+                padding: 10px 12px 4px;
+                font-size: 12px;
+                text-transform: uppercase;
+                letter-spacing: 0.04em;
+                color: var(--muted);
+            }
+            .concept {
+                display: grid;
+                grid-template-columns: 64px 1fr auto;
+                gap: 10px;
+                align-items: center;
+                width: 100%;
+                padding: 6px 12px;
+                border: 0;
+                background: none;
+                color: inherit;
+                font: inherit;
+                text-align: left;
+                cursor: pointer;
+            }
+            .concept:hover {
+                background: var(--bg);
+            }
+            .concept[aria-current='true'] {
+                background: var(--accent-soft);
+            }
+            .concept img,
+            .concept .empty {
+                width: 64px;
+                aspect-ratio: 4 / 3;
+                object-fit: cover;
+                border-radius: 6px;
+                background: var(--line);
+            }
+            .concept small {
+                display: block;
+                color: var(--muted);
+            }
+            .badge {
+                font-size: 12px;
+                font-weight: 600;
+            }
+            .badge.ok {
+                color: var(--ok);
+            }
+            .badge.warn {
+                color: var(--warn);
+            }
+            main {
+                overflow-y: auto;
+                padding: 16px;
+            }
+            #editor {
+                position: sticky;
+                top: -16px;
+                z-index: 1;
+                margin: -16px -16px 16px;
+                padding: 16px;
+                background: var(--bg);
+                border-bottom: 1px solid var(--line);
+            }
+            #editor h2 {
+                margin: 0;
+                font-size: 22px;
+            }
+            #phrase-other {
+                margin: 2px 0 12px;
+                color: var(--muted);
+            }
+            .compare {
+                display: grid;
+                grid-template-columns: repeat(2, minmax(0, 260px));
+                gap: 16px;
+            }
+            figure {
+                margin: 0;
+            }
+            figcaption {
+                margin-bottom: 4px;
+                color: var(--muted);
+                font-size: 12px;
+            }
+            .frame {
+                display: grid;
+                place-items: center;
+                aspect-ratio: 4 / 3;
+                overflow: hidden;
+                border-radius: 12px;
+                background: var(--line);
+                color: var(--muted);
+            }
+            .frame img {
+                width: 100%;
+                height: 100%;
+                object-fit: cover;
+            }
+            form {
+                display: flex;
+                gap: 8px;
+            }
+            #approve-form {
+                margin-top: 12px;
+                max-width: 536px;
+            }
+            input {
+                flex: 1;
+                min-width: 0;
+                padding: 8px 10px;
+                border: 1px solid var(--line);
+                border-radius: 8px;
+                background: var(--panel);
+                color: inherit;
+                font: inherit;
+            }
+            button.action {
+                padding: 8px 14px;
+                border: 1px solid var(--line);
+                border-radius: 8px;
+                background: var(--panel);
+                color: inherit;
+                font: inherit;
+                cursor: pointer;
+            }
+            button.primary {
+                border-color: var(--accent);
+                background: var(--accent);
+                color: #fff;
+                font-weight: 600;
+            }
+            button:disabled {
+                opacity: 0.5;
+                cursor: default;
+            }
+            .toolbar {
+                display: flex;
+                flex-wrap: wrap;
+                align-items: center;
+                gap: 8px;
+                margin-bottom: 12px;
+            }
+            .toolbar .spacer {
+                flex: 1;
+            }
+            #grid {
+                display: grid;
+                grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+                gap: 10px;
+            }
+            .tile {
+                position: relative;
+                padding: 0;
+                overflow: hidden;
+                border: 2px solid transparent;
+                border-radius: 10px;
+                background: var(--panel);
+                color: inherit;
+                font: inherit;
+                text-align: left;
+                cursor: pointer;
+            }
+            .tile[aria-pressed='true'] {
+                border-color: var(--accent);
+            }
+            .tile img {
+                display: block;
+                width: 100%;
+                aspect-ratio: 4 / 3;
+                object-fit: cover;
+            }
+            .tile span {
+                display: block;
+                padding: 4px 8px;
+                font-size: 12px;
+                color: var(--muted);
+            }
+            .tile .used {
+                position: absolute;
+                top: 6px;
+                left: 6px;
+                padding: 2px 6px;
+                border-radius: 6px;
+                background: #000a;
+                color: #fff;
+            }
+            #filter {
+                position: sticky;
+                top: 0;
+                z-index: 1;
+                width: 100%;
+                box-sizing: border-box;
+            }
+            .saved {
+                display: flex;
+            }
+            .saved .remove {
+                padding: 0 12px;
+                border: 0;
+                background: none;
+                color: var(--muted);
+                cursor: pointer;
+            }
+            #message {
+                min-height: 20px;
+                margin: 8px 0 0;
+                color: var(--muted);
+            }
+            #message.error {
+                color: #dc2626;
+            }
+            @media (max-width: 760px) {
+                .layout {
+                    grid-template-columns: 1fr;
+                    height: auto;
+                }
+                aside {
+                    max-height: 40vh;
+                }
+            }
+        </style>
+    </head>
+    <body>
+        <header>
+            <h1>LingoCat <span>photo curation</span></h1>
+            <p id="status">Loading…</p>
+        </header>
+        <div class="layout">
+            <aside aria-label="Cards">
+                <input
+                    type="search"
+                    id="filter"
+                    placeholder="Search words, units or sections"
+                    aria-label="Search cards"
+                />
+                <div id="saved"></div>
+                <div id="concepts"></div>
+            </aside>
+            <main>
+                <section id="editor">
+                    <h2 id="phrase-en"></h2>
+                    <p id="phrase-other"></p>
+                    <div class="compare">
+                        <figure>
+                            <figcaption id="current-caption">Current</figcaption>
+                            <div class="frame" id="current"></div>
+                        </figure>
+                        <figure>
+                            <figcaption id="candidate-caption">Candidate (click a photo below)</figcaption>
+                            <div class="frame" id="candidate"></div>
+                        </figure>
+                    </div>
+                    <form id="approve-form">
+                        <input id="note" placeholder="Why it fits (saved as the photo's note)" maxlength="80" />
+                        <button class="action primary" id="approve" disabled>Approve</button>
+                        <button
+                            type="button"
+                            class="action"
+                            id="save-later"
+                            title="Keep this photo without choosing a card"
+                            disabled
+                        >
+                            Save for later
+                        </button>
+                    </form>
+                    <p id="message" role="status"></p>
+                </section>
+                <section aria-label="Candidates">
+                    <div class="toolbar" id="unsplash">
+                        <form id="unsplash-form">
+                            <input id="unsplash-query" aria-label="Unsplash search" size="28" />
+                            <button class="action">Search Unsplash ↗</button>
+                        </form>
+                        <label>
+                            Then drop the downloaded photo anywhere here, or
+                            <input type="file" id="unsplash-file" accept="image/*" />
+                        </label>
+                    </div>
+                    <div class="toolbar">
+                        <button class="action" id="shuffle" title="Random photos">Shuffle</button>
+                        <button class="action" id="prev" title="Previous page">◀</button>
+                        <span id="page"></span>
+                        <button class="action" id="next" title="Next page">▶</button>
+                        <span class="spacer"></span>
+                        <form id="id-form">
+                            <input id="image-id" placeholder="Photo id" size="12" />
+                            <button class="action">Preview</button>
+                        </form>
+                    </div>
+                    <div id="grid"></div>
+                </section>
+            </main>
+        </div>
+
+        <script>
+            const TOKEN = '__CURATE_TOKEN__';
+            const $ = (id) => document.getElementById(id);
+            const state = {
+                concepts: [],
+                saved: [],
+                selected: null,
+                candidate: null,
+                returnTo: null,
+                order: 'RAND',
+                page: 0,
+                images: [],
+            };
+
+            async function call(path, init = {}) {
+                const res = await fetch(path, {
+                    ...init,
+                    headers: { 'content-type': 'application/json', ...init.headers, 'x-curate-token': TOKEN },
+                });
+                const body = await res.json();
+                if (!res.ok) throw new Error(body.error || `HTTP ${res.status}`);
+                return body;
+            }
+
+            function el(tag, props = {}, children = []) {
+                const node = Object.assign(document.createElement(tag), props);
+                node.append(...children);
+                return node;
+            }
+
+            function say(text, isError = false) {
+                $('message').textContent = text;
+                $('message').className = isError ? 'error' : '';
+            }
+
+            const key = (p) => p?.id ?? '';
+            const current = () => state.concepts.find((c) => c.slug === state.selected);
+            const usedBy = (p) => state.concepts.find((c) => c.photo && key(c.photo) === key(p))?.slug;
+            const hasPhoto = (c) => Boolean(c.photo);
+            const isPlanned = (c) => c.slug.startsWith('planned:');
+            const describe = (p) => (p.by ? `Unsplash · ${p.by} · ${p.id}` : `TheCatAPI · ${p.id}`);
+
+            const normalize = (text) => text.normalize('NFKC').toLowerCase();
+
+            function matches(...texts) {
+                const text = normalize(texts.join(' '));
+                return normalize($('filter').value)
+                    .split(/\s+/)
+                    .every((term) => text.includes(term));
+            }
+
+            const visibleConcepts = () =>
+                state.concepts.filter((c) => matches(c.group, c.reading, ...Object.values(c.phrases)));
+
+            function renderSaved() {
+                const visible = state.saved.filter((p) => matches('Saved for later', p.note));
+                $('saved').replaceChildren(
+                    ...(visible.length ? [el('h3', { textContent: 'Saved for later' })] : []),
+                    ...visible.map((p) => {
+                        const use = el('button', { className: 'concept', title: 'Use for the open card' }, [
+                            el('img', { src: p.url, alt: '', loading: 'lazy' }),
+                            el('span', { textContent: p.note }),
+                        ]);
+                        use.onclick = () => {
+                            pick(p);
+                            $('note').value = p.note;
+                        };
+                        const remove = el('button', { className: 'remove', textContent: '✕', title: 'Remove' });
+                        remove.setAttribute('aria-label', `Remove "${p.note}"`);
+                        remove.onclick = () => removeSaved(p);
+                        return el('div', { className: 'saved' }, [use, remove]);
+                    }),
+                );
+            }
+
+            function renderList() {
+                renderSaved();
+                renderConcepts();
+            }
+
+            async function removeSaved(p) {
+                if (!confirm(`Remove the saved photo "${p.note}"?`)) return;
+                try {
+                    state.saved = await call('/api/saved/remove', {
+                        method: 'POST',
+                        body: JSON.stringify({ id: p.id }),
+                    });
+                    if (key(state.candidate) === p.id) state.candidate = null;
+                    renderSaved();
+                    renderEditor();
+                    renderGrid();
+                } catch (error) {
+                    say(error.message, true);
+                }
+            }
+
+            async function saveForLater() {
+                const cand = state.candidate;
+                const note = $('note').value.trim();
+                if (!note) {
+                    say('Type what the photo could be for, then save it.', true);
+                    $('note').focus();
+                    return;
+                }
+                $('save-later').disabled = true;
+                say('Saving…');
+                try {
+                    state.saved = cand.file
+                        ? await call(
+                              `/api/saved/import?${new URLSearchParams({ name: cand.file.name, note })}`,
+                              upload(cand.file),
+                          )
+                        : await call('/api/saved', { method: 'POST', body: JSON.stringify({ id: cand.id, note }) });
+                    state.candidate = null;
+                    $('note').value = '';
+                    renderSaved();
+                    renderGrid();
+                    say(`Saved for later: "${note}"`);
+                } catch (error) {
+                    say(error.message, true);
+                }
+                renderEditor();
+            }
+
+            const upload = (file) => ({
+                method: 'POST',
+                headers: { 'content-type': 'application/octet-stream' },
+                body: file,
+            });
+
+            function photo(p) {
+                return p ? el('img', { src: p.url, alt: '' }) : el('span', { textContent: 'No photo' });
+            }
+
+            function renderConcepts() {
+                const list = $('concepts');
+                list.replaceChildren();
+                const visible = visibleConcepts();
+                if (!visible.length) list.append(el('p', { textContent: 'No cards match.' }));
+                let group = null;
+                for (const c of visible) {
+                    if (c.group !== group) {
+                        group = c.group;
+                        list.append(el('h3', { textContent: group }));
+                    }
+                    const badge = hasPhoto(c)
+                        ? el('span', { className: 'badge ok', textContent: '✓', title: 'Photo set' })
+                        : el('span', {
+                              className: 'badge warn',
+                              textContent: '!',
+                              title: 'No photo yet',
+                          });
+                    const button = el('button', { className: 'concept', onclick: () => choose(c.slug) }, [
+                        c.photo
+                            ? el('img', { src: c.photo.url, alt: '', loading: 'lazy' })
+                            : el('span', { className: 'empty' }),
+                        el('span', {}, [
+                            document.createTextNode(c.phrases.en ?? c.slug),
+                            el('small', { textContent: c.phrases.ja ?? '' }),
+                        ]),
+                        badge,
+                    ]);
+                    button.setAttribute('aria-current', String(c.slug === state.selected));
+                    list.append(button);
+                }
+                const cards = state.concepts.filter((c) => !isPlanned(c));
+                const saved = state.concepts.filter((c) => isPlanned(c) && hasPhoto(c)).length;
+                $('status').textContent =
+                    `${cards.filter(hasPhoto).length}/${cards.length} cards have a photo` +
+                    (saved ? ` · ${saved} saved for later sections` : '');
+            }
+
+            function renderEditor() {
+                const c = current();
+                if (!c) return;
+                $('phrase-en').textContent = c.phrases.en ?? c.slug;
+                $('phrase-other').textContent = Object.entries(c.phrases)
+                    .filter(([lang]) => lang !== 'en')
+                    .map(([, text]) => text)
+                    .join(' · ');
+                $('current').replaceChildren(photo(c.photo));
+                $('current-caption').textContent = c.photo ? `Current · ${describe(c.photo)}` : 'Current';
+                const cand = state.candidate;
+                $('candidate').replaceChildren(cand ? photo(cand) : el('span', { textContent: '—' }));
+                const owner = cand && usedBy(cand);
+                $('candidate-caption').textContent = cand
+                    ? `Candidate · ${describe(cand)}${owner && owner !== c.slug ? ` (used by ${owner})` : ''}`
+                    : 'Candidate (click a photo below)';
+                $('approve').disabled = !cand || key(cand) === key(c.photo);
+                $('save-later').disabled = !cand || state.saved.includes(cand);
+            }
+
+            function renderToolbar() {
+                $('page').textContent = state.order === 'RAND' ? 'Random' : `Page ${state.page + 1}`;
+                $('prev').disabled = state.page === 0 && state.order === 'ASC';
+            }
+
+            function renderGrid() {
+                renderToolbar();
+                $('grid').replaceChildren(
+                    ...state.images.map((img) => {
+                        const owner = usedBy(img);
+                        const label = `${img.id} · ${img.width}×${img.height}`;
+                        const tile = el('button', { className: 'tile', onclick: () => pick(img) }, [
+                            el('img', { src: img.url, alt: '', loading: 'lazy' }),
+                            el('span', { textContent: label }),
+                        ]);
+                        if (owner) tile.append(el('span', { className: 'used', textContent: owner }));
+                        tile.setAttribute('aria-pressed', String(key(state.candidate) === key(img)));
+                        return tile;
+                    }),
+                );
+            }
+
+            /** A photo chosen for one card can be given to another: it stays the candidate, and saving returns here. */
+            function choose(slug) {
+                if (state.candidate && slug !== state.selected) state.returnTo ??= state.selected;
+                if (slug === state.returnTo) state.returnTo = null;
+                select(slug);
+            }
+
+            function select(slug) {
+                state.selected = slug;
+                $('note').value = '';
+                const subject = (current()?.phrases.en ?? '').replace(/\(.*?\)|[^\w\s-]/g, '').trim();
+                $('unsplash-query').value = /\bcats?\b/i.test(subject) ? subject : `cat ${subject}`;
+                say('');
+                renderConcepts();
+                renderEditor();
+                renderGrid();
+            }
+
+            function pick(img) {
+                state.candidate = img;
+                renderEditor();
+                renderGrid();
+                $('note').focus();
+            }
+
+            async function loadImages() {
+                $('grid').replaceChildren(el('p', { textContent: 'Loading photos…' }));
+                const query = new URLSearchParams({ page: state.page, order: state.order });
+                try {
+                    state.images = await call(`/api/search?${query}`);
+                    if (!state.images.length) say('No photos found.');
+                } catch (error) {
+                    state.images = [];
+                    say(error.message, true);
+                }
+                renderGrid();
+            }
+
+            async function approve(event) {
+                event.preventDefault();
+                const c = current();
+                const cand = state.candidate;
+                if (!c || !cand) return;
+                const owner = usedBy(cand);
+                if (owner && owner !== c.slug && !confirm(`That photo is already used by "${owner}". Use it anyway?`)) {
+                    return;
+                }
+                $('approve').disabled = true;
+                say('Saving…');
+                try {
+                    const note = $('note').value.trim();
+                    const saved = cand.file
+                        ? await call(
+                              `/api/import?${new URLSearchParams({ slug: c.slug, name: cand.file.name, note })}`,
+                              upload(cand.file),
+                          )
+                        : await call('/api/approve', {
+                              method: 'POST',
+                              body: JSON.stringify({ slug: c.slug, id: cand.id, note }),
+                          });
+                    c.photo = saved;
+                    state.saved = state.saved.filter((p) => key(p) !== key(saved));
+                    state.candidate = null;
+                    const visible = visibleConcepts();
+                    const next = state.returnTo ?? visible[visible.indexOf(c) + 1]?.slug;
+                    if (state.returnTo) $('filter').value = '';
+                    state.returnTo = null;
+                    renderSaved();
+                    if (next) select(next);
+                    else (renderConcepts(), renderEditor(), renderGrid());
+                    say(`Saved "${c.phrases.en ?? c.slug}" → ${describe(saved)} (written to ${c.file})`);
+                } catch (error) {
+                    say(error.message, true);
+                    renderEditor();
+                }
+            }
+
+            function pickFile(file) {
+                if (!file) return;
+                const match = /^(.+)-([\w-]{11})-unsplash(?: ?\(\d+\))?\.\w+$/i.exec(file.name);
+                if (!match) {
+                    say(`"${file.name}" isn't an Unsplash download. Keep the file name Unsplash gives it.`, true);
+                    return;
+                }
+                say('');
+                pick({ id: match[2], by: match[1].replaceAll('-', ' '), url: URL.createObjectURL(file), file });
+            }
+
+            async function previewId(event) {
+                event.preventDefault();
+                const id = $('image-id').value.trim();
+                if (!id) return;
+                try {
+                    pick(await call(`/api/image?${new URLSearchParams({ id })}`));
+                    say('');
+                } catch (error) {
+                    say(error.message, true);
+                }
+            }
+
+            $('filter').addEventListener('input', renderList);
+            $('save-later').onclick = saveForLater;
+            $('approve-form').addEventListener('submit', approve);
+            $('id-form').addEventListener('submit', previewId);
+            $('unsplash-form').addEventListener('submit', (event) => {
+                event.preventDefault();
+                const query = encodeURIComponent($('unsplash-query').value.trim() || 'cat');
+                window.open(`https://unsplash.com/s/photos/${query}?license=free`, '_blank', 'noopener');
+            });
+            $('unsplash-file').onchange = (event) => {
+                pickFile(event.target.files[0]);
+                event.target.value = '';
+            };
+            document.addEventListener('dragover', (event) => event.preventDefault());
+            document.addEventListener('drop', (event) => {
+                event.preventDefault();
+                pickFile(event.dataTransfer.files[0]);
+            });
+            $('shuffle').onclick = () => {
+                state.order = 'RAND';
+                loadImages();
+            };
+            $('prev').onclick = () => {
+                if (state.order === 'RAND') state.page = 0;
+                else state.page = Math.max(0, state.page - 1);
+                state.order = 'ASC';
+                loadImages();
+            };
+            $('next').onclick = () => {
+                if (state.order === 'RAND') state.page = 0;
+                else state.page += 1;
+                state.order = 'ASC';
+                loadImages();
+            };
+            document.addEventListener('keydown', (event) => {
+                if (event.target instanceof HTMLInputElement) return;
+                const visible = visibleConcepts();
+                const i = visible.indexOf(current());
+                const step = { ArrowDown: 1, ArrowUp: -1 }[event.key];
+                const next = step && visible[i + step];
+                if (next) {
+                    event.preventDefault();
+                    choose(next.slug);
+                }
+            });
+
+            (async () => {
+                renderToolbar();
+                try {
+                    [state.concepts, state.saved] = await Promise.all([call('/api/concepts'), call('/api/saved')]);
+                    renderSaved();
+                    const first = state.concepts.find((c) => !hasPhoto(c)) ?? state.concepts[0];
+                    if (first) select(first.slug);
+                } catch (error) {
+                    $('status').textContent = error.message;
+                }
+                loadImages();
+            })();
+        </script>
+    </body>
+</html>

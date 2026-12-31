@@ -1,4 +1,9 @@
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
+
 import { test as base, expect, type Locator, type Page } from '@playwright/test';
+
+import { createProgress, MASTERED_INTERVAL_DAYS, TOUGH_MIN_LAPSES } from '../../src/lib/srs';
 
 /**
  * Every spec fails on an uncaught page exception or an unexpected console error (hydration mismatches,
@@ -28,11 +33,6 @@ export const test = base.extend<{ pageErrors: string[] }>({
 
 export { expect };
 
-/**
- * Screenshot the viewport (what the learner sees) in an active, mid-use state, e.g. a question waiting for
- * its answer, to `test-results/states/<project>/<name>.png` for the ui-verifier's visual purpose check.
- * Playwright clears `test-results/` at the start of every run, so the folder only holds the latest run.
- */
 export async function captureState(page: Page, name: string): Promise<void> {
     const { project } = test.info();
     // Let finite animations (e.g. a question's pop-in) finish first: `animations: 'disabled'` alone can miss one
@@ -48,11 +48,10 @@ export async function captureState(page: Page, name: string): Promise<void> {
     await page.screenshot({ path: `${project.outputDir}/states/${project.name}/${name}.png`, animations: 'disabled' });
 }
 
-export const LEVEL_1 = 'Level 1: Cat Greetings & Basics';
-export const LEVEL_2 = 'Level 2: Lost Cat Travel';
-export const LEVEL_3 = 'Level 3: Hungry Cat Cafe';
+export const LEVEL_1 = 'Unit 1: Cat Greetings & Basics';
+export const LEVEL_2 = 'Unit 2: Lost Cat Travel';
+export const LEVEL_3 = 'Unit 3: Hungry Cat Cafe';
 
-/** Open `/` and wait until the client has hydrated (stats read from localStorage replace the "–" placeholders). */
 export async function gotoHome(page: Page): Promise<void> {
     await page.goto('/');
     await expectHome(page);
@@ -63,43 +62,78 @@ export async function expectHome(page: Page): Promise<void> {
     await expect(page.getByRole('region', { name: 'Your stats' })).not.toContainText('–');
 }
 
-/** The level card on the path whose heading is `name` (e.g. {@link LEVEL_1}). */
-export function levelCard(page: Page, name: string) {
-    return page.getByRole('listitem').filter({ has: page.getByRole('heading', { name }) });
+const escapeRegExp = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+/** A unit's icon on the path; `name` is "Unit N: title" (its accessible name goes on with the unit's state). */
+export function unitButton(page: Page, name: string): Locator {
+    return page.getByRole('button', { name: new RegExp(`^${escapeRegExp(name)}, `) });
 }
 
-/** Search params of the current URL, so assertions don't depend on parameter order. */
+export async function openUnit(page: Page, name: string): Promise<Locator> {
+    await unitButton(page, name).click();
+    const popover = page.getByRole('dialog', { name: name.replace(/^Unit \d+: /, ''), exact: true });
+    await expect(popover).toBeVisible();
+    return popover;
+}
+
+export async function startLearn(page: Page, name: string): Promise<void> {
+    const popover = await openUnit(page, name);
+    await popover.getByRole('button', { name: /^Learn \(\d+\)$/ }).click();
+}
+
+/** The unit's cards must all be learned (see `introduceCards`): until then its popover offers Learn. */
+export async function startQuiz(page: Page, name: string): Promise<void> {
+    const popover = await openUnit(page, name);
+    await popover.getByRole('button', { name: 'Quiz', exact: true }).click();
+}
+
+export async function openVocabulary(page: Page, name: string): Promise<void> {
+    const popover = await openUnit(page, name);
+    await popover.getByRole('button', { name: 'Vocabulary' }).click();
+}
+
+export async function openLanguages(page: Page): Promise<Locator> {
+    await page.getByRole('button', { name: /^Change languages/ }).click();
+    const panel = page.getByRole('dialog', { name: 'Language pair' });
+    await expect(panel).toBeVisible();
+    return panel;
+}
+
+export async function testOutUnit(page: Page, name: string): Promise<void> {
+    const popover = await openUnit(page, name);
+    await popover.getByRole('button', { name: 'Test out' }).click();
+}
+
+export async function openCheckpoint(page: Page): Promise<Locator> {
+    await page.getByRole('button', { name: /^Beginner 1 checkpoint, / }).click();
+    const popover = page.getByRole('dialog', { name: 'Beginner 1 checkpoint' });
+    await expect(popover).toBeVisible();
+    return popover;
+}
+
 export function searchParams(page: Page): Record<string, string> {
     return Object.fromEntries(new URL(page.url()).searchParams);
 }
 
-/** The session's bottom progress bar label, e.g. "3 of 8". */
 export function sessionProgress(page: Page) {
     return page.getByTestId('session-progress');
 }
 
-/**
- * From Home, step through all 8 en-ja cards of the level whose heading is `name` with "Got it" (Learn
- * introduces them as due right away), then go back to the path and wait until Home is back at `/`.
- */
 export async function learnLevel(page: Page, name: string): Promise<void> {
-    await levelCard(page, name).getByRole('button', { name: 'Learn (8)' }).click();
+    await startLearn(page, name);
     for (let card = 0; card < 8; card++) {
         await expect(sessionProgress(page)).toHaveAttribute('aria-label', `${card} of 8`);
         await page.getByRole('button', { name: /^Got it/ }).click();
     }
-    await expect(page.getByRole('heading', { name: /^Level \d+ learned!$/ })).toBeVisible();
+    await expect(page.getByRole('heading', { name: /^Unit \d+ learned!$/ })).toBeVisible();
     await page.getByRole('button', { name: 'Back to path' }).click();
-    // "Back to path" returns via `history.back()`; new sessions are ignored until it lands.
     await expect.poll(() => new URL(page.url()).search).toBe('');
     await expectHome(page);
 }
 
-/** Answer every question with option 1 (via click) until the quiz summary shows. Retries are asked once, ungraded. */
 export async function finishQuiz(page: Page): Promise<void> {
     const summary = quizSummary(page);
     const firstOption = page.getByRole('button', { name: /^Option 1:/ });
-    // At most 2 questions per card (a miss adds one ungraded retry); 40 steps covers any level.
     for (let step = 0; step < 40; step++) {
         await expect(summary.or(firstOption)).toBeVisible();
         if (await summary.isVisible()) return;
@@ -113,10 +147,6 @@ export function quizSummary(page: Page) {
     return page.getByRole('heading', { name: /Quiz complete!|Flawless, cool cat!/ });
 }
 
-/**
- * Make the page's next `Math.random()` call return `value`, then behave normally again. "Practice this card"
- * draws its mini-game with that first call (0 → match, 0.5 → reading, 0.99 → meaning).
- */
 export async function forceNextRandom(page: Page, value: number): Promise<void> {
     await page.evaluate((next) => {
         const original = Math.random;
@@ -127,12 +157,6 @@ export async function forceNextRandom(page: Page, value: number): Promise<void> 
     }, value);
 }
 
-/**
- * Elements in `scope` (and `scope` itself: a dialog, or `body` for a whole view) whose content is wider than their
- * box, or that stick out of the viewport. Waits for running animations first (a wrong answer's wiggle briefly
- * shifts its button sideways). Not counted: full-bleed bands (`w-screen`, clipped by `body`) and the parents
- * they spill out of, visually hidden text (`sr-only`), and deliberate `truncate` ellipses.
- */
 export async function overflowingElements(scope: Locator): Promise<string[]> {
     await scope.evaluate((root) =>
         Promise.all(
@@ -163,4 +187,78 @@ export async function overflowingElements(scope: Locator): Promise<string[]> {
         }
         return found;
     });
+}
+
+const LATER_LEVEL_CARDS = ['how-much-cat-01', 'delicious-fish-cat-01'];
+
+const { sections } = JSON.parse(readFileSync(path.join(process.cwd(), 'content', 'levels.json'), 'utf8')) as {
+    sections: { levels: string[] }[];
+};
+export const BEGINNER_1_UNITS = sections[0].levels;
+export const BEGINNER_1 = `Beginner 1 Units 1–${BEGINNER_1_UNITS.length} · Japanese ≈ JLPT N5`;
+
+export function unitCardIds(...levelIds: string[]): string[] {
+    return levelIds.flatMap((levelId) => {
+        const file = path.join(process.cwd(), 'content', 'levels', `${levelId}.json`);
+        const { concepts } = JSON.parse(readFileSync(file, 'utf8')) as { concepts: { slug: string }[] };
+        return concepts.map(({ slug }) => `${slug}-cat-01`);
+    });
+}
+
+interface SeedOptions {
+    due?: boolean;
+    mastered?: readonly string[];
+    /** Ids among the cards forgotten often enough to be Tough Cats. */
+    lapsed?: readonly string[];
+}
+
+/** EN → JA progress for cards met just now; due in a year unless `due`. */
+function introducedProgress(cardIds: readonly string[], { due = false, mastered = [], lapsed = [] }: SeedOptions = {}) {
+    const now = new Date();
+    const offset = (due ? -1 : 365) * 24 * 60 * 60 * 1000;
+    const dueAt = new Date(now.getTime() + offset).toISOString();
+    return Object.fromEntries(
+        cardIds.map((cardId) => {
+            const entry = createProgress('en->ja', cardId, now);
+            const seeded = {
+                ...entry,
+                dueDate: dueAt,
+                lapses: lapsed.includes(cardId) ? TOUGH_MIN_LAPSES : 0,
+                fsrs: { ...entry.fsrs, dueAt },
+            };
+            if (mastered.includes(cardId)) {
+                seeded.intervalDays = MASTERED_INTERVAL_DAYS;
+                seeded.fsrs.scheduleStatus = 'review';
+            }
+            return [`en->ja:${cardId}`, seeded];
+        }),
+    );
+}
+
+/** Seeds progress before the first load; call once, before `gotoHome`. Stored progress is left alone. */
+export async function introduceCards(page: Page, cardIds: readonly string[], options?: SeedOptions): Promise<void> {
+    await page.addInitScript(
+        (value) => {
+            if (window.localStorage.getItem('lingocat:progress') === null) {
+                window.localStorage.setItem('lingocat:progress', value);
+            }
+        },
+        JSON.stringify(introducedProgress(cardIds, options)),
+    );
+}
+
+export async function introduceCardsNow(page: Page, cardIds: readonly string[]): Promise<void> {
+    await page.evaluate((added) => {
+        const stored = JSON.parse(window.localStorage.getItem('lingocat:progress') ?? '{}') as object;
+        window.localStorage.setItem('lingocat:progress', JSON.stringify({ ...stored, ...added }));
+    }, introducedProgress(cardIds));
+    await gotoHome(page);
+}
+
+export async function openLaterLevels(page: Page): Promise<void> {
+    await introduceCards(page, LATER_LEVEL_CARDS);
+}
+
+export async function openLaterLevelsNow(page: Page): Promise<void> {
+    await introduceCardsNow(page, LATER_LEVEL_CARDS);
 }

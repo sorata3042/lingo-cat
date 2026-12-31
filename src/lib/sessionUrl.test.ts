@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import type { ConceptCard, LanguageCode, LocalizedPhrase } from '@/types/card';
+import type { ConceptCard, LanguageCode, LocalizedPhrase, SectionInfo } from '@/types/card';
 
 import type { LanguagePair } from './pair';
 import { formatPairParam, parsePairParam, parseSessionUrl, sessionUrl, type SessionRoute } from './sessionUrl';
@@ -15,7 +15,6 @@ function concept(
     return { id, level, levelId, levelTitle: { en: levelId }, imageUrl: `/cats/${id}.jpg`, translations };
 }
 
-// en-ja plays greetings + cafe; vi-ja plays greetings only; ko-ja plays nothing.
 const CONCEPTS: ConceptCard[] = [
     concept('hello', 1, 'greetings', {
         en: { text: 'Hello' },
@@ -26,12 +25,17 @@ const CONCEPTS: ConceptCard[] = [
     concept('coffee', 2, 'cafe', { en: { text: 'Coffee' }, ja: { text: 'コーヒー' } }),
 ];
 
+const SECTIONS: SectionInfo[] = [
+    { id: 'beginner-1', title: { en: 'One' }, examLabels: {}, levels: [{ id: 'greetings', icon: 'waving-hand' }] },
+    { id: 'beginner-2', title: { en: 'Two' }, examLabels: {}, levels: [{ id: 'cafe', icon: 'hot-beverage' }] },
+];
+
 const enJa: LanguagePair = { source: 'en', target: 'ja' };
 const viJa: LanguagePair = { source: 'vi', target: 'ja' };
 const jaEn: LanguagePair = { source: 'ja', target: 'en' };
 const jaVi: LanguagePair = { source: 'ja', target: 'vi' };
 
-const parse = (search: string) => parseSessionUrl(search, CONCEPTS);
+const parse = (search: string) => parseSessionUrl(search, CONCEPTS, SECTIONS);
 const rejected = (reason: string) => ({ ok: false, reason });
 
 describe('formatPairParam / parsePairParam', () => {
@@ -97,9 +101,46 @@ describe('parseSessionUrl', () => {
                 route: { view: 'tough', pair: viJa },
             });
         });
+
+        it('parses a test-out of a level or of a section', () => {
+            expect(parse('?view=testout&level=cafe&pair=en-ja')).toEqual({
+                ok: true,
+                route: { view: 'testout', levelId: 'cafe', pair: enJa },
+            });
+            expect(parse('?view=testout&section=beginner-1&pair=vi-ja')).toEqual({
+                ok: true,
+                route: { view: 'testout', sectionId: 'beginner-1', pair: viJa },
+            });
+        });
+
+        it('parses a checkpoint route and ignores a stray level', () => {
+            const expected = { ok: true, route: { view: 'checkpoint', sectionId: 'beginner-2', pair: enJa } };
+            expect(parse('?view=checkpoint&section=beginner-2&pair=en-ja')).toEqual(expected);
+            expect(parse('?view=checkpoint&section=beginner-2&level=greetings&pair=en-ja')).toEqual(expected);
+        });
     });
 
     describe('rejected sessions', () => {
+        const NO_VI = "isn't available for Tiếng Việt → 日本語 yet";
+
+        it.each([
+            ['?view=testout&pair=en-ja', "That lesson link isn't valid"],
+            ['?view=testout&level=greetings&section=beginner-1&pair=en-ja', "That lesson link isn't valid"],
+            ['?view=testout&level=&pair=en-ja', "That lesson link doesn't say which unit to open"],
+            ['?view=testout&level=moon&pair=en-ja', "That unit doesn't exist"],
+            ['?view=testout&level=cafe&pair=vi-ja', `That unit ${NO_VI}`],
+            ['?view=testout&section=&pair=en-ja', "That lesson link doesn't say which section to open"],
+            ['?view=testout&section=moon&pair=en-ja', "That section doesn't exist"],
+            ['?view=testout&section=beginner-2&pair=vi-ja', `That section ${NO_VI}`],
+            ['?view=testout&level=cafe', "That link's language pair isn't valid"],
+            ['?view=checkpoint&pair=en-ja', "That lesson link doesn't say which section to open"],
+            ['?view=checkpoint&section=moon&pair=en-ja', "That section doesn't exist"],
+            ['?view=checkpoint&section=beginner-2&pair=vi-ja', `That section ${NO_VI}`],
+            ['?view=checkpoint&section=beginner-1&pair=ko-ja', 'There are no lessons for 한국어 → 日本語 yet'],
+        ])('rejects the test-out or checkpoint link %j', (search, reason) => {
+            expect(parse(search)).toEqual(rejected(`${reason}, so we took you home.`));
+        });
+
         it.each([
             '?view=settings&pair=en-ja',
             '?view=&pair=en-ja',
@@ -134,23 +175,23 @@ describe('parseSessionUrl', () => {
             'rejects the missing level in %j',
             (search) => {
                 expect(parse(search)).toEqual(
-                    rejected("That lesson link doesn't say which level to open, so we took you home."),
+                    rejected("That lesson link doesn't say which unit to open, so we took you home."),
                 );
             },
         );
 
         it('rejects an unknown level id', () => {
             expect(parse('?view=quiz&level=moon&pair=en-ja')).toEqual(
-                rejected("That level doesn't exist, so we took you home."),
+                rejected("That unit doesn't exist, so we took you home."),
             );
             expect(parse('?view=learn&level=Cafe&pair=en-ja')).toEqual(
-                rejected("That level doesn't exist, so we took you home."),
+                rejected("That unit doesn't exist, so we took you home."),
             );
         });
 
         it('rejects a level with no cards for the pair', () => {
             expect(parse('?view=learn&level=cafe&pair=vi-ja')).toEqual(
-                rejected("That level isn't available for Tiếng Việt → 日本語 yet, so we took you home."),
+                rejected("That unit isn't available for Tiếng Việt → 日本語 yet, so we took you home."),
             );
         });
     });
@@ -163,6 +204,15 @@ describe('sessionUrl', () => {
         expect(sessionUrl({ view: 'quiz', levelId: 'cafe', pair: enJa })).toBe('/?view=quiz&level=cafe&pair=en-ja');
         expect(sessionUrl({ view: 'review', pair: enJa })).toBe('/?view=review&pair=en-ja');
         expect(sessionUrl({ view: 'tough', pair: enJa })).toBe('/?view=tough&pair=en-ja');
+        expect(sessionUrl({ view: 'testout', levelId: 'cafe', pair: enJa })).toBe(
+            '/?view=testout&level=cafe&pair=en-ja',
+        );
+        expect(sessionUrl({ view: 'testout', sectionId: 'beginner-1', pair: enJa })).toBe(
+            '/?view=testout&section=beginner-1&pair=en-ja',
+        );
+        expect(sessionUrl({ view: 'checkpoint', sectionId: 'beginner-1', pair: enJa })).toBe(
+            '/?view=checkpoint&section=beginner-1&pair=en-ja',
+        );
     });
 
     it('round-trips every valid route', () => {
@@ -173,7 +223,11 @@ describe('sessionUrl', () => {
             { view: 'review', pair: jaVi },
             { view: 'tough', pair: enJa },
             { view: 'tough', pair: jaVi },
-            ...(['learn', 'quiz'] as const).flatMap((view) => [
+            ...(['testout', 'checkpoint'] as const).flatMap((view) => [
+                { view, sectionId: 'beginner-1', pair: viJa },
+                { view, sectionId: 'beginner-2', pair: jaEn },
+            ]),
+            ...(['learn', 'quiz', 'testout'] as const).flatMap((view) => [
                 { view, levelId: 'greetings', pair: enJa },
                 { view, levelId: 'cafe', pair: enJa },
                 { view, levelId: 'cafe', pair: jaEn },

@@ -1,0 +1,24 @@
+{
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "title": "LingoCat section titles",
+    "description": "One language's section titles (content/translations/<lang>/sections.json). Keys are section ids from content/levels.json; a section left out shows its English title. No romaji anywhere.",
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["titles"],
+    "properties": {
+        "$schema": {
+            "type": "string"
+        },
+        "titles": {
+            "description": "Section title per section id.",
+            "type": "object",
+            "propertyNames": {
+                "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+            },
+            "additionalProperties": {
+                "type": "string",
+                "minLength": 1
+            }
+        }
+    }
+}

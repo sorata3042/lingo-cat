@@ -1,6 +1,7 @@
 {
     "$schema": "../schema/level.schema.json",
     "title": "Lost Cat Travel",
+    "icon": "luggage",
     "concepts": [
         {
             "slug": "where-station",

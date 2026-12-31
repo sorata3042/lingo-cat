@@ -2,10 +2,6 @@
 
 import { useEffect, useEffectEvent } from 'react';
 
-/**
- * Key names as used in the bindings map: single characters are lowercased
- * ("r", "1"), plus "Space", "Enter", "Escape", "ArrowLeft", "ArrowRight".
- */
 export type HotkeyMap = Partial<Record<string, (event: KeyboardEvent) => void>>;
 
 function normalizeKey(event: KeyboardEvent): string {
@@ -19,16 +15,17 @@ function isTypingTarget(target: EventTarget | null): boolean {
     return target.isContentEditable || tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
 }
 
-/**
- * Global keyboard shortcuts. Handled keys call `preventDefault()` so that,
- * e.g., Enter on a focused button doesn't also "click" it, and Space doesn't
- * scroll the page.
- */
+function bindingName(event: KeyboardEvent): string | null {
+    if (event.altKey) return null;
+    if (!event.ctrlKey && !event.metaKey) return normalizeKey(event);
+    return event.shiftKey ? null : `Mod+${normalizeKey(event)}`;
+}
+
 export function useHotkeys(bindings: HotkeyMap, enabled = true): void {
     const onKeyDown = useEffectEvent((event: KeyboardEvent) => {
-        if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey) return;
-        if (isTypingTarget(event.target)) return;
-        const handler = bindings[normalizeKey(event)];
+        if (event.defaultPrevented || isTypingTarget(event.target)) return;
+        const name = bindingName(event);
+        const handler = name === null ? undefined : bindings[name];
         if (!handler) return;
         event.preventDefault();
         if (event.repeat) return;

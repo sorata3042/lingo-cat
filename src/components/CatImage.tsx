@@ -5,8 +5,9 @@ import { Cat } from 'lucide-react';
 import { createContext, useContext, useState, type ReactNode } from 'react';
 
 import type { CatImageFallbacks } from '@/lib/catImages';
+import { photoCredit } from '@/lib/photoCredit';
+import type { CatPhoto } from '@/types/card';
 
-/** Local image path -> TheCatAPI photo URL to try when the local file is missing. */
 const CatImageFallbackContext = createContext<Readonly<CatImageFallbacks>>({});
 
 export function CatImageFallbackProvider({
@@ -22,35 +23,14 @@ export function CatImageFallbackProvider({
 interface CatImageProps {
     src: string;
     className?: string;
-    /**
-     * Responsive `sizes` hint. Currently ignored: with `images.unoptimized` (next.config.ts) next/image drops it
-     * and serves the single pre-sized file. Kept so call sites stay ready if optimization is ever turned back on.
-     */
-    sizes?: string;
     priority?: boolean;
-    /** Aspect ratio: 4:3 (`wide`, default) or 1:1 (`square`). */
     shape?: 'wide' | 'square';
-    /** Wrap the image in a white photo frame with a soft shadow. */
     framed?: boolean;
+    /** Credits the photo's source above the frame, in the frame's text color. */
+    credit?: CatPhoto | null;
 }
 
-/**
- * Card image in a 4:3 (`wide`) or 1:1 (`square`) frame, optionally `framed` in a white photo border.
- * Images are decorative (the meaning is always shown next to them).
- *
- * `src` is the concept's committed photo (`/cats/<concept id>.jpg`, pre-sized by
- * `npm run catapi -- download`), served as-is: no `/_next/image` optimization, so it is a plain
- * static file the browser (and later a service worker) can cache. If it fails to load, the
- * concept's TheCatAPI photo is tried, then a neutral placeholder.
- */
-export function CatImage({
-    src,
-    className = '',
-    sizes = '(max-width: 640px) 100vw, 480px',
-    priority,
-    shape = 'wide',
-    framed = false,
-}: CatImageProps) {
+export function CatImage({ src, className = '', priority, shape = 'wide', framed = false, credit }: CatImageProps) {
     const fallback = useContext(CatImageFallbackContext)[src];
     const [failed, setFailed] = useState<readonly string[]>([]);
     const current = [src, fallback].find((url) => url && !failed.includes(url));
@@ -67,7 +47,6 @@ export function CatImage({
                     src={current}
                     alt=""
                     fill
-                    sizes={sizes}
                     priority={priority}
                     className="object-cover"
                     onError={() => setFailed((prev) => [...prev, current])}
@@ -83,8 +62,16 @@ export function CatImage({
     if (!framed) return image;
     return (
         <div
-            className={`rounded-md bg-white p-2 shadow-lg shadow-ink/20 dark:bg-slate-700 dark:shadow-black/40 ${className || 'w-full'}`}
+            className={`relative rounded-md bg-white p-2 shadow-lg shadow-ink/20 dark:bg-slate-700 dark:shadow-black/40 ${className || 'w-full'}`}
         >
+            {credit && current && (
+                <p
+                    data-testid="photo-credit"
+                    className="absolute inset-x-0 bottom-full truncate pb-1 text-center text-xs"
+                >
+                    {photoCredit(credit)}
+                </p>
+            )}
             {image}
         </div>
     );

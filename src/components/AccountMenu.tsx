@@ -23,7 +23,6 @@ function formatTime(epochMs: number): string {
     return new Date(epochMs).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
 }
 
-/** Sign-in button, or the signed-in user's sync status and menu. Renders nothing without Supabase. */
 export function AccountMenu() {
     const { configured, ready, user, sync, account } = useAccount();
     const [dialogOpen, setDialogOpen] = useState(false);
@@ -54,7 +53,6 @@ export function AccountMenu() {
             <>
                 <button type="button" onClick={() => setDialogOpen(true)} title="Sign in" className={BAND_BUTTON}>
                     <LogIn size={18} aria-hidden />
-                    {/* Icon-only on phones so the band's controls fit beside the title; still named "Sign in". */}
                     <span className="sr-only sm:not-sr-only">Sign in</span>
                 </button>
                 <SignInDialog open={dialogOpen} onClose={() => setDialogOpen(false)} account={account} />

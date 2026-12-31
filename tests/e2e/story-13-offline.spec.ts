@@ -4,30 +4,45 @@ import type { AddressInfo } from 'node:net';
 import type { Page } from '@playwright/test';
 
 import {
+    BEGINNER_1_UNITS,
     captureState,
     expect,
     expectHome,
     gotoHome,
     LEVEL_1,
     LEVEL_2,
-    levelCard,
     searchParams,
     sessionProgress,
     test,
+    startLearn,
+    startQuiz,
+    openUnit,
+    unitCardIds,
+    introduceCardsNow,
 } from './fixtures';
 
-// The only spec with a real service worker: playwright.config.ts blocks it everywhere else.
 test.use({ serviceWorkers: 'allow' });
+
+const PHOTO_CACHE = 'lingocat-photos';
+const SECTION_PHOTOS = unitCardIds(...BEGINNER_1_UNITS)
+    .map((id) => `/cats/${id}.jpg`)
+    .sort();
 
 const LEARN_LEVEL_1 = '/?view=learn&level=greetings&pair=en-ja';
 
-/** Open Home once and wait until the worker has installed (everything is stored) and taken over the page. */
 async function visitOnce(page: Page): Promise<void> {
     await gotoHome(page);
     await page.waitForFunction(() => navigator.serviceWorker.controller?.state === 'activated');
+    await expect.poll(() => storedPhotos(page), { timeout: 20_000 }).toEqual(SECTION_PHOTOS);
 }
 
-/** Every photo on screen has decoded and is the committed one, not the TheCatAPI fallback. */
+async function storedPhotos(page: Page): Promise<string[]> {
+    return page.evaluate(async (name) => {
+        const cache = await caches.open(name);
+        return (await cache.keys()).map(({ url }) => new URL(url).pathname).sort();
+    }, PHOTO_CACHE);
+}
+
 async function expectPhotosLoaded(page: Page): Promise<void> {
     await expect
         .poll(() =>
@@ -43,12 +58,10 @@ async function expectPhotosLoaded(page: Page): Promise<void> {
         .toEqual({ some: true, broken: [] });
 }
 
-/** Names of LingoCat's caches, one per installed version. */
 async function cacheNames(page: Page): Promise<string[]> {
-    return page.evaluate(async () => (await caches.keys()).filter((name) => name.startsWith('lingocat-')));
+    return page.evaluate(async () => (await caches.keys()).filter((name) => /^lingocat-(?!photos$)/.test(name)));
 }
 
-/** State of the new version that waits for its turn, if there is one. */
 async function waitingWorker(page: Page): Promise<string | undefined> {
     return page.evaluate(async () => (await navigator.serviceWorker.ready).waiting?.state);
 }
@@ -64,7 +77,6 @@ test('after one visit to Home, the app cold-opens offline with its photos, fonts
     const failed: string[] = [];
     context.on('requestfailed', (request) => failed.push(request.url()));
 
-    // A bookmark or reloaded tab opens straight into a session.
     const session = await context.newPage();
     await session.goto(LEARN_LEVEL_1);
     for (let card = 0; card < 8; card++) {
@@ -81,10 +93,9 @@ test('after one visit to Home, the app cold-opens offline with its photos, fonts
     await expect(session.getByText(/Purr-fect!|Not quite!/)).toBeVisible();
     await session.close();
 
-    // Tapping the app's icon the next day: still offline, and nothing learned offline is lost.
     const home = await context.newPage();
     await gotoHome(home);
-    await expect(levelCard(home, LEVEL_1)).toContainText('8/8 learned');
+    await expect(await openUnit(home, LEVEL_1)).toContainText('8/8 learned');
     expect(
         await home.evaluate(async () => {
             await document.fonts.ready;
@@ -93,10 +104,28 @@ test('after one visit to Home, the app cold-opens offline with its photos, fonts
     ).toBe(true);
     await captureState(home, 'story-13-offline-home');
 
-    // A level that was never opened online has its photos too.
-    await levelCard(home, LEVEL_2).getByRole('button', { name: 'Learn (8)' }).click();
+    await home.keyboard.press('Escape');
+    await startLearn(home, LEVEL_2);
     await expectPhotosLoaded(home);
     expect(failed).toEqual([]);
+});
+
+test('a photo that was never stored shows a placeholder offline, and its card stays answerable', async ({
+    page,
+    context,
+}) => {
+    await visitOnce(page);
+    await page.evaluate((name) => caches.delete(name), PHOTO_CACHE);
+    await (await context.newCDPSession(page)).send('Network.clearBrowserCache');
+    await page.close();
+    await context.setOffline(true);
+
+    const session = await context.newPage();
+    await session.goto(LEARN_LEVEL_1);
+    await expect(sessionProgress(session)).toHaveAttribute('aria-label', '0 of 8');
+    await expect(session.locator('img')).toHaveCount(0);
+    await session.getByRole('button', { name: /^Got it/ }).click();
+    await expect(sessionProgress(session)).toHaveAttribute('aria-label', '1 of 8');
 });
 
 test('sign-in redirects always go to the network, never to the cached app', async ({ page, context }) => {
@@ -110,7 +139,6 @@ test('sign-in redirects always go to the network, never to the cached app', asyn
         await expectHome(page);
     }
 
-    // Visiting one hasn't changed what `/` opens offline, and offline it fails instead of showing a cached page.
     await context.setOffline(true);
     await expect(page.goto('/?code=abc')).rejects.toThrow('ERR_INTERNET_DISCONNECTED');
     await gotoHome(await context.newPage());
@@ -118,7 +146,6 @@ test('sign-in redirects always go to the network, never to the cached app', asyn
 
 interface Deployment {
     origin: string;
-    /** From now on `/sw.js` has another version, like after a deployment. */
     update: () => void;
 }
 
@@ -161,10 +188,11 @@ deploymentTest(
     'an update waits in the background: an open quiz is never reloaded, and the next launch uses it',
     async ({ page, context, deployment }) => {
         await visitOnce(page);
+        await introduceCardsNow(page, unitCardIds('greetings'));
         const [current, ...others] = await cacheNames(page);
         expect(others).toEqual([]);
 
-        await levelCard(page, LEVEL_1).getByRole('button', { name: 'Quiz' }).click();
+        await startQuiz(page, LEVEL_1);
         const options = page.getByRole('group', { name: 'Answer options' });
         await expect(options).toBeVisible();
         const question = await options.innerText();
@@ -172,10 +200,9 @@ deploymentTest(
 
         deployment.update();
         await page.evaluate(async () => void (await (await navigator.serviceWorker.ready).update()));
-        await expect.poll(() => waitingWorker(page)).toBe('installed');
+        await expect.poll(() => waitingWorker(page), { timeout: 20_000 }).toBe('installed');
         expect(await cacheNames(page)).toEqual([current, 'lingocat-next']);
 
-        // Same document, same question, still answerable, still served by the old version.
         await expect(page.locator('html[data-same-page]')).toBeAttached();
         expect(await options.innerText()).toBe(question);
         await page.getByRole('button', { name: /^Option 1:/ }).click();
@@ -183,7 +210,6 @@ deploymentTest(
         expect(searchParams(page).view).toBe('quiz');
         expect(await waitingWorker(page)).toBe('installed');
 
-        // Once every tab is closed, the next launch runs the new version and the old copy is gone.
         await page.close();
         const next = await context.newPage();
         await gotoHome(next);

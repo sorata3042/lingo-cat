@@ -26,7 +26,6 @@ export const metadata: Metadata = {
     appleWebApp: { capable: true, title: 'LingoCat', statusBarStyle: 'default' },
 };
 
-// `cover` draws under notches and the home indicator and makes `env(safe-area-inset-*)` non-zero.
 export const viewport: Viewport = { width: 'device-width', initialScale: 1, viewportFit: 'cover' };
 
 // No `viewport.themeColor`: <ThemeColorMeta> renders the only theme-color meta (light #2563eb by default),
@@ -43,7 +42,6 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
         >
             <head>
                 <ThemeColorMeta />
-                {/* Runs before first paint: `.dark`, color-scheme and theme-color from lingocat:settings. */}
                 <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
             </head>
             <body className="min-h-full flex flex-col overflow-x-clip">

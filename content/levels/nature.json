@@ -1,0 +1,61 @@
+{
+    "$schema": "../schema/level.schema.json",
+    "title": "Nature",
+    "icon": "evergreen-tree",
+    "concepts": [
+        {
+            "slug": "tree",
+            "text": "Tree",
+            "photo": {
+                "source": "thecatapi",
+                "id": "b3VrrWK2m",
+                "note": "up a tree"
+            }
+        },
+        {
+            "slug": "moon",
+            "text": "Moon",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTc4NzYzMg",
+                "note": "vampire cat"
+            }
+        },
+        {
+            "slug": "fire",
+            "text": "Fire",
+            "photo": {
+                "source": "thecatapi",
+                "id": "ra",
+                "note": "under a burning grill"
+            }
+        },
+        {
+            "slug": "water",
+            "text": "Water",
+            "photo": {
+                "source": "thecatapi",
+                "id": "2hb",
+                "note": "drinking from the tap"
+            }
+        },
+        {
+            "slug": "soil",
+            "text": "Soil",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTgzNzY2OA",
+                "note": "knocked over a flower pot"
+            }
+        },
+        {
+            "slug": "stone",
+            "text": "Stone",
+            "photo": {
+                "source": "thecatapi",
+                "id": "ava",
+                "note": "standing on rocks"
+            }
+        }
+    ]
+}

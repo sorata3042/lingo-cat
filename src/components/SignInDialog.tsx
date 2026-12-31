@@ -18,7 +18,6 @@ const PRIMARY =
 const SECONDARY =
     'inline-flex w-full items-center justify-center gap-2 rounded-md border-2 border-ink/15 bg-surface px-4 py-2.5 font-semibold text-ink transition hover:border-blue-300 hover:bg-blue-50 dark:hover:border-blue-500 dark:hover:bg-blue-950/40 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-200 disabled:cursor-wait disabled:opacity-70';
 
-/** Modal sign-in: Google, or an emailed magic link. Native <dialog> handles focus trapping and Esc. */
 export function SignInDialog({ open, onClose, account }: SignInDialogProps) {
     const dialogRef = useRef<HTMLDialogElement>(null);
     const titleId = useId();
@@ -57,7 +56,6 @@ export function SignInDialog({ open, onClose, account }: SignInDialogProps) {
         setError(null);
         setStep({ kind: 'sending' });
         const result = await account.signInWithGoogle();
-        // On success the browser navigates to Google; only failures come back here.
         if (result.error) {
             setError(result.error);
             setStep({ kind: 'choose' });

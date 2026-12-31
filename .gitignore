@@ -44,7 +44,7 @@ next-env.d.ts
 .claude/settings.local.json
 
 # TheCatAPI admin script output
-/.catapi/
+/.photos/
 
 # Playwright output
 /test-results/
@@ -63,3 +63,6 @@ next-env.d.ts
 .impeccable/hook.cache.json
 .impeccable/hook.pending.json
 .impeccable/config.local.json
+
+# Owner's vocabulary sources and drafts (school material; this repo is public)
+/.vocab/

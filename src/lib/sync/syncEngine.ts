@@ -23,17 +23,14 @@ export type SyncStatus = 'signed-out' | 'syncing' | 'synced' | 'offline' | 'erro
 
 export interface SyncState {
     status: SyncStatus;
-    /** Epoch ms of the last successful sync, or null. */
     lastSyncedAt: number | null;
 }
 
-/** The signed-in account to sync with. */
 export interface SyncAccount {
     userId: string;
     remote: RemoteSyncApi;
 }
 
-/** The part of `LingoCatStore` the engine uses. */
 export interface SyncTarget {
     getSnapshot(): { progress: ProgressMap };
     applyRemote(progress: ProgressMap): void;
@@ -41,9 +38,7 @@ export interface SyncTarget {
 }
 
 export interface SyncEngineOptions {
-    /** Wait this long after the last local change before pushing. */
     debounceMs?: number;
-    /** First retry delay after a failure; doubles each time up to `maxRetryMs`. */
     retryBaseMs?: number;
     maxRetryMs?: number;
     isOnline?: () => boolean;
@@ -63,7 +58,6 @@ export class SyncEngine {
     private flushTimer: ReturnType<typeof setTimeout> | null = null;
     private retryTimer: ReturnType<typeof setTimeout> | null = null;
     private retryAttempt = 0;
-    /** Bumped on every local reset, so a pull that started before one is discarded. */
     private resets = 0;
     private readonly debounceMs: number;
     private readonly retryBaseMs: number;
@@ -84,8 +78,6 @@ export class SyncEngine {
         this.unsubscribeStore = target.onLocalChange(this.onLocalChange);
     }
 
-    // --- Status (useSyncExternalStore contract) --------------------------------
-
     subscribe = (listener: () => void): (() => void) => {
         this.listeners.add(listener);
         return () => this.listeners.delete(listener);
@@ -93,9 +85,6 @@ export class SyncEngine {
 
     getState = (): SyncState => this.state;
 
-    // --- Control ----------------------------------------------------------------
-
-    /** Signed in: start syncing with `account`. Signed out: pass null to stop. */
     setAccount(account: SyncAccount | null): Promise<void> {
         this.account = account;
         this.clearPending();
@@ -107,24 +96,19 @@ export class SyncEngine {
         return this.syncNow();
     }
 
-    /** Pull, merge into this device, and push whatever the account is missing. */
     syncNow = (): Promise<void> => this.enqueue((account) => this.fullSync(account));
 
-    /** Send a pending reset and unpushed changes now (e.g. right before signing out). */
     flushNow = (): Promise<void> => {
         this.cancelFlushTimer();
         return this.enqueue((account) => this.pushPending(account, true));
     };
 
-    /** Detach from the store and stop timers. */
     dispose(): void {
         this.unsubscribeStore();
         this.cancelFlushTimer();
         this.cancelRetry();
         this.account = null;
     }
-
-    // --- Local changes ------------------------------------------------------------
 
     private onLocalChange = (change: LocalChange): void => {
         const account = this.account;
@@ -153,13 +137,6 @@ export class SyncEngine {
         }, this.debounceMs);
     }
 
-    // --- Remote operations (only ever run inside `enqueue`) --------------------------
-
-    /**
-     * Push pending entries. Falls back to a full sync when this device hasn't
-     * synced with this account yet, or (if `resyncIfStale`) when another device
-     * reset the account since our last pull.
-     */
     private async pushPending(account: SyncAccount, resyncIfStale: boolean): Promise<void> {
         const meta = this.meta;
         if (meta === null || meta.userId !== account.userId) return this.fullSync(account);
@@ -175,7 +152,6 @@ export class SyncEngine {
                 // Another device reset the account: these entries predate it, so drop them.
                 return this.fullSync(account);
             }
-            // Keep them for the next attempt, unless a newer local change replaced them.
             for (const entry of entries) {
                 const key = toProgressKey(entry.pairKey, entry.cardId);
                 if (!this.pendingProgress.has(key)) this.pendingProgress.set(key, entry);
@@ -200,11 +176,11 @@ export class SyncEngine {
 
         let ours: ProgressMap;
         if (known === null) {
-            ours = this.target.getSnapshot().progress; // Guest progress on a never-synced device: adopt it.
+            ours = this.target.getSnapshot().progress;
         } else if (!sameAccount) {
-            ours = {}; // Progress synced with another account: never upload it into this one.
+            ours = {};
         } else if (theirs.resetEpoch !== this.requireMeta(account).resetEpoch) {
-            ours = {}; // The account was reset on another device since our last sync.
+            ours = {};
         } else {
             ours = this.target.getSnapshot().progress;
         }
@@ -223,8 +199,6 @@ export class SyncEngine {
         const resetEpoch = await account.remote.reset();
         this.saveMeta({ userId: account.userId, resetEpoch, resetPending: false });
     }
-
-    // --- Queue, retries and state ------------------------------------------------------
 
     private enqueue(operation: (account: SyncAccount) => Promise<void>): Promise<void> {
         const run = async (): Promise<void> => {

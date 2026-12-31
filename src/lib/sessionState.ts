@@ -1,72 +1,65 @@
-/**
- * Persisted in-session progress for the active Learn or Quiz session, so a
- * reload resumes the same card instead of returning home. Lives in
- * `sessionStorage` (per tab, never synced). Storage is injected so the module
- * stays pure and testable; every storage call is wrapped so it never throws.
- */
 import { isLanguageCode } from '@/data/languages';
-import type { LanguageCode, LocalizedPhrase, PairKey } from '@/types/card';
+import type { LanguageCode, LocalizedPhrase, PairKey, PhraseSegment, UserPairProgress } from '@/types/card';
 
-import { readingAid, type PairCard } from './pair';
-import type { QuizMode, QuizOption, QuizQuestion } from './quiz';
-import { isPairKey } from './storage';
+import { readingAid, readingSegments, type PairCard } from './pair';
+import { hintEliminationCount, type QuizMode, type QuizOption, type QuizQuestion } from './quiz';
+import { isPairKey, isUserPairProgress } from './storage';
 
 export const SESSION_STORAGE_KEY = 'lingocat:session';
 
 export interface LearnProgressState {
     index: number;
     finished: boolean;
+    cardIds?: string[];
 }
 
-/**
- * One first-try answer, shown in the quiz summary. `nextDue` and `reviewedAt`
- * are ISO dates for a graded answer and both null for an ungraded (cram) one.
- */
 export interface QuizResult {
     card: PairCard;
     correct: boolean;
     nextDue: string | null;
     reviewedAt: string | null;
+    newlyMastered?: boolean;
+}
+
+export interface QuizHint {
+    eliminated: number[];
+}
+
+export interface GradedAnswer {
+    before: UserPairProgress | null;
+    reviewedAt: string;
 }
 
 export interface QuizProgressState {
     queue: QuizQuestion[];
-    /** Current question; `queue.length` means the quiz is finished. */
     index: number;
-    /** Picked option of the current question, or null while unanswered. */
     selected: number | null;
     results: QuizResult[];
+    hint?: QuizHint;
+    graded?: GradedAnswer;
 }
 
 export interface PersistedSession {
-    /** Random id, also stored in `history.state`. */
     id: string;
-    /** The session URL it belongs to, e.g. '/?view=quiz&level=cafe&pair=en-ja'. */
     url: string;
     pairKey: PairKey;
     kind: 'learn' | 'quiz';
     status: 'active' | 'done';
-    /** Present iff `kind === 'learn'`. */
     learn?: LearnProgressState;
-    /** Present iff `kind === 'quiz'`. */
     quiz?: QuizProgressState;
 }
 
 export type SessionStorageLike = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>;
 
-/** Number of first-try (graded) questions; retries appended after misses don't count. */
 export function quizFirstTryTotal(state: QuizProgressState): number {
     return state.queue.filter((q) => !q.isRetry).length;
 }
-
-// ---------------------------------------------------------------------------
-// Runtime validation (sessionStorage content is untrusted input)
-// ---------------------------------------------------------------------------
 
 type UnknownRecord = Record<string, unknown>;
 
 interface ValidationContext {
     validCardIds: ReadonlySet<string>;
+    pairKey: PairKey;
     sourceLang: LanguageCode;
     targetLang: LanguageCode;
 }
@@ -103,12 +96,28 @@ function isQuizMode(value: unknown): value is QuizMode {
     return value === 'match' || value === 'reading' || value === 'meaning';
 }
 
+function isOptionalSegments(value: unknown): value is PhraseSegment[] | undefined {
+    if (value === undefined) return true;
+    return (
+        Array.isArray(value) &&
+        value.length > 0 &&
+        value.every(
+            (item: unknown) =>
+                isRecord(item) &&
+                typeof item.text === 'string' &&
+                item.text !== '' &&
+                (item.reading === undefined || typeof item.reading === 'string'),
+        )
+    );
+}
+
 function isLocalizedPhrase(value: unknown): value is LocalizedPhrase {
     return (
         isRecord(value) &&
         typeof value.text === 'string' &&
         (value.readingText === undefined || isStringOrNull(value.readingText)) &&
-        (value.readingDistractors === undefined || isStringArray(value.readingDistractors))
+        (value.readingDistractors === undefined || isStringArray(value.readingDistractors)) &&
+        isOptionalSegments(value.segments)
     );
 }
 
@@ -133,6 +142,7 @@ function isQuizOption(value: unknown): value is QuizOption {
         typeof value.text === 'string' &&
         isLanguageCode(value.lang) &&
         isStringOrNull(value.reading) &&
+        isOptionalSegments(value.segments) &&
         isStringOrNull(value.imageUrl)
     );
 }
@@ -152,32 +162,76 @@ function isQuizQuestion(value: unknown, ctx: ValidationContext): value is QuizQu
     );
 }
 
-/** Both dates (graded) or neither (ungraded cram answer), never a mix. */
 function hasReviewDates(value: UnknownRecord): boolean {
     const { nextDue, reviewedAt } = value;
     return (nextDue === null && reviewedAt === null) || (isIsoDate(nextDue) && isIsoDate(reviewedAt));
 }
 
+function hasValidMasteredFlag(value: UnknownRecord): boolean {
+    const { newlyMastered, correct, reviewedAt } = value;
+    if (newlyMastered === true) return correct === true && reviewedAt !== null;
+    return newlyMastered === undefined || newlyMastered === false;
+}
+
 function isQuizResult(value: unknown, ctx: ValidationContext): value is QuizResult {
     return (
-        isRecord(value) && isPairCard(value.card, ctx) && typeof value.correct === 'boolean' && hasReviewDates(value)
+        isRecord(value) &&
+        isPairCard(value.card, ctx) &&
+        typeof value.correct === 'boolean' &&
+        hasReviewDates(value) &&
+        hasValidMasteredFlag(value)
     );
 }
 
-function isLearnProgressState(value: unknown): value is LearnProgressState {
-    return isRecord(value) && isIndex(value.index) && typeof value.finished === 'boolean';
+function isBatch(value: unknown, validCardIds: ReadonlySet<string>): value is string[] {
+    return (
+        isStringArray(value) &&
+        value.length > 0 &&
+        new Set(value).size === value.length &&
+        value.every((id) => validCardIds.has(id))
+    );
+}
+
+function isLearnProgressState(value: unknown, ctx: ValidationContext): value is LearnProgressState {
+    return (
+        isRecord(value) &&
+        isIndex(value.index) &&
+        typeof value.finished === 'boolean' &&
+        (value.cardIds === undefined || isBatch(value.cardIds, ctx.validCardIds))
+    );
+}
+
+function isQuizHint(value: unknown, question: QuizQuestion): value is QuizHint {
+    if (question.isRetry || !isRecord(value) || !Array.isArray(value.eliminated)) return false;
+    const eliminated: unknown[] = value.eliminated;
+    const count = hintEliminationCount(question);
+    return (
+        count > 0 &&
+        eliminated.length === count &&
+        new Set(eliminated).size === count &&
+        eliminated.every((i) => isIndex(i) && i < question.options.length && i !== question.correctIndex)
+    );
+}
+
+function isGradedAnswer(value: unknown, question: QuizQuestion, ctx: ValidationContext): value is GradedAnswer {
+    if (question.isRetry || !isRecord(value) || !isIsoDate(value.reviewedAt)) return false;
+    const { before } = value;
+    if (before === null) return true;
+    return isUserPairProgress(before) && before.pairKey === ctx.pairKey && before.cardId === question.card.id;
 }
 
 function isQuizProgressState(value: unknown, ctx: ValidationContext): value is QuizProgressState {
     if (!isRecord(value)) return false;
-    const { queue, index, selected, results } = value;
+    const { queue, index, selected, results, hint, graded } = value;
     if (!Array.isArray(queue) || queue.length === 0 || !queue.every((q) => isQuizQuestion(q, ctx))) return false;
     if (!Array.isArray(results) || !results.every((r) => isQuizResult(r, ctx))) return false;
     if (!isIndex(index) || index > queue.length) return false;
-    if (selected === null) return true;
-    // A finished quiz (index === queue.length) has no current question to have picked from.
     const current: QuizQuestion | undefined = queue[index];
-    return current !== undefined && isIndex(selected) && selected < current.options.length;
+    if (hint !== undefined && (current === undefined || !isQuizHint(hint, current))) return false;
+    if (graded !== undefined && (current === undefined || !isGradedAnswer(graded, current, ctx))) return false;
+    if (selected === null) return true;
+    if (current === undefined || !isIndex(selected) || selected >= current.options.length) return false;
+    return hint === undefined || !hint.eliminated.includes(selected);
 }
 
 function parseSession(value: unknown, validCardIds: ReadonlySet<string>): PersistedSession | null {
@@ -188,12 +242,13 @@ function parseSession(value: unknown, validCardIds: ReadonlySet<string>): Persis
     if (!isSessionStatus(status)) return null;
 
     const [sourceLang, targetLang] = pairKey.split('->') as [LanguageCode, LanguageCode];
-    const ctx: ValidationContext = { validCardIds, sourceLang, targetLang };
+    const ctx: ValidationContext = { validCardIds, pairKey, sourceLang, targetLang };
     const base = { id, url, pairKey, status };
 
     if (kind === 'learn') {
-        if (quiz !== undefined || !isLearnProgressState(learn)) return null;
-        return { ...base, kind, learn: { index: learn.index, finished: learn.finished } };
+        if (quiz !== undefined || !isLearnProgressState(learn, ctx)) return null;
+        const { index, finished, cardIds } = learn;
+        return { ...base, kind, learn: { index, finished, ...(cardIds ? { cardIds } : {}) } };
     }
     if (kind === 'quiz') {
         if (learn !== undefined || !isQuizProgressState(quiz, ctx)) return null;
@@ -202,32 +257,31 @@ function parseSession(value: unknown, validCardIds: ReadonlySet<string>): Persis
     return null;
 }
 
-// ---------------------------------------------------------------------------
-// Re-binding a restored quiz to the current content
-// ---------------------------------------------------------------------------
-
-/** What an option shows, as a comparable value (its `key` is only a React key). */
-function optionValue(lang: LanguageCode, text: string, reading: string | null, imageUrl: string | null): string {
-    return JSON.stringify([lang, text, reading, imageUrl]);
+function optionValue({ lang, text, reading, segments, imageUrl }: Omit<QuizOption, 'key'>): string {
+    const parts = segments?.map((s) => [s.text, s.reading ?? null]) ?? null;
+    return JSON.stringify([lang, text, reading, parts, imageUrl]);
 }
 
-/** A `match` option for `card`: its target phrase. */
-const matchValue = (card: PairCard) => optionValue(card.targetLang, card.target.text, readingAid(card.target), null);
+const matchValue = (card: PairCard) =>
+    optionValue({
+        lang: card.targetLang,
+        text: card.target.text,
+        reading: readingAid(card.target),
+        segments: readingSegments(card.target) ?? undefined,
+        imageUrl: null,
+    });
 
-/** A `meaning` option for `card`: its cat picture and source phrase. */
-const meaningValue = (card: PairCard) => optionValue(card.sourceLang, card.source.text, null, card.imageUrl);
+const meaningValue = (card: PairCard) =>
+    optionValue({ lang: card.sourceLang, text: card.source.text, reading: null, imageUrl: card.imageUrl });
 
-/** A `reading` option showing `text`. */
-const readingValue = (lang: LanguageCode, text: string) => optionValue(lang, text, null, null);
+const readingValue = (lang: LanguageCode, text: string) => optionValue({ lang, text, reading: null, imageUrl: null });
 
 interface PoolOptions {
     match: ReadonlySet<string>;
     meaning: ReadonlySet<string>;
-    /** Every reading aid in the pool (reading distractors drawn from other cards). */
     readings: readonly string[];
 }
 
-/** The correct option and every option the current content could offer for `question` (its card already current). */
 function expectedOptions(
     question: QuizQuestion,
     pool: PoolOptions,
@@ -245,14 +299,13 @@ function expectedOptions(
     };
 }
 
-/** True when every option is one the current content could produce and the correct one is the card's own. */
 function hasCurrentOptions(question: QuizQuestion, pool: PoolOptions): boolean {
     const expected = expectedOptions(question, pool);
     if (!expected) return false;
     const { options, correctIndex } = question;
     if (new Set(options.map((o) => o.text)).size !== options.length) return false;
     if (new Set(options.map((o) => o.key)).size !== options.length) return false;
-    const values = options.map((o) => optionValue(o.lang, o.text, o.reading, o.imageUrl));
+    const values = options.map(optionValue);
     return values[correctIndex] === expected.correct && values.every((v) => expected.allowed.has(v));
 }
 
@@ -293,11 +346,6 @@ export function refreshQuizState(state: QuizProgressState, pool: readonly PairCa
     return { ...state, queue, results };
 }
 
-// ---------------------------------------------------------------------------
-// Storage access
-// ---------------------------------------------------------------------------
-
-/** The stored session, or null when missing, unreadable or invalid for the current content. */
 export function loadPersistedSession(
     storage: SessionStorageLike | null,
     validCardIds: ReadonlySet<string>,
@@ -309,7 +357,6 @@ export function loadPersistedSession(
         if (raw === null) return null;
         parsed = JSON.parse(raw) as unknown;
     } catch {
-        // Blocked storage or corrupt JSON.
         return null;
     }
     return parseSession(parsed, validCardIds);

@@ -17,6 +17,7 @@ import {
     gradeAnswer,
     isDue,
     isMastered,
+    isNewlyMastered,
     isTough,
     MASTERED_INTERVAL_DAYS,
     REVIEW_BATCH_SIZE,
@@ -40,7 +41,6 @@ function at(offsetMs: number): Date {
     return new Date(T0.getTime() + offsetMs);
 }
 
-/** Answer "Good" every time the card comes due until the scheduler graduates it to review. */
 function graduate(): UserPairProgress {
     let progress = reviewProgress(PAIR, CARD, undefined, Grade.Good, T0);
     for (let i = 0; i < 10 && progress.fsrs.scheduleStatus !== 'review'; i += 1) {
@@ -54,7 +54,6 @@ function progressMap(...entries: UserPairProgress[]): ProgressMap {
     return Object.fromEntries(entries.map((p) => [toProgressKey(p.pairKey, p.cardId), p]));
 }
 
-/** A progress record due at `dueAt`, for query tests that don't care about FSRS internals. */
 function dueAt(cardId: string, due: Date, pairKey: PairKey = PAIR): UserPairProgress {
     const base = createProgress(pairKey, cardId, T0);
     return { ...base, dueDate: due.toISOString() };
@@ -155,6 +154,33 @@ describe('gradeAnswer', () => {
     });
 });
 
+describe('Hard grade (a correct answer after a hint)', () => {
+    it('schedules a brand-new card at a valid future date', () => {
+        for (const previous of [undefined, createProgress(PAIR, CARD, T0)]) {
+            const hard = reviewProgress(PAIR, CARD, previous, gradeAnswer(true, true), T0);
+            expect(Number.isFinite(hard.intervalDays)).toBe(true);
+            expect(hard.intervalDays).toBeGreaterThan(0);
+            expect(new Date(hard.dueDate).getTime()).toBeGreaterThan(T0.getTime());
+            expect(hard.repetitions).toBe(1);
+            expect(hard.lapses).toBe(0);
+            const numbers = Object.values(hard.fsrs).filter((value) => typeof value === 'number');
+            expect(numbers.length).toBeGreaterThan(0);
+            expect(numbers.every(Number.isFinite)).toBe(true);
+        }
+    });
+
+    it('brings a learned card back sooner than Good, without a lapse', () => {
+        const learned = graduate();
+        const now = new Date(learned.dueDate);
+        const hard = reviewProgress(PAIR, CARD, learned, gradeAnswer(true, true), now);
+        const good = reviewProgress(PAIR, CARD, learned, gradeAnswer(true), now);
+        expect(new Date(hard.dueDate).getTime()).toBeGreaterThan(now.getTime());
+        expect(new Date(hard.dueDate).getTime()).toBeLessThan(new Date(good.dueDate).getTime());
+        expect(hard.lapses).toBe(learned.lapses);
+        expect(hard.fsrs.scheduleStatus).toBe('review');
+    });
+});
+
 describe('isMastered', () => {
     const learned = graduate();
 
@@ -166,6 +192,35 @@ describe('isMastered', () => {
     it('is false for cards that are not in review, whatever the interval', () => {
         const relearning = { ...learned.fsrs, scheduleStatus: 'learning' as const };
         expect(isMastered({ ...learned, intervalDays: 100, fsrs: relearning })).toBe(false);
+    });
+});
+
+describe('isNewlyMastered', () => {
+    const learned = graduate();
+    const below = { ...learned, intervalDays: MASTERED_INTERVAL_DAYS - 1 };
+    const mastered = { ...learned, intervalDays: MASTERED_INTERVAL_DAYS };
+
+    it('is true only when the answer crosses into mastered', () => {
+        expect(isNewlyMastered(below, mastered)).toBe(true);
+        expect(isNewlyMastered(mastered, mastered)).toBe(false);
+        expect(isNewlyMastered(below, below)).toBe(false);
+        expect(isNewlyMastered(mastered, below)).toBe(false);
+    });
+
+    it('treats a card with no progress yet as not mastered', () => {
+        expect(isNewlyMastered(undefined, mastered)).toBe(true);
+        expect(isNewlyMastered(undefined, below)).toBe(false);
+    });
+
+    it('happens once while a card is always answered correctly', () => {
+        let progress = learned;
+        let crossings = 0;
+        for (let i = 0; i < 20; i += 1) {
+            const after = reviewProgress(PAIR, CARD, progress, Grade.Good, new Date(progress.dueDate));
+            if (isNewlyMastered(progress, after)) crossings += 1;
+            progress = after;
+        }
+        expect(crossings).toBe(1);
     });
 });
 
@@ -186,8 +241,8 @@ describe('queries', () => {
         const progress = progressMap(
             dueAt('a', at(-1 * DAY)),
             dueAt('b', at(-3 * DAY)),
-            dueAt('c', at(2 * DAY)), // not due yet
-            dueAt('d', at(-5 * DAY), 'vi->ja'), // other pair
+            dueAt('c', at(2 * DAY)),
+            dueAt('d', at(-5 * DAY), 'vi->ja'),
         );
         expect(getDueCardIds(progress, PAIR, ['a', 'b', 'c', 'd', 'untracked'], T0)).toEqual(['b', 'a']);
     });
@@ -238,7 +293,6 @@ describe('takeReviewBatch', () => {
     });
 
     it('takes the 10 most overdue cards from getDueCardIds', () => {
-        // card-0 is the least overdue, card-11 the most.
         const cardIds = ids(12);
         const progress = progressMap(...cardIds.map((id, i) => dueAt(id, at(-(i + 1) * DAY))));
         const due = getDueCardIds(progress, PAIR, cardIds, T0);
@@ -266,7 +320,6 @@ describe('takeReviewBatch', () => {
     });
 });
 
-/** A tracked, unmastered card with the given lapses and difficulty. */
 function rated(cardId: string, lapses: number, easeFactor: number, pairKey: PairKey = PAIR): UserPairProgress {
     return { ...createProgress(pairKey, cardId, T0), repetitions: 5, lapses, easeFactor };
 }
@@ -369,7 +422,6 @@ describe('getToughCardIds', () => {
 });
 
 describe('takeToughBatch', () => {
-    /** Ids ranked `from`..`to` (1-based, inclusive). */
     const ranked = (from: number, to: number) => Array.from({ length: to - from + 1 }, (_, i) => `card-${from + i}`);
 
     it.each<[number, number, number]>([

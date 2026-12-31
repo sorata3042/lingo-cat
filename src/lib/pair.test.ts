@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { CONCEPTS } from '@/data/cards';
+import { CONCEPTS, LEVELS } from '@/data/cards';
 import type { ConceptCard } from '@/types/card';
 
 import {
@@ -8,6 +8,7 @@ import {
     hasPairCards,
     localize,
     readingAid,
+    readingSegments,
     resolvePairCard,
     swapPair,
     toPairKey,
@@ -15,6 +16,8 @@ import {
     withSource,
     withTarget,
 } from './pair';
+
+const LEVEL_NUMBERS = LEVELS.map((l) => l.level);
 
 const concept: ConceptCard = {
     id: 'water-cat-01',
@@ -70,6 +73,20 @@ describe('readingAid', () => {
     });
 });
 
+describe('readingSegments', () => {
+    const segments = [{ text: 'お' }, { text: '水', reading: 'みず' }];
+
+    it('returns the segments of a phrase with a reading aid', () => {
+        expect(readingSegments({ text: 'お水', readingText: 'おみず', segments })).toEqual(segments);
+    });
+
+    it('returns null without segments or without a reading aid', () => {
+        expect(readingSegments({ text: 'お水', readingText: 'おみず' })).toBeNull();
+        expect(readingSegments({ text: 'お水', segments })).toBeNull();
+        expect(readingSegments({ text: 'はい', readingText: 'はい', segments: [{ text: 'はい' }] })).toBeNull();
+    });
+});
+
 describe('resolvePairCard', () => {
     it('bundles source and target phrases for the pair', () => {
         expect(resolvePairCard(concept, { source: 'en', target: 'ja' })).toEqual({
@@ -94,10 +111,10 @@ describe('buildPairSyllabus', () => {
     it('includes every level for a fully translated pair', () => {
         const syllabus = buildPairSyllabus(CONCEPTS, { source: 'en', target: 'ja' });
         expect(syllabus.pairKey).toBe('en->ja');
-        expect(syllabus.levels.map((l) => l.level)).toEqual([1, 2, 3]);
-        expect(syllabus.levels.map((l) => l.id)).toEqual(['greetings', 'travel', 'cafe']);
-        expect(syllabus.levels.map((l) => l.cards.length)).toEqual([8, 8, 8]);
-        expect(syllabus.cards).toHaveLength(24);
+        expect(syllabus.levels.map((l) => [l.id, l.level, l.cards.map((c) => c.id)])).toEqual(
+            LEVELS.map((l) => [l.id, l.level, l.conceptIds]),
+        );
+        expect(syllabus.cards.map((c) => c.id)).toEqual(CONCEPTS.map((c) => c.id));
         expect(syllabus.upcoming).toEqual([]);
     });
 
@@ -105,10 +122,10 @@ describe('buildPairSyllabus', () => {
         const syllabus = buildPairSyllabus(CONCEPTS, { source: 'vi', target: 'ja' });
         expect(syllabus.levels.map((l) => l.level)).toEqual([1]);
         expect(syllabus.levels[0].title).toBe('Mèo chào hỏi & cơ bản');
-        expect(syllabus.upcoming.map((l) => l.level)).toEqual([2, 3]);
-        expect(syllabus.upcoming.map((l) => l.id)).toEqual(['travel', 'cafe']);
-        const viTitle = (level: number) => CONCEPTS.find((c) => c.level === level)?.levelTitle.vi;
-        expect(syllabus.upcoming.map((l) => l.title)).toEqual([viTitle(2), viTitle(3)]);
+        expect(syllabus.upcoming).toEqual(
+            LEVELS.slice(1).map(({ id, level, title }) => ({ id, level, title: title.vi ?? title.en })),
+        );
+        expect(syllabus.upcoming[0].title).toBe('Mèo lạc đi du lịch');
     });
 
     it('falls back to English level titles when the source language has none', () => {
@@ -118,14 +135,14 @@ describe('buildPairSyllabus', () => {
 
     it('keeps path order regardless of concept order', () => {
         const syllabus = buildPairSyllabus([...CONCEPTS].reverse(), { source: 'en', target: 'ja' });
-        expect(syllabus.levels.map((l) => l.level)).toEqual([1, 2, 3]);
+        expect(syllabus.levels.map((l) => l.level)).toEqual(LEVEL_NUMBERS);
     });
 
     it('produces an empty path for a pair with no cards', () => {
         const syllabus = buildPairSyllabus(CONCEPTS, { source: 'ko', target: 'ja' });
         expect(syllabus.cards).toEqual([]);
         expect(syllabus.levels).toEqual([]);
-        expect(syllabus.upcoming.map((l) => l.level)).toEqual([1, 2, 3]);
+        expect(syllabus.upcoming.map((l) => l.level)).toEqual(LEVEL_NUMBERS);
     });
 });
 

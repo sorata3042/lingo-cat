@@ -1,0 +1,85 @@
+{
+    "$schema": "../schema/level.schema.json",
+    "title": "At School",
+    "icon": "school",
+    "concepts": [
+        {
+            "slug": "student",
+            "text": "Student",
+            "photo": {
+                "source": "thecatapi",
+                "id": "asd",
+                "note": "studying a notebook"
+            }
+        },
+        {
+            "slug": "teacher",
+            "text": "Teacher",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTgwNjg2MQ",
+                "note": "strict professor with a moustache"
+            }
+        },
+        {
+            "slug": "classroom",
+            "text": "Classroom",
+            "photo": {
+                "source": "thecatapi",
+                "id": "2g2",
+                "note": "kittens in class"
+            }
+        },
+        {
+            "slug": "textbook",
+            "text": "Textbook",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTYwNzYxNg"
+            }
+        },
+        {
+            "slug": "dictionary",
+            "text": "Dictionary",
+            "photo": {
+                "source": "thecatapi",
+                "id": "dmi",
+                "note": "asleep on a thick book"
+            }
+        },
+        {
+            "slug": "homework",
+            "text": "Homework",
+            "photo": {
+                "source": "thecatapi",
+                "id": "a3b"
+            }
+        },
+        {
+            "slug": "pencil",
+            "text": "Pencil",
+            "photo": {
+                "source": "thecatapi",
+                "id": "dem",
+                "note": "with a green pencil"
+            }
+        },
+        {
+            "slug": "desk",
+            "text": "Desk",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTU4NjA5NA",
+                "note": "lying on the desk"
+            }
+        },
+        {
+            "slug": "chair",
+            "text": "Chair",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MjAzNDA2Mg"
+            }
+        }
+    ]
+}

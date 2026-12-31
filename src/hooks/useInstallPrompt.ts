@@ -8,13 +8,11 @@ const NONE: InstallSnapshot = { kind: 'none' };
 const noopSubscribe = () => () => undefined;
 
 export interface UseInstallPrompt extends InstallSnapshot {
-    /** Open the browser's install dialog (kind 'prompt' only). */
     install: () => Promise<void>;
 }
 
 const noInstall = () => Promise.resolve();
 
-/** What the install pill should do: nothing, prompt natively, or show iOS "Add to Home Screen" steps. */
 export function useInstallPrompt(): UseInstallPrompt {
     const store = getInstallPromptStore();
     const snapshot = useSyncExternalStore(

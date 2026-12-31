@@ -1,13 +1,10 @@
 import type { ReactNode } from 'react';
 
 const TONES = {
-    /** Key cap on the page or a card (flips with dark mode via the semantic tokens). */
     default: 'border-ink/15 bg-surface text-ink/60',
-    /** Translucent key cap on a solid colored button (e.g. the green "Got it"). */
     onColor: 'border-white/30 bg-white/20 text-white',
 } as const;
 
-/** Small keyboard-shortcut hint, hidden on touch-sized screens. */
 export function Kbd({
     children,
     className = '',

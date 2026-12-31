@@ -7,12 +7,7 @@ const isDev = process.env.NODE_ENV === 'development';
 const isPreview = process.env.VERCEL_ENV === 'preview';
 const supabaseOrigin = process.env.NEXT_PUBLIC_SUPABASE_URL ? new URL(process.env.NEXT_PUBLIC_SUPABASE_URL).origin : '';
 
-/**
- * Content-Security-Policy. Scripts need 'unsafe-inline' for Next's inline bootstrap
- * (nonces would make `/` dynamic); the main protection is `connect-src`, which limits
- * where a script could send the Supabase session, plus `frame-ancestors`.
- * Dev adds eval/websockets for Fast Refresh; previews add the Vercel Toolbar.
- */
+// Next's inline bootstrap needs 'unsafe-inline' scripts, and nonces would make `/` dynamic.
 function contentSecurityPolicy(): string {
     const toolbar = isPreview;
     const directives: Record<string, string[]> = {
@@ -41,7 +36,6 @@ function contentSecurityPolicy(): string {
         'frame-src': toolbar ? ['https://vercel.live'] : ["'none'"],
         'frame-ancestors': ["'none'"],
         'object-src': ["'none'"],
-        // The service worker (/sw.js) and the web app manifest only ever come from this app.
         'worker-src': ["'self'", ...(toolbar ? ['https://vercel.live'] : [])],
         'manifest-src': ["'self'"],
         'base-uri': ["'self'"],
@@ -59,10 +53,8 @@ function contentSecurityPolicy(): string {
  */
 const CAT_PHOTO_CACHE_CONTROL = 'public, max-age=604800, stale-while-revalidate=2592000';
 
-/**
- * `headers()` source matching only the photos that exist at build time. A catch-all `/cats/:path*` would also
- * put the long Cache-Control on Vercel's 404 for a missing photo, so browsers would keep the 404 for weeks.
- */
+// Vercel would also put a catch-all's Cache-Control on 404s, so browsers would keep a missing photo's 404
+// for weeks.
 function catPhotoSource(): string | null {
     let files: string[];
     try {
@@ -95,19 +87,16 @@ const nextConfig: NextConfig = {
                 ],
             },
         ];
-        // A different header key, so the photos get this on top of the security headers above.
         const photos = catPhotoSource();
         if (photos) rules.push({ source: photos, headers: [{ key: 'Cache-Control', value: CAT_PHOTO_CACHE_CONTROL }] });
         return rules;
     },
     cacheComponents: true,
     partialPrefetching: true,
-    // src/data/cards.ts reads the syllabus from content/ at runtime (e.g. when cached photos revalidate).
-    // src/app/sw.js/route.ts reads the service worker's source.
     outputFileTracingIncludes: { '/*': ['content/**/*.json'], '/sw.js': ['src/service-worker/sw.js'] },
     images: {
         // No Next/Vercel Image Optimization anywhere, so Vercel Hobby's 5K transformations/month are never used:
-        // public/cats/ photos are pre-sized by `npm run catapi -- download`, and the rare TheCatAPI fallback
+        // public/cats/ photos are pre-sized by `npm run photos -- download`, and the rare TheCatAPI fallback
         // loads straight from cdn2.thecatapi.com (allowed in CSP `img-src` above).
         unoptimized: true,
     },

@@ -34,7 +34,6 @@ const SECONDARY =
 const TEXT_LINK =
     'inline-flex items-center gap-1.5 rounded-md px-3 py-2 text-sm font-semibold text-ink/60 transition pointer-coarse:min-h-11 hover:text-ink focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-200 dark:focus-visible:ring-blue-400/40';
 
-/** Small rounded pill naming a card's FSRS stage (New, Learning, Review, Mastered). */
 export function StagePill({ stage }: { stage: CardStage }) {
     return (
         <span
@@ -48,11 +47,8 @@ export function StagePill({ stage }: { stage: CardStage }) {
 
 interface CardInspectorProps {
     card: PairCard;
-    /** The card's progress for the active pair, `undefined` when it was never introduced. */
     progress: UserPairProgress | undefined;
-    /** Reference time for the "Next review" label. */
     now: Date;
-    /** All cards of the active pair, used for practice distractors. */
     pool: readonly PairCard[];
     showReading: boolean;
     readingLabel: string | null;
@@ -60,10 +56,6 @@ interface CardInspectorProps {
     onBack: () => void;
 }
 
-/**
- * Detail view of one card: full-size photo, phrases, FSRS stats and an ungraded
- * "Practice this card" quick-check. Never touches the store, URL, history or sessionStorage.
- */
 export function CardInspector({
     card,
     progress,
@@ -77,8 +69,6 @@ export function CardInspector({
     const details = describeCardProgress(progress, now);
     const practice = usePractice(card, pool);
     const mode = practice.state?.question.mode ?? null;
-    // While practising, the phrases and stats are hidden: they would give the answer away. Like the quiz, the
-    // photo stays as the prompt's cue, except in Phrase-to-Meaning, whose prompt is the phrase alone.
     const showPhoto = mode !== 'meaning';
 
     return (
@@ -97,8 +87,8 @@ export function CardInspector({
                     src={card.imageUrl}
                     shape="wide"
                     framed
-                    sizes="(max-width: 640px) 100vw, 640px"
-                    className="mx-auto w-full max-w-md"
+                    credit={card.photo}
+                    className="mx-auto w-full max-w-md text-ink/60"
                 />
             )}
 
@@ -158,16 +148,13 @@ function MemoryStats({ details }: { details: CardProgressDetails }) {
 }
 
 interface PracticeState {
-    /** Increments per question so each one remounts (focus + pop-in animation). */
     round: number;
     question: QuizQuestion;
     selected: number | null;
 }
 
 interface Practice {
-    /** The question on screen, `null` when not practising. */
     state: PracticeState | null;
-    /** Focus "Practice this card" when it next mounts (only after "Done", so focus isn't lost). */
     refocusStart: boolean;
     start: () => void;
     finish: () => void;
@@ -178,7 +165,6 @@ function randomMode(): QuizMode {
     return PRACTICE_MODES[Math.floor(Math.random() * PRACTICE_MODES.length)] ?? 'match';
 }
 
-/** State of the ungraded quick-check, held by the inspector so it can hide what would give the answer away. */
 function usePractice(card: PairCard, pool: readonly PairCard[]): Practice {
     const [state, setState] = useState<PracticeState | null>(null);
     const [refocusStart, setRefocusStart] = useState(false);
@@ -209,7 +195,6 @@ function usePractice(card: PairCard, pool: readonly PairCard[]): Practice {
     return { state, refocusStart, start, finish, choose };
 }
 
-/** Ungraded one-question quick-check for a single card. */
 function PracticeCard({
     card,
     showReading,
@@ -220,8 +205,7 @@ function PracticeCard({
     practice: Practice;
 }) {
     const questionRef = useRef<HTMLDivElement>(null);
-    // Round of the unanswered question on screen. React ignores `autoFocus` on a div, so the question group
-    // is focused here (once per question, never on later re-renders such as an F toggle).
+    // React ignores `autoFocus` on a div, so the question group is focused in an effect.
     const unansweredRound = practice !== null && practice.selected === null ? practice.round : null;
 
     useLayoutEffect(() => {
@@ -243,13 +227,7 @@ function PracticeCard({
     return (
         <section aria-label="Practice this card" className={`flex flex-col items-center gap-4 ${WRAP}`}>
             {practice === null ? (
-                <button
-                    type="button"
-                    onClick={start}
-                    // Only after "Done", so focus returns here instead of being lost.
-                    autoFocus={refocusStart}
-                    className={SECONDARY}
-                >
+                <button type="button" onClick={start} autoFocus={refocusStart} className={SECONDARY}>
                     <Dumbbell size={18} aria-hidden /> Practice this card
                 </button>
             ) : (
@@ -273,7 +251,6 @@ function PracticeCard({
 
                     {answered ? (
                         <>
-                            {/* The card's phrases were hidden while answering; reveal them now. */}
                             <div role="group" aria-label="Correct answer" className={`w-full ${WRAP}`}>
                                 <PhraseDisplay
                                     phrase={card.target}

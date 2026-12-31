@@ -61,6 +61,20 @@ body {
     background-color: rgb(2 6 23 / 0.7);
 }
 
+/* Furigana over a kanji (PhraseText): half the phrase's size, but never too small to read. */
+@layer base {
+    ruby {
+        /* Keep a reading narrower than its kanji together: spread out, おい over 美味 would look like 美=お, 味=い. */
+        ruby-align: center;
+    }
+    rt {
+        font-size: max(0.5em, 11px);
+        font-weight: 600;
+        line-height: 1;
+        letter-spacing: normal;
+    }
+}
+
 @keyframes pop-in {
     from {
         opacity: 0;
@@ -82,6 +96,37 @@ body {
     }
     75% {
         transform: translateX(4px);
+    }
+}
+
+@keyframes paw-pop {
+    0% {
+        opacity: 0;
+        transform: translateY(12px) rotate(var(--paw-r)) scale(0.3);
+    }
+    22% {
+        opacity: 1;
+        transform: translateY(0) rotate(var(--paw-r)) scale(1.15);
+    }
+    36% {
+        transform: translateY(-4px) rotate(var(--paw-r)) scale(1);
+    }
+    72% {
+        opacity: 1;
+    }
+    100% {
+        opacity: 0;
+        transform: translateY(-28px) rotate(var(--paw-r)) scale(0.95);
+    }
+}
+
+/* Runs as long as the last paw; the layer's own animationend tells the component to unmount. */
+@keyframes paw-layer {
+    from {
+        opacity: 1;
+    }
+    to {
+        opacity: 0.999;
     }
 }
 
@@ -121,6 +166,14 @@ body {
 
 @utility animate-wiggle {
     animation: wiggle 300ms ease-in-out 1;
+}
+
+@utility animate-paw-pop {
+    animation: paw-pop 900ms ease-out both;
+}
+
+@utility animate-paw-layer {
+    animation: paw-layer 1800ms linear 1 both;
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -1,0 +1,141 @@
+{
+    "$schema": "../../schema/translation.schema.json",
+    "title": "がっこうで",
+    "phrases": {
+        "student": {
+            "text": "学生",
+            "readingText": "がくせい",
+            "readingDistractors": ["かくせい", "がくせ", "がっせい"],
+            "segments": [
+                {
+                    "text": "学",
+                    "reading": "がく"
+                },
+                {
+                    "text": "生",
+                    "reading": "せい"
+                }
+            ]
+        },
+        "teacher": {
+            "text": "先生",
+            "readingText": "せんせい",
+            "readingDistractors": ["せいせん", "せんせ", "ぜんせい"],
+            "segments": [
+                {
+                    "text": "先",
+                    "reading": "せん"
+                },
+                {
+                    "text": "生",
+                    "reading": "せい"
+                }
+            ]
+        },
+        "classroom": {
+            "text": "教室",
+            "readingText": "きょうしつ",
+            "readingDistractors": ["きょしつ", "きょうしき", "ぎょうしつ"],
+            "segments": [
+                {
+                    "text": "教",
+                    "reading": "きょう"
+                },
+                {
+                    "text": "室",
+                    "reading": "しつ"
+                }
+            ]
+        },
+        "textbook": {
+            "text": "教科書",
+            "readingText": "きょうかしょ",
+            "readingDistractors": ["きょうかしょう", "きょかしょ", "きょうがしょ"],
+            "segments": [
+                {
+                    "text": "教",
+                    "reading": "きょう"
+                },
+                {
+                    "text": "科",
+                    "reading": "か"
+                },
+                {
+                    "text": "書",
+                    "reading": "しょ"
+                }
+            ]
+        },
+        "dictionary": {
+            "text": "辞書",
+            "readingText": "じしょ",
+            "readingDistractors": ["じしょう", "ししょ", "じじょ"],
+            "segments": [
+                {
+                    "text": "辞",
+                    "reading": "じ"
+                },
+                {
+                    "text": "書",
+                    "reading": "しょ"
+                }
+            ]
+        },
+        "homework": {
+            "text": "宿題",
+            "readingText": "しゅくだい",
+            "readingDistractors": ["しゅぐだい", "しゅくたい", "しゅくだ"],
+            "segments": [
+                {
+                    "text": "宿",
+                    "reading": "しゅく"
+                },
+                {
+                    "text": "題",
+                    "reading": "だい"
+                }
+            ]
+        },
+        "pencil": {
+            "text": "鉛筆",
+            "readingText": "えんぴつ",
+            "readingDistractors": ["えんひつ", "えんびつ", "えんぺつ"],
+            "segments": [
+                {
+                    "text": "鉛",
+                    "reading": "えん"
+                },
+                {
+                    "text": "筆",
+                    "reading": "ぴつ"
+                }
+            ]
+        },
+        "desk": {
+            "text": "机",
+            "readingText": "つくえ",
+            "readingDistractors": ["つぐえ", "つくい", "つきえ"],
+            "segments": [
+                {
+                    "text": "机",
+                    "reading": "つくえ"
+                }
+            ]
+        },
+        "chair": {
+            "text": "椅子",
+            "readingText": "いす",
+            "readingDistractors": ["いし", "いず", "いこ"],
+            "segments": [
+                {
+                    "text": "椅",
+                    "reading": "い"
+                },
+                {
+                    "text": "子",
+                    "reading": "す"
+                }
+            ]
+        }
+    }
+}

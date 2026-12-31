@@ -12,19 +12,14 @@ interface SessionHeaderProps {
     current: number;
     total: number;
     showReading: boolean;
-    /** Toggle label, or null when the language being learned has no reading aid. */
     readingLabel: string | null;
     onToggleReading: () => void;
     onExit: () => void;
-    /** Centered inside the band below the title row (e.g. the Phrase-to-Meaning prompt). */
     children?: ReactNode;
-    /** Leave extra bottom space in the band for a photo to straddle it (consumer pulls the photo up with -mt-32 sm:-mt-36). */
     overlap?: boolean;
-    /** Mode badge (e.g. "Cram Mode · Ungraded") on its own centered row directly below the title row. */
     badge?: string;
 }
 
-/** Blue band for Learn / Quiz sessions (exit, title, reading switch) plus the fixed bottom progress bar. */
 export function SessionHeader({
     title,
     subtitle,
@@ -44,7 +39,7 @@ export function SessionHeader({
             <header
                 data-testid="session-band"
                 className={`band-texture band-bleed-left relative flex w-screen -translate-x-1/2 flex-col gap-4 bg-blue-600 pt-[calc(1rem+var(--safe-top))] dark:bg-blue-800 text-white ${
-                    overlap ? 'pb-36 sm:pb-40' : 'pb-6'
+                    overlap ? 'pb-40 sm:pb-44' : 'pb-6'
                 }`}
             >
                 <div className="mx-auto flex w-full max-w-3xl items-center gap-3 px-safe">

@@ -1,8 +1,3 @@
-/**
- * Content integrity: guards the syllabus rules from CLAUDE.md so edits to
- * content/ can't silently break the path, the quizzes, or the zero-romaji rule.
- * (Structural validation lives in the loader; see content.test.ts.)
- */
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -12,20 +7,19 @@ import { describe, expect, it } from 'vitest';
 import { readingAid } from '@/lib/pair';
 import type { LanguageCode, LocalizedPhrase } from '@/types/card';
 
-import { CAT_IMAGE_DIR, MAX_IMAGE_BYTES, parseManifest, SOURCES_FILE } from '../../scripts/catapi/imageAsset.mts';
-import { CONCEPTS, LEVELS } from './cards';
+import { CAT_IMAGE_DIR, MAX_IMAGE_BYTES, parseManifest, SOURCES_FILE } from '../../scripts/photos/imageAsset.mts';
+import { CONCEPTS, LEVELS, SECTIONS } from './cards';
+import { LEVEL_ICONS } from './levelIcons';
 
-/** Bite-sized levels: small enough for one sitting, big enough to quiz. */
 const MIN_LEVEL_SIZE = 4;
 const MAX_LEVEL_SIZE = 12;
 
-/** Total weight budget for all committed cat photos. */
-const MAX_TOTAL_IMAGE_BYTES = 4 * 1024 * 1024;
+const MAX_AVERAGE_IMAGE_BYTES = 50 * 1024;
 
-/** Languages written in a non-Latin script, where any Latin letter would be romaji. */
 const NON_LATIN: readonly LanguageCode[] = ['ja', 'ko'];
+const ABBREVIATION = /(?<![A-Za-z])[A-Z]{1,3}(?![A-Za-z])/g;
+const withoutAbbreviations = (text: string) => text.replace(ABBREVIATION, '');
 const LATIN = /[A-Za-zÀ-ɏ]/;
-/** Hiragana, katakana, the long-vowel mark and Japanese punctuation; no kanji. */
 const KANA_ONLY = /^[぀-ゟ゠-ヿ　-〿！？\s]+$/;
 
 function phrases(lang: LanguageCode): [string, LocalizedPhrase][] {
@@ -35,9 +29,13 @@ function phrases(lang: LanguageCode): [string, LocalizedPhrase][] {
     });
 }
 
-function allStrings(phrase: LocalizedPhrase): string[] {
-    return [phrase.text, phrase.readingText ?? '', ...(phrase.readingDistractors ?? [])].filter(Boolean);
-}
+const writtenStrings = (phrase: LocalizedPhrase) => [phrase.text, ...(phrase.segments ?? []).map((s) => s.text)];
+
+const readingStrings = (phrase: LocalizedPhrase) => [
+    phrase.readingText ?? '',
+    ...(phrase.readingDistractors ?? []),
+    ...(phrase.segments ?? []).map((s) => s.reading ?? ''),
+];
 
 describe('syllabus shape', () => {
     it('numbers levels 1..n in path order, with unique ids', () => {
@@ -54,7 +52,7 @@ describe('syllabus shape', () => {
 
     it('lists concepts in level order, matching levels.json', () => {
         expect(CONCEPTS.map((c) => c.id)).toEqual(LEVELS.flatMap((l) => l.conceptIds));
-        for (const c of CONCEPTS) expect(LEVELS[c.level - 1].conceptIds, c.id).toContain(c.id);
+        for (const c of CONCEPTS) expect(LEVELS.find((l) => l.level === c.level)?.conceptIds, c.id).toContain(c.id);
     });
 
     it('uses unique `${slug}-cat-01` ids with matching image paths', () => {
@@ -76,10 +74,35 @@ describe('syllabus shape', () => {
     });
 });
 
+describe('sections', () => {
+    it('hold every level once, in path order, with the same icons', () => {
+        expect(SECTIONS.flatMap((s) => s.levels)).toEqual(LEVELS.map(({ id, icon }) => ({ id, icon })));
+    });
+});
+
+describe('level icons', () => {
+    const iconDir = fileURLToPath(new URL('../assets/fluent-emoji/', import.meta.url));
+
+    it('have exactly one SVG each in src/assets/fluent-emoji/', () => {
+        expect(new Set(LEVEL_ICONS).size).toBe(LEVEL_ICONS.length);
+        expect(readdirSync(iconDir).sort()).toEqual(LEVEL_ICONS.map((icon) => `${icon}.svg`).sort());
+    });
+
+    it('are all used by a level', () => {
+        const used = new Set(LEVELS.map((l) => l.icon));
+        expect(LEVEL_ICONS.filter((icon) => !used.has(icon))).toEqual([]);
+    });
+
+    it('match the enum in content/schema/level.schema.json', () => {
+        const file = fileURLToPath(new URL('../../content/schema/level.schema.json', import.meta.url));
+        const schema = JSON.parse(readFileSync(file, 'utf8')) as { properties: { icon: { enum: string[] } } };
+        expect(schema.properties.icon.enum).toEqual([...LEVEL_ICONS]);
+    });
+});
+
 describe('cat photos', () => {
-    /** Committed photos, served as `/cats/<concept id>.jpg`. */
     const catDir = fileURLToPath(new URL(`../../${CAT_IMAGE_DIR}/`, import.meta.url));
-    const fix = 'run `npm run catapi -- download` and commit public/cats/';
+    const fix = 'run `npm run photos -- download` and commit public/cats/';
     const fileOf = (id: string) => `${id}.jpg`;
     const readPhoto = (id: string): Buffer | null => {
         const path = join(catDir, fileOf(id));
@@ -101,15 +124,17 @@ describe('cat photos', () => {
         }
     });
 
-    it(`keeps each photo within ${MAX_IMAGE_BYTES} bytes and all of them under ${MAX_TOTAL_IMAGE_BYTES}`, () => {
+    it(`keeps each photo within ${MAX_IMAGE_BYTES} bytes and their average within ${MAX_AVERAGE_IMAGE_BYTES}`, () => {
         let total = 0;
         for (const c of CONCEPTS) {
             const size = readPhoto(c.id)?.byteLength ?? 0;
-            const hint = `${c.id}: ${size} bytes is over budget; run \`npm run catapi -- download --force --only <slug>\``;
+            const hint = `${c.id}: ${size} bytes is over budget; run \`npm run photos -- download --force --only <slug>\``;
             expect(size, hint).toBeLessThanOrEqual(MAX_IMAGE_BYTES);
             total += size;
         }
-        expect(total, 'public/cats/ total photo weight').toBeLessThan(MAX_TOTAL_IMAGE_BYTES);
+        expect(total / CONCEPTS.length, 'average photo size in public/cats/').toBeLessThanOrEqual(
+            MAX_AVERAGE_IMAGE_BYTES,
+        );
     });
 
     it(`has no files besides concept photos and ${SOURCES_FILE}`, () => {
@@ -147,17 +172,27 @@ describe('translation coverage', () => {
 });
 
 describe('zero romaji', () => {
-    it.each(NON_LATIN)('has no Latin letters in %s phrases, readings or distractors', (lang) => {
+    it.each(NON_LATIN)('has no Latin letters in %s phrases but abbreviations, and none in readings', (lang) => {
         for (const [id, phrase] of phrases(lang)) {
-            for (const text of allStrings(phrase)) {
+            for (const text of [...writtenStrings(phrase).map(withoutAbbreviations), ...readingStrings(phrase)]) {
                 expect(text, `${id} (${lang})`).not.toMatch(LATIN);
             }
         }
     });
 
-    it.each(NON_LATIN)('has no Latin letters in %s level titles', (lang) => {
-        for (const level of LEVELS) {
-            expect(level.title[lang] ?? '', level.id).not.toMatch(LATIN);
+    it.each([
+        ['RPGゲーム', true],
+        ['Tシャツ', true],
+        ['neko', false],
+        ['Neko', false],
+        ['NEKO', false],
+    ])('treats %s as native writing: %s', (text, native) => {
+        expect(LATIN.test(withoutAbbreviations(text))).toBe(!native);
+    });
+
+    it.each(NON_LATIN)('has no Latin letters in %s level and section titles', (lang) => {
+        for (const { id, title } of [...LEVELS, ...SECTIONS]) {
+            expect(title[lang] ?? '', id).not.toMatch(LATIN);
         }
     });
 
@@ -166,6 +201,7 @@ describe('zero romaji', () => {
             for (const [id, phrase] of phrases(lang)) {
                 expect(phrase.readingText ?? null, `${id} (${lang})`).toBeNull();
                 expect(phrase.readingDistractors ?? [], `${id} (${lang})`).toEqual([]);
+                expect(phrase.segments, `${id} (${lang})`).toBeUndefined();
             }
         }
     });
@@ -184,13 +220,32 @@ describe('Japanese readings', () => {
         }
     });
 
-    it('gives each phrase three distinct kana distractors that differ from the answer', () => {
-        for (const [id, phrase] of phrases('ja')) {
+    it('gives each phrase with a reading aid three distinct kana distractors that differ from the answer', () => {
+        for (const [id, phrase] of phrases('ja').filter(([, p]) => readingAid(p) !== null)) {
             const distractors = phrase.readingDistractors ?? [];
             expect(distractors, id).toHaveLength(3);
             expect(new Set(distractors).size, id).toBe(3);
             expect(distractors, id).not.toContain(phrase.readingText);
             for (const d of distractors) expect(d, id).toMatch(KANA_ONLY);
+        }
+    });
+
+    it('gives no distractors to phrases without a reading aid, where they are never shown', () => {
+        for (const [id, phrase] of phrases('ja').filter(([, p]) => readingAid(p) === null)) {
+            expect(phrase.readingDistractors ?? [], id).toEqual([]);
+        }
+    });
+
+    it('splits every phrase with a reading aid into segments with kana-only readings, and no other phrase', () => {
+        for (const [id, phrase] of phrases('ja')) {
+            if (readingAid(phrase) === null) {
+                expect(phrase.segments, id).toBeUndefined();
+                continue;
+            }
+            expect(phrase.segments, `${id}: add "segments" (see content/schema/translation.schema.json)`).toBeDefined();
+            const readings = (phrase.segments ?? []).flatMap((s) => (s.reading === undefined ? [] : [s.reading]));
+            expect(readings.length, id).toBeGreaterThan(0);
+            for (const reading of readings) expect(reading, id).toMatch(KANA_ONLY);
         }
     });
 

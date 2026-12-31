@@ -13,7 +13,6 @@ export interface MergeRuleSide {
 
 export interface MergeRuleCase {
     name: string;
-    /** The copy already stored (server) or held first (client). */
     stored: MergeRuleSide;
     incoming: MergeRuleSide;
     winner: 'stored' | 'incoming';
@@ -36,21 +35,45 @@ export const MERGE_RULE_CASES: readonly MergeRuleCase[] = [
         winner: 'incoming',
     },
     {
-        name: 'the newer review wins',
+        name: 'a copy reviewed twice or more beats a newer single review',
         stored: { repetitions: 5, lastReviewedAt: EARLY },
         incoming: { repetitions: 1, lastReviewedAt: LATE },
+        winner: 'stored',
+    },
+    {
+        name: 'an older copy reviewed twice replaces a newer single review',
+        stored: { repetitions: 1, lastReviewedAt: LATE },
+        incoming: { repetitions: 2, lastReviewedAt: EARLY },
         winner: 'incoming',
     },
     {
-        name: 'an older review loses',
-        stored: { repetitions: 1, lastReviewedAt: LATE },
+        name: 'between two copies reviewed twice or more the newer wins, even with fewer repetitions',
+        stored: { repetitions: 5, lastReviewedAt: EARLY },
+        incoming: { repetitions: 2, lastReviewedAt: LATE },
+        winner: 'incoming',
+    },
+    {
+        name: 'between two copies reviewed twice or more the older loses, even with more repetitions',
+        stored: { repetitions: 2, lastReviewedAt: LATE },
         incoming: { repetitions: 5, lastReviewedAt: EARLY },
         winner: 'stored',
     },
     {
-        name: 'a time tie goes to more repetitions',
+        name: 'between two single reviews the newer wins',
+        stored: { repetitions: 1, lastReviewedAt: EARLY },
+        incoming: { repetitions: 1, lastReviewedAt: LATE },
+        winner: 'incoming',
+    },
+    {
+        name: 'between two single reviews the older loses',
         stored: { repetitions: 1, lastReviewedAt: LATE },
-        incoming: { repetitions: 2, lastReviewedAt: LATE },
+        incoming: { repetitions: 1, lastReviewedAt: EARLY },
+        winner: 'stored',
+    },
+    {
+        name: 'a time tie goes to more repetitions',
+        stored: { repetitions: 2, lastReviewedAt: LATE },
+        incoming: { repetitions: 3, lastReviewedAt: LATE },
         winner: 'incoming',
     },
     {

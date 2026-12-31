@@ -1,0 +1,118 @@
+{
+    "$schema": "../../schema/translation.schema.json",
+    "title": "まちで",
+    "phrases": {
+        "station": {
+            "text": "駅",
+            "readingText": "えき",
+            "readingDistractors": ["えぎ", "いき", "やき"],
+            "segments": [
+                {
+                    "text": "駅",
+                    "reading": "えき"
+                }
+            ]
+        },
+        "bank": {
+            "text": "銀行",
+            "readingText": "ぎんこう",
+            "readingDistractors": ["きんこう", "ぎんごう", "ぎんこ"],
+            "segments": [
+                {
+                    "text": "銀",
+                    "reading": "ぎん"
+                },
+                {
+                    "text": "行",
+                    "reading": "こう"
+                }
+            ]
+        },
+        "post-office": {
+            "text": "郵便局",
+            "readingText": "ゆうびんきょく",
+            "readingDistractors": ["ゆびんきょく", "ゆうべんきょく", "ゆうびんきゅく"],
+            "segments": [
+                {
+                    "text": "郵",
+                    "reading": "ゆう"
+                },
+                {
+                    "text": "便",
+                    "reading": "びん"
+                },
+                {
+                    "text": "局",
+                    "reading": "きょく"
+                }
+            ]
+        },
+        "hospital": {
+            "text": "病院",
+            "readingText": "びょういん",
+            "readingDistractors": ["びよういん", "びょういち", "ひょういん"],
+            "segments": [
+                {
+                    "text": "病",
+                    "reading": "びょう"
+                },
+                {
+                    "text": "院",
+                    "reading": "いん"
+                }
+            ]
+        },
+        "car": {
+            "text": "車",
+            "readingText": "くるま",
+            "readingDistractors": ["くろま", "ぐるま", "くるみ"],
+            "segments": [
+                {
+                    "text": "車",
+                    "reading": "くるま"
+                }
+            ]
+        },
+        "entrance": {
+            "text": "入口",
+            "readingText": "いりぐち",
+            "readingDistractors": ["いりくち", "いりこう", "いれぐち"],
+            "segments": [
+                {
+                    "text": "入",
+                    "reading": "いり"
+                },
+                {
+                    "text": "口",
+                    "reading": "ぐち"
+                }
+            ]
+        },
+        "exit": {
+            "text": "出口",
+            "readingText": "でぐち",
+            "readingDistractors": ["でくち", "だしぐち", "てぐち"],
+            "segments": [
+                {
+                    "text": "出",
+                    "reading": "で"
+                },
+                {
+                    "text": "口",
+                    "reading": "ぐち"
+                }
+            ]
+        },
+        "gate": {
+            "text": "門",
+            "readingText": "もん",
+            "readingDistractors": ["まん", "むん", "もく"],
+            "segments": [
+                {
+                    "text": "門",
+                    "reading": "もん"
+                }
+            ]
+        }
+    }
+}

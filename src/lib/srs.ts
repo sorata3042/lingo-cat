@@ -1,13 +1,3 @@
-/**
- * Spaced-repetition scheduling for LingoCat, powered by ts-fsrs (FSRS-7).
- *
- * Everything here is a pure function of its inputs: callers pass `now`
- * explicitly and get new objects back, so the module is trivially unit-testable
- * and independent of where progress is stored (see `storage.ts`).
- *
- * Progress is scoped per language pair: learning "Hello" as EN→JA and as
- * VI→JA are two independent schedules for the same concept.
- */
 import { dateChrono, defineScheduler, Rating } from 'ts-fsrs';
 import {
     schedulerDesiredRetentionMiddleware,
@@ -20,11 +10,6 @@ import type { PairKey, ProgressMap, SerializedFsrsCard, UserPairProgress } from 
 
 import { toProgressKey } from './pair';
 
-// ---------------------------------------------------------------------------
-// Scheduler
-// ---------------------------------------------------------------------------
-
-/** Cards whose next interval is at least this many days count as "mastered". */
 export const MASTERED_INTERVAL_DAYS = 21;
 
 const MS_PER_DAY = 24 * 60 * 60 * 1000;
@@ -48,7 +33,6 @@ const scheduler = schedulerDefinition.create({
 
 type SchedulerCard = ReturnType<typeof scheduler.newCard>;
 
-/** The four answer grades LingoCat uses (ts-fsrs `Rating`, minus `Manual`). */
 export const Grade = {
     Again: Rating.Again,
     Hard: Rating.Hard,
@@ -56,10 +40,6 @@ export const Grade = {
     Easy: Rating.Easy,
 } as const;
 export type Grade = (typeof Grade)[keyof typeof Grade];
-
-// ---------------------------------------------------------------------------
-// (De)serialization
-// ---------------------------------------------------------------------------
 
 export function serializeFsrsCard(card: SchedulerCard): SerializedFsrsCard {
     return {
@@ -87,10 +67,6 @@ export function deserializeFsrsCard(data: SerializedFsrsCard): SchedulerCard {
     };
 }
 
-// ---------------------------------------------------------------------------
-// Progress transitions
-// ---------------------------------------------------------------------------
-
 function toProgress(
     pairKey: PairKey,
     cardId: string,
@@ -113,15 +89,10 @@ function toProgress(
     };
 }
 
-/**
- * Start tracking a card for one language pair after it has been seen in Learn
- * mode. The card is immediately due so the next Quiz / Review session tests it.
- */
 export function createProgress(pairKey: PairKey, cardId: string, now: Date): UserPairProgress {
     return toProgress(pairKey, cardId, scheduler.newCard({ now }), now, 0, 0);
 }
 
-/** Apply one graded review. Unseen cards (`undefined`) are created first. */
 export function reviewProgress(
     pairKey: PairKey,
     cardId: string,
@@ -137,15 +108,10 @@ export function reviewProgress(
     return toProgress(pairKey, cardId, card, now, (previous?.repetitions ?? 0) + 1, lapses);
 }
 
-/** Map a quiz answer to an FSRS grade. */
 export function gradeAnswer(correct: boolean, usedHint = false): Grade {
     if (!correct) return Grade.Again;
     return usedHint ? Grade.Hard : Grade.Good;
 }
-
-// ---------------------------------------------------------------------------
-// Queries (always scoped to one language pair)
-// ---------------------------------------------------------------------------
 
 export function getPairProgress(progress: ProgressMap, pairKey: PairKey, cardId: string): UserPairProgress | undefined {
     return progress[toProgressKey(pairKey, cardId)];
@@ -159,7 +125,10 @@ export function isMastered(progress: UserPairProgress): boolean {
     return progress.fsrs.scheduleStatus === 'review' && progress.intervalDays >= MASTERED_INTERVAL_DAYS;
 }
 
-/** IDs of the pair's tracked cards that are due, most overdue first. */
+export function isNewlyMastered(before: UserPairProgress | undefined, after: UserPairProgress): boolean {
+    return isMastered(after) && (before === undefined || !isMastered(before));
+}
+
 export function getDueCardIds(
     progress: ProgressMap,
     pairKey: PairKey,
@@ -173,28 +142,15 @@ export function getDueCardIds(
         .map((p) => p.cardId);
 }
 
-/** Default number of cards in one bite-sized Review round. */
 export const REVIEW_BATCH_SIZE = 10;
 
-/**
- * The next Review round: the first `size` of `dueCardIds`, kept in input order
- * (pass `getDueCardIds` output so the most overdue cards come first). A
- * non-positive, non-finite or non-integer `size` falls back to
- * `REVIEW_BATCH_SIZE`. Always returns a new array.
- */
 export function takeReviewBatch(dueCardIds: readonly string[], size: number = REVIEW_BATCH_SIZE): string[] {
     const batchSize = Number.isInteger(size) && size > 0 ? size : REVIEW_BATCH_SIZE;
     return dueCardIds.slice(0, batchSize);
 }
 
-// ---------------------------------------------------------------------------
-// Tough cards (the ungraded "Tough Cats" drill)
-// ---------------------------------------------------------------------------
-
-/** Cards forgotten at least this many times count as "tough". */
 export const TOUGH_MIN_LAPSES = 2;
 
-/** Cards whose FSRS difficulty (`easeFactor`) is above this count as "tough". */
 export const TOUGH_MIN_DIFFICULTY = 7;
 
 /**
@@ -208,7 +164,6 @@ export function isTough(progress: UserPairProgress): boolean {
     return isWeak && !isMastered(progress);
 }
 
-/** IDs of the pair's tough cards: most lapses first, then highest difficulty, then input order. */
 export function getToughCardIds(progress: ProgressMap, pairKey: PairKey, cardIds: readonly string[]): string[] {
     return cardIds
         .map((id) => getPairProgress(progress, pairKey, id))
@@ -239,13 +194,9 @@ export function takeToughBatch(
     return { cardIds, remaining: rankedIds.length - start - cardIds.length };
 }
 
-// ---------------------------------------------------------------------------
-// Level summary
-// ---------------------------------------------------------------------------
-
 export interface LevelProgressSummary {
     total: number;
-    learned: number; // tracked by the scheduler (seen at least once)
+    learned: number;
     mastered: number;
     due: number;
 }
@@ -269,11 +220,6 @@ export function summarizeCards(
     return { total: cardIds.length, learned, mastered, due };
 }
 
-// ---------------------------------------------------------------------------
-// Card stage & inspector details
-// ---------------------------------------------------------------------------
-
-/** Where one card sits in its pair's schedule, as shown to learners. */
 export type CardStage = 'new' | 'learning' | 'review' | 'mastered';
 
 export const CARD_STAGE_LABELS: Record<CardStage, string> = {
@@ -283,10 +229,6 @@ export const CARD_STAGE_LABELS: Record<CardStage, string> = {
     mastered: 'Mastered',
 };
 
-/**
- * Stage of a card for one pair: untracked or introduced-only cards are `new`,
- * (re)learning cards `learning`, and graduated cards `review` or `mastered`.
- */
 export function getCardStage(progress: UserPairProgress | undefined): CardStage {
     if (!progress) return 'new';
     switch (progress.fsrs.scheduleStatus) {
@@ -299,7 +241,6 @@ export function getCardStage(progress: UserPairProgress | undefined): CardStage 
     }
 }
 
-/** Display-safe scheduler fields for the card inspector (never `NaN`). */
 export type CardProgressDetails =
     | { introduced: false; stage: 'new' }
     | {
@@ -307,9 +248,7 @@ export type CardProgressDetails =
           stage: CardStage;
           repetitions: number;
           lapses: number;
-          /** FSRS difficulty (`easeFactor`) rounded to 1 decimal, `null` when corrupted. */
           difficulty: number | null;
-          /** `formatInterval` label for the due date, `null` when it can't be parsed. */
           nextReview: string | null;
       };
 
@@ -317,11 +256,6 @@ function finiteOrZero(value: number): number {
     return Number.isFinite(value) ? value : 0;
 }
 
-/**
- * Inspector view of one card's progress. Cards without an entry are reported
- * as not yet introduced instead of exposing zeroed scheduler fields. Pure:
- * `now` is only used to label the next review.
- */
 export function describeCardProgress(progress: UserPairProgress | undefined, now: Date): CardProgressDetails {
     if (!progress) return { introduced: false, stage: 'new' };
     const dueMs = new Date(progress.dueDate).getTime();
@@ -335,7 +269,6 @@ export function describeCardProgress(progress: UserPairProgress | undefined, now
     };
 }
 
-/** Human-friendly "in 10 min" / "in 3 days" label for the next review. */
 export function formatInterval(fromIso: string, now: Date): string {
     const ms = new Date(fromIso).getTime() - now.getTime();
     if (ms <= 0) return 'now';

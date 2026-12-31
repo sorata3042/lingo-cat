@@ -8,14 +8,15 @@ import type { ProgressMap, UserPairProgress } from '@/types/card';
 
 /**
  * Which copy of one card's progress to keep:
- * 1. a reviewed entry beats one only introduced in Learn mode (repetitions 0),
+ * 1. reviewed twice or more beats reviewed once, which beats only introduced in Learn mode (repetitions 0):
+ *    repetitions never go down, so a first review next to a longer history was made without knowing about it,
  * 2. otherwise the more recent review wins,
  * 3. a tie goes to more repetitions, then to `a`.
  */
 export function pickWinner(a: UserPairProgress, b: UserPairProgress): UserPairProgress {
-    const aReviewed = a.repetitions > 0;
-    const bReviewed = b.repetitions > 0;
-    if (aReviewed !== bReviewed) return aReviewed ? a : b;
+    const aHistory = Math.min(a.repetitions, 2);
+    const bHistory = Math.min(b.repetitions, 2);
+    if (aHistory !== bHistory) return aHistory > bHistory ? a : b;
 
     const aTime = Date.parse(a.lastReviewedAt);
     const bTime = Date.parse(b.lastReviewedAt);
@@ -26,7 +27,6 @@ export function pickWinner(a: UserPairProgress, b: UserPairProgress): UserPairPr
 
 export interface ProgressMergeResult {
     merged: ProgressMap;
-    /** Local entries the remote is missing or holds an older copy of. */
     toPush: UserPairProgress[];
 }
 

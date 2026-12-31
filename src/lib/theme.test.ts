@@ -12,10 +12,6 @@ import {
     THEME_SETTINGS,
 } from './theme';
 
-// ---------------------------------------------------------------------------
-// Hand-written DOM fakes (tests run in Node without jsdom)
-// ---------------------------------------------------------------------------
-
 class FakeClassList {
     readonly names = new Set<string>();
     add(name: string): void {
@@ -59,9 +55,7 @@ class FakeDocument {
 }
 
 interface FakeWindowOptions {
-    /** Raw `lingocat:settings` value (undefined = missing key). */
     stored?: string;
-    /** OS prefers dark; `undefined` removes `matchMedia` entirely. */
     prefersDark?: boolean;
     getItemThrows?: boolean;
     localStorageGetterThrows?: boolean;
@@ -106,10 +100,6 @@ function expectApplied(doc: FakeDocument, theme: 'light' | 'dark'): void {
     expect(doc.documentElement.style.colorScheme).toBe(theme);
     expect(doc.meta?.attributes.get('content')).toBe(THEME_COLORS[theme]);
 }
-
-// ---------------------------------------------------------------------------
-// Pure helpers
-// ---------------------------------------------------------------------------
 
 describe('theme constants', () => {
     it('match the header band and the settings storage key', () => {
@@ -167,10 +157,6 @@ describe('applyResolvedTheme', () => {
         expect(doc.documentElement.style.colorScheme).toBe('dark');
     });
 });
-
-// ---------------------------------------------------------------------------
-// Pre-paint script
-// ---------------------------------------------------------------------------
 
 describe('THEME_INIT_SCRIPT', () => {
     it('is a self-contained ES5 IIFE built from the shared constants', () => {

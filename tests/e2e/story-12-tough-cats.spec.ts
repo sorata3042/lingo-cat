@@ -2,7 +2,6 @@ import type { Page } from '@playwright/test';
 
 import { captureState, expect, expectHome, gotoHome, quizSummary, searchParams, test } from './fixtures';
 
-/** en-ja card slugs in path order (content/levels/*.json); ids are `<slug>-cat-01`. */
 const SLUGS = [
     'hello',
     'thank-you',
@@ -33,7 +32,6 @@ interface ToughSeed {
 
 const idOf = (slug: string) => `${slug}-cat-01`;
 
-/** Valid `lingocat:progress` JSON: reviewed, not due for a month, interval 1 day (so never mastered). */
 function seedProgress(cards: readonly ToughSeed[]): string {
     const reviewed = '2026-01-01T00:00:00.000Z';
     const due = '2099-01-01T00:00:00.000Z';
@@ -63,7 +61,6 @@ function seedProgress(cards: readonly ToughSeed[]): string {
     return JSON.stringify(Object.fromEntries(entries));
 }
 
-/** Seed progress before the first load; reloads keep whatever the app has stored since. */
 async function seed(page: Page, cards: readonly ToughSeed[]): Promise<void> {
     await page.addInitScript(
         ([key, value]) => {
@@ -73,7 +70,6 @@ async function seed(page: Page, cards: readonly ToughSeed[]): Promise<void> {
     );
 }
 
-/** `n` tough cards ranked in path order: the first has the most lapses. */
 const rankedCards = (n: number): ToughSeed[] => SLUGS.slice(0, n).map((slug, i) => ({ slug, lapses: 40 - i }));
 
 interface StoredQuestion {
@@ -95,7 +91,6 @@ async function storedQuiz(page: Page): Promise<StoredQuiz> {
     return session.quiz as StoredQuiz;
 }
 
-/** Sorted ids of the round's cards (first-try questions only, shuffled) from the stored session. */
 async function roundCardIds(page: Page): Promise<string[]> {
     const { queue } = await storedQuiz(page);
     return queue
@@ -104,7 +99,6 @@ async function roundCardIds(page: Page): Promise<string[]> {
         .sort();
 }
 
-/** Answer the open question on purpose (right or wrong) and return its card id. Doesn't advance. */
 async function answer(page: Page, correct: boolean): Promise<string> {
     const { queue, index } = await storedQuiz(page);
     const question = queue[index];
@@ -120,10 +114,6 @@ async function advance(page: Page): Promise<void> {
     await page.getByRole('button', { name: /^Got it/ }).click();
 }
 
-/**
- * Play the open session to its summary. `shouldMiss(cardId, attempt)` decides each answer (attempt 0 = the
- * first try); returns how many times each card was asked.
- */
 async function playToSummary(
     page: Page,
     shouldMiss: (cardId: string, attempt: number) => boolean = () => false,
@@ -144,7 +134,6 @@ async function playToSummary(
     throw new Error('the drill never reached its summary');
 }
 
-/** Text of everything visible outside the answer options (labels and alt text included). */
 async function textOutsideOptions(page: Page): Promise<string> {
     return page.evaluate(() => {
         const group = document.querySelector('[aria-label="Answer options"]');
@@ -176,11 +165,9 @@ async function startDrill(page: Page): Promise<void> {
 }
 
 test.describe('Tough Cats', () => {
-    test('Home shows a disabled "No tough cats!" when nothing qualifies', async ({ page }) => {
+    test('Home offers no Tough Cats button when nothing qualifies', async ({ page }) => {
         await gotoHome(page);
-        const button = page.getByRole('button', { name: 'No tough cats!' });
-        await expect(button).toBeVisible();
-        await expect(button).toBeDisabled();
+        await expect(toughButton(page)).toHaveCount(0);
     });
 
     test('Home counts the tough cards; mastered and easy cards do not count', async ({ page }) => {
@@ -214,7 +201,6 @@ test.describe('Tough Cats', () => {
                 .sort(),
         );
 
-        // The answer isn't shown anywhere outside the options while a question is open, and it has 4 options.
         const { queue, index } = await storedQuiz(page);
         const options = page.getByRole('group', { name: 'Answer options' }).getByRole('button');
         await expect(options).toHaveCount(4);
@@ -224,7 +210,6 @@ test.describe('Tough Cats', () => {
         expect(await textOutsideOptions(page)).not.toContain(answerText);
         await captureState(page, 'story-12-question');
 
-        // The first card is missed 2 times in a row (a "Try again" each time), then answered right.
         const missed = idOf('hello');
         const asked = await playToSummary(page, (cardId, attempt) => cardId === missed && attempt < 2);
         expect(asked.get(missed)).toBe(3);
@@ -245,7 +230,6 @@ test.describe('Tough Cats', () => {
         await startDrill(page);
         await answer(page, false);
         await advance(page);
-        // Questions of the other 2 cards come first; the retry is queued at the end.
         await answer(page, true);
         await advance(page);
         await answer(page, true);

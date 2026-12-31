@@ -11,18 +11,26 @@ import {
     LEVEL_1,
     LEVEL_2,
     LEVEL_3,
-    levelCard,
     overflowingElements,
     test,
+    startQuiz,
+    openVocabulary,
+    openUnit,
+    unitButton,
+    openLanguages,
 } from './fixtures';
 
 const LEVEL_1_TITLE = 'Cat Greetings & Basics';
-/** "お願いします" is the Level 1 card whose furigana differs from its text. */
 const PLEASE_TEXT = 'お願いします';
 const PLEASE_READING = 'おねがいします';
+const PLEASE_RUBY = 'ねが';
 
-function vocabularyButton(page: Page, level = LEVEL_1): Locator {
-    return levelCard(page, level).getByRole('button', { name: 'Vocabulary (8)' });
+function pleaseRuby(scope: Locator): Locator {
+    return scope.locator(`[data-phrase="${PLEASE_TEXT}"] rt`);
+}
+
+function pleaseButton(page: Page): Locator {
+    return cardButtons(page).filter({ has: page.locator(`[data-phrase="${PLEASE_TEXT}"]`) });
 }
 
 function gallery(page: Page, title = LEVEL_1_TITLE): Locator {
@@ -35,16 +43,14 @@ function cardButtons(page: Page, title = LEVEL_1_TITLE): Locator {
         .getByRole('button');
 }
 
-/** Open the Level 1 gallery; `title` is the level title in the active source language. */
 async function openGallery(page: Page, title = LEVEL_1_TITLE): Promise<Locator> {
-    await vocabularyButton(page, `Level 1: ${title}`).click();
+    await openVocabulary(page, `Unit 1: ${title}`);
     const dialog = gallery(page, title);
     await expect(dialog).toBeVisible();
     await expect(cardButtons(page, title)).toHaveCount(8);
     return dialog;
 }
 
-/** Store settings before the app loads (missing keys fall back to the defaults). */
 async function seedSettings(page: Page, settings: Record<string, string>): Promise<void> {
     await page.addInitScript(
         (value) => window.localStorage.setItem('lingocat:settings', value),
@@ -52,20 +58,20 @@ async function seedSettings(page: Page, settings: Record<string, string>): Promi
     );
 }
 
-/** Text and photo count of the card details, leaving out the practice question itself. */
-async function detailsOutsideQuestion(inspector: Locator): Promise<{ text: string; images: number }> {
+async function detailsOutsideQuestion(
+    inspector: Locator,
+): Promise<{ text: string; furigana: string[]; images: number }> {
     return inspector.evaluate((root) => {
         const copy = root.cloneNode(true);
-        if (!(copy instanceof HTMLElement)) return { text: '', images: 0 };
+        if (!(copy instanceof HTMLElement)) return { text: '', furigana: [], images: 0 };
         copy.querySelector('[aria-label="Practice question"]')?.remove();
-        return { text: copy.textContent ?? '', images: copy.querySelectorAll('img').length };
+        const readings = Array.from(copy.querySelectorAll('rt'));
+        const furigana = readings.map((rt) => rt.textContent ?? '');
+        readings.forEach((rt) => rt.remove());
+        return { text: copy.textContent ?? '', furigana, images: copy.querySelectorAll('img').length };
     });
 }
 
-/**
- * Visible, within the viewport's width, and (after scrolling into view inside the dialog if needed) fully on
- * screen; `partly` only needs some of it on screen, for content taller than the dialog's scroll area.
- */
 async function expectOnScreen(locator: Locator, { partly = false } = {}): Promise<void> {
     await expect(locator).toBeVisible();
     await locator.scrollIntoViewIfNeeded();
@@ -79,10 +85,13 @@ async function expectOnScreen(locator: Locator, { partly = false } = {}): Promis
 }
 
 test.describe('vocabulary gallery', () => {
-    test('each level offers Vocabulary (8)', async ({ page }) => {
+    test('each unit offers Vocabulary, open or locked', async ({ page }) => {
         await gotoHome(page);
         for (const level of [LEVEL_1, LEVEL_2, LEVEL_3]) {
-            await expect(vocabularyButton(page, level)).toBeVisible();
+            const popover = await openUnit(page, level);
+            await expect(popover.getByRole('button', { name: 'Vocabulary' })).toBeVisible();
+            await page.keyboard.press('Escape');
+            await expect(popover).toHaveCount(0);
         }
     });
 
@@ -105,7 +114,7 @@ test.describe('vocabulary gallery', () => {
     test('shows FSRS stats after learning the level and taking its quiz', async ({ page }) => {
         await gotoHome(page);
         await learnLevel(page, LEVEL_1);
-        await levelCard(page, LEVEL_1).getByRole('button', { name: 'Quiz' }).click();
+        await startQuiz(page, LEVEL_1);
         await finishQuiz(page);
         await page.getByRole('button', { name: 'Back to path' }).click();
         await expect.poll(() => new URL(page.url()).search).toBe('');
@@ -127,27 +136,35 @@ test.describe('vocabulary gallery', () => {
     test('F and the inline toggle show and hide furigana inside the dialog', async ({ page }) => {
         await gotoHome(page);
         const dialog = await openGallery(page);
-        const reading = dialog.getByText(PLEASE_READING, { exact: true });
+        const reading = pleaseRuby(dialog);
+        const expectShown = async () => {
+            await expect(reading).toBeVisible();
+            await expect(reading).toHaveText(PLEASE_RUBY);
+        };
+        const expectHidden = async () => {
+            await expect(dialog.locator('rt')).toHaveCount(0);
+            await expect(dialog).not.toContainText(PLEASE_RUBY);
+        };
 
-        await expect(reading).toBeVisible();
+        await expectShown();
         await page.keyboard.press('f');
-        await expect(reading).toHaveCount(0);
+        await expectHidden();
         await expect(dialog).toBeVisible();
         await page.keyboard.press('f');
-        await expect(reading).toBeVisible();
+        await expectShown();
 
-        await cardButtons(page).filter({ hasText: PLEASE_TEXT }).click();
+        await pleaseButton(page).click();
         const toggle = dialog.getByRole('switch', { name: /Furigana/ });
         await expect(toggle).toHaveAttribute('aria-checked', 'true');
-        await expect(reading).toBeVisible();
+        await expectShown();
 
         await toggle.click();
         await expect(toggle).toHaveAttribute('aria-checked', 'false');
-        await expect(reading).toHaveCount(0);
+        await expectHidden();
 
         await page.keyboard.press('f');
         await expect(toggle).toHaveAttribute('aria-checked', 'true');
-        await expect(reading).toBeVisible();
+        await expectShown();
         await expect(dialog).toBeVisible();
     });
 
@@ -161,7 +178,6 @@ test.describe('vocabulary gallery', () => {
         const question = dialog.getByRole('group', { name: 'Practice question' });
         const result = dialog.getByText(/^(Correct!|Not quite)$/);
 
-        // Answer with a number key.
         await practiceButton.click();
         await expect(question).toBeFocused();
         await page.keyboard.press('2');
@@ -169,7 +185,6 @@ test.describe('vocabulary gallery', () => {
         await expect(question.locator('[data-correct="true"]')).toHaveCount(1);
         await expect(question.getByRole('button', { name: /^Option 2:/ })).toBeDisabled();
 
-        // Then by click.
         const tryAnother = dialog.getByRole('button', { name: 'Try another' });
         await expect(tryAnother).toBeFocused();
         await tryAnother.click();
@@ -191,13 +206,12 @@ test.describe('vocabulary gallery', () => {
     for (const game of [
         { mode: 'match', random: 0, prompt: 'Which phrase means…', photo: 1, optionPhotos: 0 },
         { mode: 'reading', random: 0.5, prompt: 'How do you read this?', photo: 1, optionPhotos: 0 },
-        // As in the quiz, Phrase-to-Meaning answers are cat photos with their translations.
         { mode: 'meaning', random: 0.99, prompt: 'What does this mean?', photo: 0, optionPhotos: 4 },
     ]) {
         test(`Practice hides the answer until it is answered: "${game.prompt}"`, async ({ page }) => {
             await gotoHome(page);
             const dialog = await openGallery(page);
-            await cardButtons(page).filter({ hasText: PLEASE_TEXT }).click();
+            await pleaseButton(page).click();
 
             const inspector = dialog.getByRole('group', { name: 'Card details' });
             const question = dialog.getByRole('group', { name: 'Practice question' });
@@ -213,30 +227,31 @@ test.describe('vocabulary gallery', () => {
             );
             await captureState(page, `story-11-practice-${game.mode}-unanswered`);
 
-            // Nothing outside the question gives the answer away; the photo stays only as the prompt's cue.
             await expect(stats).toHaveCount(0);
             const hidden = await detailsOutsideQuestion(inspector);
             expect(hidden.text).not.toContain(PLEASE_TEXT);
             expect(hidden.text).not.toContain(PLEASE_READING);
+            expect(hidden.text).not.toContain(PLEASE_RUBY);
+            expect(hidden.furigana).toEqual([]);
+            if (game.mode === 'reading') await expect(question.locator('rt')).toHaveCount(0);
             expect(hidden.text).not.toContain('Please');
             expect(hidden.images).toBe(game.photo);
             await expect(dialog.getByRole('group', { name: 'Correct answer' })).toHaveCount(0);
 
-            // Answering reveals the card's phrases with the reading aid.
             await page.keyboard.press('1');
             await expect(dialog.getByText(/^(Correct!|Not quite)$/)).toBeVisible();
             const answer = dialog.getByRole('group', { name: 'Correct answer' });
-            await expect(answer).toContainText(PLEASE_TEXT);
-            await expect(answer).toContainText(PLEASE_READING);
+            await expect(pleaseRuby(answer)).toBeVisible();
+            await expect(pleaseRuby(answer)).toHaveText(PLEASE_RUBY);
             await expect(answer).toContainText('Please');
             await expect(stats).toHaveCount(0);
 
-            // Done brings back the full card.
             await dialog.getByRole('button', { name: 'Done' }).click();
             await expect(dialog.getByRole('button', { name: 'Practice this card' })).toBeFocused();
             await expect(stats).toBeVisible();
             const restored = await detailsOutsideQuestion(inspector);
             expect(restored.text).toContain(PLEASE_TEXT);
+            expect(restored.furigana).toEqual([PLEASE_RUBY]);
             expect(restored.text).toContain('Please');
             expect(restored.images).toBe(1);
         });
@@ -245,7 +260,7 @@ test.describe('vocabulary gallery', () => {
     test('re-renders from F or the inline toggle never steal focus from Practice', async ({ page }) => {
         await gotoHome(page);
         const dialog = await openGallery(page);
-        await cardButtons(page).filter({ hasText: PLEASE_TEXT }).click();
+        await pleaseButton(page).click();
 
         const inspector = dialog.getByRole('group', { name: 'Card details' });
         const question = dialog.getByRole('group', { name: 'Practice question' });
@@ -253,13 +268,11 @@ test.describe('vocabulary gallery', () => {
         const result = dialog.getByText(/^(Correct!|Not quite)$/);
         await expect(inspector).toBeFocused();
 
-        // The inline toggle keeps focus on itself after the app re-renders.
         await toggle.click();
         await expect(toggle).toHaveAttribute('aria-checked', 'false');
         await expect(toggle).toBeFocused();
         await expect(inspector).not.toBeFocused();
 
-        // F mid-question re-renders the app; the question keeps focus, so 1-4 still answer.
         await dialog.getByRole('button', { name: 'Practice this card' }).click();
         await expect(question).toBeFocused();
         await page.keyboard.press('f');
@@ -275,9 +288,8 @@ test.describe('vocabulary gallery', () => {
         await expect(question.locator('[data-correct="true"]')).toHaveCount(1);
         await expect(inspector).not.toBeFocused();
 
-        // Leaving the inspector still refocuses the inspected card.
         await dialog.getByRole('button', { name: 'Back to list' }).click();
-        await expect(cardButtons(page).filter({ hasText: PLEASE_TEXT })).toBeFocused();
+        await expect(pleaseButton(page)).toBeFocused();
     });
 
     test('Escape returns from the inspector to the list, then closes and refocuses Vocabulary', async ({ page }) => {
@@ -295,7 +307,7 @@ test.describe('vocabulary gallery', () => {
 
         await page.keyboard.press('Escape');
         await expect(dialog).toHaveCount(0);
-        await expect(vocabularyButton(page)).toBeFocused();
+        await expect(unitButton(page, LEVEL_1)).toBeFocused();
         expect(new URL(page.url()).search).toBe('');
     });
 
@@ -310,7 +322,7 @@ test.describe('vocabulary gallery', () => {
 
         await dialog.getByRole('button', { name: 'Close' }).click();
         await expect(dialog).toHaveCount(0);
-        await expect(vocabularyButton(page)).toBeFocused();
+        await expect(unitButton(page, LEVEL_1)).toBeFocused();
     });
 
     test('a backdrop click closes the dialog', async ({ page }) => {
@@ -322,7 +334,7 @@ test.describe('vocabulary gallery', () => {
 
         await page.mouse.click(4, Math.round(viewport.height / 2));
         await expect(dialog).toHaveCount(0);
-        await expect(vocabularyButton(page)).toBeFocused();
+        await expect(unitButton(page, LEVEL_1)).toBeFocused();
     });
 
     test('a text selection dragged out onto the backdrop keeps the dialog open', async ({ page }) => {
@@ -334,17 +346,15 @@ test.describe('vocabulary gallery', () => {
         expect(title).not.toBeNull();
         if (!viewport || !title) return;
 
-        // Press on the title, drag left past the panel's edge and release over the backdrop.
         await page.mouse.move(title.x + title.width - 4, title.y + title.height / 2);
         await page.mouse.down();
         await page.mouse.move(4, title.y + title.height / 2, { steps: 8 });
         await page.mouse.up();
         await expect(dialog).toBeVisible();
 
-        // A plain backdrop tap still closes it.
         await page.mouse.click(4, Math.round(viewport.height / 2));
         await expect(dialog).toHaveCount(0);
-        await expect(vocabularyButton(page)).toBeFocused();
+        await expect(unitButton(page, LEVEL_1)).toBeFocused();
     });
 
     test('a gallery whose level another tab removed closes itself and leaves focus on Home', async ({
@@ -352,11 +362,10 @@ test.describe('vocabulary gallery', () => {
         context,
     }) => {
         await gotoHome(page);
-        await vocabularyButton(page, LEVEL_2).click();
+        await openVocabulary(page, LEVEL_2);
         const dialog = gallery(page, 'Lost Cat Travel');
         await expect(dialog).toBeVisible();
 
-        // English → Spanish only has Level 1, so switching the pair in another tab removes Level 2.
         const other = await context.newPage();
         await gotoHome(other);
         await other.evaluate(() => {
@@ -373,19 +382,23 @@ test.describe('vocabulary gallery', () => {
         await expect(page.getByRole('heading', { name: 'Your path' })).toBeFocused();
     });
 
-    test('level buttons keep their labels on one line at 375px', async ({ page }) => {
+    test('unit popover buttons keep their labels on one line at 375px', async ({ page }) => {
         await page.setViewportSize({ width: 375, height: 740 });
         await gotoHome(page);
-        // Buttons that share a row stretch to the tallest, so count lines from each button's own box.
-        const buttons = page.getByRole('list', { name: 'Level path' }).getByRole('button');
-        await expect(buttons.filter({ hasText: 'Vocabulary (8)' })).toHaveCount(3);
-        for (const button of await buttons.all()) {
-            const lines = await button.evaluate((el) => {
-                const style = getComputedStyle(el);
-                const content = el.clientHeight - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom);
-                return Math.floor(content / parseFloat(style.lineHeight));
-            });
-            expect(lines, await button.innerText()).toBe(1);
+        for (const level of [LEVEL_1, LEVEL_2, LEVEL_3]) {
+            const popover = await openUnit(page, level);
+            const buttons = popover.getByRole('button');
+            await expect(buttons).toHaveCount(2);
+            for (const button of await buttons.all()) {
+                const lines = await button.evaluate((el) => {
+                    const style = getComputedStyle(el);
+                    const content = el.clientHeight - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom);
+                    return Math.floor(content / parseFloat(style.lineHeight));
+                });
+                expect(lines, await button.innerText()).toBe(1);
+            }
+            await page.keyboard.press('Escape');
+            await expect(popover).toHaveCount(0);
         }
     });
 
@@ -418,8 +431,10 @@ test.describe('vocabulary gallery', () => {
             await seedSettings(page, { sourceLang: pair.sourceLang, targetLang: pair.targetLang });
             await page.setViewportSize({ width: 375, height: 740 });
             await gotoHome(page);
-            await expect(page.getByLabel('I speak')).toHaveValue(pair.sourceLang);
-            await expect(page.getByLabel("I'm learning")).toHaveValue(pair.targetLang);
+            const languages = await openLanguages(page);
+            await expect(languages.getByLabel('I speak')).toHaveValue(pair.sourceLang);
+            await expect(languages.getByLabel("I'm learning")).toHaveValue(pair.targetLang);
+            await page.keyboard.press('Escape');
 
             const dialog = await openGallery(page, pair.title);
             await expect(dialog).toContainText(/Xin chào|Tôi không hiểu/);
