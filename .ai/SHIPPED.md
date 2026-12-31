@@ -525,3 +525,21 @@ the current design: for how the app works today, read [`ARCHITECTURE.md`](ARCHIT
     - [x] T1: New merge rule in `pickWinner` and SQL, with its cases, sync test and docs.
       - **Scope:** `src/lib/sync/merge.ts`, `src/lib/sync/mergeRuleCases.ts`, `src/lib/sync/merge.test.ts`, `src/lib/sync/syncEngine.test.ts`, `supabase/migrations/20261231000000_prefer_longer_history.sql` (new), `scripts/verify-sync-db.mts`, `src/lib/store.ts` (the `passTestOut` comment only), the merge rule in `CLAUDE.md`, and the merge rule and debt entry in `.ai/ARCHITECTURE.md`.
       - **Done when:** `merge.test.ts` passes on the updated cases (one review against two or more in both directions, the single review newer); the sync engine test in the criteria passes; tests show repeated syncs settle without an error or endless pushes when only the app or only the server has the new rule; `db:verify` checks the new order for duplicate entries in one push as well as for stored rows; the migration keeps the validation, epoch check, row cap, `security definer`, `search_path` and grants of `20261121000000_harden_sync_writes.sql`.
+
+- [x] **Story 33: No Undo After a Miss in Test-Outs**
+  - **Priority**: P2 (#4)
+  - **User Goal**: As a learner testing out of a level, I want the result to reflect what I knew, so that I don't skip cards I haven't learned. Today a missed question shows the right answer, and Undo then lets me pick it and still count it as right on the first try.
+  - **Acceptance Criteria**:
+    - In a test-out (level or section), a wrong answer offers no Undo: the link is hidden, and `Z` and `Ctrl`/`Cmd`+`Z` do nothing.
+    - Undo is unchanged in level quizzes, Reviews, checkpoints and Tough Cats.
+    - The Undo test in `story-31-path.spec.ts` ("undoing a miss on the last question…") is replaced by one asserting that a miss can't be undone and that the summary counts it.
+    - The Undo rules in `CLAUDE.md` and `.ai/ARCHITECTURE.md` mention the exception.
+  - **Edge Cases**:
+    - Reloading after a miss doesn't bring Undo back.
+    - Accepted: a slip of the finger counts as a miss. Failing saves nothing, and "Try again" restarts the test-out at once.
+    - Hiding the link doesn't shift the "Got it" button or the answers.
+  - **Tasks**:
+    - [x] T1: Refuse Undo after a wrong answer in a test-out, with its spec and docs.
+      - **Scope:** `src/components/QuizSession.tsx`, `tests/e2e/story-31-path.spec.ts`, `CLAUDE.md` (the **Undo** paragraph), `.ai/ARCHITECTURE.md` (the **Undo (Story 28)** bullet).
+      - **Behavior:** `canUndo` is false when `testOut` is set and the selected answer is wrong, which hides the link and unbinds the shortcuts. A right answer in a test-out keeps Undo. Drop the `testOut` check in `undo()` if this makes it dead.
+      - **Done when:** the old "undoing a miss on the last question…" test is replaced by one that misses a test-out question, finds no Undo link, presses `Z`, `Ctrl+Z` and `Meta+Z`, and sees the answer stay marked wrong; the same holds after a reload; the summary counts the miss; a section test-out miss offers no Undo either; a right answer can still be undone; the "Got it" button sits right under the feedback with nothing shifted; a `captureState` screenshot shows the missed state. `story-28-undo.spec.ts` passes unchanged.

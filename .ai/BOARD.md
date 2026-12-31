@@ -115,19 +115,6 @@ This file lists open work only. Shipped Stories, with their acceptance criteria 
     - The list stays fast with 500+ cards (filtering an in-memory list, no per-keystroke recomputation of every strength).
     - Strength rings refresh as time passes (the app's clock), without reordering the list while the learner is reading it.
 
-- [ ] **Story 33: No Undo After a Miss in Test-Outs**
-  - **Priority**: P2 (#4)
-  - **User Goal**: As a learner testing out of a level, I want the result to reflect what I knew, so that I don't skip cards I haven't learned. Today a missed question shows the right answer, and Undo then lets me pick it and still count it as right on the first try.
-  - **Acceptance Criteria**:
-    - In a test-out (level or section), a wrong answer offers no Undo: the link is hidden, and `Z` and `Ctrl`/`Cmd`+`Z` do nothing.
-    - Undo is unchanged in level quizzes, Reviews, checkpoints and Tough Cats.
-    - The Undo test in `story-31-path.spec.ts` ("undoing a miss on the last question…") is replaced by one asserting that a miss can't be undone and that the summary counts it.
-    - The Undo rules in `CLAUDE.md` and `.ai/ARCHITECTURE.md` mention the exception.
-  - **Edge Cases**:
-    - Reloading after a miss doesn't bring Undo back.
-    - Accepted: a slip of the finger counts as a miss. Failing saves nothing, and "Try again" restarts the test-out at once.
-    - Hiding the link doesn't shift the "Got it" button or the answers.
-
 - [ ] **Story 34: One-Click Production Migrations**
   - **Priority**: P3
   - **User Goal**: As the owner, I want to apply new migrations to prod from GitHub with one approval, so that I don't forget the step, get the order wrong or need the prod database URL on my machine. Today it is done by hand after merge, and nothing checks that prod matches `supabase/migrations/`.

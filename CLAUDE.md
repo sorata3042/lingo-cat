@@ -119,7 +119,7 @@ Support 3 visual/reading recognition mini-games (no audio, handwriting, or romaj
 2. **Reading Recognition (When `readingText` exists, e.g., Japanese Kanji):** Show the target phrase without `readingText`; choose the correct reading from 4 options (using `readingDistractors`). Fallback to **Phrase-to-Meaning Match** if the target language has no `readingText`.
 3. **Phrase-to-Meaning Match:** Show the target phrase (respecting the global reading toggle); user selects the matching cat image + source language translation from 4 options.
 
-**Undo** (`Z` or `Ctrl`/`Cmd`+`Z`): until the learner advances, a small link under "Got it" reopens the answered question (same options, a used hint stays used). On a graded first try the next answer replaces the first grade (`replaceReview`, computed from the card as it was before); leaving without answering again keeps it. Retries, Tough Cats and test-outs never grade.
+**Undo** (`Z` or `Ctrl`/`Cmd`+`Z`): until the learner advances, a small link under "Got it" reopens the answered question (same options, a used hint stays used), except after a miss in a test-out, which is final. On a graded first try the next answer replaces the first grade (`replaceReview`, computed from the card as it was before); leaving without answering again keeps it. Retries, Tough Cats and test-outs never grade.
 
 **Cat Paw hint** (`H`): on graded first tries only, removes two random wrong options; a correct answer is then graded `Hard`. Never offer it on ungraded questions (retries, Tough Cats, test-outs, inspector practice), and never let it hint at which remaining option is right.
 

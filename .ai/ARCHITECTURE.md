@@ -250,7 +250,8 @@ All of these run on the single `/` route; `LingoCatApp` switches between the `ho
   result and the re-ask it queued. It never touches the store: the first grade stands until the next answer replaces it with
   `LingoCatStore.replaceReview`, computed from the card as it was before (`graded.before`) and timed strictly later, so it wins the
   merge even if the undone grade was already pushed. If the stored entry is no longer the undone grade (a newer review was synced in, or
-  a reset), it is graded normally on top of what is there. Ungraded questions only reset the answer.
+  a reset), it is graded normally on top of what is there. Ungraded questions only reset the answer. The exception is a
+  miss in a test-out (level or section): it has shown the answer, so it offers no Undo and counts against the pass mark.
 - **Review rounds (Story 17):** Review takes at most `REVIEW_BATCH_SIZE` (10) due cards per round, most overdue
   first (`takeReviewBatch` in `srs.ts`). Its summary offers **Keep going · Review next n (N remaining)** while cards
   are still due (counted from the store snapshot), or **All caught up!** with a green **Back to path**. The next

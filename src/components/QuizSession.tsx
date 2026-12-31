@@ -122,7 +122,10 @@ export function QuizSession({
     const finished = index >= queue.length;
     const question = finished ? null : queue[index];
     const answered = selected !== null;
-    const canUndo = question !== null && answered && (ungraded || question.isRetry || graded !== undefined);
+    // The miss has shown the right answer, so redoing it would fake a first-try pass.
+    const testOutMiss = testOut !== undefined && answered && selected !== question?.correctIndex;
+    const canUndo =
+        question !== null && answered && !testOutMiss && (ungraded || question.isRetry || graded !== undefined);
     const firstTryTotal = quizFirstTryTotal({ queue, index, selected, results });
     const testOutPassed =
         testOut !== undefined && passesTestOut(results.filter((r) => r.correct).length, firstTryTotal);
@@ -190,8 +193,7 @@ export function QuizSession({
         if (!question || !canUndo || answeredIndex.current !== index) return;
         answeredIndex.current = null;
         const nextResults = question.isRetry ? results : results.slice(0, -1);
-        const requeued =
-            selected !== question.correctIndex && testOut === undefined && (cram !== undefined || !question.isRetry);
+        const requeued = selected !== question.correctIndex && (cram !== undefined || !question.isRetry);
         const nextQueue = requeued ? queue.slice(0, -1) : queue;
 
         setUndone(true);
