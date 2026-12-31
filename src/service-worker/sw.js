@@ -66,6 +66,8 @@ async function install() {
             // Photo names are stable and cached for a week, so ask the server whether the photo has changed.
             const photo = await fetch(url, { cache: 'no-cache', signal: AbortSignal.timeout(PHOTO_TIMEOUT_MS) });
             if (isStorable(photo)) await cache.put(url, photo);
+            // An unread body holds its connection, and a few missing photos would stall the rest.
+            else await photo.body?.cancel();
         }),
     );
 }
