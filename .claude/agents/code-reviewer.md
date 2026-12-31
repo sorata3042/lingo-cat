@@ -39,7 +39,9 @@ finding with the input that triggers it.
 5. Audit any SQL migrations, RLS policies, or Supabase client queries against `supabase/migrations/*.sql`, these Postgres
    rules (auth checks wrapped as `(select auth.uid())`, foreign keys indexed, zero anonymous access), and Lingo Cat's
    offline `merge_progress` sync invariants.
-6. Ignore formatting/style handled by linters.
+6. Report comments that only narrate the code (never ones explaining an outside constraint), workarounds, dead code and unused exports that break the Code Quality rules in
+   `CLAUDE.md`. On their own they are minor findings and don't block `APPROVED`.
+7. Ignore formatting/style handled by linters.
 
 Return strictly:
 

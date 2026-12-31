@@ -37,9 +37,11 @@ Rules:
    `(select auth.uid())` in RLS policies, index foreign keys, and allow zero anonymous access. If the local stack is
    running, check your SQL with `npm run db:reset` then
    `npm run db:verify` (local only; never anything that targets prod).
-6. **Running alone:** run `npx tsc --noEmit` before finishing. **Running in parallel:** skip the full-project `tsc`
+6. Follow the comment and workaround rules under Code Quality in `CLAUDE.md`. If the Task can only be done with a
+   workaround, report it under Assumptions.
+7. **Running alone:** run `npx tsc --noEmit` before finishing. **Running in parallel:** skip the full-project `tsc`
    (other implementers are mid-edit and `.tsbuildinfo` is shared); the supervisor type-checks once per round.
-7. Return a short summary the supervisor can act on without re-reading the diff:
+8. Return a short summary the supervisor can act on without re-reading the diff:
     - **Status:** `DONE` or `BLOCKED`
     - **Files:** modified/created
     - **Assumptions:** any you made

@@ -17,7 +17,14 @@ which hands the work to three subagents in `.claude/`. Git branches, CI and Verc
   change.
 - **`mockups/`** holds UI reference images that Stories point to.
 
-## 2. The `/run-story [n]` skill (`.claude/skills/run-story/SKILL.md`)
+**`/new-story <idea>`** (`.claude/skills/new-story/SKILL.md`) turns a rough idea, bug or debt finding into a groomed Story
+in `BOARD.md`: it checks for duplicates, reads the code involved, asks only about choices that change the result, and
+writes testable criteria.
+
+**`/review-comments [files]`** (`.claude/skills/review-comments/SKILL.md`) checks the comments a diff adds before a commit:
+it deletes narration and keeps notes on outside constraints. `/run-story` follows it before committing.
+
+## 2. The `/run-story [n] [--auto]` skill (`.claude/skills/run-story/SKILL.md`)
 
 This skill is a supervisor. It coordinates the subagents and writes no feature code itself, apart from trivial
 one-line fixes between tasks.
@@ -58,6 +65,8 @@ one-line fixes between tasks.
       `Story: NN` footer.
     - It asks before pushing and opening a PR into `dev` (`gh pr create --base dev`), then reminds you to run
       `/clear`.
+    - With `--auto` it pushes and opens that PR without asking, watches CI and tries up to 2 fixes. It still stops for
+      migrations, blocked Tasks, the 3-round limit and anything that needs your approval, and it never merges.
 
 ## 3. Subagents (`.claude/agents/`)
 

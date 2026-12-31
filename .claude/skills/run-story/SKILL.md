@@ -1,7 +1,7 @@
 ---
 name: run-story
 description: Supervises end-to-end execution of a Story in .ai/BOARD.md, either the one given by number (e.g. /run-story 11) or the highest-priority unchecked one (decompose -> implement -> test -> review -> fix -> close).
-argument-hint: '[story-number]'
+argument-hint: '[story-number] [--auto]'
 ---
 
 You are the **Engineering Supervisor** for Lingo Cat. Do NOT write feature code directly unless fixing a trivial 1-line glue issue between tasks or small minor findings (Phase 3 step 3). Coordinate subagents to execute the target Story in `.ai/BOARD.md`:
@@ -12,6 +12,12 @@ Arguments: `$ARGUMENTS`
 - **No number given:** list order does **not** set priority. Select the highest-priority unchecked (`- [ ]`) Story by its `**Priority**` field (`P0` before `P1` before `P2` before `P3`; within the same tier, lower `(#n)` rank wins first, then lowest Story ID).
 - **Resuming:** if `.ai/.run-state.json` exists and its `storyId` matches the selected Story (e.g. after compaction, or a rerun after the Circuit Breaker halted it), skip to the phase and round it records instead of starting over; its `openFindings` are the bugs still to fix. If it was `halted`, ask the user whether to resume with a fresh 3-round budget (reset `round` to 1, clear `halted`) or start the Story over. If its `storyId` names a **different** Story, it is stale: tell the user, delete it, and start normally.
 - Print the selected Story's number and title before Phase 1.
+
+### Unattended mode (`--auto`)
+Only when `$ARGUMENTS` contains `--auto` (strip it before reading the Story number). The user typing it is their approval to push the Story branch and open its PR; it changes nothing else:
+- Phase 4 step 5 doesn't ask: push, open the PR into `dev`, then follow CI as described there.
+- Every other STOP still stops: a dirty tree, an unknown Story, a `BLOCKED` Task you can't re-scope, the Circuit Breaker, the Migration Safety Gate, the staging guard, and any acceptance criterion that needs the owner's approval (e.g. a mockup).
+- Never merge a PR, push to `dev` or `main`, force-push, or start a second Story.
 
 ### Phase 1: Branch, Groom & Plan
 1. Branch: run `git branch --show-current` and `git status --porcelain`. Story branches start from `dev` (the release flow in `CLAUDE.md` is feature branch → PR into `dev` → PR `dev` → `main`).
@@ -66,6 +72,7 @@ Once the checks pass, spawn in parallel. Only `ui-verifier` may run Playwright i
 1. **Migration Safety Gate:** If any file under `supabase/migrations/` was created or modified, STOP before committing and ask the user to inspect and approve the SQL migration (local `db:verify` already ran in Phase 3; this gate is for the SQL that will later reach prod). Continue only after they approve.
 2. Update `.ai/ARCHITECTURE.md` if database tables, sync behavior, or core views changed.
 3. Mark the parent Story `- [x]` and move its whole entry from `.ai/BOARD.md` to `.ai/SHIPPED.md`, in Story ID order, so `.ai/BOARD.md` only lists open work.
-4. **Staging guard:** run `git status --short`. Nothing secret or generated may be staged: `.env*`, credentials, `.claude/settings.local.json`, `playwright-report/`, `test-results/`, `blob-report/`. If any of these show up as untracked (`??`) or modified, STOP and fix `.gitignore` or the working tree first. Then delete `.ai/.run-state.json` (git-ignored, so it never shows in `git status`) and commit following **Commits** in `CLAUDE.md`: `git add -A`, then `git commit` with `feat(<area>): <short-story-title>` (the main area the Story touches, never `story`), a short body on what the learner gets, and a `Story: NN` footer.
-5. **Pull request (ask first):** ask the user whether to push the branch and open a PR. Only on a yes, run `git push -u origin <branch>` and `gh pr create --base dev` with a title in the same `feat(<area>): …` format (it becomes the squash commit on `dev`) and a body listing the Story's acceptance criteria, the Tasks, and any `.ai/ARCHITECTURE.md` changes.
+4. **Staging guard:** first read `.claude/skills/review-comments/SKILL.md` and follow it on the Story's diff; if it changed code, re-run the Phase 3 step 1 checks. Then run `git status --short`. Nothing secret or generated may be staged: `.env*`, credentials, `.claude/settings.local.json`, `playwright-report/`, `test-results/`, `blob-report/`. If any of these show up as untracked (`??`) or modified, STOP and fix `.gitignore` or the working tree first. Then delete `.ai/.run-state.json` (git-ignored, so it never shows in `git status`) and commit following **Commits** in `CLAUDE.md`: `git add -A`, then `git commit` with `feat(<area>): <short-story-title>` (the main area the Story touches, never `story`), a short body on what the learner gets, and a `Story: NN` footer.
+5. **Pull request (ask first):** ask the user whether to push the branch and open a PR (skip the question in `--auto`). Only on a yes, or in `--auto`, run `git push -u origin <branch>` and `gh pr create --base dev` with a title in the same `feat(<area>): …` format (it becomes the squash commit on `dev`) and a body listing the Story's acceptance criteria, the Tasks, and any `.ai/ARCHITECTURE.md` changes.
+- **In `--auto`**, then run `gh pr checks --watch --fail-fast` in the background. If a check fails, read its log (`gh run view <run-id> --log-failed`), fix the cause as in Phase 3 step 4, re-run the Phase 3 step 1 checks, commit and push. After 2 failed fixes, STOP and report the failing check. Never skip, retry-until-green or weaken a test.
 6. Print a concise summary of all completed tasks and review fixes applied. For the model trial, also list each Task with the model that built it, the number of Phase 3 rounds, and which Task each finding came from. Then remind the user to run `/clear`.
