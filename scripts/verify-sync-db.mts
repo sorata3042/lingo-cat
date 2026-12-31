@@ -124,14 +124,25 @@ try {
         }
 
         // 2. Duplicates within one call are reduced to their winner instead of failing.
-        const [dupe] = MERGE_RULE_CASES.filter((c) => c.winner === 'incoming');
-        const dupeError = await attempt('select public.merge_progress($1::jsonb, 0)', [
-            JSON.stringify([entry('dupe-card', dupe.incoming, 'winner'), entry('dupe-card', dupe.stored, 'loser')]),
-        ]);
-        check(
-            'duplicate keys in one call keep the winner',
-            dupeError === null && (await marker('dupe-card')) === 'winner',
-        );
+        // Every rule case runs in both array orders, except a full tie: no order decides between equal copies.
+        for (const [i, c] of MERGE_RULE_CASES.entries()) {
+            const { stored, incoming } = c;
+            const fullTie =
+                stored.repetitions === incoming.repetitions && stored.lastReviewedAt === incoming.lastReviewedAt;
+            if (fullTie) continue;
+            for (const order of ['stored-first', 'incoming-first']) {
+                const cardId = `dupe-${i}-${order}`;
+                const copies = [entry(cardId, stored, 'stored'), entry(cardId, incoming, 'incoming')];
+                if (order === 'incoming-first') copies.reverse();
+                const error = await attempt('select public.merge_progress($1::jsonb, 0)', [JSON.stringify(copies)]);
+                const got = await marker(cardId);
+                check(
+                    `duplicates in one call (${order}): ${c.name}`,
+                    error === null && got === c.winner,
+                    error?.message ?? `kept ${got}`,
+                );
+            }
+        }
 
         // 3. Malformed entries are skipped; the valid one in the same batch still lands.
         const good = { repetitions: 1, lastReviewedAt: '2026-11-19T09:00:00.000Z' };

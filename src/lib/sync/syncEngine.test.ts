@@ -3,13 +3,43 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ProgressMap, UserPairProgress } from '@/types/card';
 
 import { toProgressKey } from '../pair';
-import { Grade } from '../srs';
+import { Grade, reviewProgress } from '../srs';
 import { DEFAULT_SETTINGS, type AppSettings, type LingoCatRepository } from '../storage';
 import { LingoCatStore } from '../store';
-import { pickWinner } from './merge';
+import { pickWinner, type ProgressMergeResult } from './merge';
 import { StaleEpochError, type RemoteSnapshot, type RemoteSyncApi } from './remote';
 import { SyncEngine, type SyncAccount } from './syncEngine';
 import type { SyncMeta, SyncMetaStore } from './syncMeta';
+
+/** Makes the engine merge like an app version from before a longer history beat a newer single review. */
+const client = vi.hoisted(() => ({ usesOldRule: false }));
+
+vi.mock('./merge', async (importOriginal) => {
+    const actual = await importOriginal<typeof import('./merge')>();
+    return {
+        ...actual,
+        mergeProgress: (local: ProgressMap, remote: ProgressMap) =>
+            client.usesOldRule ? oldMergeProgress(local, remote) : actual.mergeProgress(local, remote),
+    };
+});
+
+/** The previous merge rule: any reviewed copy beats an introduced one, then the newer review wins. */
+function oldPickWinner(a: UserPairProgress, b: UserPairProgress): UserPairProgress {
+    if (a.repetitions > 0 !== b.repetitions > 0) return a.repetitions > 0 ? a : b;
+    const [aTime, bTime] = [Date.parse(a.lastReviewedAt), Date.parse(b.lastReviewedAt)];
+    if (aTime !== bTime) return aTime > bTime ? a : b;
+    return b.repetitions > a.repetitions ? b : a;
+}
+
+function oldMergeProgress(local: ProgressMap, remote: ProgressMap): ProgressMergeResult {
+    const merged: Record<string, UserPairProgress> = { ...remote };
+    const toPush: UserPairProgress[] = [];
+    for (const [key, entry] of Object.entries(local)) {
+        merged[key] = remote[key] ? oldPickWinner(remote[key], entry) : entry;
+        if (merged[key] === entry) toPush.push(entry);
+    }
+    return { merged, toPush };
+}
 
 const DEBOUNCE = 1000;
 const RETRY = 5000;
@@ -35,6 +65,10 @@ class MemoryMetaStore implements SyncMetaStore {
 class FakeServer {
     readonly accounts = new Map<string, { progress: Record<string, UserPairProgress>; epoch: number }>();
     offline = false;
+    /** The merge rule in `merge_progress`. */
+    rule = pickWinner;
+    /** Number of accepted pushes. */
+    pushes = 0;
 
     data(userId: string) {
         let data = this.accounts.get(userId);
@@ -60,16 +94,18 @@ class FakeServer {
             pull: async (): Promise<RemoteSnapshot> => {
                 check();
                 const { progress, epoch } = this.data(userId);
-                return { progress: { ...progress }, resetEpoch: epoch };
+                // Copies, like parsed JSON: the engine must not see its own objects come back.
+                return { progress: structuredClone(progress), resetEpoch: epoch };
             },
             pushProgress: async (entries, expectedEpoch) => {
                 check();
                 const data = this.data(userId);
                 if (expectedEpoch !== data.epoch) throw new StaleEpochError();
+                this.pushes += 1;
                 for (const entry of entries) {
                     const key = toProgressKey(entry.pairKey, entry.cardId);
                     const current = data.progress[key];
-                    data.progress[key] = current ? pickWinner(current, entry) : entry;
+                    data.progress[key] = current ? this.rule(current, entry) : entry;
                 }
             },
             reset: async () => {
@@ -134,6 +170,7 @@ beforeEach(() => {
     vi.setSystemTime(new Date('2026-11-18T09:00:00.000Z'));
     server = new FakeServer();
     online = true;
+    client.usesOldRule = false;
 });
 
 afterEach(() => {
@@ -210,6 +247,121 @@ describe('SyncEngine', () => {
         a.store.recordReview(PAIR, 'hello-cat-01', Grade.Good);
         await a.engine.flushNow();
         expect(server.cardIds('alice')).toEqual(['hello-cat-01']);
+    });
+
+    describe('first reviews on a device that has not pulled the account yet', () => {
+        const DAY = 24 * 60 * 60 * 1000;
+
+        /** A card the account has reviewed three times, last a day before the test starts. */
+        function mature(cardId: string): UserPairProgress {
+            let progress: UserPairProgress | undefined;
+            for (const daysAgo of [20, 10, 1]) {
+                progress = reviewProgress(PAIR, cardId, progress, Grade.Good, new Date(Date.now() - daysAgo * DAY));
+            }
+            return progress!;
+        }
+
+        function store(...entries: UserPairProgress[]): void {
+            for (const entry of entries) server.data('alice').progress[toProgressKey(PAIR, entry.cardId)] = entry;
+        }
+
+        const onServer = (cardId: string) => server.data('alice').progress[toProgressKey(PAIR, cardId)];
+        const onDevice = (d: Device, cardId: string) => d.store.getSnapshot().progress[toProgressKey(PAIR, cardId)];
+
+        /** Sync repeatedly: each sync ends without an error and pushes at most once, and nothing runs in between. */
+        async function expectSettled(d: Device): Promise<void> {
+            for (let i = 0; i < 3; i++) {
+                const before = server.pushes;
+                await d.engine.syncNow();
+                expect(d.engine.getState().status).toBe('synced');
+                expect(server.pushes - before).toBeLessThanOrEqual(1);
+
+                const after = server.pushes;
+                await vi.advanceTimersByTimeAsync(10 * RETRY);
+                expect(server.pushes).toBe(after);
+                expect(d.engine.getState().status).toBe('synced');
+            }
+        }
+
+        it('a test-out keeps the account’s mature schedules and uploads the cards it lacked', async () => {
+            const hello = mature('hello-cat-01');
+            const no = mature('no-cat-01');
+            store(hello, no);
+
+            goOffline();
+            const d = device();
+            await d.engine.setAccount(server.account('alice')); // Signed in, but the first pull fails.
+            d.store.passTestOut(
+                PAIR,
+                ['hello-cat-01', 'yes-cat-01'],
+                ['hello-cat-01', 'no-cat-01', 'water-cat-01', 'yes-cat-01'],
+            );
+            expect(onDevice(d, 'hello-cat-01').repetitions).toBe(1);
+            goOnline();
+            await d.engine.syncNow();
+            await flushPush();
+
+            for (const card of [hello, no]) {
+                expect(onServer(card.cardId)).toEqual(card);
+                expect(onDevice(d, card.cardId)).toEqual(card);
+            }
+            expect(onServer('yes-cat-01').repetitions).toBe(1);
+            expect(onServer('water-cat-01').repetitions).toBe(0);
+            expect(server.data('alice').progress).toEqual(d.store.getSnapshot().progress);
+
+            const { pushes } = server;
+            await expectSettled(d);
+            expect(server.pushes).toBe(pushes); // Both sides agree, so nothing is pushed again.
+        });
+
+        it('new app, old server rule: settles, and the device keeps its longer history', async () => {
+            server.rule = oldPickWinner;
+            const hello = mature('hello-cat-01');
+            const single = reviewProgress(PAIR, 'hello-cat-01', undefined, Grade.Good, new Date());
+            store(single);
+
+            const d = device();
+            d.store.applyRemote({ [toProgressKey(PAIR, 'hello-cat-01')]: hello });
+            await d.engine.setAccount(server.account('alice'));
+            await expectSettled(d);
+            expect(onDevice(d, 'hello-cat-01')).toEqual(hello);
+            expect(onServer('hello-cat-01')).toEqual(single); // The old rule refuses it, without an error.
+
+            server.rule = pickWinner; // The migration is applied: the next sync heals the account.
+            await expectSettled(d);
+            expect(onServer('hello-cat-01')).toEqual(hello);
+        });
+
+        it('new app, old server rule: settles after a first review made before the first pull', async () => {
+            server.rule = oldPickWinner;
+            const hello = mature('hello-cat-01');
+            store(hello);
+
+            goOffline();
+            const d = device();
+            await d.engine.setAccount(server.account('alice'));
+            d.store.recordReview(PAIR, 'hello-cat-01', Grade.Good);
+            goOnline();
+            await expectSettled(d);
+            expect(onDevice(d, 'hello-cat-01')).toEqual(hello);
+        });
+
+        it('old app, new server rule: settles, and the account keeps its longer history', async () => {
+            client.usesOldRule = true;
+            const hello = mature('hello-cat-01');
+            store(hello);
+
+            const d = device();
+            const single = d.store.recordReview(PAIR, 'hello-cat-01', Grade.Good);
+            await d.engine.setAccount(server.account('alice'));
+            await expectSettled(d);
+            expect(onServer('hello-cat-01')).toEqual(hello);
+            expect(onDevice(d, 'hello-cat-01')).toEqual(single);
+
+            client.usesOldRule = false; // The app updates: the next sync brings the longer history down.
+            await expectSettled(d);
+            expect(onDevice(d, 'hello-cat-01')).toEqual(hello);
+        });
     });
 
     describe('failures', () => {

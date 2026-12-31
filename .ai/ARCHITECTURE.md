@@ -42,7 +42,7 @@ src/lib/                 pure logic: srs.ts, quiz.ts, pair.ts, path.ts (sections
 src/lib/sync/            merge.ts (pure) + mergeRuleCases.ts, syncEngine.ts, account.ts (auth + engine),
                          remote.ts/supabaseRemote.ts, syncMeta.ts, supabaseClient.ts (hand-written Database type)
 src/types/card.ts        all shared data types
-supabase/migrations/     SQL schema, applied in timestamp order (account_sync, harden_sync_writes)
+supabase/migrations/     SQL schema, applied in timestamp order (account_sync, harden_sync_writes, prefer_longer_history)
 supabase/config.toml     local Supabase stack (`npm run db:start`): Postgres 17 like prod, Auth site/redirect
                          `http://localhost:3000` (+ `127.0.0.1:3000` redirects), Google off;
                          prod-ca-2021.crt (prod TLS root CA)
@@ -202,9 +202,10 @@ docs/superpowers/        design spec + plan for the CatSpanish look (implemented
     It raises `LC409` when the epoch is stale (`StaleEpochError` on the client) and `LC413` above 20000 rows
     per user.
   - `reset_progress()` deletes the user's rows and increments `reset_epoch`.
-- Merge rule: a reviewed card beats an introduced-only one, then the newer `lastReviewedAt` wins, then the one with
-  more `repetitions`. The cases live in `src/lib/sync/mergeRuleCases.ts` and are tested in both TypeScript
-  (`merge.test.ts`) and SQL (`npm run db:verify`).
+- Merge rule: a copy reviewed twice or more beats one reviewed once, which beats an introduced-only one, whatever their
+  dates. Within a group the newer `lastReviewedAt` wins, then the one with more `repetitions`. So a first review on a
+  device that hasn't pulled the account yet never replaces a longer history. The cases live in
+  `src/lib/sync/mergeRuleCases.ts` and are tested in both TypeScript (`merge.test.ts`) and SQL (`npm run db:verify`).
 
 ## 3. User flows already built
 
@@ -324,11 +325,8 @@ All of these run on the single `/` route; `LingoCatApp` switches between the `ho
 - A first visit downloads every cat photo in the background (under 4MB), also on mobile data.
 
 ### Data model
-- A review made before a device has pulled the account's progress can replace an older, more mature schedule, because the
-  merge rule prefers the newer `lastReviewedAt`. Any quiz can do this, but a test-out (Story 31) makes it likelier: on a
-  fresh, unsynced device later levels look locked, and passing grades up to 15 cards at once. `passTestOut` protects only
-  progress already on the device. Fixing it means changing `merge.ts`, its cases and SQL `merge_progress` together
-  (Story 32).
+- Two or more reviews of the same card on a device before it has pulled the account's progress can still replace an
+  older, more mature schedule: both copies count as reviewed twice or more, so the newer `lastReviewedAt` wins.
 - `easeFactor`, `intervalDays` and `lapses` duplicate or rename FSRS state. They are part of
   `UserPairProgress` in `src/types/card.ts` and must stay consistent with `fsrs`.
 - The `Database` type in `supabaseClient.ts` is hand-written and must be updated by hand with each migration.
