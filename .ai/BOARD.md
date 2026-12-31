@@ -145,6 +145,27 @@ This file lists open work only. Shipped Stories, with their acceptance criteria 
     - Accepted: a slip of the finger counts as a miss. Failing saves nothing, and "Try again" restarts the test-out at once.
     - Hiding the link doesn't shift the "Got it" button or the answers.
 
+- [ ] **Story 34: One-Click Production Migrations**
+  - **Priority**: P3
+  - **User Goal**: As the owner, I want to apply new migrations to prod from GitHub with one approval, so that I don't forget the step, get the order wrong or need the prod database URL on my machine. Today it is done by hand after merge, and nothing checks that prod matches `supabase/migrations/`.
+  - **Acceptance Criteria**:
+    - A new workflow, `.github/workflows/migrate-prod.yml`, runs only when started by hand (`workflow_dispatch`), never on a push or a pull request.
+    - A first job, without the prod URL, runs the migrations and `npm run db:verify` against a throwaway local database, as CI's `db` job does. Prod is not touched if it fails.
+    - The prod job uses a GitHub `production` environment that requires the owner's approval. The approval page or the job before it shows the commit and the migration files in it.
+    - After approval, the job lists prod's recorded migrations, does a dry run, applies the missing ones with `supabase db push`, then runs `npm run db:verify:prod`. Any failure stops the job and shows as a failed run.
+    - The prod database URL is a secret of the `production` environment only, not a repository secret, and never appears in the logs. TLS to prod stays verified for `db:verify:prod`.
+    - With nothing to apply, the run succeeds and still runs `db:verify:prod`, so it doubles as a check that prod is in order.
+    - `CLAUDE.md`, `README.md` and `.ai/ARCHITECTURE.md` describe the new flow: merge into `dev`, run the workflow on `dev`, then merge `dev` into `main`. The manual commands stay as the fallback.
+  - **Edge Cases**:
+    - GitHub only offers a `workflow_dispatch` workflow once its file is on the default branch, so it can first be used for the release after the one that adds it.
+    - Required approval on an environment depends on the GitHub plan and whether the repo is public. Check this first; if it isn't available, stop and ask the owner rather than dropping the approval.
+    - The environment only accepts runs from `dev` and `main`, so another branch can't reach the secret.
+    - Migrations that were run in the SQL editor aren't in prod's history, so `db push` would run them again. The owner repairs the history once before the first run (see `README.md`).
+    - GitHub's runners have no IPv6, so the URL must be one that is reachable over IPv4.
+    - Two runs can't overlap (a `concurrency` group that never cancels a run in progress).
+    - A migration must work with the app version already live, because prod gets it before the new app.
+  - **Owner setup** (not for an agent): create the `production` environment with its approval and branch rules, add the secret, and repair the migration history if needed.
+
 ## Owner-driven & On Hold
 
 These Stories have no checkbox, so `run-story` never picks them on its own. Each lists what has to happen before it moves up to Upcoming Stories (with a `- [ ]` and a priority).
