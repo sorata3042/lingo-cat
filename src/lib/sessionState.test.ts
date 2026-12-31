@@ -18,7 +18,6 @@ import {
 } from './sessionState';
 import { Grade, reviewProgress } from './srs';
 
-/** Deterministic PRNG (mulberry32). */
 function seeded(seed: number): Rng {
     let a = seed >>> 0;
     return () => {
@@ -136,14 +135,12 @@ function learnSession(): PersistedSession {
     };
 }
 
-/** Store an arbitrary (possibly invalid) value as JSON and load it back. */
 function roundTrip(value: unknown): PersistedSession | null {
     const storage = new MemoryStorage();
     storage.setItem(SESSION_STORAGE_KEY, JSON.stringify(value));
     return loadPersistedSession(storage, VALID_IDS);
 }
 
-/** A JSON-plain copy of a session to mutate in rejection tests. */
 type Plain = Record<string, unknown> & {
     quiz: Record<string, unknown> & {
         queue: (Record<string, unknown> & { card: Record<string, unknown>; options: Record<string, unknown>[] })[];
@@ -379,7 +376,6 @@ describe('loadPersistedSession validation', () => {
 });
 
 describe('Cat Paw hint', () => {
-    /** A quiz on a 4-option first-try question whose hint removed two wrong options; a retry is queued last. */
     function hintedState(answer: 'open' | 'correct' | 'wrong' = 'open'): QuizProgressState {
         const [hello, thanks] = POOL;
         const question = buildQuestion(thanks, 'match', POOL, seeded(3));
@@ -489,7 +485,6 @@ describe('graded answer', () => {
         return reviewProgress(pairKey, cardId, undefined, Grade.Good, new Date('2026-11-20T10:00:00.000Z'));
     }
 
-    /** `quizState()` with its current question graded; `selected: null` means the answer was undone. */
     function gradedState(tracked: boolean, selected: number | null): QuizProgressState & { graded: GradedAnswer } {
         const state = quizState();
         const before = tracked ? progressOf(state.queue[state.index].card.id) : null;
@@ -554,7 +549,6 @@ describe('graded answer', () => {
 describe('refreshQuizState', () => {
     const [hello, thanks, hungry] = POOL;
 
-    /** One question per mode, plus a graded result, as plain JSON (like a restored session). */
     function storedState(): QuizProgressState {
         const rng = seeded(11);
         const state: QuizProgressState = {
@@ -577,17 +571,14 @@ describe('refreshQuizState', () => {
         return JSON.parse(JSON.stringify(state)) as QuizProgressState;
     }
 
-    /** POOL with the card `id` replaced by `edit(card)`. */
     function poolWith(id: string, edit: (card: PairCard) => PairCard): PairCard[] {
         return POOL.map((card) => (card.id === id ? edit(card) : card));
     }
 
-    /** Index of an incorrect option of `question`. */
     function wrong(question: QuizQuestion): number {
         return (question.correctIndex + 1) % question.options.length;
     }
 
-    /** The pool card a distractor of a `match` question was drawn from. */
     function distractorCard(question: QuizQuestion): PairCard {
         const option = question.options.find((_, i) => i !== question.correctIndex);
         const card = POOL.find((c) => c.target.text === option?.text);
@@ -666,7 +657,6 @@ describe('refreshQuizState', () => {
 describe('option segments', () => {
     const hungry = POOL[2];
 
-    /** An open match question on the hungry card, stored and loaded again. */
     function restored(): { quiz: QuizProgressState; question: QuizQuestion } {
         const question = buildQuestion(hungry, 'match', POOL, seeded(3));
         const quiz: QuizProgressState = { queue: [question], index: 0, selected: null, results: [] };

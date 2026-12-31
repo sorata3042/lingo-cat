@@ -1,9 +1,3 @@
-/**
- * Persisted in-session progress for the active Learn or Quiz session, so a
- * reload resumes the same card instead of returning home. Lives in
- * `sessionStorage` (per tab, never synced). Storage is injected so the module
- * stays pure and testable; every storage call is wrapped so it never throws.
- */
 import { isLanguageCode } from '@/data/languages';
 import type { LanguageCode, LocalizedPhrase, PairKey, PhraseSegment, UserPairProgress } from '@/types/card';
 
@@ -18,70 +12,47 @@ export interface LearnProgressState {
     finished: boolean;
 }
 
-/**
- * One first-try answer, shown in the quiz summary. `nextDue` and `reviewedAt`
- * are ISO dates for a graded answer and both null for an ungraded (cram) one.
- */
 export interface QuizResult {
     card: PairCard;
     correct: boolean;
     nextDue: string | null;
     reviewedAt: string | null;
-    /** This answer got the card mastered; only ever true for a correct, graded answer. */
     newlyMastered?: boolean;
 }
 
-/** A used Cat Paw hint. */
 export interface QuizHint {
-    /** Indices of the wrong options it removed. */
     eliminated: number[];
 }
 
-/** The grade the current question has in the store, so an undone answer can be replaced. */
 export interface GradedAnswer {
-    /** The card before its first grade on this question; null when it was untracked. */
     before: UserPairProgress | null;
-    /** `lastReviewedAt` of the grade now in the store. */
     reviewedAt: string;
 }
 
 export interface QuizProgressState {
     queue: QuizQuestion[];
-    /** Current question; `queue.length` means the quiz is finished. */
     index: number;
-    /** Picked option of the current question, or null while unanswered. */
     selected: number | null;
     results: QuizResult[];
-    /** Present iff the hint was used on the current question; kept once it is answered. */
     hint?: QuizHint;
-    /** Present once the current question has been graded; kept through an undo until the learner advances. */
     graded?: GradedAnswer;
 }
 
 export interface PersistedSession {
-    /** Random id, also stored in `history.state`. */
     id: string;
-    /** The session URL it belongs to, e.g. '/?view=quiz&level=cafe&pair=en-ja'. */
     url: string;
     pairKey: PairKey;
     kind: 'learn' | 'quiz';
     status: 'active' | 'done';
-    /** Present iff `kind === 'learn'`. */
     learn?: LearnProgressState;
-    /** Present iff `kind === 'quiz'`. */
     quiz?: QuizProgressState;
 }
 
 export type SessionStorageLike = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>;
 
-/** Number of first-try (graded) questions; retries appended after misses don't count. */
 export function quizFirstTryTotal(state: QuizProgressState): number {
     return state.queue.filter((q) => !q.isRetry).length;
 }
-
-// ---------------------------------------------------------------------------
-// Runtime validation (sessionStorage content is untrusted input)
-// ---------------------------------------------------------------------------
 
 type UnknownRecord = Record<string, unknown>;
 
@@ -124,7 +95,6 @@ function isQuizMode(value: unknown): value is QuizMode {
     return value === 'match' || value === 'reading' || value === 'meaning';
 }
 
-/** Absent, or a non-empty list of segments. */
 function isOptionalSegments(value: unknown): value is PhraseSegment[] | undefined {
     if (value === undefined) return true;
     return (
@@ -191,13 +161,11 @@ function isQuizQuestion(value: unknown, ctx: ValidationContext): value is QuizQu
     );
 }
 
-/** Both dates (graded) or neither (ungraded cram answer), never a mix. */
 function hasReviewDates(value: UnknownRecord): boolean {
     const { nextDue, reviewedAt } = value;
     return (nextDue === null && reviewedAt === null) || (isIsoDate(nextDue) && isIsoDate(reviewedAt));
 }
 
-/** Absent or a boolean, and true only where an answer can master a card: correct and graded. */
 function hasValidMasteredFlag(value: UnknownRecord): boolean {
     const { newlyMastered, correct, reviewedAt } = value;
     if (newlyMastered === true) return correct === true && reviewedAt !== null;
@@ -218,7 +186,6 @@ function isLearnProgressState(value: unknown): value is LearnProgressState {
     return isRecord(value) && isIndex(value.index) && typeof value.finished === 'boolean';
 }
 
-/** A hint that `question` could have produced: first try only, and exactly as many wrong options as a hint removes. */
 function isQuizHint(value: unknown, question: QuizQuestion): value is QuizHint {
     if (question.isRetry || !isRecord(value) || !Array.isArray(value.eliminated)) return false;
     const eliminated: unknown[] = value.eliminated;
@@ -231,7 +198,6 @@ function isQuizHint(value: unknown, question: QuizQuestion): value is QuizHint {
     );
 }
 
-/** A grade `question` could have been given: first try only, with the earlier progress of its own card and pair. */
 function isGradedAnswer(value: unknown, question: QuizQuestion, ctx: ValidationContext): value is GradedAnswer {
     if (question.isRetry || !isRecord(value) || !isIsoDate(value.reviewedAt)) return false;
     const { before } = value;
@@ -245,7 +211,6 @@ function isQuizProgressState(value: unknown, ctx: ValidationContext): value is Q
     if (!Array.isArray(queue) || queue.length === 0 || !queue.every((q) => isQuizQuestion(q, ctx))) return false;
     if (!Array.isArray(results) || !results.every((r) => isQuizResult(r, ctx))) return false;
     if (!isIndex(index) || index > queue.length) return false;
-    // A finished quiz (index === queue.length) has no current question to have picked from, used a hint on or graded.
     const current: QuizQuestion | undefined = queue[index];
     if (hint !== undefined && (current === undefined || !isQuizHint(hint, current))) return false;
     if (graded !== undefined && (current === undefined || !isGradedAnswer(graded, current, ctx))) return false;
@@ -276,17 +241,11 @@ function parseSession(value: unknown, validCardIds: ReadonlySet<string>): Persis
     return null;
 }
 
-// ---------------------------------------------------------------------------
-// Re-binding a restored quiz to the current content
-// ---------------------------------------------------------------------------
-
-/** What an option shows, as a comparable value (its `key` is only a React key). */
 function optionValue({ lang, text, reading, segments, imageUrl }: Omit<QuizOption, 'key'>): string {
     const parts = segments?.map((s) => [s.text, s.reading ?? null]) ?? null;
     return JSON.stringify([lang, text, reading, parts, imageUrl]);
 }
 
-/** A `match` option for `card`: its target phrase. */
 const matchValue = (card: PairCard) =>
     optionValue({
         lang: card.targetLang,
@@ -296,21 +255,17 @@ const matchValue = (card: PairCard) =>
         imageUrl: null,
     });
 
-/** A `meaning` option for `card`: its cat picture and source phrase. */
 const meaningValue = (card: PairCard) =>
     optionValue({ lang: card.sourceLang, text: card.source.text, reading: null, imageUrl: card.imageUrl });
 
-/** A `reading` option showing `text`. */
 const readingValue = (lang: LanguageCode, text: string) => optionValue({ lang, text, reading: null, imageUrl: null });
 
 interface PoolOptions {
     match: ReadonlySet<string>;
     meaning: ReadonlySet<string>;
-    /** Every reading aid in the pool (reading distractors drawn from other cards). */
     readings: readonly string[];
 }
 
-/** The correct option and every option the current content could offer for `question` (its card already current). */
 function expectedOptions(
     question: QuizQuestion,
     pool: PoolOptions,
@@ -328,7 +283,6 @@ function expectedOptions(
     };
 }
 
-/** True when every option is one the current content could produce and the correct one is the card's own. */
 function hasCurrentOptions(question: QuizQuestion, pool: PoolOptions): boolean {
     const expected = expectedOptions(question, pool);
     if (!expected) return false;
@@ -376,11 +330,6 @@ export function refreshQuizState(state: QuizProgressState, pool: readonly PairCa
     return { ...state, queue, results };
 }
 
-// ---------------------------------------------------------------------------
-// Storage access
-// ---------------------------------------------------------------------------
-
-/** The stored session, or null when missing, unreadable or invalid for the current content. */
 export function loadPersistedSession(
     storage: SessionStorageLike | null,
     validCardIds: ReadonlySet<string>,
@@ -392,7 +341,6 @@ export function loadPersistedSession(
         if (raw === null) return null;
         parsed = JSON.parse(raw) as unknown;
     } catch {
-        // Blocked storage or corrupt JSON.
         return null;
     }
     return parseSession(parsed, validCardIds);

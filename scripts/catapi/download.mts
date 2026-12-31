@@ -1,16 +1,3 @@
-/**
- * `npm run catapi -- download [--force] [--only <slug>]`: bundle each concept's
- * curated TheCatAPI photo as public/cats/<concept id>.jpg.
- *
- * Looks the photo id up on TheCatAPI (no key needed), fetches it from the CDN,
- * re-encodes it with sharp (EXIF-rotated, fit inside 800px without cropping,
- * alpha flattened on white, metadata stripped, progressive mozjpeg stepping
- * quality down until it fits 120KB) and writes it atomically (temp file +
- * rename). public/cats/sources.json records which photo id each file came from,
- * so a re-curated photo is fetched again; matching files are skipped unless
- * --force. Every run (even with --only) prunes sources.json entries whose id
- * matches no concept and deletes their orphaned JPEG.
- */
 import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { basename, dirname, resolve } from 'node:path';
 
@@ -47,7 +34,6 @@ const kb = (bytes: number) => `${(bytes / 1024).toFixed(1)} KB`;
 
 const errorMessage = (error: unknown) => (error instanceof Error ? error.message : String(error));
 
-/** Write `data` to `file` via a temp file and rename, removing the temp file on failure. */
 function writeAtomic(file: string, data: string | Uint8Array): void {
     const tmp = `${file}.tmp`;
     try {
@@ -59,7 +45,6 @@ function writeAtomic(file: string, data: string | Uint8Array): void {
     }
 }
 
-/** The manifest, or empty when missing. Throws on an unreadable or invalid file rather than silently rebuilding it. */
 function readManifest(file: string): SourcesManifest {
     if (!existsSync(file)) return parseManifest(null);
     const text = readFileSync(file, 'utf8');
@@ -73,7 +58,6 @@ function readManifest(file: string): SourcesManifest {
     return parseManifest(text);
 }
 
-/** Re-encode `input` as a web-sized JPEG at one quality. */
 function encodeJpeg(input: Uint8Array, quality: number): Promise<Buffer> {
     return sharp(input)
         .rotate()
@@ -83,7 +67,6 @@ function encodeJpeg(input: Uint8Array, quality: number): Promise<Buffer> {
         .toBuffer();
 }
 
-/** Fetch one photo and write it; returns the encoded size and quality. */
 async function downloadOne(photoId: string, target: string): Promise<{ size: number; quality: number }> {
     const image = await lookupImage(photoId);
     if (!image) throw new Error(`TheCatAPI has no image "${photoId}"`);
@@ -116,7 +99,6 @@ export async function downloadCatImages(
     let failed = 0;
     let written = 0;
     try {
-        // Ids that match no concept (removed or renamed slug): drop their orphaned photo too.
         for (const id of removed) {
             const file = resolve(dir, imageFileName(id));
             console.log(`  ${id}  pruned from ${SOURCES_FILE} (no such concept)`);

@@ -15,7 +15,6 @@ test.describe('home view', () => {
         await expect(level1.getByRole('button', { name: 'Learn (8)' })).toBeVisible();
         await expect(level1.getByRole('button', { name: 'Quiz' })).toBeVisible();
         await expect(page.getByRole('heading', { name: 'Beginner 1 · ≈ JLPT N5' })).toBeVisible();
-        // Three levels, then the section's checkpoint.
         await expect(page.getByRole('list', { name: 'Level path' }).getByRole('heading')).toHaveCount(4);
     });
 
@@ -98,7 +97,6 @@ test.describe('theme', () => {
         }
         await page.goto('/');
         expect(abortedScripts).toBeGreaterThan(0);
-        // After `load` with every app chunk aborted, the server-rendered placeholders stay: nothing hydrated.
         await expect(page.getByRole('region', { name: 'Your stats' })).toContainText('–');
     }
 
@@ -118,7 +116,7 @@ test.describe('theme', () => {
         await gotoWithoutAppScripts(page, '{"theme":"dark"}');
         await expectPrePaintTheme(page, 'dark');
         const background = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
-        expect(background).toBe('rgb(15, 23, 42)'); // --canvas (dark), not white
+        expect(background).toBe('rgb(15, 23, 42)');
     });
 
     test('the pre-paint script follows a dark OS with no stored theme, without app JS', async ({ page }) => {
@@ -141,11 +139,10 @@ test.describe('theme', () => {
         await expect(page.locator('meta[name="theme-color"]')).toHaveCount(1);
         await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute('content', '#1e40af');
         const background = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
-        expect(background).toBe('rgb(15, 23, 42)'); // --canvas (dark), not white
+        expect(background).toBe('rgb(15, 23, 42)');
     });
 
     test('Light and Dark persist across reloads', async ({ page }) => {
-        // The OS prefers dark, so a persisted Light is a real override.
         await page.emulateMedia({ colorScheme: 'dark' });
         await gotoHome(page);
         await expect(themeRadio(page, 'System')).toBeChecked();
@@ -162,7 +159,6 @@ test.describe('theme', () => {
         await page.emulateMedia({ colorScheme: 'light' });
         await themeRadio(page, 'Dark').click();
         await expect(html(page)).toHaveClass(DARK_CLASS);
-        // Pre-paint on reload is covered by the "without app JS" tests above.
         await page.reload();
         await expectHome(page);
         await expect(themeRadio(page, 'Dark')).toBeChecked();

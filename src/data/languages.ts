@@ -4,9 +4,7 @@ export interface LanguageInfo {
     code: LanguageCode;
     name: string;
     nativeName: string;
-    /** What the reading-aid toggle is called when learning this language (e.g. "Furigana"). */
     readingAidLabel: string;
-    /** Tailwind font utility that renders this script well ('' = default sans). */
     fontClass: string;
 }
 
@@ -28,7 +26,6 @@ export function getLanguage(code: LanguageCode): LanguageInfo {
     return LANGUAGES.find((l) => l.code === code) ?? LANGUAGES[0];
 }
 
-/** "日本語 · Japanese", or just "English" when both names match. */
 export function languageLabel(code: LanguageCode): string {
     const { name, nativeName } = getLanguage(code);
     return name === nativeName ? name : `${nativeName} · ${name}`;

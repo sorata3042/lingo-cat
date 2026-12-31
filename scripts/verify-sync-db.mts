@@ -24,7 +24,6 @@ import pg from 'pg';
 import { MERGE_RULE_CASES, type MergeRuleSide } from '../src/lib/sync/mergeRuleCases.ts';
 import { isLocalHost, stripTlsParams, verifyTargetProblem } from './localEnv.ts';
 
-// `npm run db:verify:prod` passes --prod; plain `npm run db:verify` is local-only.
 const mode = process.argv.includes('--prod') ? 'prod' : 'local';
 const connection = process.env.POSTGRES_URL_NON_POOLING;
 if (!connection) {
@@ -46,16 +45,14 @@ if (targetProblem) {
 // pg lets TLS parameters in the URL override the `ssl` option below, so drop them all.
 const url = new URL(stripTlsParams(connection));
 const local = isLocalHost(connection);
-// Supabase's server certificates chain to its own root CA (public; committed next to
-// the migrations), not to Node's trust store, so verify against that CA explicitly.
-// The local Docker stack (`npm run db:start`) serves plain TCP on the loopback interface.
+// Supabase's certificates chain to its own root CA, which Node doesn't trust; the local stack has no TLS.
 const ssl = local
     ? false
     : { ca: readFileSync(new URL('../supabase/prod-ca-2021.crt', import.meta.url), 'utf8'), rejectUnauthorized: true };
 const db = new pg.Client({ connectionString: url.toString(), ssl });
 console.log(`Verifying against ${local ? 'the local stack (no TLS)' : `${url.hostname} (TLS, verified CA)`}.\n`);
 
-const MAX_PROGRESS_ROWS = 20000; // Same cap as merge_progress.
+const MAX_PROGRESS_ROWS = 20000;
 
 let failures = 0;
 function check(name: string, ok: boolean, detail = ''): void {
@@ -63,7 +60,6 @@ function check(name: string, ok: boolean, detail = ''): void {
     if (!ok) failures += 1;
 }
 
-/** Run `fn` as a signed-in user (`authenticated` role with that user's JWT claims). */
 async function as<T>(userId: string, fn: () => Promise<T>): Promise<T> {
     await db.query('reset role');
     await db.query(`select set_config('request.jwt.claims', $1, true)`, [
@@ -73,7 +69,6 @@ async function as<T>(userId: string, fn: () => Promise<T>): Promise<T> {
     return fn();
 }
 
-/** Run a statement that is expected to fail; returns the error (or null) and keeps the transaction usable. */
 async function attempt(sql: string, params: unknown[] = []): Promise<(Error & { code?: string }) | null> {
     await db.query('savepoint attempt');
     try {
@@ -114,7 +109,6 @@ try {
     }
 
     await as(alice, async () => {
-        // 1. The shared merge rule cases (same table as merge.test.ts).
         for (const [i, c] of MERGE_RULE_CASES.entries()) {
             const cardId = `rule-case-${i}`;
             await merge([entry(cardId, c.stored, 'stored')]);
@@ -123,8 +117,6 @@ try {
             check(`merge rule: ${c.name}`, got === c.winner, `kept ${got}`);
         }
 
-        // 2. Duplicates within one call are reduced to their winner instead of failing.
-        // Every rule case runs in both array orders, except a full tie: no order decides between equal copies.
         for (const [i, c] of MERGE_RULE_CASES.entries()) {
             const { stored, incoming } = c;
             const fullTie =
@@ -144,7 +136,6 @@ try {
             }
         }
 
-        // 3. Malformed entries are skipped; the valid one in the same batch still lands.
         const good = { repetitions: 1, lastReviewedAt: '2026-11-19T09:00:00.000Z' };
         const malformed = [
             42,
@@ -183,7 +174,6 @@ try {
         await db.query('set local enable_seqscan = on');
         await db.query('set local enable_bitmapscan = on');
 
-        // 5. Reset bumps the epoch, clears progress, and stale pushes are refused.
         const { rows: reset } = await db.query<{ epoch: number }>('select public.reset_progress() as epoch');
         const { rows: left } = await db.query<{ n: string }>('select count(*) as n from public.progress');
         check('reset returns the next epoch and clears progress', reset[0].epoch === 1 && left[0].n === '0');
@@ -198,7 +188,6 @@ try {
         check('a push with the current epoch is accepted', fresh === null && (await marker('after-reset')) === 'fresh');
     });
 
-    // 6. Row-level security between users, and no direct writes at all (the functions are the only write path).
     await as(bob, async () => {
         const { rows } = await db.query('select 1 from public.progress');
         check("RLS hides other users' progress", rows.length === 0);
@@ -227,7 +216,6 @@ try {
         }
     });
 
-    // 7. The row cap: fill bob up to the cap (as the table owner), then one more card is refused.
     await db.query('reset role');
     await db.query(
         `insert into public.progress (user_id, pair_key, card_id, data, repetitions, last_reviewed_at)
@@ -246,14 +234,12 @@ try {
         check('updating an existing card at the cap still works', update === null, update?.message);
     });
 
-    // 8. Authenticated role without a user id (no `sub` claim) is refused by the functions.
     await db.query('reset role');
     await db.query(`select set_config('request.jwt.claims', '{"role":"authenticated"}', true)`);
     await db.query('set local role authenticated');
     const noUser = await attempt(`select public.merge_progress('[]'::jsonb, 0)`);
     check('functions refuse callers without a user id', noUser?.code === '42501', noUser?.message);
 
-    // 9. Signed-out (anon) callers can't use the functions or read the tables.
     await db.query('reset role');
     await db.query('set local role anon');
     const anonMerge = await attempt(`select public.merge_progress('[]'::jsonb, 0)`);

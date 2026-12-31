@@ -6,11 +6,6 @@ import { useEffect, useId, useRef, useState } from 'react';
 import { useAccount } from '@/hooks/useAccount';
 import { useInstallPrompt } from '@/hooks/useInstallPrompt';
 
-/**
- * "Install App" pill for Home's path heading row. Where the browser offers install it opens the native dialog;
- * on iOS Safari (no install event) it opens a small popover with the Add to Home Screen steps. Renders nothing
- * when the app is already installed/standalone or can't be installed; the row reserves its height regardless.
- */
 export function InstallPill() {
     const { kind, install } = useInstallPrompt();
     const { configured } = useAccount();

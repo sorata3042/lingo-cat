@@ -10,10 +10,6 @@ interface ToastProps {
     onDismiss: () => void;
 }
 
-/**
- * Short notice pinned to the bottom of the screen; dismisses itself after a few
- * seconds. Give it a new `key` to restart the timer for a repeated message.
- */
 export function Toast({ message, onDismiss }: ToastProps) {
     // An effect event, so parent re-renders (new `onDismiss` identity) don't restart the timer.
     const dismiss = useEffectEvent(onDismiss);

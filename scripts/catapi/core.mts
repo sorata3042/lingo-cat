@@ -1,7 +1,3 @@
-/**
- * Shared TheCatAPI admin helpers for scripts/catapi.mts and the curation UI:
- * authenticated search and image lookups.
- */
 import './env.mts';
 
 import {
@@ -20,7 +16,6 @@ function requireKey(): string {
     return apiKey;
 }
 
-/** Authenticated `GET` against TheCatAPI. */
 export async function api(path: string): Promise<unknown> {
     const response = await fetch(`${CAT_API_BASE_URL}${path}`, { headers: { 'x-api-key': requireKey() } });
     if (!response.ok) throw new CatApiError(response.status);
@@ -34,7 +29,6 @@ export interface SearchOptions {
     breed?: string;
 }
 
-/** Still images from `GET /v1/images/search`. */
 export async function searchImages({
     limit = 50,
     page = 0,

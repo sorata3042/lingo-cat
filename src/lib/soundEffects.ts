@@ -1,6 +1,5 @@
 export type SoundEffect = 'correct' | 'complete' | 'celebrate';
 
-/** The slices of the Web Audio API the player uses (injectable for tests). */
 export interface AudioParamLike {
     setValueAtTime(value: number, time: number): unknown;
     linearRampToValueAtTime(value: number, time: number): unknown;
@@ -29,7 +28,6 @@ export interface AudioContextLike {
 }
 export type AudioContextFactory = () => AudioContextLike | null;
 
-/** Soft, short tones: [frequency in Hz, offset in seconds, duration in seconds, peak gain]. */
 type Tone = readonly [number, number, number, number];
 
 const CORRECT: readonly Tone[] = [
@@ -53,38 +51,29 @@ const PURR_STEP = 1 / 24;
 const PURR_PULSE = 0.036;
 const PURR_PEAK = 0.055;
 
-/** Longest fades. A tone shorter than three of them (a purr pulse) fades in and out over a third of its length each. */
 const ATTACK = 0.015;
 const RELEASE = 0.04;
 
 export function createBrowserAudioContext(): AudioContextLike | null {
-    if (typeof window === 'undefined') return null;
-    const Ctor =
-        window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
-    return Ctor ? new Ctor() : null;
+    if (typeof window === 'undefined' || !window.AudioContext) return null;
+    return new window.AudioContext();
 }
 
-/**
- * Plays synthesized UI sounds. The context is created on the first `play` and closed by `dispose`;
- * a later `play` starts a fresh one. Nothing here ever throws, logs or rejects.
- */
 export class SoundPlayer {
     private ctx: AudioContextLike | null = null;
     private nodes: AudioNodeLike[] = [];
     private oscillators: OscillatorLike[] = [];
-    /** The effect waiting for `resume()`. Only the latest one is kept: late, piled-up chimes would be noise. */
     private pending: SoundEffect | null = null;
 
     constructor(private readonly factory: AudioContextFactory = createBrowserAudioContext) {}
 
-    /** Call from a user gesture. */
     play(effect: SoundEffect): void {
         try {
             // A closed context can never play again.
             if (this.ctx?.state === 'closed') this.dispose();
             const ctx = this.ctx ?? this.open();
             if (!ctx) return;
-            // 'suspended', or iOS Safari's 'interrupted' (after a call, a lock or an app switch).
+            // iOS Safari also reports 'interrupted' (after a call, a lock or an app switch).
             if (ctx.state !== 'running') {
                 this.pending = effect;
                 ctx.resume().then(
@@ -140,7 +129,6 @@ export class SoundPlayer {
         return this.ctx;
     }
 
-    /** Plays the pending effect once, however many `resume()` calls were waiting. */
     private flush(ctx: AudioContextLike): void {
         const effect = this.pending;
         this.pending = null;
@@ -164,7 +152,6 @@ export class SoundPlayer {
         }
     }
 
-    /** One enveloped oscillator, scheduled on the audio clock. */
     private tone(
         ctx: AudioContextLike,
         type: string,
@@ -192,7 +179,6 @@ export class SoundPlayer {
         this.nodes.push(osc, gain);
         const oscList = this.oscillators;
         const nodeList = this.nodes;
-        // Ended nodes drop out of the lists so a long session doesn't accumulate them.
         (osc as { onended?: () => void }).onended = () => {
             const i = oscList.indexOf(osc);
             if (i >= 0) oscList.splice(i, 1);

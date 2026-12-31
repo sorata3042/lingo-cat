@@ -1,8 +1,3 @@
-/**
- * Content integrity: guards the syllabus rules from CLAUDE.md so edits to
- * content/ can't silently break the path, the quizzes, or the zero-romaji rule.
- * (Structural validation lives in the loader; see content.test.ts.)
- */
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -16,17 +11,13 @@ import { CAT_IMAGE_DIR, MAX_IMAGE_BYTES, parseManifest, SOURCES_FILE } from '../
 import { CONCEPTS, LEVELS, SECTIONS } from './cards';
 import { LEVEL_ICONS } from './levelIcons';
 
-/** Bite-sized levels: small enough for one sitting, big enough to quiz. */
 const MIN_LEVEL_SIZE = 4;
 const MAX_LEVEL_SIZE = 12;
 
-/** Total weight budget for all committed cat photos. */
 const MAX_TOTAL_IMAGE_BYTES = 4 * 1024 * 1024;
 
-/** Languages written in a non-Latin script, where any Latin letter would be romaji. */
 const NON_LATIN: readonly LanguageCode[] = ['ja', 'ko'];
 const LATIN = /[A-Za-zÀ-ɏ]/;
-/** Hiragana, katakana, the long-vowel mark and Japanese punctuation; no kanji. */
 const KANA_ONLY = /^[぀-ゟ゠-ヿ　-〿！？\s]+$/;
 
 function phrases(lang: LanguageCode): [string, LocalizedPhrase][] {
@@ -105,7 +96,6 @@ describe('level icons', () => {
 });
 
 describe('cat photos', () => {
-    /** Committed photos, served as `/cats/<concept id>.jpg`. */
     const catDir = fileURLToPath(new URL(`../../${CAT_IMAGE_DIR}/`, import.meta.url));
     const fix = 'run `npm run catapi -- download` and commit public/cats/';
     const fileOf = (id: string) => `${id}.jpg`;

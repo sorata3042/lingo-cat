@@ -15,12 +15,6 @@ const OPTIONS: Record<ThemeSetting, { label: string; icon: LucideIcon }> = {
 const PREV_KEYS = new Set(['ArrowLeft', 'ArrowUp']);
 const NEXT_KEYS = new Set(['ArrowRight', 'ArrowDown']);
 
-/**
- * System / Light / Dark segmented control for the blue band (ARIA radio group with roving
- * tabindex: arrow keys move focus and select). Until the store has hydrated no option is
- * checked and the buttons are disabled, so the prerendered markup never claims a stored
- * theme it can't know (and hydration matches it).
- */
 export function ThemeSwitcher() {
     const { hydrated, settings, store } = useLingoCat();
     const current: ThemeSetting | null = hydrated ? settings.theme : null;
@@ -30,7 +24,6 @@ export function ThemeSwitcher() {
         if (event.ctrlKey || event.metaKey || event.altKey) return;
         const step = PREV_KEYS.has(event.key) ? -1 : NEXT_KEYS.has(event.key) ? 1 : 0;
         if (step === 0) return;
-        // Also keeps the arrow keys from scrolling and from app hotkeys (useHotkeys skips prevented events).
         event.preventDefault();
         const index = THEME_SETTINGS.indexOf(value);
         const next = THEME_SETTINGS[(index + step + THEME_SETTINGS.length) % THEME_SETTINGS.length];
@@ -47,7 +40,6 @@ export function ThemeSwitcher() {
             {THEME_SETTINGS.map((value) => {
                 const { label, icon: Icon } = OPTIONS[value];
                 const checked = current === value;
-                // Roving tabindex: the checked option, or the first one while nothing is checked.
                 const tabbable = current === null ? value === THEME_SETTINGS[0] : checked;
                 return (
                     <button

@@ -1,15 +1,3 @@
-/**
- * Writes `.env.development.local` for the local Supabase stack, so `npm run dev` signs in
- * and syncs against local Docker and `npm run db:verify` checks local Postgres.
- *
- *   npm run db:start   (once; needs Docker)
- *   npm run db:env
- *
- * Reads `supabase status -o json` from the project's pinned CLI and keeps only the browser
- * keys plus the database URL. It replaces the whole file (atomically, via a temp file and a
- * rename). If the stack isn't running or a value is missing, it exits non-zero and leaves any
- * existing file untouched.
- */
 import { spawnSync } from 'node:child_process';
 import { renameSync, rmSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
@@ -36,7 +24,6 @@ const mapped = result.error ? null : mapStatusToEnv(status);
 if (!mapped || !mapped.ok || result.status !== 0) {
     console.error('Could not read the local Supabase stack. Run `npm run db:start` first (Docker must be running).');
     if (result.error) console.error(`  ${result.error.message}`);
-    // The CLI reports why on stderr (text) or as an error object on stdout (JSON).
     const cliError = status?.error;
     const reason =
         cliError && typeof cliError === 'object' && 'message' in cliError && typeof cliError.message === 'string'

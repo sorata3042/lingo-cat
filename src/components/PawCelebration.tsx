@@ -4,14 +4,11 @@ import { useState, type CSSProperties } from 'react';
 import { PawPrint } from 'lucide-react';
 
 interface PawCelebrationProps {
-    /** Called once, when the whole celebration has finished. Not called when motion is reduced. */
     onDone: () => void;
 }
 
 interface Paw {
-    /** Left of the paw's box, in percent of the viewport's width. */
     left: number;
-    /** Top of the paw's box: percent of the viewport's height, or pixels for the paws in the blue band. */
     top: string;
     size: number;
     rotate: number;
@@ -19,10 +16,6 @@ interface Paw {
     fill: string;
 }
 
-/* Fixed on purpose: no randomness at render. A cat trots from the left edge, across the top, down the right and
-   back along the bottom, leaving the middle mostly clear. The band has the same pixel height on every screen, so the
-   paws crossing it use pixels below the top inset (`--safe-top`, which also pushes the band's content down): they stay
-   in the strip above the centred headline (which starts 72px + the inset down) even while they pop and drift. The last paw ends at 850 + 900 ms, inside the layer's 1800 ms. */
 const FILLS = ['fill-yellow-400', 'fill-green-500', 'fill-sky-300', 'fill-blue-300'] as const;
 const PAWS: readonly Paw[] = [
     { left: 4, top: '74%', size: 36, rotate: -20, delay: 0, fill: FILLS[0] },
@@ -41,7 +34,6 @@ const PAWS: readonly Paw[] = [
     { left: 26, top: '84%', size: 24, rotate: 28, delay: 850, fill: FILLS[1] },
 ];
 
-/** A burst of paw prints running across the screen to mark a finished session. Mount it after a user action. */
 export function PawCelebration({ onDone }: PawCelebrationProps) {
     const [reduced] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches);
     if (reduced) return null;

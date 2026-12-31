@@ -17,18 +17,14 @@ import {
 } from './fixtures';
 
 const LEVEL_1_TITLE = 'Cat Greetings & Basics';
-/** "お願いします" is the Level 1 card whose furigana differs from its text. */
 const PLEASE_TEXT = 'お願いします';
 const PLEASE_READING = 'おねがいします';
-/** The reading of 願, shown right above it. */
 const PLEASE_RUBY = 'ねが';
 
-/** The furigana inside the "お願いします" phrase in `scope`. */
 function pleaseRuby(scope: Locator): Locator {
     return scope.locator(`[data-phrase="${PLEASE_TEXT}"] rt`);
 }
 
-/** The "お願いします" card's list button: with furigana on, the phrase is no longer one run of text. */
 function pleaseButton(page: Page): Locator {
     return cardButtons(page).filter({ has: page.locator(`[data-phrase="${PLEASE_TEXT}"]`) });
 }
@@ -47,7 +43,6 @@ function cardButtons(page: Page, title = LEVEL_1_TITLE): Locator {
         .getByRole('button');
 }
 
-/** Open the Level 1 gallery; `title` is the level title in the active source language. */
 async function openGallery(page: Page, title = LEVEL_1_TITLE): Promise<Locator> {
     await vocabularyButton(page, `Level 1: ${title}`).click();
     const dialog = gallery(page, title);
@@ -56,7 +51,6 @@ async function openGallery(page: Page, title = LEVEL_1_TITLE): Promise<Locator> 
     return dialog;
 }
 
-/** Store settings before the app loads (missing keys fall back to the defaults). */
 async function seedSettings(page: Page, settings: Record<string, string>): Promise<void> {
     await page.addInitScript(
         (value) => window.localStorage.setItem('lingocat:settings', value),
@@ -64,10 +58,6 @@ async function seedSettings(page: Page, settings: Record<string, string>): Promi
     );
 }
 
-/**
- * Text (without furigana, so a phrase reads as one run), furigana and photo count of the card details, leaving out
- * the practice question itself.
- */
 async function detailsOutsideQuestion(
     inspector: Locator,
 ): Promise<{ text: string; furigana: string[]; images: number }> {
@@ -82,10 +72,6 @@ async function detailsOutsideQuestion(
     });
 }
 
-/**
- * Visible, within the viewport's width, and (after scrolling into view inside the dialog if needed) fully on
- * screen; `partly` only needs some of it on screen, for content taller than the dialog's scroll area.
- */
 async function expectOnScreen(locator: Locator, { partly = false } = {}): Promise<void> {
     await expect(locator).toBeVisible();
     await locator.scrollIntoViewIfNeeded();
@@ -152,7 +138,6 @@ test.describe('vocabulary gallery', () => {
             await expect(reading).toBeVisible();
             await expect(reading).toHaveText(PLEASE_RUBY);
         };
-        // No furigana element and no reading spelled out anywhere in the dialog.
         const expectHidden = async () => {
             await expect(dialog.locator('rt')).toHaveCount(0);
             await expect(dialog).not.toContainText(PLEASE_RUBY);
@@ -190,7 +175,6 @@ test.describe('vocabulary gallery', () => {
         const question = dialog.getByRole('group', { name: 'Practice question' });
         const result = dialog.getByText(/^(Correct!|Not quite)$/);
 
-        // Answer with a number key.
         await practiceButton.click();
         await expect(question).toBeFocused();
         await page.keyboard.press('2');
@@ -198,7 +182,6 @@ test.describe('vocabulary gallery', () => {
         await expect(question.locator('[data-correct="true"]')).toHaveCount(1);
         await expect(question.getByRole('button', { name: /^Option 2:/ })).toBeDisabled();
 
-        // Then by click.
         const tryAnother = dialog.getByRole('button', { name: 'Try another' });
         await expect(tryAnother).toBeFocused();
         await tryAnother.click();
@@ -220,7 +203,6 @@ test.describe('vocabulary gallery', () => {
     for (const game of [
         { mode: 'match', random: 0, prompt: 'Which phrase means…', photo: 1, optionPhotos: 0 },
         { mode: 'reading', random: 0.5, prompt: 'How do you read this?', photo: 1, optionPhotos: 0 },
-        // As in the quiz, Phrase-to-Meaning answers are cat photos with their translations.
         { mode: 'meaning', random: 0.99, prompt: 'What does this mean?', photo: 0, optionPhotos: 4 },
     ]) {
         test(`Practice hides the answer until it is answered: "${game.prompt}"`, async ({ page }) => {
@@ -242,20 +224,17 @@ test.describe('vocabulary gallery', () => {
             );
             await captureState(page, `story-11-practice-${game.mode}-unanswered`);
 
-            // Nothing outside the question gives the answer away; the photo stays only as the prompt's cue.
             await expect(stats).toHaveCount(0);
             const hidden = await detailsOutsideQuestion(inspector);
             expect(hidden.text).not.toContain(PLEASE_TEXT);
             expect(hidden.text).not.toContain(PLEASE_READING);
             expect(hidden.text).not.toContain(PLEASE_RUBY);
             expect(hidden.furigana).toEqual([]);
-            // Reading Recognition asks for the reading, so the question carries no furigana either.
             if (game.mode === 'reading') await expect(question.locator('rt')).toHaveCount(0);
             expect(hidden.text).not.toContain('Please');
             expect(hidden.images).toBe(game.photo);
             await expect(dialog.getByRole('group', { name: 'Correct answer' })).toHaveCount(0);
 
-            // Answering reveals the card's phrases with the reading aid.
             await page.keyboard.press('1');
             await expect(dialog.getByText(/^(Correct!|Not quite)$/)).toBeVisible();
             const answer = dialog.getByRole('group', { name: 'Correct answer' });
@@ -264,7 +243,6 @@ test.describe('vocabulary gallery', () => {
             await expect(answer).toContainText('Please');
             await expect(stats).toHaveCount(0);
 
-            // Done brings back the full card.
             await dialog.getByRole('button', { name: 'Done' }).click();
             await expect(dialog.getByRole('button', { name: 'Practice this card' })).toBeFocused();
             await expect(stats).toBeVisible();
@@ -287,13 +265,11 @@ test.describe('vocabulary gallery', () => {
         const result = dialog.getByText(/^(Correct!|Not quite)$/);
         await expect(inspector).toBeFocused();
 
-        // The inline toggle keeps focus on itself after the app re-renders.
         await toggle.click();
         await expect(toggle).toHaveAttribute('aria-checked', 'false');
         await expect(toggle).toBeFocused();
         await expect(inspector).not.toBeFocused();
 
-        // F mid-question re-renders the app; the question keeps focus, so 1-4 still answer.
         await dialog.getByRole('button', { name: 'Practice this card' }).click();
         await expect(question).toBeFocused();
         await page.keyboard.press('f');
@@ -309,7 +285,6 @@ test.describe('vocabulary gallery', () => {
         await expect(question.locator('[data-correct="true"]')).toHaveCount(1);
         await expect(inspector).not.toBeFocused();
 
-        // Leaving the inspector still refocuses the inspected card.
         await dialog.getByRole('button', { name: 'Back to list' }).click();
         await expect(pleaseButton(page)).toBeFocused();
     });
@@ -368,14 +343,12 @@ test.describe('vocabulary gallery', () => {
         expect(title).not.toBeNull();
         if (!viewport || !title) return;
 
-        // Press on the title, drag left past the panel's edge and release over the backdrop.
         await page.mouse.move(title.x + title.width - 4, title.y + title.height / 2);
         await page.mouse.down();
         await page.mouse.move(4, title.y + title.height / 2, { steps: 8 });
         await page.mouse.up();
         await expect(dialog).toBeVisible();
 
-        // A plain backdrop tap still closes it.
         await page.mouse.click(4, Math.round(viewport.height / 2));
         await expect(dialog).toHaveCount(0);
         await expect(vocabularyButton(page)).toBeFocused();
@@ -390,7 +363,6 @@ test.describe('vocabulary gallery', () => {
         const dialog = gallery(page, 'Lost Cat Travel');
         await expect(dialog).toBeVisible();
 
-        // English → Spanish only has Level 1, so switching the pair in another tab removes Level 2.
         const other = await context.newPage();
         await gotoHome(other);
         await other.evaluate(() => {
@@ -410,7 +382,6 @@ test.describe('vocabulary gallery', () => {
     test('level buttons keep their labels on one line at 375px', async ({ page }) => {
         await page.setViewportSize({ width: 375, height: 740 });
         await gotoHome(page);
-        // Buttons that share a row stretch to the tallest, so count lines from each button's own box.
         const buttons = page.getByRole('list', { name: 'Level path' }).getByRole('button');
         await expect(buttons.filter({ hasText: 'Vocabulary (8)' })).toHaveCount(3);
         for (const button of await buttons.all()) {

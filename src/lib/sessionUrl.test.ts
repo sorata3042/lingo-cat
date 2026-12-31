@@ -15,7 +15,6 @@ function concept(
     return { id, level, levelId, levelTitle: { en: levelId }, imageUrl: `/cats/${id}.jpg`, translations };
 }
 
-// en-ja plays greetings + cafe; vi-ja plays greetings only; ko-ja plays nothing.
 const CONCEPTS: ConceptCard[] = [
     concept('hello', 1, 'greetings', {
         en: { text: 'Hello' },

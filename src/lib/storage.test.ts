@@ -8,7 +8,6 @@ import { SETTINGS_STORAGE_KEY } from './theme';
 
 const T0 = new Date('2026-11-18T09:00:00.000Z');
 
-/** Minimal in-memory `localStorage`; tests run in Node, which has no `window`. */
 class MemoryStorage {
     readonly data = new Map<string, string>();
     getItem(key: string): string | null {
@@ -102,7 +101,7 @@ describe('LocalStorageRepository', () => {
         store('lingocat:progress', {
             'en->ja:hello-cat-01': good,
             'en->ja:yes-cat-01': { ...good, cardId: 'yes-cat-01', lapses: 'many' },
-            'vi->ja:hello-cat-01': good, // key says vi->ja, record says en->ja
+            'vi->ja:hello-cat-01': good,
         });
         expect(repo.loadProgress()).toEqual({ 'en->ja:hello-cat-01': good });
     });

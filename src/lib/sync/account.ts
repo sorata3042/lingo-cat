@@ -1,8 +1,3 @@
-/**
- * Signed-in account state for the client: wires Supabase Auth sessions to the
- * sync engine and re-syncs when the device comes back online or into view.
- * Exposed through `useSyncExternalStore` like `LingoCatStore`.
- */
 import type { Session } from '@supabase/supabase-js';
 
 import { getLingoCatStore } from '../store';
@@ -17,9 +12,7 @@ export interface AccountUser {
 }
 
 export interface AccountSnapshot {
-    /** False when Supabase isn't configured: the app is guest-only and shows no account UI. */
     configured: boolean;
-    /** True once the stored session (if any) has been read. */
     ready: boolean;
     user: AccountUser | null;
     sync: SyncState;
@@ -36,9 +29,7 @@ const SERVER_SNAPSHOT: AccountSnapshot = {
     sync: { status: 'signed-out', lastSyncedAt: null },
 };
 
-/** Coming back to the tab re-syncs, but not more often than this. */
 const REFOCUS_SYNC_MS = 15_000;
-/** How long sign-out waits for unsent changes to upload (it never blocks longer, e.g. offline). */
 const SIGN_OUT_FLUSH_MS = 4_000;
 
 export class AccountStore {
@@ -58,8 +49,6 @@ export class AccountStore {
         };
     }
 
-    // --- useSyncExternalStore contract ------------------------------------------
-
     subscribe = (listener: () => void): (() => void) => {
         this.listeners.add(listener);
         if (this.listeners.size === 1) this.start();
@@ -73,9 +62,6 @@ export class AccountStore {
 
     getServerSnapshot = (): AccountSnapshot => SERVER_SNAPSHOT;
 
-    // --- Actions --------------------------------------------------------------------
-
-    /** Email a one-time sign-in link that returns to this page. */
     signInWithEmail = async (email: string): Promise<ActionResult> => {
         if (!this.supabase) return { error: 'Sync is not available.' };
         const { error } = await this.supabase.auth.signInWithOtp({
@@ -85,7 +71,6 @@ export class AccountStore {
         return { error: error?.message ?? null };
     };
 
-    /** Redirects to Google and back to this page. */
     signInWithGoogle = async (): Promise<ActionResult> => {
         if (!this.supabase) return { error: 'Sync is not available.' };
         const { error } = await this.supabase.auth.signInWithOAuth({
@@ -95,10 +80,6 @@ export class AccountStore {
         return { error: error?.message ?? null };
     };
 
-    /**
-     * Sign out on this device only. Unsent changes get one short chance to reach
-     * the account first; local progress stays on the device as guest data.
-     */
     signOut = async (): Promise<void> => {
         if (!this.supabase) return;
         if (this.engine) {
@@ -111,8 +92,6 @@ export class AccountStore {
     syncNow = (): void => {
         if (this.snapshot.user) void this.engine?.syncNow();
     };
-
-    // --- Internals ------------------------------------------------------------------
 
     private onSession = (session: Session | null): void => {
         const user = session ? { id: session.user.id, email: session.user.email ?? null } : null;
@@ -138,7 +117,7 @@ export class AccountStore {
 
         const unsubscribeEngine = engine.subscribe(() => this.update({ sync: engine.getState() }));
         const { data } = supabase.auth.onAuthStateChange((_event, session) => {
-            // Supabase warns against calling it from inside this callback; defer.
+            // Supabase can deadlock if it is called from inside this callback.
             setTimeout(() => this.onSession(session), 0);
         });
         window.addEventListener('online', this.onOnline);
@@ -169,7 +148,6 @@ function redirectUrl(): string {
 
 let accountStore: AccountStore | null = null;
 
-/** Lazily-created singleton; only call from client code (effects, handlers, hooks). */
 export function getAccountStore(): AccountStore {
     if (accountStore === null) {
         const supabase = getSupabase();

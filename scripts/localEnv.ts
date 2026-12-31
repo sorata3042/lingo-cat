@@ -5,7 +5,6 @@
  * `.ts` extensions wherever this file is imported.
  */
 
-/** The variables `npm run db:env` writes to `.env.development.local`. */
 export interface LocalEnvVars {
     NEXT_PUBLIC_SUPABASE_URL: string;
     NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: string;
@@ -49,15 +48,8 @@ export function isLocalHost(url: string): boolean {
     return LOOPBACK_HOSTS.has(parsed.hostname.toLowerCase());
 }
 
-/**
- * Which database `db:verify` may run against: `local` (`npm run db:verify`) only accepts the
- * local stack and `prod` (`npm run db:verify:prod`) only accepts a remote host. Returns the
- * reason to refuse, or null. Stops a stale `.env.development.local` (prod values from an old
- * `vercel env pull`) from verifying prod as "local", and a local URL from passing as prod.
- */
 export function verifyTargetProblem(connection: string, mode: 'local' | 'prod'): string | null {
-    // Checked first so callers can parse it safely: an uncaught ERR_INVALID_URL would print the
-    // whole connection string, password included. Never echo the URL in this message.
+    // Node's uncaught ERR_INVALID_URL prints the whole URL, password included, so never echo it here either.
     if (!URL.canParse(connection)) {
         return 'POSTGRES_URL_NON_POOLING is not a valid URL (check that special characters in the password, such as # / ? @, are percent-encoded).';
     }
@@ -86,10 +78,6 @@ export function stripTlsParams(connection: string): string {
     return url.toString();
 }
 
-/**
- * Extracts the JSON object from `supabase status -o json` stdout (tolerating any text
- * around it). Returns null when there is no parseable object.
- */
 export function parseStatusOutput(stdout: string): Record<string, unknown> | null {
     const start = stdout.indexOf('{');
     const end = stdout.lastIndexOf('}');
@@ -129,7 +117,6 @@ export function mapStatusToEnv(status: Record<string, unknown> | null): MapStatu
     return { ok: true, vars: vars as LocalEnvVars };
 }
 
-/** Formats `.env.development.local`: a header saying where it came from, then one var per line. */
 export function formatEnvFile(vars: LocalEnvVars): string {
     const lines = [
         '# Local Supabase stack (written by `npm run db:env`; rerun it after `npm run db:start`).',

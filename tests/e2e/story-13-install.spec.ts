@@ -11,7 +11,6 @@ declare global {
     }
 }
 
-/** Dispatch a synthetic, cancelable `beforeinstallprompt` with a stub `prompt()` that counts its calls. */
 async function fireInstallPrompt(page: Page): Promise<boolean> {
     return page.evaluate(() => {
         window.__installPromptCalls = 0;
@@ -63,7 +62,6 @@ test.describe('install pill (Chromium-style prompt)', () => {
         await fireInstallPrompt(page);
         await expect(installButton(page)).toHaveCount(0);
 
-        // The event was held, not lost: the pill is waiting on Home.
         await page.keyboard.press('Escape');
         await expectHome(page);
         await expect(installButton(page)).toBeVisible();

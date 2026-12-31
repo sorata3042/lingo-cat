@@ -13,7 +13,6 @@ const FONT = '/_next/static/media/nunito-s.p.woff2';
 const HELLO = '/cats/hello-cat-01.jpg';
 const YES = '/cats/yes-cat-01.jpg';
 
-/** A page like Next's: assets in tags and in escaped React data, with one photo URL split between two pushes. */
 const page = (query = '') => `<!DOCTYPE html><html><head>
 <link rel="stylesheet" href="${CSS}${query}" data-precedence="next"/><script src="${JS}${query}" async=""></script>
 </head><body><script>self.__next_f.push([1,"1b:\\"${LAZY_JS}${query}\\"\\n\\"imageUrl\\":\\"${HELLO}\\",\\"imageUrl\\":\\"/cats/yes-"])</script><script>self.__next_f.push([1,"cat-01.jpg\\",\\"url\\":\\"https://cdn2.thecatapi.com/images/abc.jpg\\""])</script></body></html>`;
@@ -32,7 +31,6 @@ function respond(body: string, { status = 200, type = 'text/plain', redirected =
     return response;
 }
 
-/** Cache Storage with the matching rules the worker relies on (exact URL unless `ignoreSearch`). */
 class FakeCaches {
     readonly stores = new Map<string, Map<string, Response>>();
 
@@ -45,7 +43,6 @@ class FakeCaches {
     }
 
     async match(url: string, options: { cacheName: string; ignoreSearch?: boolean; ignoreVary?: boolean }) {
-        // Next's pages vary on RSC headers, which a lookup by plain URL doesn't have.
         if (!options.ignoreVary) return undefined;
         const key = (value: string): string => (options.ignoreSearch ? absolute(value).split('?')[0] : absolute(value));
         const entry = [...(this.stores.get(options.cacheName) ?? [])].find(([stored]) => key(stored) === key(url));
@@ -55,7 +52,6 @@ class FakeCaches {
     keys = async (): Promise<string[]> => [...this.stores.keys()];
     delete = async (name: string): Promise<boolean> => this.stores.delete(name);
 
-    /** Paths (with query) stored in a cache, sorted. */
     paths = (name: string): string[] =>
         [...(this.stores.get(name)?.keys() ?? [])].map((url) => url.slice(ORIGIN.length)).sort();
 }
@@ -68,10 +64,8 @@ interface RequestLike {
 
 type Handler = (event: Record<string, unknown>) => void;
 
-/** One browser: its storage, its network and what the worker did to its tabs. */
 function createBrowser() {
     const storage = new FakeCaches();
-    /** What the server answers, by path (with query if it has one). Anything else is a 404. */
     const server = new Map<string, () => Response>();
     let online = true;
 
@@ -95,7 +89,6 @@ function createBrowser() {
         for (const path of [JS, LAZY_JS, FONT, ...photos]) server.set(path, () => respond(`${label} ${path}`));
     }
 
-    /** Evaluate the real worker file as this version, like the browser does with `/sw.js`. */
     function startWorker(version: string) {
         const handlers = new Map<string, Handler>();
         const self = {
@@ -117,7 +110,6 @@ function createBrowser() {
             await Promise.all(pending);
         }
 
-        /** The worker's answer, or `null` when it leaves the request to the browser. */
         async function request(url: string, init: Partial<RequestLike> = {}): Promise<Response | null> {
             let answer: Promise<Response> | null = null;
             const pending: Promise<unknown>[] = [];
@@ -147,7 +139,6 @@ function createBrowser() {
         deploy,
         startWorker,
         goOffline: () => void (online = false),
-        /** `[path with query, init]` of every request the worker made. */
         requests: () =>
             fetchMock.mock.calls.map(([input, init]) => {
                 const url = new URL(typeof input === 'string' ? input : input.url, ORIGIN);

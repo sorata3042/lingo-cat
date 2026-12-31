@@ -20,14 +20,8 @@ import type { SessionStorageLike } from '@/lib/sessionState';
  * Home without leaving the site.
  */
 
-/** Our part of `history.state` on a session entry. */
 export interface SessionHistoryEntry {
-    /** Id of the persisted session this entry belongs to, or null for entries we didn't create. */
     sessionId: string | null;
-    /**
-     * True when the entry below is our Home entry, so `history.back()` returns there.
-     * Every entry created now has it; false only for unknown or older entries.
-     */
     fromHome: boolean;
 }
 
@@ -41,34 +35,28 @@ export function readHistoryEntry(): SessionHistoryEntry {
     };
 }
 
-/** Add a session entry on top of the current entry, which must be Home (Back returns to it). */
 export function pushSessionEntry(sessionId: string, url: string): void {
     window.history.pushState({ lingocatSession: sessionId, fromHome: true }, '', url);
 }
 
-/** Swap the current entry for Home, then push a session entry on top, so Back lands on Home. */
 export function pushSessionOverHome(sessionId: string, url: string): void {
     replaceWithHome();
     pushSessionEntry(sessionId, url);
 }
 
-/** Swap the current entry for a session entry, keeping what lies below it (`fromHome`). */
 export function replaceSessionEntry(sessionId: string, url: string, fromHome: boolean): void {
     window.history.replaceState({ lingocatSession: sessionId, fromHome }, '', url);
 }
 
-/** Swap the current entry for Home (`/`). */
 export function replaceWithHome(): void {
     window.history.replaceState(null, '', '/');
 }
 
-/** Random id for a new session (handlers and effects only). */
 export function newSessionId(): string {
     if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') return crypto.randomUUID();
     return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}${Math.random().toString(36).slice(2)}`;
 }
 
-/** The tab's `sessionStorage`, or null where it is unavailable or blocked. */
 export function getSessionStorage(): SessionStorageLike | null {
     try {
         return window.sessionStorage;

@@ -15,7 +15,6 @@ import {
     type Rng,
 } from './quiz';
 
-/** Deterministic PRNG (mulberry32) so every run sees the same "random" quizzes. */
 function seeded(seed: number): Rng {
     let a = seed >>> 0;
     return () => {
@@ -39,7 +38,6 @@ function card(pool: readonly PairCard[], id: string): PairCard {
     return found;
 }
 
-/** Text the correct option must show for the mode that was actually used. */
 function expectedAnswer(question: QuizQuestion): string {
     const { card: c } = question;
     if (question.mode === 'match') return c.target.text;
@@ -192,7 +190,6 @@ describe('buildQuestion', () => {
 });
 
 describe('Cat Paw hint', () => {
-    /** A question cut down to `count` options, with the correct one at `correctIndex`. */
     function questionWith(count: number, correctIndex = 0): QuizQuestion {
         const base = buildQuestion(enJa[0], 'match', enJa, seeded(1));
         const wrong = base.options.filter((_, i) => i !== base.correctIndex);

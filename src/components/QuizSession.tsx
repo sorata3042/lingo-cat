@@ -49,49 +49,25 @@ interface QuizSessionProps {
     title: string;
     subtitle?: string;
     questions: QuizQuestion[];
-    /** All cards of the active language pair, used to build retry questions. */
     pool: readonly PairCard[];
     showReading: boolean;
     readingLabel: string | null;
     onToggleReading: () => void;
-    /**
-     * Grades one answer, replacing the `undone` grade when given. `before` is the entry the grade was computed from
-     * (null when untracked); newlyMastered is true when this answer is what got the card mastered.
-     */
     onGrade: (
         cardId: string,
         grade: Grade,
         undone?: GradedAnswer,
     ) => { progress: UserPairProgress; before: UserPairProgress | null; newlyMastered: boolean };
-    /** Whether opt-in UI sound effects are on. */
     soundEffects: boolean;
-    /** Level quiz: "Quiz again". Review/cram round: "Keep going" into the next round (all replace the history entry). */
     onRestart: () => void;
     onExit: () => void;
-    /**
-     * Review rounds only: cards still due once this round is done. Above 0 the summary offers the
-     * next round; at 0 it shows "All caught up!" with "Back to path" as the primary action.
-     * Undefined for a level quiz (summary with "Quiz again").
-     */
     reviewRemaining?: number;
-    /**
-     * Cram (tough cats) mode: ungraded practice. `remaining` = tough cards still ranked after this round. Never calls
-     * `onGrade`, shows a "Cram Mode · Ungraded" badge, re-asks every miss until answered right, and ends with a
-     * "Keep going" / "Cram again" summary. Undefined = graded (level quiz or Review).
-     */
     cram?: { remaining: number };
-    /**
-     * Test-out mode: ungraded, no hint and no re-asks. `onPass` gets the ids answered right, at most once, when the
-     * summary opens on a pass. `name` is the level or section being tested out of. Never set together with `cram`.
-     */
     testOut?: { name: string; onPass: (correctIds: readonly string[]) => void };
-    /** Progress to resume from instead of `questions` (read on mount only; remount with a new `key` to restore). */
     initialState?: QuizProgressState;
-    /** Called synchronously from the answer and advance handlers with the new progress, so it can be persisted. */
     onStateChange?: (state: QuizProgressState) => void;
 }
 
-/** Active-recall quiz: Cat-to-Phrase, Reading Recognition and Phrase-to-Meaning mini-games. */
 export function QuizSession({
     title,
     subtitle,
@@ -110,7 +86,6 @@ export function QuizSession({
     initialState,
     onStateChange,
 }: QuizSessionProps) {
-    // Test-out and cram never touch the schedule and never offer a hint.
     const ungraded = cram !== undefined || testOut !== undefined;
     const [queue, setQueue] = useState(() => initialState?.queue ?? initialQuestions);
     const [index, setIndex] = useState(() => initialState?.index ?? 0);
@@ -131,7 +106,6 @@ export function QuizSession({
     const [graded, setGraded] = useState(() => initialState?.graded);
     const gradedRef = useRef<GradedAnswer | undefined>(graded);
 
-    // True from an Undo until the next answer or question: announces it, and moves focus to the answers.
     const [undone, setUndone] = useState(false);
     const optionsRef = useRef<HTMLDivElement>(null);
     useEffect(() => {
@@ -148,13 +122,10 @@ export function QuizSession({
     const finished = index >= queue.length;
     const question = finished ? null : queue[index];
     const answered = selected !== null;
-    // A graded answer can only be undone while its earlier progress is known (a session saved without it can't).
     const canUndo = question !== null && answered && (ungraded || question.isRetry || graded !== undefined);
     const firstTryTotal = quizFirstTryTotal({ queue, index, selected, results });
     const testOutPassed =
         testOut !== undefined && passesTestOut(results.filter((r) => r.correct).length, firstTryTotal);
-    // The summary's primary (green, Enter) action: home once a Review has nothing left or a test-out passed, else go
-    // again.
     const summaryPrimary = reviewRemaining === 0 || testOutPassed ? onExit : onRestart;
 
     const choose = (optionIndex: number) => {
@@ -170,7 +141,6 @@ export function QuizSession({
         let nextResults = results;
 
         if (ungraded) {
-            // Never touch the schedule. In cram every miss (even on a retry) is asked again at the end.
             if (!question.isRetry) {
                 nextResults = [...results, { card: question.card, correct, nextDue: null, reviewedAt: null }];
             }
@@ -196,7 +166,6 @@ export function QuizSession({
                 },
             ];
             if (!correct) {
-                // Ask missed cards once more at the end of the session (ungraded).
                 nextQueue = [...queue, buildQuestion(question.card, question.mode, pool, Math.random, true)];
             }
         }
@@ -220,9 +189,7 @@ export function QuizSession({
     const undo = () => {
         if (!question || !canUndo || answeredIndex.current !== index) return;
         answeredIndex.current = null;
-        // Take back what this answer added: its first-try result, and the re-ask a miss queued at the end.
         const nextResults = question.isRetry ? results : results.slice(0, -1);
-        // A test-out queues no re-ask.
         const requeued =
             selected !== question.correctIndex && testOut === undefined && (cram !== undefined || !question.isRetry);
         const nextQueue = requeued ? queue.slice(0, -1) : queue;
@@ -250,7 +217,6 @@ export function QuizSession({
         if (!answered || answeredIndex.current !== index) return;
         answeredIndex.current = null;
         if (index + 1 >= queue.length && !summaryOpened.current) {
-            // A stale double call must not fire the feedback twice.
             summaryOpened.current = true;
             const celebrate = shouldCelebrate(
                 getSessionStats(results),
@@ -278,7 +244,6 @@ export function QuizSession({
         onStateChange?.({ queue, index: index + 1, selected: null, results });
     };
 
-    // Eliminates wrong options once, on a graded first try. Persisted at once so a reload keeps the 50/50 state.
     const applyHint = () => {
         if (!question || ungraded || question.isRetry || answered || answeredIndex.current === index) return;
         if (hintRef.current) return;
@@ -314,7 +279,6 @@ export function QuizSession({
         }),
     });
 
-    // Each question (and the summary, at index === queue.length) starts at the top of the page.
     useScrollToTop(index);
 
     const renderHeader = (children?: ReactNode, overlap = true) => (
@@ -364,8 +328,6 @@ export function QuizSession({
     const isCorrect = answered && selected === question.correctIndex;
     const isImageGrid = question.mode === 'meaning';
 
-    // Graded first tries with something to remove. After a plain answer the button stays as invisible spacing, so
-    // the band doesn't shift while the feedback shows.
     const hintOffered = !ungraded && !question.isRetry && hintEliminationCount(question) > 0;
     const removedLabel = hint ? describeRemoved(hint.eliminated) : '';
     const removedCount = hintEliminationCount(question);
@@ -503,13 +465,11 @@ export function QuizSession({
     );
 }
 
-/** "option 2", "options 2 and 4": the 1-based numbers of the removed options. */
 function describeRemoved(eliminated: readonly number[]): string {
     const numbers = eliminated.map((i) => i + 1);
     return numbers.length === 1 ? `option ${numbers[0]}` : `options ${numbers.join(' and ')}`;
 }
 
-/** Photo (straddling the band) plus the question text for the Cat-to-Phrase and Reading Recognition modes. */
 function QuestionPrompt({ question }: { question: QuizQuestion }) {
     const { card } = question;
 
@@ -542,13 +502,7 @@ function QuestionPrompt({ question }: { question: QuizQuestion }) {
             data-testid="quiz-prompt"
             className="relative z-10 -mt-32 flex flex-col items-center gap-3 text-center sm:-mt-36"
         >
-            <CatImage
-                src={card.imageUrl}
-                shape="square"
-                framed
-                sizes="(max-width: 640px) 256px, 288px"
-                className="w-64 sm:w-72"
-            />
+            <CatImage src={card.imageUrl} shape="square" framed className="w-64 sm:w-72" />
             {text}
         </div>
     );
@@ -597,7 +551,6 @@ function QuizSummary({
             {header(
                 <div className="animate-pop-in flex flex-col items-center gap-1 text-center">
                     <h2 className="text-2xl font-extrabold text-white">
-                        {/* Inline, so it stays beside the first word when the heading wraps. */}
                         {celebrated && (
                             <PawPrint
                                 data-testid="celebration-badge"

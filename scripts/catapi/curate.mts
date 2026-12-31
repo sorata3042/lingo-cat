@@ -26,10 +26,8 @@ import { apiKey, lookupImage, searchImages, slugOf } from './core.mts';
 const PAGE_FILE = resolve('scripts/catapi/curate.html');
 const MAX_BODY = 10_000;
 
-/** Card state the UI edits; starts from content/ and is updated as photos are approved. */
 const pinned = new Map<string, CatPhoto | null>(CONCEPTS.map((c) => [slugOf(c.id), c.photo ?? null]));
 
-/** Concept slug -> its level id (its English file is content/levels/<level-id>.json). */
 const levelOf = new Map(LEVELS.flatMap((level) => level.conceptIds.map((id) => [slugOf(id), level.id] as const)));
 
 function levelIdFor(slug: string): string {
@@ -38,7 +36,6 @@ function levelIdFor(slug: string): string {
     return levelId;
 }
 
-/** A photo as the UI shows it: candidates, previews and each card's current pick. */
 type PhotoView = CatApiImage;
 
 async function currentView(photo: CatPhoto | null): Promise<PhotoView | null> {
@@ -95,10 +92,6 @@ async function approve(slug: string, id: string, note: string): Promise<PhotoVie
     console.log(`  ${levelPath(levelIdFor(slug))} ${slug}: ${id}${note ? ` (${note})` : ''}`);
     return view;
 }
-
-// ---------------------------------------------------------------------------
-// HTTP plumbing
-// ---------------------------------------------------------------------------
 
 class HttpError extends Error {
     readonly status: number;

@@ -1,23 +1,3 @@
-/**
- * Session URL codec: pure functions that map the address bar's query string to
- * a session route and back, so every kind of session can be linked, refreshed and
- * navigated with the browser's Back button.
- *
- *   /                                     home
- *   /?view=learn&level=cafe&pair=en-ja    Learn one level
- *   /?view=quiz&level=cafe&pair=en-ja     Quiz one level
- *   /?view=review&pair=en-ja              Review All Due
- *   /?view=tough&pair=en-ja               Tough Cats (ungraded drill)
- *   /?view=testout&level=cafe&pair=en-ja              Test out of one level
- *   /?view=testout&section=beginner-1&pair=en-ja      Test out of a whole section
- *   /?view=checkpoint&section=beginner-1&pair=en-ja   Checkpoint of a section
- *
- * Parsing validates against the content the app was given, not against progress
- * (`closedRouteReason` in `path.ts` rejects locked levels). A link that can't
- * be played (unknown view, bad pair, unknown level, nothing to play for the
- * pair) yields a short friendly reason the app shows as a toast on its way home.
- * No DOM access: callers pass `location.search` in and push the result out.
- */
 import { getLanguage, isLanguageCode } from '@/data/languages';
 import type { ConceptCard, SectionInfo } from '@/types/card';
 
@@ -43,16 +23,13 @@ type SessionView = (typeof SESSION_VIEWS)[number];
 
 const isSessionView = (value: string): value is SessionView => (SESSION_VIEWS as readonly string[]).includes(value);
 
-/** "English → 日本語", using each language's native name. */
 const pairName = (pair: LanguagePair) =>
     `${getLanguage(pair.source).nativeName} → ${getLanguage(pair.target).nativeName}`;
 
-/** URL form of a pair, e.g. "en-ja". */
 export function formatPairParam(pair: LanguagePair): string {
     return `${pair.source}-${pair.target}`;
 }
 
-/** Parse "en-ja" into a pair; null when missing, malformed, unknown or same-language. */
 export function parsePairParam(value: string | null): LanguagePair | null {
     if (value === null) return null;
     const parts = value.split('-');
@@ -62,7 +39,6 @@ export function parsePairParam(value: string | null): LanguagePair | null {
     return { source, target };
 }
 
-/** Route for a query string (`''`, `'?view=…'` or `'view=…'`), validated against `concepts` and `sections`. */
 export function parseSessionUrl(
     search: string,
     concepts: readonly ConceptCard[],
@@ -82,7 +58,6 @@ export function parseSessionUrl(
 
     const playable = new Set(buildPairSyllabus(concepts, pair).levels.map((level) => level.id));
 
-    // A test-out is of either one level or one section, never both.
     if (view === 'testout' && params.has('level') === params.has('section')) {
         return { ok: false, reason: INVALID_LINK };
     }
@@ -109,7 +84,6 @@ export function parseSessionUrl(
     return { ok: true, route: { view, levelId, pair } };
 }
 
-/** Address for a route: "/" for home, otherwise "/?view=…[&level=…|&section=…]&pair=…". */
 export function sessionUrl(route: SessionRoute): string {
     if (route.view === 'home') return '/';
     const params = new URLSearchParams({ view: route.view });

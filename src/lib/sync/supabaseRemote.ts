@@ -1,4 +1,3 @@
-/** `RemoteSyncApi` backed by the tables and functions in supabase/migrations. */
 import type { UserPairProgress } from '@/types/card';
 
 import { toProgressKey } from '../pair';
@@ -8,9 +7,7 @@ import type { LingoCatSupabase } from './supabaseClient';
 
 /** PostgREST returns at most this many rows per request, so larger reads are paged. */
 const PAGE_SIZE = 1000;
-/** Re-read if a reset lands mid-pull; give up (and let the engine retry later) after this many tries. */
 const PULL_ATTEMPTS = 3;
-/** SQLSTATE raised by merge_progress when the account was reset since the client's epoch. */
 const STALE_EPOCH_CODE = 'LC409';
 
 export class SupabaseRemote implements RemoteSyncApi {

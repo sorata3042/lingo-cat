@@ -14,11 +14,8 @@ import {
     test,
 } from './fixtures';
 
-/** Story 26: each kanji's own reading sits right above that kanji, and flipping the toggle moves nothing. */
-
 type Pairs = [kanji: string, reading: string][];
 
-/** Phrases with kanji of each level, in teaching order, with the reading each kanji must carry. */
 const CAFE: Record<string, Pairs> = {
     お水をください: [['水', 'みず']],
     '美味しい！': [['美味', 'おい']],
@@ -54,7 +51,6 @@ const TRAVEL: Record<string, Pairs> = {
     ],
 };
 
-/** Whole readings of the Level 3 phrases: none may show outside the options of an open Reading Recognition question. */
 const CAFE_READINGS = [
     'おみずをください',
     'おいしい！',
@@ -66,10 +62,9 @@ const CAFE_READINGS = [
 
 test.beforeEach(async ({ page }) => {
     await page.setViewportSize({ width: 360, height: 800 });
-    await openLaterLevels(page); // Level 3 has the furigana under test.
+    await openLaterLevels(page);
 });
 
-/** The kanji/reading pairs of every phrase with furigana in `scope`, by phrase. */
 async function rubyPairs(scope: Locator): Promise<Record<string, Pairs>> {
     return scope.evaluate((root) => {
         const found: Record<string, [string, string][]> = {};
@@ -83,20 +78,14 @@ async function rubyPairs(scope: Locator): Promise<Record<string, Pairs>> {
     });
 }
 
-/**
- * What's wrong with the furigana drawn in `scope`: a reading that isn't centred right above its own kanji, has gaps
- * between its kana (おい spread over 美味 would read as 美=お, 味=い), is under 11px, is cut off by a clipping ancestor or the screen, or overlaps other text.
- */
 async function rubyProblems(scope: Locator): Promise<string[]> {
     return scope.evaluate(async (root) => {
-        // A pop-in still running would scale every box.
         await Promise.all(document.getAnimations().map((animation) => animation.finished.catch(() => undefined)));
         const rectOf = (node: Node): DOMRect => {
             const range = document.createRange();
             range.selectNodeContents(node);
             return range.getBoundingClientRect();
         };
-        /** Where each character of a text node after the first starts, relative to `from`. */
         const starts = (node: Node, from: number): number[] =>
             Array.from(node.textContent ?? '', (_, i) => {
                 const range = document.createRange();
@@ -144,7 +133,6 @@ async function rubyProblems(scope: Locator): Promise<string[]> {
 
             const offset = (top.left + top.right) / 2 - (base.left + base.right) / 2;
             if (Math.abs(offset) > 2) problems.push(`${name}: off centre by ${offset.toFixed(1)}px`);
-            // Font boxes are taller than their glyphs, so the two may share a little leading.
             if (top.top >= base.top || top.bottom > base.top + base.height * 0.3) {
                 problems.push(`${name}: not above (reading ${top.top}-${top.bottom}, kanji from ${base.top})`);
             }
@@ -152,7 +140,6 @@ async function rubyProblems(scope: Locator): Promise<string[]> {
             if (size < 11) problems.push(`${name}: ${size}px`);
             const strayed = spread(rt, kana, top);
             if (strayed > 1) problems.push(`${name}: kana spread out by ${strayed.toFixed(1)}px`);
-            // Kana are drawn inside the em box; a font's own box (what a range measures) is taller than that.
             const glyphTop = (top.top + top.bottom - size) / 2;
 
             if (top.left < 0 || top.right > document.documentElement.clientWidth) {
@@ -175,7 +162,6 @@ async function rubyProblems(scope: Locator): Promise<string[]> {
             for (const other of texts) {
                 if (other === kana || other === kanji) continue;
                 const box = rectOf(other);
-                // Compare roughly the inked parts: the middle of each font box.
                 const overlapX = Math.min(top.right, box.right) - Math.max(top.left, box.left);
                 const overlapY =
                     Math.min(top.bottom - top.height * 0.15, box.bottom - box.height * 0.2) -
@@ -188,7 +174,6 @@ async function rubyProblems(scope: Locator): Promise<string[]> {
     });
 }
 
-/** Where every phrase and its characters sit in `scope`, how tall each block is and how tall `scope`'s content is. */
 async function phraseLayout(scope: Locator) {
     return scope.evaluate(async (root) => {
         await Promise.all(document.getAnimations().map((animation) => animation.finished.catch(() => undefined)));
@@ -197,7 +182,6 @@ async function phraseLayout(scope: Locator) {
             height: root.scrollHeight,
             phrases: Array.from(root.querySelectorAll<HTMLElement>('[data-phrase]'), (phrase) => {
                 const block = phrase.parentElement?.getBoundingClientRect();
-                // The first text node is always base text, so this is where the phrase's characters are drawn.
                 const first = document.createTreeWalker(phrase, NodeFilter.SHOW_TEXT).nextNode();
                 const range = document.createRange();
                 if (first) range.selectNodeContents(first);
@@ -212,10 +196,6 @@ async function phraseLayout(scope: Locator) {
     });
 }
 
-/**
- * With the toggle off no reading is in the DOM and nothing has moved; ends with the toggle back on. Captures the
- * off state as `offState` if given.
- */
 async function expectStableToggle(page: Page, scope: Locator, offState?: string): Promise<void> {
     const on = await phraseLayout(scope);
     expect(on.phrases.length).toBeGreaterThan(0);
@@ -242,7 +222,6 @@ async function expectFurigana(
     await expectStableToggle(page, scope, offState);
 }
 
-/** Start with `theme` saved in the settings. */
 async function setTheme(page: Page, theme: string): Promise<void> {
     await page.addInitScript(
         (value) => window.localStorage.setItem('lingocat:settings', value),
@@ -250,7 +229,6 @@ async function setTheme(page: Page, theme: string): Promise<void> {
     );
 }
 
-/** The open quiz question, read from the stored session. */
 async function storedQuestion(page: Page): Promise<{ correctIndex: number; optionCount: number }> {
     return page.evaluate(() => {
         const session = JSON.parse(window.sessionStorage.getItem('lingocat:session') ?? '{}') as {
@@ -261,7 +239,6 @@ async function storedQuestion(page: Page): Promise<{ correctIndex: number; optio
     });
 }
 
-/** Text of the page with the answer options left out. */
 async function textOutsideOptions(page: Page): Promise<string> {
     return page.locator('body').evaluate((body) => {
         const copy = body.cloneNode(true) as HTMLElement;
@@ -270,10 +247,6 @@ async function textOutsideOptions(page: Page): Promise<string> {
     });
 }
 
-/**
- * Make Nunito the main font of Japanese text, with the system's Japanese font as its fallback: what devices without
- * any font of `--font-jp` get (CI's Linux, probably Android). Its taller font box needs more room for furigana.
- */
 async function useNunitoFirst(page: Page): Promise<void> {
     await page.addStyleTag({ content: '.font-jp { font-family: var(--font-nunito), sans-serif !important; }' });
 }
@@ -334,7 +307,6 @@ for (const { variant, theme, nunitoFirst } of [
         await expectFurigana(page, inspector, { お会計お願いします: CAFE['お会計お願いします'] });
         await captureState(page, `story-26-inspector-${variant}`);
 
-        // An open Reading Recognition practice question gives no reading away.
         await forceNextRandom(page, 0.5);
         await dialog.getByRole('button', { name: 'Practice this card' }).click();
         const question = dialog.getByRole('group', { name: 'Practice question' });
@@ -352,8 +324,6 @@ for (const { variant, theme, nunitoFirst } of [
         await setTheme(page, theme);
         await gotoHome(page);
         if (nunitoFirst) await useNunitoFirst(page);
-        // Fixes the card order, mini-games and options (the right one is always last), so each mini-game shows
-        // furigana: コーヒー match (in its options), 美味しい！ reading, お腹が空きました meaning, お会計お願いします match, …
         await page.evaluate(() => {
             Math.random = () => 0;
         });
@@ -403,14 +373,12 @@ for (const { variant, theme, nunitoFirst } of [
                 checked.add('meaning');
             }
 
-            // Answer wrong, so the feedback shows the phrase (retries add at most one more round).
             const wrong = options.getByRole('button', { disabled: false });
             const correct = options.getByRole('button').nth(correctIndex);
             const wrongIndices: number[] = [];
             for (let i = 0; i < optionCount; i++) {
                 const option = options.getByRole('button').nth(i);
                 if (i === correctIndex || !(await option.isEnabled())) continue;
-                // One with furigana first, so a wrong Cat-to-Phrase answer shows it too.
                 if ((await option.locator('rt').count()) > 0) wrongIndices.unshift(i);
                 else wrongIndices.push(i);
             }

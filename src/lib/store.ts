@@ -1,8 +1,3 @@
-/**
- * Client-side app store: an in-memory snapshot of the repository exposed via
- * `useSyncExternalStore`. The server snapshot is a static "not hydrated" value,
- * so prerendering never touches localStorage or the clock.
- */
 import type { LanguageCode, PairKey, ProgressMap, UserPairProgress } from '@/types/card';
 
 import { swapPair, toProgressKey, withSource, withTarget, type LanguagePair } from './pair';
@@ -12,11 +7,9 @@ import { DEFAULT_SETTINGS, LocalStorageRepository, type AppSettings, type LingoC
 import { nextTheme, type ThemeSetting } from './theme';
 
 export interface LingoCatSnapshot {
-    /** False during prerender / hydration, before localStorage has been read. */
     hydrated: boolean;
     progress: ProgressMap;
     settings: AppSettings;
-    /** Clock used for due-date math; refreshed on every change and each minute. */
     now: number;
 }
 
@@ -29,7 +22,6 @@ const SERVER_SNAPSHOT: LingoCatSnapshot = {
 
 const CLOCK_TICK_MS = 60_000;
 
-/** What the learner just changed on this device (consumed by the sync engine). */
 export type LocalChange = { kind: 'progress'; entries: readonly UserPairProgress[] } | { kind: 'reset' };
 
 export function pairFromSettings(settings: AppSettings): LanguagePair {
@@ -43,8 +35,6 @@ export class LingoCatStore {
     private clockTimer: ReturnType<typeof setInterval> | null = null;
 
     constructor(private readonly repo: LingoCatRepository) {}
-
-    // --- useSyncExternalStore contract --------------------------------------
 
     subscribe = (listener: () => void): (() => void) => {
         this.listeners.add(listener);
@@ -62,9 +52,6 @@ export class LingoCatStore {
 
     getServerSnapshot = (): LingoCatSnapshot => SERVER_SNAPSHOT;
 
-    // --- Progress actions (always scoped to one language pair) ---------------
-
-    /** Begin tracking cards seen in Learn mode (already-tracked cards are untouched). */
     introduceCards = (pairKey: PairKey, cardIds: readonly string[]): void => {
         const now = new Date();
         const current = this.getSnapshot();
@@ -82,7 +69,6 @@ export class LingoCatStore {
         this.notifyChange({ kind: 'progress', entries: created });
     };
 
-    /** Grade one answer and return the card's updated schedule for that pair. */
     recordReview = (pairKey: PairKey, cardId: string, grade: Grade): UserPairProgress => {
         const now = new Date();
         const previous = this.getSnapshot().progress[toProgressKey(pairKey, cardId)];
@@ -144,21 +130,15 @@ export class LingoCatStore {
         this.notifyChange({ kind: 'reset' });
     };
 
-    // --- Sync hooks ------------------------------------------------------------
-
-    /** Listen for changes made on this device. Returns an unsubscribe function. */
     onLocalChange = (listener: (change: LocalChange) => void): (() => void) => {
         this.changeListeners.add(listener);
         return () => this.changeListeners.delete(listener);
     };
 
-    /** Replace progress with a merged copy from the account (not a local change). */
     applyRemote = (progress: ProgressMap): void => {
         this.repo.saveProgress(progress);
         this.commit({ progress }, new Date());
     };
-
-    // --- Settings actions ----------------------------------------------------
 
     updateSettings = (patch: Partial<AppSettings>): void => {
         const settings = { ...this.getSnapshot().settings, ...patch };
@@ -174,12 +154,10 @@ export class LingoCatStore {
         this.updateSettings({ soundEffects: !this.getSnapshot().settings.soundEffects });
     };
 
-    /** Per-device appearance; like all settings it is never synced (no `notifyChange`). */
     setTheme = (theme: ThemeSetting): void => {
         this.updateSettings({ theme });
     };
 
-    /** System → Light → Dark → System. */
     cycleTheme = (): void => {
         this.setTheme(nextTheme(this.getSnapshot().settings.theme));
     };
@@ -195,8 +173,6 @@ export class LingoCatStore {
     swapLanguages = (): void => {
         this.setPair(swapPair(this.currentPair()));
     };
-
-    // --- Internals -----------------------------------------------------------
 
     private saveReview(updated: UserPairProgress, now: Date): void {
         const key = toProgressKey(updated.pairKey, updated.cardId);
@@ -237,7 +213,6 @@ export class LingoCatStore {
     }
 
     private onStorage = (event: StorageEvent): void => {
-        // Another tab changed our data: reload so stats stay in sync.
         if (event.key === null || this.repo.keys.includes(event.key)) {
             this.snapshot = this.load();
             this.emit();
@@ -262,7 +237,6 @@ export class LingoCatStore {
 
 let browserStore: LingoCatStore | null = null;
 
-/** Lazily-created singleton; only call from client code (effects, handlers, hooks). */
 export function getLingoCatStore(): LingoCatStore {
     browserStore ??= new LingoCatStore(new LocalStorageRepository());
     return browserStore;

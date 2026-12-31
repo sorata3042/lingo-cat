@@ -91,19 +91,16 @@ type SessionView =
     | {
           kind: 'quiz';
           session: SessionInfo;
-          /** All cards of the session's pair, used to build retry questions. */
           pool: readonly PairCard[];
           title: string;
           subtitle?: string;
           questions: QuizQuestion[];
           initialState?: QuizProgressState;
-          /** Test-outs only: what is tested out of, and every card passing it covers. */
           testOut?: { name: string; cardIds: readonly string[] };
       };
 
 type View = { kind: 'home' } | SessionView;
 
-/** The level whose vocabulary gallery is open on Home, for the pair it was opened in. */
 interface OpenVocabulary {
     levelId: string;
     pairKey: PairKey;
@@ -115,23 +112,19 @@ const TOUGH_TITLE = 'Tough Cats';
 const NOTHING_DUE = 'Nothing is due for review right now, so we took you home.';
 const NO_TOUGH = 'No tough cats right now, so we took you home.';
 const NOTHING_TO_PLAY = 'That lesson has nothing to play right now, so we took you home.';
-/** How long session starts are ignored while an exit's `history.back()` is pending (fallback if no popstate comes). */
 const EXIT_PENDING_MS = 1000;
 
-/** Title and subtitle of a Review or Tough Cats round of `count` cards. */
 function roundHeading(view: 'review' | 'tough', count: number): { title: string; subtitle: string } {
     if (view === 'tough') return { title: TOUGH_TITLE, subtitle: `${count} tough ${count === 1 ? 'cat' : 'cats'}` };
     return { title: REVIEW_TITLE, subtitle: `${count} card${count === 1 ? '' : 's'} due` };
 }
 
-/** The toast for a route that has nothing to play. */
 function emptyReason(route: PlayRoute): string {
     if (route.view === 'review') return NOTHING_DUE;
     if (route.view === 'tough') return NO_TOUGH;
     return NOTHING_TO_PLAY;
 }
 
-/** The levels a test-out or checkpoint covers and how its quiz is headed; null when the path has no such thing. */
 function pathTarget(route: PlayRoute, path: readonly PairSection[]) {
     const prefix = route.view === 'checkpoint' ? 'Checkpoint' : 'Test out';
     if ('sectionId' in route) {
@@ -147,7 +140,6 @@ function pathTarget(route: PlayRoute, path: readonly PairSection[]) {
     return { name, levels: [level], title: `${prefix} · ${level.title}`, subtitle: name };
 }
 
-/** The parts of a test-out or checkpoint's view that come from its route (not from the questions picked). */
 function pathQuizView(route: PlayRoute, target: NonNullable<ReturnType<typeof pathTarget>>) {
     const { name, levels, title, subtitle } = target;
     const testOut =
@@ -157,17 +149,11 @@ function pathQuizView(route: PlayRoute, target: NonNullable<ReturnType<typeof pa
     return { title, subtitle, testOut };
 }
 
-/** The card ids of the next Review or Tough Cats round for a pair (`cardIds` are the pair's cards, in path order). */
 type RoundPicker = (view: 'review' | 'tough', pairKey: PairKey, cardIds: string[]) => string[];
 
-/** Ids of a round's cards (each card's first-try question; retries are skipped). */
 const firstTryIds = (questions: readonly QuizQuestion[]): string[] =>
     questions.filter((q) => !q.isRetry).map((q) => q.card.id);
 
-/**
- * Tough cards ranked after the round's last-ranked card (0 once the round reached the end of the list, so the
- * summary offers "Cram again"). Cram never changes the ranking, so this is stable while the round runs.
- */
 function toughRemaining(
     progress: Parameters<typeof getToughCardIds>[0],
     pairKey: PairKey,
@@ -183,7 +169,6 @@ function toughRemaining(
     return ranked.length - (ranked.findLastIndex((id) => inRound.has(id)) + 1);
 }
 
-/** The reading-aid label (e.g. "Furigana") when any of the cards has one. */
 function readingLabelFor(cards: readonly PairCard[], target: LanguageCode): string | null {
     return cards.some((c) => readingAid(c.target) !== null) ? getLanguage(target).readingAidLabel : null;
 }
@@ -198,7 +183,6 @@ function sessionInfo(id: string, route: PlayRoute, syllabus: PairSyllabus): Sess
     };
 }
 
-/** A new session for `route`, or null when it has nothing to play (e.g. no cards due). */
 function createSessionView(
     concepts: readonly ConceptCard[],
     sections: readonly SectionInfo[],
@@ -212,7 +196,6 @@ function createSessionView(
     const session = sessionInfo(id, route, syllabus);
 
     if (route.view === 'review' || route.view === 'tough') {
-        // One bite-sized round (at most REVIEW_BATCH_SIZE cards); distractors come from the whole pair.
         const byId = new Map(syllabus.cards.map((c) => [c.id, c]));
         const cards = pickRound(
             route.view,
@@ -262,7 +245,6 @@ function createSessionView(
     };
 }
 
-/** The session view for a stored session, or null when it doesn't fit `route` and the current content. */
 function restoreSessionView(
     concepts: readonly ConceptCard[],
     sections: readonly SectionInfo[],
@@ -272,7 +254,6 @@ function restoreSessionView(
     const syllabus = buildPairSyllabus(concepts, route.pair);
     const session = sessionInfo(stored.id, route, syllabus);
 
-    // A stored quiz is untrusted and may predate a content change: rebind it to the current cards.
     const quiz = stored.kind === 'quiz' && stored.quiz ? refreshQuizState(stored.quiz, syllabus.cards) : null;
 
     if (route.view === 'review' || route.view === 'tough') {
@@ -331,7 +312,6 @@ function persistQuiz(session: SessionInfo, quiz: QuizProgressState): void {
     savePersistedSession(getSessionStorage(), { id, url, pairKey, kind: 'quiz', status, quiz });
 }
 
-/** Save a just-created session (with its starting progress) so a reload before the first step restores it. */
 function persistNewSession(view: SessionView): void {
     if (view.kind === 'learn') {
         persistLearn(view.session, view.initialState ?? { index: 0, finished: false });
@@ -343,7 +323,6 @@ function persistNewSession(view: SessionView): void {
     }
 }
 
-/** `concepts` and `sections` come from the server (src/data/cards.ts reads content/ from disk). */
 export function LingoCatApp({
     concepts,
     sections,
@@ -363,16 +342,13 @@ export function LingoCatApp({
     const [toast, setToast] = useState<{ id: number; message: string } | null>(null);
     const [confirmReset, setConfirmReset] = useState(false);
     const [vocabulary, setVocabulary] = useState<OpenVocabulary | null>(null);
-    // The Vocabulary button that opened the gallery, refocused when it closes.
     const vocabularyTrigger = useRef<HTMLElement | null>(null);
-    // Level id of the gallery on screen at the last commit, to notice it closing.
     const shownGalleryLevelId = useRef<string | null>(null);
     // Id of the session on screen, updated synchronously so re-resolving the same
     // history entry (StrictMode, rapid Back/Forward) never remounts or restarts it.
     const shownSessionId = useRef<string | null>(null);
     const toastCount = useRef(0);
-    // Until when session starts are ignored: an exit's `history.back()` is still pending, and a
-    // push before its popstate would be undone by it. Cleared by the popstate's resolution.
+    // Browsers run `history.back()` asynchronously, and it would undo a push made before its popstate.
     const exitPendingUntil = useRef(0);
 
     const isPairAvailable = (candidate: LanguagePair) => hasPairCards(concepts, candidate);
@@ -385,16 +361,12 @@ export function LingoCatApp({
     const overall = ready ? summarizeCards(progress, pairKey, cardIds, clock) : null;
     const readingLabel = readingLabelFor(pairCards, pair.target);
 
-    // The open gallery's level for the current pair. A gallery whose level vanished (e.g. the pair changed in
-    // another tab) counts as closed, and is forgotten so it never reopens by itself.
     const vocabularyLevel =
         vocabulary !== null && vocabulary.pairKey === pairKey
             ? syllabus.levels.find((l) => l.id === vocabulary.levelId && l.cards.length > 0)
             : undefined;
     if (vocabulary !== null && ready && !vocabularyLevel) setVocabulary(null);
     const galleryLevelId = vocabularyLevel?.id ?? null;
-
-    // --- Navigation (randomness, the clock, history and storage are only touched in handlers/effects) ---
 
     const show = (next: View) => {
         shownSessionId.current = next.kind === 'home' ? null : next.session.id;
@@ -413,14 +385,12 @@ export function LingoCatApp({
         }
     };
 
-    /** Leave for Home through the URL too, dropping the current entry's session. */
     const redirectHome = (message?: string) => {
         clearPersistedSession(getSessionStorage());
         replaceWithHome();
         showHome(message);
     };
 
-    /** Why a new session for `route` may not start: what it needs is still locked (or, to test out, open). */
     const closedReason = (route: PlayRoute): string | null =>
         closedRouteReason(
             route,
@@ -428,10 +398,6 @@ export function LingoCatApp({
             store.getSnapshot().progress,
         );
 
-    /**
-     * Start a new session for `route`: persist it, write its history entry with
-     * `writeEntry(id, url)` and show it. Returns false when there's nothing to play.
-     */
     const startSession = (
         route: PlayRoute,
         writeEntry: (id: string, url: string) => void,
@@ -459,7 +425,6 @@ export function LingoCatApp({
         return true;
     };
 
-    /** The session buttons on Home: a new history entry, so Back returns Home. */
     const startFromHome = (route: PlayRoute) => {
         if (!ready || Date.now() < exitPendingUntil.current) return;
         const closed = closedReason(route);
@@ -472,13 +437,10 @@ export function LingoCatApp({
         }
     };
 
-    /** Esc, the session header's exit and "Back to path". */
     const exitSession = (message?: string) => {
         clearPersistedSession(getSessionStorage());
         const { fromHome } = readHistoryEntry();
         showHome(message);
-        // Return to the Home entry below (the popstate that follows re-resolves to Home); an
-        // unknown or older entry may have no Home entry behind it, so swap it for one.
         if (fromHome) {
             exitPendingUntil.current = Date.now() + EXIT_PENDING_MS;
             window.history.back();
@@ -487,7 +449,6 @@ export function LingoCatApp({
         }
     };
 
-    /** "Take the Quiz", "Quiz again" and "Keep going" (next Review round): a new session replacing the current entry. */
     const continueWith = (route: PlayRoute, finishedRoundIds?: readonly string[]) => {
         const closed = closedReason(route);
         if (closed) {
@@ -500,12 +461,6 @@ export function LingoCatApp({
         }
     };
 
-    /**
-     * Sync the view with the address bar: once after hydration and on every
-     * Back/Forward. Reads the location, history state and stored session afresh
-     * each time, so it is idempotent. It never grades: answers are only graded
-     * in QuizSession's answer handler.
-     */
     const resolveLocation = () => {
         setResolved(true);
         exitPendingUntil.current = 0;
@@ -537,7 +492,6 @@ export function LingoCatApp({
         }
         if (sessionId === shownSessionId.current) return;
 
-        // Reload, or Back/Forward onto one of our entries: resume it only if it's still the active session.
         const validCardIds = new Set(buildPairSyllabus(concepts, route.pair).cards.map((c) => c.id));
         const stored = loadPersistedSession(getSessionStorage(), validCardIds);
         const restored =
@@ -549,7 +503,7 @@ export function LingoCatApp({
                 ? restoreSessionView(concepts, sections, route, stored)
                 : null;
         if (restored) show(restored);
-        else redirectHome(); // Finished or exited session (e.g. Forward after leaving it): no toast.
+        else redirectHome();
     };
 
     useSessionHistory(app.hydrated, resolveLocation);
@@ -571,8 +525,6 @@ export function LingoCatApp({
             document.getElementById('path-heading');
         target?.focus();
     }, [galleryLevelId]);
-
-    // --- Views ----------------------------------------------------------------
 
     if (view.kind === 'learn') {
         const { session, level } = view;
@@ -597,7 +549,6 @@ export function LingoCatApp({
 
     if (view.kind === 'quiz') {
         const { session, testOut } = view;
-        // Cards still due after this round (by the snapshot's clock), shown on a Review summary.
         const reviewRemaining =
             session.route.view === 'review'
                 ? getDueCardIds(
@@ -607,7 +558,6 @@ export function LingoCatApp({
                       clock,
                   ).length
                 : undefined;
-        // Tough Cats: the round's own cards (first tries only), and how many tough cards rank after its last one.
         const cram =
             session.route.view === 'tough'
                 ? { remaining: toughRemaining(progress, session.pairKey, view.pool, firstTryIds(view.questions)) }
@@ -666,7 +616,6 @@ export function LingoCatApp({
         setVocabulary({ levelId: level.id, pairKey });
     };
 
-    // Focus is restored by the layout effect above once the gallery unmounts.
     const closeVocabulary = () => setVocabulary(null);
 
     const dueCount = overall?.due ?? 0;
@@ -729,7 +678,6 @@ export function LingoCatApp({
                     </div>
 
                     <section aria-labelledby="path-heading" className="flex flex-col gap-3">
-                        {/* Always as tall as the install pill, so the pill arriving late shifts nothing. */}
                         <div className="flex min-h-8 items-center justify-between gap-3 pointer-coarse:min-h-11">
                             <h2
                                 id="path-heading"
@@ -830,7 +778,6 @@ export function LingoCatApp({
     );
 }
 
-/** Friendly placeholder for pairs with no translated cards yet (e.g. EN→KO). */
 function EmptyPair({
     pair,
     isPairAvailable,

@@ -5,7 +5,6 @@ import manifest from './manifest';
 
 const PNG_SIGNATURE = '89504e470d0a1a0a';
 
-/** Width, height and colour type from the PNG IHDR chunk. */
 function pngInfo(file: string) {
     const bytes = readFileSync(file);
     expect(bytes.subarray(0, 8).toString('hex'), `${file} is a PNG`).toBe(PNG_SIGNATURE);
@@ -49,7 +48,6 @@ describe('web app manifest', () => {
     it('has a 180x180 Apple icon without an alpha channel (run `npm run icons`)', () => {
         const { width, height, colorType } = pngInfo(join(process.cwd(), 'src/app/apple-icon.png'));
         expect([width, height]).toEqual([180, 180]);
-        // PNG colour types 4 (grey+alpha) and 6 (RGBA) carry alpha.
         expect([4, 6]).not.toContain(colorType);
     });
 });

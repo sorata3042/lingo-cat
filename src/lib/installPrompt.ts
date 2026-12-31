@@ -1,12 +1,5 @@
-/**
- * Install-app affordance state. Chromium fires `beforeinstallprompt` once the app is installable; iOS Safari never
- * does, so there the pill opens instructions instead. Hidden whenever the app already runs standalone.
- *
- * The store takes a window-like object so tests can drive it with fakes. The browser singleton starts listening when
- * this module is evaluated on the client (the event can fire before React mounts) and is hidden on the server.
- */
+// Chromium can fire `beforeinstallprompt` before React mounts, and iOS Safari never fires it.
 
-/** `beforeinstallprompt` isn't in TypeScript's DOM lib. */
 export interface BeforeInstallPromptEvent extends Event {
     prompt(): Promise<void>;
     readonly userChoice?: Promise<{ outcome: 'accepted' | 'dismissed'; platform?: string }>;
@@ -32,7 +25,6 @@ export interface InstallWindowLike {
         userAgent: string;
         platform?: string;
         maxTouchPoints?: number;
-        /** iOS Safari only: true when launched from the Home Screen. */
         standalone?: boolean;
     };
 }
@@ -43,7 +35,7 @@ const HIDDEN: InstallSnapshot = { kind: 'none' };
 const PROMPT: InstallSnapshot = { kind: 'prompt' };
 const IOS: InstallSnapshot = { kind: 'ios' };
 
-/** iPhone/iPad/iPod, or iPadOS in desktop mode (reports as a Mac but has a touch screen). */
+// iPadOS in desktop mode reports as a Mac, but has a touch screen.
 export function isIos(nav: InstallWindowLike['navigator']): boolean {
     if (/iPhone|iPad|iPod/.test(nav.userAgent)) return true;
     return nav.platform === 'MacIntel' && (nav.maxTouchPoints ?? 0) > 1;
@@ -75,7 +67,6 @@ export class InstallPromptStore {
 
     getServerSnapshot = (): InstallSnapshot => HIDDEN;
 
-    /** Show the browser's install dialog. The event is single-use, so the pill goes away whatever the outcome. */
     install = async (): Promise<void> => {
         const event = this.deferred;
         if (!event) return;
@@ -125,7 +116,6 @@ export class InstallPromptStore {
 
 let browserStore: InstallPromptStore | null = null;
 
-/** The browser's store; created (and listening) as soon as this module loads on the client. */
 export function getInstallPromptStore(): InstallPromptStore | null {
     return browserStore;
 }

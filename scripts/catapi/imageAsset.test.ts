@@ -85,7 +85,6 @@ describe('planDownloads', () => {
 });
 
 describe('encodeWithinBudget', () => {
-    /** Fake encoder whose output size is `quality * 10` bytes. */
     const sizedEncoder = () => vi.fn(async (quality: number) => new Uint8Array(quality * 10));
 
     it('returns the first quality that fits without trying lower ones', async () => {
