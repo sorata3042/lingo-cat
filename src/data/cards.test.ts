@@ -14,7 +14,7 @@ import { LEVEL_ICONS } from './levelIcons';
 const MIN_LEVEL_SIZE = 4;
 const MAX_LEVEL_SIZE = 12;
 
-const MAX_TOTAL_IMAGE_BYTES = 4 * 1024 * 1024;
+const MAX_AVERAGE_IMAGE_BYTES = 50 * 1024;
 
 const NON_LATIN: readonly LanguageCode[] = ['ja', 'ko'];
 const ABBREVIATION = /(?<![A-Za-z])[A-Z]{1,3}(?![A-Za-z])/g;
@@ -124,7 +124,7 @@ describe('cat photos', () => {
         }
     });
 
-    it(`keeps each photo within ${MAX_IMAGE_BYTES} bytes and all of them under ${MAX_TOTAL_IMAGE_BYTES}`, () => {
+    it(`keeps each photo within ${MAX_IMAGE_BYTES} bytes and their average within ${MAX_AVERAGE_IMAGE_BYTES}`, () => {
         let total = 0;
         for (const c of CONCEPTS) {
             const size = readPhoto(c.id)?.byteLength ?? 0;
@@ -132,7 +132,9 @@ describe('cat photos', () => {
             expect(size, hint).toBeLessThanOrEqual(MAX_IMAGE_BYTES);
             total += size;
         }
-        expect(total, 'public/cats/ total photo weight').toBeLessThan(MAX_TOTAL_IMAGE_BYTES);
+        expect(total / CONCEPTS.length, 'average photo size in public/cats/').toBeLessThanOrEqual(
+            MAX_AVERAGE_IMAGE_BYTES,
+        );
     });
 
     it(`has no files besides concept photos and ${SOURCES_FILE}`, () => {

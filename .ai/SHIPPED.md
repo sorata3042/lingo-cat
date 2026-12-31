@@ -550,3 +550,11 @@ the current design: for how the app works today, read [`ARCHITECTURE.md`](ARCHIT
     - Units are numbered 1, 2, 3… across all sections, with no reserved range of 30 and no size limit. `src/data/units.ts` is gone.
     - The section header shows the real range ("Units 1–3"), or "Unit 7" for a section with one unit.
     - Accepted: adding a unit renumbers the ones after it. Progress and URLs use ids, so they are unaffected.
+
+- [x] **Story 36: Photo Storage Beyond 100 Cards**
+  - **User Goal**: As a learner with a full course of several hundred cards, I want the app to stay quick to open and still work offline, without downloading every photo on my first visit.
+  - **Delivered**:
+    - Installing the service worker no longer downloads photos. The app asks it to store the photos of the section on screen and of every section with progress, so due reviews show their photos offline. Any other photo is stored when first seen.
+    - Photos have their own cache, shared by all builds. An update only downloads photos that changed and deletes the ones no longer used.
+    - If the browser runs out of room, the photos are given up before the app itself. A card whose photo isn't stored shows a placeholder offline and stays answerable.
+    - The 4MB total became an average of at most 50KB per photo. The 120KB limit per photo stays.

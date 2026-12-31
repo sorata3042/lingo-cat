@@ -24,8 +24,8 @@ Actions, and Vercel.
   each card, and both are tested against the same [set of cases](src/lib/sync/mergeRuleCases.ts).
 - **Resets that don't depend on clocks:** each account counts its resets, and the server refuses uploads from before the
   latest one, so a device that was offline can't bring erased progress back.
-- **Full offline support:** a service worker saves a complete, matching copy of each release. Updates wait until every
-  LingoCat tab is closed, so a new version never interrupts a lesson.
+- **Full offline support:** a service worker saves a complete, matching copy of each release, plus the photos of every
+  section you open. Updates wait until every LingoCat tab is closed, so a new version never interrupts a lesson.
 - **Locked-down database:** signed-in users can only read their own rows. Every write goes through a checked database
   function.
 - **Checks on every pull request:** linting, type checking, unit tests, sync tests against a real PostgreSQL database,
@@ -325,7 +325,7 @@ last download. It prints each file's size and the total, and exits non-zero if a
 and `sources.json`.
 
 `src/data/cards.test.ts` (run by `npm test` and CI) fails if any concept lacks its JPEG, a file is over 120KB, the
-photos total 4MB or more, `public/cats/` holds anything other than concept JPEGs and `sources.json`, or
+photos average over 50KB, `public/cats/` holds anything other than concept JPEGs and `sources.json`, or
 `sources.json` doesn't match a concept's `photo.id`. So for a new or re-picked concept: curate →
 `npm run photos -- download` → commit.
 

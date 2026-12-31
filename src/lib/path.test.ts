@@ -8,6 +8,7 @@ import {
     CHECKPOINT_SIZE,
     closedRouteReason,
     getCurrentSectionId,
+    getOpenedPhotos,
     getOpenPath,
     pickCheckpointCards,
     pickLearnCards,
@@ -261,6 +262,26 @@ describe('getCurrentSectionId', () => {
         const none = buildPairPath(SECTIONS, buildPairSyllabus([], enJa));
         expect(getCurrentSectionId(none, {}, 'en->ja')).toBe('first');
         expect(getCurrentSectionId([], {}, 'en->ja')).toBeNull();
+    });
+});
+
+describe('getOpenedPhotos', () => {
+    const photos = (ids: readonly string[], shown: string | null) =>
+        getOpenedPhotos(pathOf(enJa), progressOf(ids), 'en->ja', shown);
+    const FIRST = ['one-0', 'one-1', 'two-0', 'two-1'].map((id) => `/cats/${id}.jpg`);
+    const SECOND = ['four-0', 'four-1'].map((id) => `/cats/${id}.jpg`);
+
+    it('covers only the section on screen when nothing is learned', () => {
+        expect(photos([], 'first')).toEqual(FIRST);
+        expect(photos([], 'second')).toEqual(SECOND);
+    });
+
+    it('adds every section with progress, whose cards can come up in a review', () => {
+        expect(photos(['one-0'], 'second')).toEqual([...FIRST, ...SECOND]);
+    });
+
+    it('is empty without a section', () => {
+        expect(photos([], null)).toEqual([]);
     });
 });
 

@@ -121,11 +121,16 @@ docs/superpowers/        design spec + plan for the CatSpanish look (implemented
    online, and when the tab becomes visible if the last sync was over 15 s ago. Failures retry with exponential
    backoff capped at 5 minutes.
 
-### Service worker & offline (Story 13)
-- `ServiceWorkerRegistration` registers `/sw.js` after `load`, in production only. Installing fetches `/`, finds its JS,
-  CSS and `/cats/*.jpg` URLs in the HTML (plus the fonts in the CSS) and stores them in one cache per build,
-  `lingocat-<SW_VERSION>`. Shell, JS, CSS and fonts are all or nothing; photos are best effort. So one online visit to Home
-  is enough for the whole app to open and run offline.
+### Service worker & offline (Stories 13 and 36)
+- `ServiceWorkerRegistration` registers `/sw.js` after `load`, in production only. Installing fetches `/`, finds its JS and
+  CSS URLs in the HTML (plus the fonts in the CSS) and stores them, all or nothing, in one cache per build,
+  `lingocat-<SW_VERSION>`.
+- **Photos** have their own cache, `lingocat-photos`, shared by all builds. `LingoCatApp` posts a `keep-photos` message with
+  the photos of the section on screen and of every section with progress in the current pair (so due reviews work
+  offline); the worker stores the missing ones in the background. Any other photo is stored when first seen. So one online
+  visit to Home is enough to open the app and use that section offline.
+- A new build asks the server about each stored photo with its `ETag` and only downloads changed ones; once active, it
+  deletes photos the app no longer uses. If the browser has no room for the app shell, the photos are given up first.
 - **Stable URL, changing bytes:** the cached shell is what registers the worker, so a hashed file name would tie an old
   shell to its old worker forever. `SW_VERSION` (`next.config.ts`: `VERCEL_DEPLOYMENT_ID`, else a build timestamp) changes
   the bytes in every build, which is how browsers notice an update.
@@ -331,7 +336,7 @@ All of these run on the single `/` route; `LingoCatApp` switches between the `ho
   in inside the installed iOS app needs Google.
 - iOS shows no custom splash image: that needs one `apple-touch-startup-image` per device size. Android builds its splash
   from the manifest.
-- A first visit downloads every cat photo in the background (under 4MB), also on mobile data.
+- Opening a section downloads all its cat photos in the background (about 5MB for Beginner 1), also on mobile data.
 
 ### Data model
 - Two or more reviews of the same card on a device before it has pulled the account's progress can still replace an

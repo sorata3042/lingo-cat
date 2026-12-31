@@ -1,15 +1,17 @@
 // `skipWaiting` would swap the worker under open tabs, whose files are only in the old version's cache.
 const CACHE_PREFIX = 'lingocat-';
 const CACHE = `${CACHE_PREFIX}${SW_VERSION}`;
+/** Shared by all versions, so an update keeps the photos it already has. */
+const PHOTOS = `${CACHE_PREFIX}photos`;
 const SHELL = '/';
 
 /** Query parameters Supabase Auth puts on the URL it sends people back to. */
 const AUTH_PARAMS = ['code', 'error', 'error_code', 'error_description', 'token_hash', 'access_token'];
 
-/** Assets are found by path (Vercel may add `?dpl=…`), and Next's `Vary` headers don't apply to our own copies. */
-const MATCH = { cacheName: CACHE, ignoreSearch: true, ignoreVary: true };
+/** Files are found by path (Vercel may add `?dpl=…`), and Next's `Vary` headers don't apply to our own copies. */
+const MATCH = { ignoreSearch: true, ignoreVary: true };
 
-/** A stalled photo must not keep the whole install (and so offline use) from ever finishing. */
+/** A stalled photo must not keep an install (and so the update) from ever finishing. */
 const PHOTO_TIMEOUT_MS = 120_000;
 
 self.addEventListener('install', (event) => {
@@ -25,6 +27,10 @@ self.addEventListener('activate', (event) => {
     event.waitUntil(activate());
 });
 
+self.addEventListener('message', (event) => {
+    if (event.data?.type === 'keep-photos') event.waitUntil(keepPhotos(event.data.urls));
+});
+
 self.addEventListener('fetch', (event) => {
     const { request } = event;
     if (request.method !== 'GET') return;
@@ -34,8 +40,10 @@ self.addEventListener('fetch', (event) => {
     if (request.mode === 'navigate') {
         const isAuthRedirect = AUTH_PARAMS.some((param) => url.searchParams.has(param));
         if (url.pathname === SHELL && !isAuthRedirect) event.respondWith(respondWithShell(request));
-    } else if (isStaticAsset(url.pathname) || isCatPhoto(url.pathname)) {
-        event.respondWith(respondCacheFirst(event));
+    } else if (isStaticAsset(url.pathname)) {
+        event.respondWith(respondCacheFirst(event, CACHE));
+    } else if (isCatPhoto(url.pathname)) {
+        event.respondWith(respondCacheFirst(event, PHOTOS));
     }
 });
 
@@ -57,45 +65,82 @@ async function install() {
     const missing = byPath(fonts.flat()).filter((url) => !known.has(new URL(url).pathname));
     for (const [url, response] of await Promise.all(missing.map(fetchAsset))) files.set(url, response);
 
-    const cache = await caches.open(CACHE);
-    await Promise.all([...files].map(([url, response]) => cache.put(url, response)));
-    await cache.put(SHELL, shell);
+    files.set(SHELL, shell);
+    try {
+        await storeShell(files);
+    } catch (error) {
+        if (error?.name !== 'QuotaExceededError') throw error;
+        // The app matters more than its photos, which are stored again when their section is opened.
+        await caches.delete(PHOTOS);
+        await storeShell(files);
+    }
 
+    await Promise.allSettled(photos.map(refreshPhoto));
+}
+
+async function storeShell(files) {
+    const cache = await caches.open(CACHE);
+    await Promise.all([...files].map(([url, response]) => cache.put(url, response.clone())));
+}
+
+/** Photo names are stable, so ask the server whether a stored photo has changed. */
+async function refreshPhoto(url) {
+    const stored = await findCached(PHOTOS, url);
+    if (!stored) return;
+    const etag = stored.headers.get('etag');
+    await fetchPhoto(url, { cache: 'no-store', headers: etag ? { 'If-None-Match': etag } : {} });
+}
+
+async function keepPhotos(urls) {
+    const photos = urls.filter((url) => isCatPhoto(new URL(url, self.location.origin).pathname));
     await Promise.allSettled(
         photos.map(async (url) => {
-            // Photo names are stable and cached for a week, so ask the server whether the photo has changed.
-            const photo = await fetch(url, { cache: 'no-cache', signal: AbortSignal.timeout(PHOTO_TIMEOUT_MS) });
-            if (isStorable(photo)) await cache.put(url, photo);
-            // An unread body holds its connection, and a few missing photos would stall the rest.
-            else await photo.body?.cancel();
+            if (!(await findCached(PHOTOS, url))) await fetchPhoto(url, { cache: 'no-cache', priority: 'low' });
         }),
     );
+}
+
+async function fetchPhoto(url, init) {
+    const photo = await fetch(url, { ...init, signal: AbortSignal.timeout(PHOTO_TIMEOUT_MS) });
+    if (isStorable(photo)) await (await caches.open(PHOTOS)).put(url, photo);
+    // An unread body holds its connection, and a few missing photos would stall the rest.
+    else await photo.body?.cancel();
 }
 
 async function activate() {
     // While a still newer version is installing, its cache is in the list too; leave the cleanup to that one.
     if (!self.registration.installing) {
         const names = await caches.keys();
-        const old = names.filter((name) => name.startsWith(CACHE_PREFIX) && name !== CACHE);
+        const old = names.filter((name) => name.startsWith(CACHE_PREFIX) && name !== CACHE && name !== PHOTOS);
         await Promise.all(old.map((name) => caches.delete(name)));
+        await deleteUnusedPhotos();
     }
     await self.clients.claim();
 }
 
-async function respondWithShell(request) {
-    return (await findCached(SHELL)) ?? fetch(request);
+async function deleteUnusedPhotos() {
+    const shell = await findCached(CACHE, SHELL);
+    if (!shell || !(await caches.has(PHOTOS))) return;
+    const used = new Set(findAssets(await shell.text()).photos.map((url) => new URL(url).pathname));
+    const cache = await caches.open(PHOTOS);
+    const unused = (await cache.keys()).filter(({ url }) => !used.has(new URL(url).pathname));
+    await Promise.all(unused.map((request) => cache.delete(request)));
 }
 
-async function respondCacheFirst(event) {
+async function respondWithShell(request) {
+    return (await findCached(CACHE, SHELL)) ?? fetch(request);
+}
+
+async function respondCacheFirst(event, cacheName) {
     const { request } = event;
-    const cached = await findCached(request.url);
+    const cached = await findCached(cacheName, request.url);
     if (cached) return cached;
     const response = await fetch(request);
     if (isStorable(response)) {
         const copy = response.clone();
         event.waitUntil(
             caches
-                .open(CACHE)
+                .open(cacheName)
                 .then((cache) => cache.put(request.url, copy))
                 .catch(() => undefined),
         );
@@ -103,9 +148,9 @@ async function respondCacheFirst(event) {
     return response;
 }
 
-async function findCached(url) {
+async function findCached(cacheName, url) {
     try {
-        return await caches.match(url, MATCH);
+        return await caches.match(url, { ...MATCH, cacheName });
     } catch {
         return undefined;
     }

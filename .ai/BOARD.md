@@ -136,18 +136,6 @@ This file lists open work only. Shipped Stories, with their acceptance criteria 
     - A migration must work with the app version already live, because prod gets it before the new app.
   - **Owner setup** (not for an agent): create the `production` environment with its approval and branch rules, add the secret, and repair the migration history if needed.
 
-- [ ] **Story 36: Photo Storage Beyond 100 Cards**
-  - **Priority**: P2
-  - **User Goal**: As a learner with a full course of several hundred cards, I want the app to stay quick to open and still work offline, without downloading every photo on my first visit. Story 20 needs this before the total passes about 100 cards.
-  - **Acceptance Criteria**:
-    - Installing the service worker caches the photos of the sections the learner has opened, not every photo. Opening a section caches the rest of its photos in the background; any other photo is cached when it is first seen.
-    - Due reviews from an opened section show their photos offline.
-    - The 4MB total in `cards.test.ts` becomes a budget that scales with the number of cards. The 120KB limit per photo stays.
-    - `CLAUDE.md`, `.ai/ARCHITECTURE.md` and the rejected on-demand caching note under Parked Ideas are updated.
-  - **Edge Cases**:
-    - A card whose photo was never cached shows the placeholder offline and stays answerable.
-    - A new build keeps photos that haven't changed instead of downloading them again.
-    - The browser refusing more storage never breaks the app shell's cache.
 
 ## Owner-driven & On Hold
 
@@ -178,7 +166,7 @@ These Stories have no checkbox, so `run-story` never picks them on its own. Each
     - Checkpoints: the owner approves the word list, then the Japanese one section at a time, then picks photos with `npm run photos -- curate`.
     - When drafting a section, move its saved photos from `.vocab/photos.json` (keyed `planned:<word>:<reading>`) into the new concepts, and Unsplash JPEGs from `.vocab/photos/` into `public/cats/` with their `sources.json` entries.
     - Each concept has English, Japanese, reading, three `readingDistractors`, per-kanji `segments` and a photo. Other languages may lag ("Coming soon").
-    - First release: the Warm-up words. Past about 100 cards in total, Story 36 must ship first.
+    - First release: the Warm-up words.
     - E2E specs stop assuming three units or 24 cards.
     - If the N5 list is used, credit Jonathan Waller's JLPT Resources (tanos.co.uk, CC BY) in `THIRD_PARTY_NOTICES.md`.
   - **Edge Cases**:
@@ -194,4 +182,4 @@ Not Stories yet; promote one by giving it the next free number.
 - **"I already know this"**: an explicit action in Learn or the inspector that grades a card `Easy`, so known words don't take 10 days to master. Story 29 adds the `Easy` grade for review cards; this would extend it to new ones.
 - **Interface in the learner's language**: buttons and prompts are English only; only worth it if someone who doesn't read English uses the app.
 - **One card in two units**: list the same card, with shared progress, in every unit where its word appears. Needs changes to the content format, `buildPairSyllabus` and the unlock rules.
-- **Rejected**: switching photos to WebP or caching photos on demand (the 24 photos total 0.84MB, and on-demand caching would weaken offline use), push review reminders (needs a server), typed answers, user-submitted photos, grammar notes.
+- **Rejected**: switching photos to WebP, caching photos only when seen (opened sections are stored whole, Story 36), push review reminders (needs a server), typed answers, user-submitted photos, grammar notes.

@@ -4,6 +4,7 @@ import type { AddressInfo } from 'node:net';
 import type { Page } from '@playwright/test';
 
 import {
+    BEGINNER_1_UNITS,
     captureState,
     expect,
     expectHome,
@@ -22,11 +23,24 @@ import {
 
 test.use({ serviceWorkers: 'allow' });
 
+const PHOTO_CACHE = 'lingocat-photos';
+const SECTION_PHOTOS = unitCardIds(...BEGINNER_1_UNITS)
+    .map((id) => `/cats/${id}.jpg`)
+    .sort();
+
 const LEARN_LEVEL_1 = '/?view=learn&level=greetings&pair=en-ja';
 
 async function visitOnce(page: Page): Promise<void> {
     await gotoHome(page);
     await page.waitForFunction(() => navigator.serviceWorker.controller?.state === 'activated');
+    await expect.poll(() => storedPhotos(page), { timeout: 20_000 }).toEqual(SECTION_PHOTOS);
+}
+
+async function storedPhotos(page: Page): Promise<string[]> {
+    return page.evaluate(async (name) => {
+        const cache = await caches.open(name);
+        return (await cache.keys()).map(({ url }) => new URL(url).pathname).sort();
+    }, PHOTO_CACHE);
 }
 
 async function expectPhotosLoaded(page: Page): Promise<void> {
@@ -45,7 +59,7 @@ async function expectPhotosLoaded(page: Page): Promise<void> {
 }
 
 async function cacheNames(page: Page): Promise<string[]> {
-    return page.evaluate(async () => (await caches.keys()).filter((name) => name.startsWith('lingocat-')));
+    return page.evaluate(async () => (await caches.keys()).filter((name) => /^lingocat-(?!photos$)/.test(name)));
 }
 
 async function waitingWorker(page: Page): Promise<string | undefined> {
@@ -94,6 +108,24 @@ test('after one visit to Home, the app cold-opens offline with its photos, fonts
     await startLearn(home, LEVEL_2);
     await expectPhotosLoaded(home);
     expect(failed).toEqual([]);
+});
+
+test('a photo that was never stored shows a placeholder offline, and its card stays answerable', async ({
+    page,
+    context,
+}) => {
+    await visitOnce(page);
+    await page.evaluate((name) => caches.delete(name), PHOTO_CACHE);
+    await (await context.newCDPSession(page)).send('Network.clearBrowserCache');
+    await page.close();
+    await context.setOffline(true);
+
+    const session = await context.newPage();
+    await session.goto(LEARN_LEVEL_1);
+    await expect(sessionProgress(session)).toHaveAttribute('aria-label', '0 of 8');
+    await expect(session.locator('img')).toHaveCount(0);
+    await session.getByRole('button', { name: /^Got it/ }).click();
+    await expect(sessionProgress(session)).toHaveAttribute('aria-label', '1 of 8');
 });
 
 test('sign-in redirects always go to the network, never to the cached app', async ({ page, context }) => {
