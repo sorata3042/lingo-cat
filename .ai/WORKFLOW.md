@@ -24,7 +24,7 @@ one-line fixes between tasks.
 
 1. **Branch, groom and plan.** It picks Story `n`, or the highest-priority unchecked Story if no number is given. It
    branches `story/<slug>` from `dev` and stops if the working tree is dirty or you're on another branch. It then
-   writes 2–5 Tasks (`T1:`, `T2:` …) under the Story in `BOARD.md`. Each Task gets its own files, never shared with
+   writes as few Tasks as fit, usually 1–4 (`T1:`, `T2:` …), under the Story in `BOARD.md`. Each Task gets its own files, never shared with
    another Task, plus a "Done when" check.
     - **Contract Task:** when Tasks meet at a shared boundary (types, store or `SyncTarget` signatures, `merge.ts` ↔
       SQL, the `Database` type, migrations), T1 owns those definitions and runs alone first.
@@ -43,7 +43,9 @@ one-line fixes between tasks.
     - `code-reviewer` is upgraded to Opus when the diff touches `src/lib/sync/`, `supabase/`, `store.ts` or
       `storage.ts`.
     - `ui-verifier` gets the Story's own spec files and changed views.
-    - Any failures or findings go back to `implementer`, grouped by file.
+    - Any failures or findings go back to `implementer`, grouped by file. The supervisor makes minor fixes of about 10
+      lines or fewer itself once the gates pass.
+    - From round 2, only the agents whose result the fix could have changed run again.
     - After 3 rounds it stops, marks the run state `halted` (kept, so `/run-story <n>` can resume from its open
       findings), and hands the remaining problems to you. A run state left over for a different Story is treated as
       stale and deleted.
@@ -61,7 +63,7 @@ one-line fixes between tasks.
 
 | Agent           | Model                    | Role                                                                                                                     | What it returns                  |
 | --------------- | ------------------------ | ------------------------------------------------------------------------------------------------------------------------ | -------------------------------- |
-| `implementer`   | Opus for contract, sync, DB, store, SRS and shared-type Tasks and fixes after a failed check or gate; sonnet for the rest, including minor findings once both gates pass (on trial from Story 08) | Writes the test first, edits only its assigned files, never edits `BOARD.md`, runs `tsc` and Playwright only when running alone, updates its own E2E spec when the UI changes | `DONE` or `BLOCKED`              |
+| `implementer`   | sonnet by default; Opus for Tasks and fixes in sync, DB, store, storage or SRS files, and for a finding that survived a Sonnet fix (on trial from Story 08) | Writes the test first, edits only its assigned files, never edits `BOARD.md`, runs `tsc` and Playwright only when running alone, updates its own E2E spec when the UI changes | `DONE` or `BLOCKED`              |
 | `code-reviewer` | sonnet (Opus for sync/DB diffs) | Never edits or runs tests. Reviews the diff and new files against the Story's criteria and the project rules (below)              | `APPROVED` or `CHANGES_REQUIRED` |
 | `ui-verifier`   | sonnet                   | Runs the full Playwright suite once (it includes the Story's specs) against a production build, with a long timeout so no `next start` is left on :3100; flags listed views with no test. Never edits app code | `PASS` or `FAIL`                 |
 
