@@ -39,7 +39,7 @@ export function SessionHeader({
             <header
                 data-testid="session-band"
                 className={`band-texture band-bleed-left relative flex w-screen -translate-x-1/2 flex-col gap-4 bg-blue-600 pt-[calc(1rem+var(--safe-top))] dark:bg-blue-800 text-white ${
-                    overlap ? 'pb-36 sm:pb-40' : 'pb-6'
+                    overlap ? 'pb-40 sm:pb-44' : 'pb-6'
                 }`}
             >
                 <div className="mx-auto flex w-full max-w-3xl items-center gap-3 px-safe">

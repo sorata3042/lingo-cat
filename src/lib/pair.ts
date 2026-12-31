@@ -1,4 +1,4 @@
-import type { ConceptCard, LanguageCode, LocalizedPhrase, PairKey, PhraseSegment } from '@/types/card';
+import type { CatPhoto, ConceptCard, LanguageCode, LocalizedPhrase, PairKey, PhraseSegment } from '@/types/card';
 
 export interface LanguagePair {
     source: LanguageCode;
@@ -42,6 +42,7 @@ export interface PairCard {
     id: string;
     level: number;
     imageUrl: string;
+    photo?: CatPhoto | null;
     sourceLang: LanguageCode;
     targetLang: LanguageCode;
     source: LocalizedPhrase;
@@ -57,6 +58,7 @@ export function resolvePairCard(concept: ConceptCard, pair: LanguagePair): PairC
         id: concept.id,
         level: concept.level,
         imageUrl: concept.imageUrl,
+        photo: concept.photo,
         sourceLang: pair.source,
         targetLang: pair.target,
         source,

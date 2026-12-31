@@ -133,7 +133,8 @@ export function LearnSession({
                             priority
                             shape="square"
                             framed
-                            className="relative z-10 -mt-32 w-64 sm:-mt-36 sm:w-72"
+                            credit={card.photo}
+                            className="z-10 -mt-32 w-64 text-white sm:-mt-36 sm:w-72"
                         />
                         <PhraseDisplay
                             phrase={card.target}

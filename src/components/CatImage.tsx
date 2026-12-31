@@ -5,6 +5,8 @@ import { Cat } from 'lucide-react';
 import { createContext, useContext, useState, type ReactNode } from 'react';
 
 import type { CatImageFallbacks } from '@/lib/catImages';
+import { photoCredit } from '@/lib/photoCredit';
+import type { CatPhoto } from '@/types/card';
 
 const CatImageFallbackContext = createContext<Readonly<CatImageFallbacks>>({});
 
@@ -24,9 +26,11 @@ interface CatImageProps {
     priority?: boolean;
     shape?: 'wide' | 'square';
     framed?: boolean;
+    /** Credits the photo's source above the frame, in the frame's text color. */
+    credit?: CatPhoto | null;
 }
 
-export function CatImage({ src, className = '', priority, shape = 'wide', framed = false }: CatImageProps) {
+export function CatImage({ src, className = '', priority, shape = 'wide', framed = false, credit }: CatImageProps) {
     const fallback = useContext(CatImageFallbackContext)[src];
     const [failed, setFailed] = useState<readonly string[]>([]);
     const current = [src, fallback].find((url) => url && !failed.includes(url));
@@ -58,8 +62,16 @@ export function CatImage({ src, className = '', priority, shape = 'wide', framed
     if (!framed) return image;
     return (
         <div
-            className={`rounded-md bg-white p-2 shadow-lg shadow-ink/20 dark:bg-slate-700 dark:shadow-black/40 ${className || 'w-full'}`}
+            className={`relative rounded-md bg-white p-2 shadow-lg shadow-ink/20 dark:bg-slate-700 dark:shadow-black/40 ${className || 'w-full'}`}
         >
+            {credit && current && (
+                <p
+                    data-testid="photo-credit"
+                    className="absolute inset-x-0 bottom-full truncate pb-1 text-center text-xs"
+                >
+                    {photoCredit(credit)}
+                </p>
+            )}
             {image}
         </div>
     );

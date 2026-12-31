@@ -235,6 +235,13 @@ test.describe('cat photos', () => {
         const learnPhoto = page.locator('main article img');
         await expect(learnPhoto).toHaveCount(1);
         const learnSrc = await expectLoadedCatPhoto(page, learnPhoto);
+        const credit = page.getByTestId('photo-credit');
+        await expect(credit).toHaveText('Image from thecatapi.com');
+        const creditBox = await credit.boundingBox();
+        const headerRow = await page.getByRole('button', { name: 'Back to level path (Esc)' }).boundingBox();
+        const photoBox = await learnPhoto.boundingBox();
+        expect(creditBox!.y, 'credit below the header row').toBeGreaterThanOrEqual(headerRow!.y + headerRow!.height);
+        expect(creditBox!.y + creditBox!.height, 'credit above the photo').toBeLessThanOrEqual(photoBox!.y);
         await expect.poll(() => photoResponses.has(learnSrc), { message: `response for ${learnSrc}` }).toBe(true);
         const response = photoResponses.get(learnSrc);
         expect(response?.status()).toBe(200);

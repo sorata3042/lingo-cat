@@ -504,7 +504,13 @@ function QuestionPrompt({ question }: { question: QuizQuestion }) {
             data-testid="quiz-prompt"
             className="relative z-10 -mt-32 flex flex-col items-center gap-3 text-center sm:-mt-36"
         >
-            <CatImage src={card.imageUrl} shape="square" framed className="w-64 sm:w-72" />
+            <CatImage
+                src={card.imageUrl}
+                shape="square"
+                framed
+                credit={card.photo}
+                className="w-64 text-white sm:w-72"
+            />
             {text}
         </div>
     );
