@@ -465,3 +465,24 @@ the current design: for how the app works today, read [`ARCHITECTURE.md`](ARCHIT
       - **Purpose check**: while a test-out question is unanswered nothing on screen shows its answer, and the pass/fail outcome is clear at a glance.
       - **Done when**: the spec asserts: a fresh learner sees level 1 open and 2 and 3 locked; finishing Learn on level 1 opens level 2; passing a test-out opens the next level with right answers scheduled as one `Good` review and the rest introduced; failing or leaving early changes no stored progress; a reload mid-test-out resumes; a section test-out opens the checkpoint; the checkpoint grades; a locked link shows the toast; another pair stays locked; progress written by another tab opens a level without a reload; keyboard only works. `captureState` for the locked path, the locked-link toast, level and section test-out questions, passed and failed summaries, the open checkpoint, and its question and summary. The responsive walk covers the locked path, level and section test-out questions, a test-out summary, the open checkpoint and its question. The whole E2E suite passes.
     - [x] T5 (supervisor, docs only): `CLAUDE.md`, `.ai/ARCHITECTURE.md`, `README.md`, `THIRD_PARTY_NOTICES.md`.
+
+- [x] **Story 32: Keep Mature Schedules When an Unsynced Device Reviews First**
+  - **Priority**: P1 (#1)
+  - **User Goal**: As a learner with more than one device, I want a quiz or test-out on a device that hasn't pulled my account yet to never replace the schedules I've built up, so that well-known cards don't come back as new ones. Fix this before the next release to Production, where sync runs.
+  - **Acceptance Criteria**:
+    - New merge rule: a copy reviewed twice or more beats a copy with exactly one review, whatever their dates. The full order becomes: reviewed twice or more, then reviewed once, then introduced only; within a group the newer `lastReviewedAt` wins, then more `repetitions`. `repetitions` counts every review and never goes down, so a first review next to a longer history was made without knowing about it.
+    - `pickWinner` (`merge.ts`) and SQL `merge_progress` (a new migration) change together. In SQL both the `distinct on … order by` for duplicate entries and the `on conflict … where` follow the new order.
+    - `mergeRuleCases.ts` covers one review against two or more in both directions, with the single review newer. Today's cases "the newer review wins" and "an older review loses" pair 1 with 5 repetitions, so they are updated to match.
+    - A sync engine test: a signed-in device passes a test-out before its first pull, the account holds mature copies of the same cards, and after the sync both sides hold the mature copies. The cards the account didn't have are still uploaded.
+    - `npm run db:reset` and `npm run db:verify` pass locally. The owner approves the migration, applies it to prod and runs `npm run db:verify:prod`.
+    - The merge rule in `CLAUDE.md` and `.ai/ARCHITECTURE.md`, and the comment on `passTestOut`, describe the new rule. The debt entry in `.ai/ARCHITECTURE.md` is reduced to what remains.
+  - **Edge Cases**:
+    - Accepted loss: a wrong answer in that first review on the unsynced device is dropped too, so the card keeps its mature schedule until its next review.
+    - Not covered: two or more reviews of a card on a device before it syncs still win by date.
+    - Progress resets use the epoch, not this rule: a first review after a reset is still accepted.
+    - Undo keeps working: the replacement grade has the same `repetitions` as the undone one and a newer date.
+    - An app version still using the old rule must not loop or show an error against the new SQL, and the new app must not against the old SQL.
+  - **Tasks**:
+    - [x] T1: New merge rule in `pickWinner` and SQL, with its cases, sync test and docs.
+      - **Scope:** `src/lib/sync/merge.ts`, `src/lib/sync/mergeRuleCases.ts`, `src/lib/sync/merge.test.ts`, `src/lib/sync/syncEngine.test.ts`, `supabase/migrations/20261231000000_prefer_longer_history.sql` (new), `scripts/verify-sync-db.mts`, `src/lib/store.ts` (the `passTestOut` comment only), the merge rule in `CLAUDE.md`, and the merge rule and debt entry in `.ai/ARCHITECTURE.md`.
+      - **Done when:** `merge.test.ts` passes on the updated cases (one review against two or more in both directions, the single review newer); the sync engine test in the criteria passes; tests show repeated syncs settle without an error or endless pushes when only the app or only the server has the new rule; `db:verify` checks the new order for duplicate entries in one push as well as for stored rows; the migration keeps the validation, epoch check, row cap, `security definer`, `search_path` and grants of `20261121000000_harden_sync_writes.sql`.

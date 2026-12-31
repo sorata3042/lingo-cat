@@ -116,8 +116,8 @@ export class LingoCatStore {
     /**
      * Mark every card of a passed test-out (`allIds`) as learned: the ones answered right (`correctIds`) as one `Good`
      * review, the others as introduced. Cards that already have progress keep it, whatever the answer was.
-     * That covers only progress already on this device: a review made before the account's progress was pulled can
-     * still win the merge by its newer date (see "Known technical debt" in `.ai/ARCHITECTURE.md`).
+     * That covers only progress already on this device. If the account's progress wasn't pulled yet, the merge rule
+     * protects it: these copies have at most one review, so they lose to any copy reviewed twice or more.
      */
     passTestOut = (pairKey: PairKey, correctIds: readonly string[], allIds: readonly string[]): void => {
         const now = new Date();

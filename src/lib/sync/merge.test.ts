@@ -49,16 +49,23 @@ describe('pickWinner', () => {
         expect(pickWinner(fresh, old)).toBe(old);
     });
 
-    it('prefers the more recent review', () => {
+    it('prefers a longer history over a newer single review', () => {
+        const mature = reviewed(T0, 2);
+        const single = reviewed(T2, 1);
+        expect(pickWinner(mature, single)).toBe(mature);
+        expect(pickWinner(single, mature)).toBe(mature);
+    });
+
+    it('prefers the more recent review when both were reviewed twice or more', () => {
         const a = reviewed(T0, 3);
-        const b = reviewed(T1, 1);
+        const b = reviewed(T1, 2);
         expect(pickWinner(a, b)).toBe(b);
         expect(pickWinner(b, a)).toBe(b);
     });
 
     it('breaks a timestamp tie by repetitions', () => {
-        const a = reviewed(T1, 1);
-        const b = reviewed(T1, 2);
+        const a = reviewed(T1, 2);
+        const b = reviewed(T1, 3);
         expect(pickWinner(a, b)).toBe(b);
         expect(pickWinner(b, a)).toBe(b);
     });
