@@ -34,7 +34,7 @@ const kb = (bytes: number) => `${(bytes / 1024).toFixed(1)} KB`;
 
 const errorMessage = (error: unknown) => (error instanceof Error ? error.message : String(error));
 
-function writeAtomic(file: string, data: string | Uint8Array): void {
+export function writeAtomic(file: string, data: string | Uint8Array): void {
     const tmp = `${file}.tmp`;
     try {
         writeFileSync(tmp, data);
@@ -72,13 +72,25 @@ async function downloadOne(photoId: string, target: string): Promise<{ size: num
     if (!image) throw new Error(`TheCatAPI has no image "${photoId}"`);
     const response = await fetch(image.url);
     if (!response.ok) throw new Error(`CDN request for "${photoId}" failed: ${response.status}`);
-    const input = new Uint8Array(await response.arrayBuffer());
+    return encodeTo(target, new Uint8Array(await response.arrayBuffer()));
+}
+
+export async function encodeTo(target: string, input: Uint8Array): Promise<{ size: number; quality: number }> {
     const { bytes, quality } = await encodeWithinBudget((q) => encodeJpeg(input, q), {
         qualities: JPEG_QUALITIES,
         maxBytes: MAX_IMAGE_BYTES,
     });
     writeAtomic(target, bytes);
     return { size: bytes.byteLength, quality };
+}
+
+export async function importCatImage(conceptId: string, photoId: string, input: Uint8Array): Promise<number> {
+    const dir = resolve(CAT_IMAGE_DIR);
+    const manifestFile = resolve(dir, SOURCES_FILE);
+    const manifest = readManifest(manifestFile);
+    const { size } = await encodeTo(resolve(dir, imageFileName(conceptId)), input);
+    writeAtomic(manifestFile, serializeManifest({ ...manifest, [conceptId]: photoId }));
+    return size;
 }
 
 export async function downloadCatImages(
@@ -118,6 +130,11 @@ export async function downloadCatImages(
         for (const entry of plan) {
             const { id } = entry.concept;
             const label = id.padEnd(width);
+            if (entry.action === 'skip' && entry.reason === 'needs-import') {
+                failed += 1;
+                console.error(`  ${label}  FAILED: import its Unsplash photo again with \`npm run photos -- curate\``);
+                continue;
+            }
             if (entry.action === 'skip') {
                 console.log(`  ${label}  skip (${entry.reason === 'no-photo' ? 'no photo pinned' : 'up to date'})`);
                 continue;

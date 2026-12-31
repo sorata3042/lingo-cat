@@ -48,9 +48,9 @@ supabase/config.toml     local Supabase stack (`npm run db:start`): Postgres 17 
                          `http://localhost:3000` (+ `127.0.0.1:3000` redirects), Google off;
                          prod-ca-2021.crt (prod TLS root CA)
 public/cats/             committed pre-sized photos <concept id>.jpg (<= 120KB each) + sources.json (concept id ->
-                         TheCatAPI photo id each file came from), written by `npm run catapi -- download`
+                         photo id each file came from), written by `npm run photos -- download` or an Unsplash import
 public/icons/            PWA icons (192, 512, maskable 512), written by `npm run icons`
-scripts/                 catapi.mts + catapi/ (photo curation UI, `download`, pure imageAsset.mts); verify-sync-db.mts (`db:verify`,
+scripts/                 photos.mts + photos/ (photo curation UI, `download`, pure imageAsset.mts); verify-sync-db.mts (`db:verify`,
                          `db:verify:prod`); local-env.mts (`db:env`) + localEnv.ts (pure helpers, e.g. isLocalHost);
                          pwa-icons.mts + pwa-icons/cat.jpg (`npm run icons`: crops and brightens the owner's cat
                          photo into every app icon with sharp)
@@ -141,7 +141,7 @@ docs/superpowers/        design spec + plan for the CatSpanish look (implemented
 
 ### Content (`src/types/card.ts`)
 - `ConceptCard`: `id` (`<slug>-cat-01`), `level`, `levelTitle`, `imageUrl` (`/cats/<id>.jpg`), `photo`
-  (`{ source: 'thecatapi', id, note? }`), and `translations: Partial<Record<LanguageCode, LocalizedPhrase>>`.
+  (`{ source: 'thecatapi', id, note? }` or `{ source: 'unsplash', id, by, note? }`, imported by hand in the curate UI), and `translations: Partial<Record<LanguageCode, LocalizedPhrase>>`.
 - `ConceptCard.levelId` is the level's id from `content/levels.json` (for example `cafe`), used in session URLs.
 - `LocalizedPhrase`: `text` (native script), `readingText` (hiragana only, never romaji), `readingDistractors`,
   and optional `segments` (Story 26): the phrase in order as `{ text, reading? }`, one per reading unit, e.g.
@@ -233,8 +233,8 @@ All of these run on the single `/` route; `LingoCatApp` switches between the `ho
   Under it are **Review All Due (N)** (or **Review next 10 (N due)**) and **Tough Cats (N)**, each hidden at 0, then
   `LevelPath`: round icons in rows of 1 and 2, each opening a `NodePopover` under it with **Learn (n)** (or **Quiz** once all
   cards are learned) and **Vocabulary**. When every unit of the section is learned, a button leads to the next section.
-- **Unit numbers (Story 27):** the UI calls a level a unit. Each section owns 30 numbers (`UNITS_PER_SECTION` in
-  `src/data/units.ts`), so adding units never renumbers later sections; `content.ts` rejects a 31st level.
+- **Unit numbers (Story 27):** the UI calls a level a unit. Numbers run on across sections of any
+  size, so adding a unit renumbers the ones after it; progress and URLs use ids and are unaffected.
 - **Learn:** steps through a level's cards (photo, target phrase, optional furigana, translation). Viewing a card
   creates its progress entry. Levels over 8 cards go in batches of 5 unlearned cards (`pickLearnCards`); the batch is saved
   as `cardIds` in the session, so a reload resumes it. The last card leads to "Unit N learned!" with **Take the Quiz**, or to
@@ -305,8 +305,9 @@ All of these run on the single `/` route; `LingoCatApp` switches between the `ho
   inside (`px-safe`, body padding). With zero insets nothing moves.
   The progress bar sits on the bottom edge and is 60% of the bottom inset tall (at least 8px), so rounded corners don't
   hide early progress and no empty strip shows under it.
-- **Photo curation (developer only):** `npm run catapi -- curate` writes picked photos into `content/levels/*.json`;
-  `npm run catapi -- download` then fetches, resizes (<= 800px, mozjpeg, <= 120KB) and writes `public/cats/` +
+- **Photo curation (developer only):** `npm run photos -- curate` writes picked photos into `content/levels/*.json`;
+  photos for later sections' words (from `.vocab/worklist.csv`) wait in `.vocab/photos.json` and `.vocab/photos/`;
+  `npm run photos -- download` then fetches, resizes (<= 800px, mozjpeg, <= 120KB) and writes `public/cats/` +
   `sources.json` (Story 10), pruning entries and JPEGs of removed concepts. `cards.test.ts` fails CI on a missing, oversized, orphaned or stale photo.
 
 ## 4. Known technical debt and unfinished areas

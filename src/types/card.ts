@@ -14,11 +14,8 @@ export interface LocalizedPhrase {
     segments?: PhraseSegment[];
 }
 
-export interface CatPhoto {
-    source: 'thecatapi';
-    id: string;
-    note?: string;
-}
+export type CatPhoto =
+    { source: 'thecatapi'; id: string; note?: string } | { source: 'unsplash'; id: string; by: string; note?: string };
 
 export interface LevelInfo {
     id: string;

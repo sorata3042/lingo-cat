@@ -69,13 +69,13 @@ describe('buildContent', () => {
         ]);
     });
 
-    it('gives each section its own run of 30 unit numbers', () => {
+    it('numbers units on across sections', () => {
         const { levels, sections } = build({
             levels: path(section('beginner-1', ['cafe']), section('beginner-2', ['greetings'])),
         });
         expect(levels.map((l) => [l.id, l.level])).toEqual([
             ['cafe', 1],
-            ['greetings', 31],
+            ['greetings', 2],
         ]);
         expect(sections.map((s) => [s.id, s.levels.map((l) => l.id)])).toEqual([
             ['beginner-1', ['cafe']],
@@ -83,23 +83,14 @@ describe('buildContent', () => {
         ]);
     });
 
-    const sectionOf = (size: number) => {
-        const ids = Array.from({ length: size }, (_, i) => `unit-${i}`);
-        return {
+    it('takes any number of levels in a section', () => {
+        const ids = Array.from({ length: 45 }, (_, i) => `unit-${i}`);
+        const { levels } = build({
             levels: order(...ids),
             levelFiles: Object.fromEntries(ids.map((id) => [id, level(id, [en(id, id)])])),
             translationFiles: {},
-        };
-    };
-
-    it('takes up to 30 levels in a section', () => {
-        expect(build(sectionOf(30)).levels.at(-1)?.level).toBe(30);
-    });
-
-    it('rejects a section with more than 30 levels, naming it', () => {
-        const run = () => build(sectionOf(31));
-        expect(run).toThrow(ContentError);
-        expect(run).toThrow('levels.json sections[0].levels: 31 levels, but a section holds at most 30');
+        });
+        expect(levels.map((l) => l.level)).toEqual(ids.map((_, i) => i + 1));
     });
 
     it('builds sections with exam labels, level icons and translated titles', () => {
@@ -284,7 +275,21 @@ describe('buildContent', () => {
             expect(withPhrase({ text, readingText: reading, segments: [{ text, reading }] })).not.toThrow();
         });
 
+        it('allows a reading over a Latin abbreviation', () => {
+            const segments = [{ text: 'RPG', reading: 'アールピージー' }, { text: 'ゲーム' }];
+            expect(withPhrase({ text: 'RPGゲーム', readingText: 'アールピージーゲーム', segments })).not.toThrow();
+        });
+
         it.each<[string, Record<string, unknown>, string]>([
+            [
+                'a Latin abbreviation without a reading',
+                {
+                    text: 'RPGゲーム',
+                    readingText: 'アールピージーゲーム',
+                    segments: [{ text: 'RPG' }, { text: 'ゲーム' }],
+                },
+                '.segments[0]: "RPG" contains Latin letters and needs a reading',
+            ],
             ['a non-array', { segments: 'お水' }, '.segments: expected a non-empty array'],
             ['null', { segments: null }, '.segments: expected a non-empty array'],
             ['an empty list', { segments: [] }, '.segments: expected a non-empty array'],
@@ -549,14 +554,24 @@ describe('buildContent', () => {
             'not a photo id',
         ],
         [
-            'an Unsplash photo (no longer supported)',
+            'a photo from anywhere else',
+            {
+                levelFiles: {
+                    ...BASE.levelFiles,
+                    cafe: level('Cafe', [en('coffee', 'C', { photo: { source: 'flickr', id: 'x' } })]),
+                },
+            },
+            'photo.source: expected "thecatapi" or "unsplash"',
+        ],
+        [
+            'an Unsplash photo without its photographer',
             {
                 levelFiles: {
                     ...BASE.levelFiles,
                     cafe: level('Cafe', [en('coffee', 'C', { photo: { source: 'unsplash', id: 'x' } })]),
                 },
             },
-            'photo.source: expected "thecatapi"',
+            'photo.by: expected a non-empty string',
         ],
     ])('rejects %s, naming the file', (_name, changes, message) => {
         expect(() => build(changes)).toThrow(ContentError);

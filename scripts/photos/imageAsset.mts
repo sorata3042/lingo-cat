@@ -10,11 +10,11 @@ const slugOf = (conceptId: string) => conceptId.replace(/-cat-\d+$/, '');
 
 export interface PlanConcept {
     id: string;
-    photo?: { id: string } | null;
+    photo?: { source?: string; id: string } | null;
 }
 
 export type FetchReason = 'missing' | 'photo-changed' | 'forced';
-export type SkipReason = 'up-to-date' | 'no-photo';
+export type SkipReason = 'up-to-date' | 'no-photo' | 'needs-import';
 
 export type PlanEntry<C extends PlanConcept> =
     | { action: 'fetch'; concept: C; photoId: string; reason: FetchReason }
@@ -39,6 +39,10 @@ export function planDownloads<C extends PlanConcept>(
     return selected.map((concept): PlanEntry<C> => {
         const photoId = concept.photo?.id;
         if (!photoId) return { action: 'skip', concept, reason: 'no-photo' };
+        if (concept.photo?.source === 'unsplash') {
+            const imported = existingFiles.has(imageFileName(concept.id)) && manifest[concept.id] === photoId;
+            return { action: 'skip', concept, reason: imported ? 'up-to-date' : 'needs-import' };
+        }
         if (force) return { action: 'fetch', concept, photoId, reason: 'forced' };
         if (!existingFiles.has(imageFileName(concept.id))) {
             return { action: 'fetch', concept, photoId, reason: 'missing' };

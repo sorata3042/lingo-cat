@@ -46,7 +46,7 @@ set of checks again. Before changes go to production, I try them myself on the d
 
 - **Language pair switcher:** the pair in the top bar opens "I speak" and "I'm learning" dropdowns with a swap button.
   Progress is kept separately for each pair.
-- **Skill tree:** numbered units as round icons with progress rings, in sections of up to 30 units with an approximate
+- **Skill tree:** numbered units as round icons with progress rings, in sections with an approximate
   exam level (such as JLPT N5). A unit opens when you've learned the one before it. Tap it for **Learn** (or **Quiz** once
   you've learned it all) and **Vocabulary**. A review button runs the cards that are due, up to 10 at a time.
 - **Test out:** already know a locked unit or section? Get at least 80% right on the first try to skip it.
@@ -115,7 +115,7 @@ Then open [http://localhost:3000](http://localhost:3000). Without `.env.developm
 | `npm run test:e2e`       | Playwright E2E tests (`tests/e2e/`) against a production build on :3100  |
 | `npm run format`         | Format everything with Prettier                                           |
 | `npm run format:check`   | Check formatting without writing                                          |
-| `npm run catapi -- …`    | Cat photo tools: `curate`, `browse`, `download` (see _Cat photos_)        |
+| `npm run photos -- …`    | Cat photo tools: `curate`, `browse`, `download` (see _Cat photos_)        |
 | `npm run db:start`       | Start the local Supabase stack (Docker) and apply `supabase/migrations/`  |
 | `npm run db:stop`        | Stop the local Supabase stack                                             |
 | `npm run db:reset`       | Wipe the local database and re-apply `supabase/migrations/` in order      |
@@ -123,7 +123,7 @@ Then open [http://localhost:3000](http://localhost:3000). Without `.env.developm
 | `npm run db:verify`      | Check the sync SQL against local Postgres (from `.env.development.local`) |
 | `npm run db:verify:prod` | Check the sync SQL against production (from `.env.prod.local`, over TLS)  |
 
-`npm run catapi`, `npm run db:env` and `npm run db:verify` / `db:verify:prod` run TypeScript (`.mts`) directly with
+`npm run photos`, `npm run db:env` and `npm run db:verify` / `db:verify:prod` run TypeScript (`.mts`) directly with
 Node, so they need Node 22.18 or newer. Every script works the same on Windows, macOS, and Linux.
 
 ## Local Supabase (dev environment)
@@ -217,8 +217,8 @@ at production again. All `.env*` files are git- and Vercel-ignored.
 ```
 .github/workflows/    CI (ci.yml: lint, types, tests, formatting, sync SQL against a local Supabase, Playwright E2E)
 content/              syllabus as JSON (see "Content" below)
-public/cats/          committed cat photos (<concept id>.jpg) and sources.json, from `npm run catapi -- download`
-scripts/catapi*       local cat photo curation and download tool (TheCatAPI)
+public/cats/          committed cat photos (<concept id>.jpg) and sources.json, from `npm run photos -- download`
+scripts/photos*       local cat photo curation and download tool
 scripts/              local-env.mts (`npm run db:env`, helpers in localEnv.ts) and verify-sync-db.mts
                       (`npm run db:verify` and `db:verify:prod`)
 supabase/config.toml  local Supabase stack (Postgres 17, Auth redirect to localhost:3000)
@@ -251,11 +251,11 @@ content/
 - **Add a concept:** add `{ slug, text, photo }` to its level in `levels/<level-id>.json` (kebab-case slug, unique
   across levels; the card id becomes `<slug>-cat-01`), then add its phrase to each language's
   `translations/<lang>/<level-id>.json` as translations arrive. Until then it just isn't shown for that language.
-  Pick its photo and download it (see [Cat photos](#cat-photos-thecatapi)); `npm test` fails until its JPEG exists.
+  Pick its photo and download it (see [Cat photos](#cat-photos)); `npm test` fails until its JPEG exists.
 - **Add a language:** create `translations/<lang>/` with a file per level (`ja`, `es`, `ko`, or `vi`). A file can
   hold only a `title` and `"phrases": {}`; that level then shows "Coming soon" with a translated title.
 - **Add, reorder, or resize a level:** add `levels/<level-id>.json` and list its id in one section of
-  `levels.json`. A level's number is 30 × its section's index plus its position in the section (at most 30 levels per section), and it can hold any number of concepts (the tests keep it between 4 and 12).
+  `levels.json`. Levels are numbered in path order across all sections, and a level can hold any number of concepts (the tests keep it between 4 and 12).
 - **Pick a level's icon:** use a name from `src/data/levelIcons.ts`. For a new one, add its Fluent Emoji SVG to
   `src/assets/fluent-emoji/`, then its name to that list and to `schema/level.schema.json`.
 - **Move a concept to another level:** move its entry between level files, and its phrase between the matching
@@ -265,43 +265,56 @@ Invalid content fails `npm test` and `npm run build` with the file name, e.g. a 
 translation for a slug that isn't in that level, or a level file missing from `levels.json`. Progress is stored by
 card id (from the slug only), so moving a concept to another level keeps its progress; renaming a slug resets it.
 
-## Cat photos (TheCatAPI)
+## Cat photos
 
-Each card shows `public/cats/<concept id>.jpg`, a pre-sized copy of its hand-picked
-[TheCatAPI](https://thecatapi.com) `photo` (`{ source: 'thecatapi', id }`, stored with its English entry in
+Each card shows `public/cats/<concept id>.jpg`, a pre-sized copy of its hand-picked `photo` from
+[TheCatAPI](https://thecatapi.com) (`{ source: 'thecatapi', id }`) or [Unsplash](https://unsplash.com)
+(`{ source: 'unsplash', id, by }`, `by` being the photographer; stored with its English entry in
 `content/levels/<level-id>.json`). The JPEGs and `public/cats/sources.json` are committed and served as plain static
 files: Next Image Optimization is off (`images: { unoptimized: true }` in `next.config.ts`), so Vercel Image
 Optimization (Hobby: 5K transformations/month) is never used, and `/cats/*` is sent with
 `Cache-Control: public, max-age=604800, stale-while-revalidate=2592000`.
 
-If a local file is missing or broken, the card falls back to its photo straight from `cdn2.thecatapi.com`
+If a local file is missing or broken, a TheCatAPI card falls back to its photo straight from `cdn2.thecatapi.com`
 (unoptimized; resolved at build time with `GET /v1/images/{id}`, no key needed, and cached), then to a placeholder.
 The app never searches TheCatAPI.
 
 ### Picking photos (local admin script)
 
-Photos are chosen by eye with `scripts/catapi.mts`. Add your key to `.env.local` (git-ignored):
+Photos are chosen by eye with `scripts/photos.mts`. Add your key to `.env.local` (git-ignored):
 
 ```bash
 THECATAPI_KEY=<key from thecatapi.com>
 ```
 
-The easiest way is the curation UI: `npm run catapi -- curate`, then open http://localhost:4321. Pick a card on the
+The easiest way is the curation UI: `npm run photos -- curate`, then open http://localhost:4321. Pick a card on the
 left, browse photos (Shuffle, ◀ ▶ through the catalog), click one or preview one by id, add an optional note, and
 **Approve**. Approving writes `photo` (with the note as `photo.note`) into the concept's entry in
 `content/levels/<level-id>.json`, formatted with Prettier.
 
-To browse without the UI, `npm run catapi -- browse --limit 50 --order ASC --page 0` writes a gallery to
-`.catapi/browse.html` (click a photo to copy its id, then preview it by id in the curate UI).
+To use an Unsplash photo instead, press **Search Unsplash** (it opens unsplash.com with a search for the card), download a
+free photo (not Unsplash+), keep its file name (`<photographer>-<id>-unsplash.jpg`) and drop it on the page. **Approve**
+then writes `photo` and the resized JPEG together, so there is no `download` step. We don't use the Unsplash API, because
+its guidelines require loading photos from Unsplash's servers, and LingoCat needs its own copies to work offline.
+
+The search box filters the cards by word (English, Japanese or reading), unit or section. If the git-ignored
+`.vocab/worklist.csv` exists, words of later sections are listed too. They have no cards yet, so their photos wait in
+`.vocab/photos.json` and `.vocab/photos/` until their section is drafted. A chosen photo stays selected while you switch
+cards, so you can give it to another word; after saving, you're back on the card you were working on.
+**Save for later** keeps a photo that has no word yet, with a note saying what it could be for
+(`.vocab/saved-photos.json`).
+
+To browse without the UI, `npm run photos -- browse --limit 50 --order ASC --page 0` writes a gallery to
+`.photos/browse.html` (click a photo to copy its id, then preview it by id in the curate UI).
 
 ### Downloading photos
 
 After approving a photo, download it into `public/cats/`:
 
 ```bash
-npm run catapi -- download                # missing files and re-picked photos only
-npm run catapi -- download --only <slug>  # just one concept
-npm run catapi -- download --force        # re-download every photo
+npm run photos -- download                # missing files and re-picked photos only
+npm run photos -- download --only <slug>  # just one concept
+npm run photos -- download --force        # re-download every photo
 ```
 
 It looks up each concept's `photo` on TheCatAPI (no key needed), resizes it to at most 800px wide (`fit: 'inside'`,
@@ -314,7 +327,7 @@ and `sources.json`.
 `src/data/cards.test.ts` (run by `npm test` and CI) fails if any concept lacks its JPEG, a file is over 120KB, the
 photos total 4MB or more, `public/cats/` holds anything other than concept JPEGs and `sources.json`, or
 `sources.json` doesn't match a concept's `photo.id`. So for a new or re-picked concept: curate →
-`npm run catapi -- download` → commit.
+`npm run photos -- download` → commit.
 
 ## Account sync
 

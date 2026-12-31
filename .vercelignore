@@ -2,7 +2,7 @@
 .env*
 
 # TheCatAPI admin script output
-.catapi/
+.photos/
 
 # Local build and test output
 .next/

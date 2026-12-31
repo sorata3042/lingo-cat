@@ -4,7 +4,7 @@ Welcome to the story board for **LingoCat**. This board drives development acros
 
 Story numbers are permanent IDs, assigned when a story is created and never reused or changed (a dropped story is marked dropped, not deleted). Stories stay in sequential ID order, and list order does **not** set priority: each upcoming story carries an explicit `Priority` (`P0` highest through `P3`; within a tier, an explicit `(#n)` rank breaks ties first, then lowest Story ID), which `run-story` reads when no story number is given.
 
-LingoCat is a personal project with no public launch planned. The owner is learning Japanese first, then Spanish and Vietnamese, then Korean, so priorities follow what helps one Japanese learner. The owner writes the Japanese content.
+LingoCat is a personal project with no public launch planned. The owner is learning Japanese first, then Spanish and Vietnamese, then Korean, so priorities follow what helps one Japanese learner. The owner chooses the words and approves the Japanese, which agents draft.
 
 This file lists open work only. Shipped Stories, with their acceptance criteria and Tasks, are in [`SHIPPED.md`](SHIPPED.md).
 
@@ -136,6 +136,19 @@ This file lists open work only. Shipped Stories, with their acceptance criteria 
     - A migration must work with the app version already live, because prod gets it before the new app.
   - **Owner setup** (not for an agent): create the `production` environment with its approval and branch rules, add the secret, and repair the migration history if needed.
 
+- [ ] **Story 36: Photo Storage Beyond 100 Cards**
+  - **Priority**: P2
+  - **User Goal**: As a learner with a full course of several hundred cards, I want the app to stay quick to open and still work offline, without downloading every photo on my first visit. Story 20 needs this before the total passes about 100 cards.
+  - **Acceptance Criteria**:
+    - Installing the service worker caches the photos of the sections the learner has opened, not every photo. Opening a section caches the rest of its photos in the background; any other photo is cached when it is first seen.
+    - Due reviews from an opened section show their photos offline.
+    - The 4MB total in `cards.test.ts` becomes a budget that scales with the number of cards. The 120KB limit per photo stays.
+    - `CLAUDE.md`, `.ai/ARCHITECTURE.md` and the rejected on-demand caching note under Parked Ideas are updated.
+  - **Edge Cases**:
+    - A card whose photo was never cached shows the placeholder offline and stays answerable.
+    - A new build keeps photos that haven't changed instead of downloading them again.
+    - The browser refusing more storage never breaks the app shell's cache.
+
 ## Owner-driven & On Hold
 
 These Stories have no checkbox, so `run-story` never picks them on its own. Each lists what has to happen before it moves up to Upcoming Stories (with a `- [ ]` and a priority).
@@ -154,16 +167,23 @@ These Stories have no checkbox, so `run-story` never picks them on its own. Each
     - Exiting a session (`Esc` / Back) or advancing to the next card calls `speechSynthesis.cancel()` so audio doesn't bleed across cards.
     - Vietnamese voices are patchy on desktop browsers; the button simply stays hidden there.
 
-- **Story 20: Japanese Syllabus Expansion (Owner-Authored)**
-  - **Owner-driven**: the owner writes the phrases from their own study. Agents may review drafts (readings, naturalness, distractors) and run the photo tooling, but don't author phrases.
-  - **User Goal**: As a learner who has finished the opening 24 cards, I want more everyday Japanese so the app keeps giving me reviews. Correct on-time answers schedule a card 10 minutes, then 10 days, then 43 days out, so a card is "Mastered" after about 10 days and 24 cards run dry quickly.
+- **Story 20: Japanese Vocabulary from School Lessons**
+  - **Owner-driven**: agents draft the content, but it waits for the owner to approve words, review the Japanese and pick photos.
+  - **User Goal**: As a learner who has finished the opening 24 cards, I want the vocabulary from my language school, grouped by subject and topped up with JLPT N5 words, so that the app supports my classes and keeps giving me reviews.
   - **Acceptance Criteria**:
-    - Fill the three existing levels up to 12 cards each (12 more cards), then add new levels in `content/levels.json` and `content/levels/*.json` (4–12 concepts each). Each new concept needs English, Japanese and a photo picked with `npm run catapi -- curate`. Other languages may lag ("Coming soon").
-    - Japanese phrases with kanji need per-kanji `segments` (Story 26; `cards.test.ts` checks this).
-    - Put each new level in a section and give it an icon (Story 31).
-    - `npm run build` and `npm test` pass. At the current ~35KB average, about 115 photos fit the 4MB limit.
+    - Sections (Beginner 1, 2, 3…) follow the school's lessons: Warm-up, then Lessons 1–4, 5–7, 8–10 and 11–12. Each unit covers one subject (fruit with fruit) and holds 4–12 cards.
+    - Sources, drafts and the word list stay in `.vocab/`, which is git-ignored because the repo is public. School example sentences and illustrations are never copied.
+    - A word a cat photo can't show is taught in a short phrase with at most one new word. There are no written mnemonics.
+    - A word may come back in a later unit inside a new phrase, with its own photo.
+    - Checkpoints: the owner approves the word list, then the Japanese one section at a time, then picks photos with `npm run photos -- curate`.
+    - When drafting a section, move its saved photos from `.vocab/photos.json` (keyed `planned:<word>:<reading>`) into the new concepts, and Unsplash JPEGs from `.vocab/photos/` into `public/cats/` with their `sources.json` entries.
+    - Each concept has English, Japanese, reading, three `readingDistractors`, per-kanji `segments` and a photo. Other languages may lag ("Coming soon").
+    - First release: the Warm-up words. Past about 100 cards in total, Story 36 must ship first.
+    - E2E specs stop assuming three units or 24 cards.
+    - If the N5 list is used, credit Jonathan Waller's JLPT Resources (tanos.co.uk, CC BY) in `THIRD_PARTY_NOTICES.md`.
   - **Edge Cases**:
     - Existing `cardId` keys (`<slug>-cat-01`) never change, so current progress keeps working.
+    - Words with the same English need distinct wording ("Hot (weather)", "Hot (to touch)"), since a text can't repeat within a language.
 
 ## Parked Ideas
 
@@ -173,4 +193,5 @@ Not Stories yet; promote one by giving it the next free number.
 - **Daily pace for new cards**: e.g. 5 new cards a day, respected by a "Continue" action, while each level's Learn still works any time. Progress doesn't record when a card was introduced, so this needs that first.
 - **"I already know this"**: an explicit action in Learn or the inspector that grades a card `Easy`, so known words don't take 10 days to master. Story 29 adds the `Easy` grade for review cards; this would extend it to new ones.
 - **Interface in the learner's language**: buttons and prompts are English only; only worth it if someone who doesn't read English uses the app.
+- **One card in two units**: list the same card, with shared progress, in every unit where its word appears. Needs changes to the content format, `buildPairSyllabus` and the unlock rules.
 - **Rejected**: switching photos to WebP or caching photos on demand (the 24 photos total 0.84MB, and on-demand caching would weaken offline use), push review reminders (needs a server), typed answers, user-submitted photos, grammar notes.

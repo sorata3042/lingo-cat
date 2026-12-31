@@ -84,6 +84,24 @@ describe('planDownloads', () => {
     });
 });
 
+describe('planDownloads with an Unsplash photo', () => {
+    const concept = { id: 'cat-cat-01', photo: { source: 'unsplash', id: 'NodtnCsLdTE' } };
+    const file = new Set(['cat-cat-01.jpg']);
+
+    it('never fetches it, even when forced', () => {
+        const manifest = { 'cat-cat-01': 'NodtnCsLdTE' };
+        expect(planDownloads([concept], manifest, file, { force: true })).toEqual([
+            { action: 'skip', concept, reason: 'up-to-date' },
+        ]);
+    });
+
+    it('asks for an import when our copy is missing or of another photo', () => {
+        const needsImport = [{ action: 'skip', concept, reason: 'needs-import' }];
+        expect(planDownloads([concept], { 'cat-cat-01': 'NodtnCsLdTE' }, new Set())).toEqual(needsImport);
+        expect(planDownloads([concept], { 'cat-cat-01': 'other' }, file)).toEqual(needsImport);
+    });
+});
+
 describe('encodeWithinBudget', () => {
     const sizedEncoder = () => vi.fn(async (quality: number) => new Uint8Array(quality * 10));
 

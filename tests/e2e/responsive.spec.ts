@@ -23,6 +23,7 @@ import {
     introduceCardsNow,
     testOutUnit,
     openCheckpoint,
+    BEGINNER_1_UNITS,
 } from './fixtures';
 
 /**
@@ -76,10 +77,10 @@ const ALL_CARD_IDS = [
     'delicious-fish',
 ].map((slug) => `${slug}-cat-01`);
 
-function allToughProgress(): string {
+function allToughProgress(cardIds: readonly string[] = ALL_CARD_IDS): string {
     const reviewed = '2026-01-01T00:00:00.000Z';
     const due = '2026-01-02T00:00:00.000Z';
-    const entries = ALL_CARD_IDS.map((cardId, i) => [
+    const entries = cardIds.map((cardId, i) => [
         `en->ja:${cardId}`,
         {
             pairKey: 'en->ja',
@@ -89,7 +90,7 @@ function allToughProgress(): string {
             easeFactor: 5,
             repetitions: 3,
             lastReviewedAt: reviewed,
-            lapses: 28 - i,
+            lapses: cardIds.length + 4 - i,
             fsrs: {
                 stability: 1,
                 stabilityFast: 1,
@@ -429,7 +430,7 @@ for (const viewport of VIEWPORTS) {
 
         await page.evaluate(
             (progress) => window.localStorage.setItem('lingocat:progress', progress),
-            allToughProgress(),
+            allToughProgress(unitCardIds(...BEGINNER_1_UNITS)),
         );
         await page.goto('/');
         await expectHome(page);

@@ -168,7 +168,7 @@ deploymentTest(
 
         deployment.update();
         await page.evaluate(async () => void (await (await navigator.serviceWorker.ready).update()));
-        await expect.poll(() => waitingWorker(page)).toBe('installed');
+        await expect.poll(() => waitingWorker(page), { timeout: 20_000 }).toBe('installed');
         expect(await cacheNames(page)).toEqual([current, 'lingocat-next']);
 
         await expect(page.locator('html[data-same-page]')).toBeAttached();

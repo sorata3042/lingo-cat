@@ -1,6 +1,17 @@
 import type { Page } from '@playwright/test';
 
-import { expect, expectHome, gotoHome, LEVEL_1, openLanguages, openUnit, test, unitButton } from './fixtures';
+import {
+    BEGINNER_1,
+    BEGINNER_1_UNITS,
+    expect,
+    expectHome,
+    gotoHome,
+    LEVEL_1,
+    openLanguages,
+    openUnit,
+    test,
+    unitButton,
+} from './fixtures';
 
 test.describe('home view', () => {
     test('renders the header, stats and level path for the default EN → JA pair', async ({ page }) => {
@@ -14,8 +25,10 @@ test.describe('home view', () => {
         await expect(page.getByRole('button', { name: /^Review/ })).toHaveCount(0);
         await expect(page.getByRole('button', { name: /Tough Cats|tough cats/ })).toHaveCount(0);
 
-        await expect(page.getByRole('button', { name: /^Beginner 1 Units 1–30 · Japanese ≈ JLPT N5$/ })).toBeVisible();
-        await expect(page.getByRole('list', { name: /^Level path/ }).getByRole('button')).toHaveCount(4);
+        await expect(page.getByRole('button', { name: BEGINNER_1, exact: true })).toBeVisible();
+        await expect(page.getByRole('list', { name: /^Level path/ }).getByRole('button')).toHaveCount(
+            BEGINNER_1_UNITS.length + 1,
+        );
         const unit = await openUnit(page, LEVEL_1);
         await expect(unit.getByRole('button', { name: 'Learn (8)' })).toBeVisible();
         await expect(unit.getByRole('button', { name: 'Vocabulary' })).toBeVisible();
@@ -62,7 +75,9 @@ test.describe('home view', () => {
         await languages.getByLabel("I'm learning").selectOption('es');
         await expect(languages).toBeVisible();
         await page.keyboard.press('Escape');
-        await expect(page.getByRole('button', { name: /^Unit \d+: .*, coming soon$/ })).toHaveCount(2);
+        await expect(page.getByRole('button', { name: /^Unit \d+: .*, coming soon$/ })).toHaveCount(
+            BEGINNER_1_UNITS.length - 1,
+        );
         await expect(page.getByRole('switch', { name: /Furigana/ })).toHaveCount(0);
         const unit = await openUnit(page, LEVEL_1);
         await expect(unit.getByRole('button', { name: 'Learn (8)' })).toBeVisible();

@@ -4,10 +4,10 @@ import { parseArgs } from 'node:util';
 
 import type { CatApiImage } from '../src/lib/catApi.ts';
 
-import { searchImages } from './catapi/core.mts';
-import { startCurateServer } from './catapi/curate.mts';
+import { searchImages } from './photos/core.mts';
+import { startCurateServer } from './photos/curate.mts';
 
-const OUT_DIR = resolve('.catapi');
+const OUT_DIR = resolve('.photos');
 
 const escapeHtml = (s: string) =>
     s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c] ?? c);
@@ -30,7 +30,7 @@ figcaption{padding:6px 8px}
 figure.copied{outline:3px solid #2563eb}
 </style>
 <h1>${escapeHtml(title)}</h1>
-<p>Click a photo to copy its id, then paste it into the curate UI (<code>npm run catapi -- curate</code>, Photo id → Preview) to approve it for a card.</p>
+<p>Click a photo to copy its id, then paste it into the curate UI (<code>npm run photos -- curate</code>, Photo id → Preview) to approve it for a card.</p>
 <main>${cards}</main>
 <script>
 document.querySelectorAll('figure').forEach((f) => f.addEventListener('click', () => {
@@ -74,7 +74,7 @@ async function download(args: string[]): Promise<void> {
         args,
         options: { force: { type: 'boolean', default: false }, only: { type: 'string' } },
     });
-    const { downloadCatImages } = await import('./catapi/download.mts');
+    const { downloadCatImages } = await import('./photos/download.mts');
     await downloadCatImages({ force: values.force, only: values.only });
 }
 
@@ -87,7 +87,7 @@ const commands: Record<string, () => Promise<void>> = {
 
 const run = command ? commands[command] : undefined;
 if (!run) {
-    console.log('Usage: npm run catapi -- <curate|browse|download> (see scripts/catapi.mts)');
+    console.log('Usage: npm run photos -- <curate|browse|download> (see scripts/photos.mts)');
     process.exit(command ? 1 : 0);
 }
 run().catch((error: unknown) => {

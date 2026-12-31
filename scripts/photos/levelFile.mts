@@ -9,6 +9,7 @@ const isObject = (value: unknown): value is Record<string, unknown> =>
 
 export function cleanPhoto(photo: CatPhoto): CatPhoto {
     if (!PHOTO_ID.test(photo.id)) throw new Error(`Invalid photo id "${photo.id}"`);
+    if (photo.source === 'unsplash') return { source: 'unsplash', id: photo.id, by: oneLine(photo.by) };
     return { source: 'thecatapi', id: photo.id };
 }
 

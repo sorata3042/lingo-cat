@@ -543,3 +543,10 @@ the current design: for how the app works today, read [`ARCHITECTURE.md`](ARCHIT
       - **Scope:** `src/components/QuizSession.tsx`, `tests/e2e/story-31-path.spec.ts`, `CLAUDE.md` (the **Undo** paragraph), `.ai/ARCHITECTURE.md` (the **Undo (Story 28)** bullet).
       - **Behavior:** `canUndo` is false when `testOut` is set and the selected answer is wrong, which hides the link and unbinds the shortcuts. A right answer in a test-out keeps Undo. Drop the `testOut` check in `undo()` if this makes it dead.
       - **Done when:** the old "undoing a miss on the last question…" test is replaced by one that misses a test-out question, finds no Undo link, presses `Z`, `Ctrl+Z` and `Meta+Z`, and sees the answer stay marked wrong; the same holds after a reload; the summary counts the miss; a section test-out miss offers no Undo either; a right answer can still be undone; the "Got it" button sits right under the feedback with nothing shifted; a `captureState` screenshot shows the missed state. `story-28-undo.spec.ts` passes unchanged.
+
+- [x] **Story 35: Sections of Any Size**
+  - **User Goal**: As the owner, I want a section to hold as many units as its subjects need, so that units can be grouped by subject instead of being cut off at 30.
+  - **Delivered**:
+    - Units are numbered 1, 2, 3… across all sections, with no reserved range of 30 and no size limit. `src/data/units.ts` is gone.
+    - The section header shows the real range ("Units 1–3"), or "Unit 7" for a section with one unit.
+    - Accepted: adding a unit renumbers the ones after it. Progress and URLs use ids, so they are unaffected.

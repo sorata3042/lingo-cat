@@ -1,5 +1,4 @@
 import type { LevelIcon } from '@/data/levelIcons';
-import { UNITS_PER_SECTION } from '@/data/units';
 import type { PairKey, ProgressMap, SectionInfo } from '@/types/card';
 
 import { localize, toPairKey, type PairCard, type PairLevel, type PairSyllabus, type UpcomingLevel } from './pair';
@@ -30,10 +29,12 @@ export function buildPairPath(sections: readonly SectionInfo[], syllabus: PairSy
     const { source, target } = syllabus.pair;
     const playable = new Map(syllabus.levels.map((level) => [level.id, level]));
     const upcoming = new Map(syllabus.upcoming.map((level) => [level.id, level]));
+    const unitsThrough = (count: number) =>
+        sections.slice(0, count).reduce((units, section) => units + section.levels.length, 0);
     return sections.map((section, i) => ({
         id: section.id,
-        firstUnit: i * UNITS_PER_SECTION + 1,
-        lastUnit: (i + 1) * UNITS_PER_SECTION,
+        firstUnit: unitsThrough(i) + 1,
+        lastUnit: unitsThrough(i + 1),
         title: localize(section.title, source) ?? section.id,
         examLabel: section.examLabels[target] ?? null,
         levels: section.levels.flatMap(({ id, icon }) => {

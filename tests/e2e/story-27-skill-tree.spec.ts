@@ -1,6 +1,8 @@
 import type { Locator, Page } from '@playwright/test';
 
 import {
+    BEGINNER_1,
+    BEGINNER_1_UNITS,
     captureState,
     expect,
     gotoHome,
@@ -151,7 +153,7 @@ test.describe('skill tree', () => {
         await page.keyboard.press('Escape');
 
         const nodes = page.getByRole('list', { name: /^Level path/ }).getByRole('button');
-        await expect(nodes).toHaveCount(4);
+        await expect(nodes).toHaveCount(BEGINNER_1_UNITS.length + 1);
         const rects = await Promise.all((await nodes.all()).map(box));
         for (const [i, a] of rects.entries()) {
             for (const b of rects.slice(i + 1)) {
@@ -226,7 +228,7 @@ test.describe('skill tree', () => {
         await introduceCards(page, unitCardIds('greetings'));
         await gotoHome(page);
 
-        const selector = page.getByRole('button', { name: /^Beginner 1 Units 1–30/ });
+        const selector = page.getByRole('button', { name: BEGINNER_1 });
         await selector.click();
         const sections = page.getByRole('list', { name: 'Sections' });
         await expect(sections.getByRole('button')).toHaveCount(1);

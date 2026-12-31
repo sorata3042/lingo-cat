@@ -97,11 +97,11 @@ describe('buildPairPath', () => {
         expect(path[0].upcoming[0]).toEqual({ id: 'three', level: 3, title: 'three', icon: 'hot-beverage' });
     });
 
-    it('gives each section its range of 30 unit numbers', () => {
+    it('gives each section its range of unit numbers, counting upcoming ones', () => {
         expect(pathOf(enJa).map(({ firstUnit, lastUnit }) => [firstUnit, lastUnit])).toEqual([
-            [1, 30],
-            [31, 60],
-            [61, 90],
+            [1, 3],
+            [4, 4],
+            [5, 5],
         ]);
     });
 
@@ -244,7 +244,7 @@ describe('getCurrentSectionId', () => {
 
     it('starts at the first section with playable levels', () => {
         expect(current([])).toBe('first');
-        const later = buildPairPath(SECTIONS, buildPairSyllabus(concepts('four', 31, 2), enJa));
+        const later = buildPairPath(SECTIONS, buildPairSyllabus(concepts('four', 4, 2), enJa));
         expect(getCurrentSectionId(later, {}, 'en->ja')).toBe('second');
     });
 

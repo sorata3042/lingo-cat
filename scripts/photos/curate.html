@@ -257,6 +257,23 @@
                 background: #000a;
                 color: #fff;
             }
+            #filter {
+                position: sticky;
+                top: 0;
+                z-index: 1;
+                width: 100%;
+                box-sizing: border-box;
+            }
+            .saved {
+                display: flex;
+            }
+            .saved .remove {
+                padding: 0 12px;
+                border: 0;
+                background: none;
+                color: var(--muted);
+                cursor: pointer;
+            }
             #message {
                 min-height: 20px;
                 margin: 8px 0 0;
@@ -282,7 +299,16 @@
             <p id="status">Loading…</p>
         </header>
         <div class="layout">
-            <aside id="concepts" aria-label="Cards"></aside>
+            <aside aria-label="Cards">
+                <input
+                    type="search"
+                    id="filter"
+                    placeholder="Search words, units or sections"
+                    aria-label="Search cards"
+                />
+                <div id="saved"></div>
+                <div id="concepts"></div>
+            </aside>
             <main>
                 <section id="editor">
                     <h2 id="phrase-en"></h2>
@@ -300,10 +326,29 @@
                     <form id="approve-form">
                         <input id="note" placeholder="Why it fits (saved as the photo's note)" maxlength="80" />
                         <button class="action primary" id="approve" disabled>Approve</button>
+                        <button
+                            type="button"
+                            class="action"
+                            id="save-later"
+                            title="Keep this photo without choosing a card"
+                            disabled
+                        >
+                            Save for later
+                        </button>
                     </form>
                     <p id="message" role="status"></p>
                 </section>
                 <section aria-label="Candidates">
+                    <div class="toolbar" id="unsplash">
+                        <form id="unsplash-form">
+                            <input id="unsplash-query" aria-label="Unsplash search" size="28" />
+                            <button class="action">Search Unsplash ↗</button>
+                        </form>
+                        <label>
+                            Then drop the downloaded photo anywhere here, or
+                            <input type="file" id="unsplash-file" accept="image/*" />
+                        </label>
+                    </div>
                     <div class="toolbar">
                         <button class="action" id="shuffle" title="Random photos">Shuffle</button>
                         <button class="action" id="prev" title="Previous page">◀</button>
@@ -325,8 +370,10 @@
             const $ = (id) => document.getElementById(id);
             const state = {
                 concepts: [],
+                saved: [],
                 selected: null,
                 candidate: null,
+                returnTo: null,
                 order: 'RAND',
                 page: 0,
                 images: [],
@@ -335,7 +382,7 @@
             async function call(path, init = {}) {
                 const res = await fetch(path, {
                     ...init,
-                    headers: { 'x-curate-token': TOKEN, 'content-type': 'application/json' },
+                    headers: { 'content-type': 'application/json', ...init.headers, 'x-curate-token': TOKEN },
                 });
                 const body = await res.json();
                 if (!res.ok) throw new Error(body.error || `HTTP ${res.status}`);
@@ -357,20 +404,111 @@
             const current = () => state.concepts.find((c) => c.slug === state.selected);
             const usedBy = (p) => state.concepts.find((c) => c.photo && key(c.photo) === key(p))?.slug;
             const hasPhoto = (c) => Boolean(c.photo);
-            const describe = (p) => `TheCatAPI · ${p.id}`;
+            const isPlanned = (c) => c.slug.startsWith('planned:');
+            const describe = (p) => (p.by ? `Unsplash · ${p.by} · ${p.id}` : `TheCatAPI · ${p.id}`);
+
+            const normalize = (text) => text.normalize('NFKC').toLowerCase();
+
+            function matches(...texts) {
+                const text = normalize(texts.join(' '));
+                return normalize($('filter').value)
+                    .split(/\s+/)
+                    .every((term) => text.includes(term));
+            }
+
+            const visibleConcepts = () =>
+                state.concepts.filter((c) => matches(c.group, c.reading, ...Object.values(c.phrases)));
+
+            function renderSaved() {
+                const visible = state.saved.filter((p) => matches('Saved for later', p.note));
+                $('saved').replaceChildren(
+                    ...(visible.length ? [el('h3', { textContent: 'Saved for later' })] : []),
+                    ...visible.map((p) => {
+                        const use = el('button', { className: 'concept', title: 'Use for the open card' }, [
+                            el('img', { src: p.url, alt: '', loading: 'lazy' }),
+                            el('span', { textContent: p.note }),
+                        ]);
+                        use.onclick = () => {
+                            pick(p);
+                            $('note').value = p.note;
+                        };
+                        const remove = el('button', { className: 'remove', textContent: '✕', title: 'Remove' });
+                        remove.setAttribute('aria-label', `Remove "${p.note}"`);
+                        remove.onclick = () => removeSaved(p);
+                        return el('div', { className: 'saved' }, [use, remove]);
+                    }),
+                );
+            }
+
+            function renderList() {
+                renderSaved();
+                renderConcepts();
+            }
+
+            async function removeSaved(p) {
+                if (!confirm(`Remove the saved photo "${p.note}"?`)) return;
+                try {
+                    state.saved = await call('/api/saved/remove', {
+                        method: 'POST',
+                        body: JSON.stringify({ id: p.id }),
+                    });
+                    if (key(state.candidate) === p.id) state.candidate = null;
+                    renderSaved();
+                    renderEditor();
+                    renderGrid();
+                } catch (error) {
+                    say(error.message, true);
+                }
+            }
+
+            async function saveForLater() {
+                const cand = state.candidate;
+                const note = $('note').value.trim();
+                if (!note) {
+                    say('Type what the photo could be for, then save it.', true);
+                    $('note').focus();
+                    return;
+                }
+                $('save-later').disabled = true;
+                say('Saving…');
+                try {
+                    state.saved = cand.file
+                        ? await call(
+                              `/api/saved/import?${new URLSearchParams({ name: cand.file.name, note })}`,
+                              upload(cand.file),
+                          )
+                        : await call('/api/saved', { method: 'POST', body: JSON.stringify({ id: cand.id, note }) });
+                    state.candidate = null;
+                    $('note').value = '';
+                    renderSaved();
+                    renderGrid();
+                    say(`Saved for later: "${note}"`);
+                } catch (error) {
+                    say(error.message, true);
+                }
+                renderEditor();
+            }
+
+            const upload = (file) => ({
+                method: 'POST',
+                headers: { 'content-type': 'application/octet-stream' },
+                body: file,
+            });
 
             function photo(p) {
                 return p ? el('img', { src: p.url, alt: '' }) : el('span', { textContent: 'No photo' });
             }
 
             function renderConcepts() {
-                const aside = $('concepts');
-                aside.replaceChildren();
-                let level = null;
-                for (const c of state.concepts) {
-                    if (c.level !== level) {
-                        level = c.level;
-                        aside.append(el('h3', { textContent: `Level ${c.level} · ${c.levelTitle}` }));
+                const list = $('concepts');
+                list.replaceChildren();
+                const visible = visibleConcepts();
+                if (!visible.length) list.append(el('p', { textContent: 'No cards match.' }));
+                let group = null;
+                for (const c of visible) {
+                    if (c.group !== group) {
+                        group = c.group;
+                        list.append(el('h3', { textContent: group }));
                     }
                     const badge = hasPhoto(c)
                         ? el('span', { className: 'badge ok', textContent: '✓', title: 'Photo set' })
@@ -379,8 +517,10 @@
                               textContent: '!',
                               title: 'No photo yet',
                           });
-                    const button = el('button', { className: 'concept', onclick: () => select(c.slug) }, [
-                        c.photo ? el('img', { src: c.photo.url, alt: '' }) : el('span', { className: 'empty' }),
+                    const button = el('button', { className: 'concept', onclick: () => choose(c.slug) }, [
+                        c.photo
+                            ? el('img', { src: c.photo.url, alt: '', loading: 'lazy' })
+                            : el('span', { className: 'empty' }),
                         el('span', {}, [
                             document.createTextNode(c.phrases.en ?? c.slug),
                             el('small', { textContent: c.phrases.ja ?? '' }),
@@ -388,10 +528,13 @@
                         badge,
                     ]);
                     button.setAttribute('aria-current', String(c.slug === state.selected));
-                    aside.append(button);
+                    list.append(button);
                 }
-                const done = state.concepts.filter(hasPhoto).length;
-                $('status').textContent = `${done}/${state.concepts.length} cards have a photo`;
+                const cards = state.concepts.filter((c) => !isPlanned(c));
+                const saved = state.concepts.filter((c) => isPlanned(c) && hasPhoto(c)).length;
+                $('status').textContent =
+                    `${cards.filter(hasPhoto).length}/${cards.length} cards have a photo` +
+                    (saved ? ` · ${saved} saved for later sections` : '');
             }
 
             function renderEditor() {
@@ -411,6 +554,7 @@
                     ? `Candidate · ${describe(cand)}${owner && owner !== c.slug ? ` (used by ${owner})` : ''}`
                     : 'Candidate (click a photo below)';
                 $('approve').disabled = !cand || key(cand) === key(c.photo);
+                $('save-later').disabled = !cand || state.saved.includes(cand);
             }
 
             function renderToolbar() {
@@ -435,10 +579,18 @@
                 );
             }
 
+            /** A photo chosen for one card can be given to another: it stays the candidate, and saving returns here. */
+            function choose(slug) {
+                if (state.candidate && slug !== state.selected) state.returnTo ??= state.selected;
+                if (slug === state.returnTo) state.returnTo = null;
+                select(slug);
+            }
+
             function select(slug) {
                 state.selected = slug;
-                state.candidate = null;
                 $('note').value = '';
+                const subject = (current()?.phrases.en ?? '').replace(/\(.*?\)|[^\w\s-]/g, '').trim();
+                $('unsplash-query').value = /\bcats?\b/i.test(subject) ? subject : `cat ${subject}`;
                 say('');
                 renderConcepts();
                 renderEditor();
@@ -478,19 +630,41 @@
                 say('Saving…');
                 try {
                     const note = $('note').value.trim();
-                    const saved = await call('/api/approve', {
-                        method: 'POST',
-                        body: JSON.stringify({ slug: c.slug, id: cand.id, note }),
-                    });
+                    const saved = cand.file
+                        ? await call(
+                              `/api/import?${new URLSearchParams({ slug: c.slug, name: cand.file.name, note })}`,
+                              upload(cand.file),
+                          )
+                        : await call('/api/approve', {
+                              method: 'POST',
+                              body: JSON.stringify({ slug: c.slug, id: cand.id, note }),
+                          });
                     c.photo = saved;
-                    const next = state.concepts[state.concepts.indexOf(c) + 1];
-                    if (next) select(next.slug);
+                    state.saved = state.saved.filter((p) => key(p) !== key(saved));
+                    state.candidate = null;
+                    const visible = visibleConcepts();
+                    const next = state.returnTo ?? visible[visible.indexOf(c) + 1]?.slug;
+                    if (state.returnTo) $('filter').value = '';
+                    state.returnTo = null;
+                    renderSaved();
+                    if (next) select(next);
                     else (renderConcepts(), renderEditor(), renderGrid());
                     say(`Saved "${c.phrases.en ?? c.slug}" → ${describe(saved)} (written to ${c.file})`);
                 } catch (error) {
                     say(error.message, true);
                     renderEditor();
                 }
+            }
+
+            function pickFile(file) {
+                if (!file) return;
+                const match = /^(.+)-([\w-]{11})-unsplash(?: ?\(\d+\))?\.\w+$/i.exec(file.name);
+                if (!match) {
+                    say(`"${file.name}" isn't an Unsplash download. Keep the file name Unsplash gives it.`, true);
+                    return;
+                }
+                say('');
+                pick({ id: match[2], by: match[1].replaceAll('-', ' '), url: URL.createObjectURL(file), file });
             }
 
             async function previewId(event) {
@@ -505,8 +679,24 @@
                 }
             }
 
+            $('filter').addEventListener('input', renderList);
+            $('save-later').onclick = saveForLater;
             $('approve-form').addEventListener('submit', approve);
             $('id-form').addEventListener('submit', previewId);
+            $('unsplash-form').addEventListener('submit', (event) => {
+                event.preventDefault();
+                const query = encodeURIComponent($('unsplash-query').value.trim() || 'cat');
+                window.open(`https://unsplash.com/s/photos/${query}?license=free`, '_blank', 'noopener');
+            });
+            $('unsplash-file').onchange = (event) => {
+                pickFile(event.target.files[0]);
+                event.target.value = '';
+            };
+            document.addEventListener('dragover', (event) => event.preventDefault());
+            document.addEventListener('drop', (event) => {
+                event.preventDefault();
+                pickFile(event.dataTransfer.files[0]);
+            });
             $('shuffle').onclick = () => {
                 state.order = 'RAND';
                 loadImages();
@@ -525,19 +715,21 @@
             };
             document.addEventListener('keydown', (event) => {
                 if (event.target instanceof HTMLInputElement) return;
-                const i = state.concepts.indexOf(current());
+                const visible = visibleConcepts();
+                const i = visible.indexOf(current());
                 const step = { ArrowDown: 1, ArrowUp: -1 }[event.key];
-                const next = step && state.concepts[i + step];
+                const next = step && visible[i + step];
                 if (next) {
                     event.preventDefault();
-                    select(next.slug);
+                    choose(next.slug);
                 }
             });
 
             (async () => {
                 renderToolbar();
                 try {
-                    state.concepts = await call('/api/concepts');
+                    [state.concepts, state.saved] = await Promise.all([call('/api/concepts'), call('/api/saved')]);
+                    renderSaved();
                     const first = state.concepts.find((c) => !hasPhoto(c)) ?? state.concepts[0];
                     if (first) select(first.slug);
                 } catch (error) {
