@@ -387,6 +387,45 @@ the current design: for how the app works today, read [`ARCHITECTURE.md`](ARCHIT
       - **Never give the answer away**: while a Reading Recognition question is unanswered (quiz and inspector practice), no `<rt>` and no full reading appears outside the answer options; those prompts and options are unchanged.
       - **Done when**: the new spec asserts, at 360px, that each `<rt>` sits directly above its own kanji (e.g. みず over 水, ねが over 願) and isn't clipped by an `overflow: hidden` ancestor or overlapping other text, on Learn, quiz feedback, summary and gallery; that phrase height is equal with the toggle on and off; and that an open Reading Recognition question shows no `<rt>`. It captures each state with `captureState` (light, plus one dark). The responsive walk adds a Learn card and gallery with kanji (Level 3). `story-11` reading assertions follow the new markup without getting weaker.
 
+- [x] **Story 27: Course Path as a Skill Tree**
+  - **Priority**: P1 (#5)
+  - **User Goal**: As a learner opening the app, I want the course path to look and work like the old Duolingo skill tree (owner's reference: rows of round level icons with progress rings, a popover to start, checkpoints between sections), so my next step is obvious and progress feels rewarding. The Learn, quiz, summary and vocabulary screens stay as they are.
+  - **Observed today** (phone, 390×844): the first Learn button starts 714px down, below the language picker, two stat tiles, the review and Tough Cats buttons and the Furigana toggle. When nothing is due the top is mostly empty states ("0 Due", a greyed-out "Nothing due right now", "No tough cats!"), and each level card has three similar-weight buttons.
+  - **Acceptance Criteria**:
+    - First Task: a mockup in `.ai/mockups/` (phone and desktop, light and dark) that the owner approves before any app code.
+    - Levels show as round icons in rows of 1–2, zig-zagging down the page, with a checkpoint node after each section. No connecting line and no "Next" tag (owner, 2026-12-31).
+    - Levels are called **units** and numbered under their icon ("Unit 1"). A section covers a range of 30 units: header "Beginner 1", description "Units 1–30 · Japanese ≈ JLPT N5".
+    - The path shows one section at a time, opening on the section the learner is in. Its header stays at the top while scrolling and is a selector listing every section with its progress or a lock; locked sections can still be viewed, so their units can be tested out of.
+    - Each level icon is the level's Fluent Emoji (Story 31's `icon` field) inside a coloured circle, with a progress ring (cards learned) and a badge (cards mastered, or a trophy when all are mastered). Locked levels are fully grey, lock included; "Coming soon" levels are dimmed with their badge.
+    - Tapping a level opens an anchored popover: title, "6/8 learned · 2 mastered · 3 due", a green primary button (**Learn**, or **Quiz** once every card is learned) and a secondary **Vocabulary** button. A locked level shows a key button to test out (Story 31). For levels over 8 cards, Learn takes the next 5 unlearned cards (deferred from Story 17).
+    - A compact top bar replaces the language card and stat tiles: the pair as native names (no flags, since a language isn't a country), tapping it opens the switcher, plus due and mastered counts. Until Story 30 ships, the Review and Tough Cats buttons sit under the section selector, each hidden when it has nothing to offer. The Furigana toggle moves to the footer.
+    - Icons: keep Lucide (ISC) for controls; add Microsoft Fluent Emoji (MIT) for level, checkpoint and lock art. Ship only the emoji used, imported through the bundler so they land in `/_next/static/` (cached by the service worker, no CDN, CSP unchanged), and add the MIT notice in a third-party notices file.
+    - Update `CLAUDE.md` (the "Continuous Vertical Level Path" section, the three per-level buttons, the icon line) and `.ai/ARCHITECTURE.md`.
+  - **Edge Cases**:
+    - Keyboard: every level icon is focusable in path order, `Enter` opens its popover, `Esc` closes it and returns focus to the icon.
+    - Touch sizes (44×44px), safe areas, dark mode, reduced motion and `tests/e2e/responsive.spec.ts` rules still hold at 360px with long level titles (Vietnamese) and two icons per row; `/` stays static.
+    - The popover never covers the icon it belongs to, and closes when a session starts or the pair changes.
+  - **Tasks**:
+    - [x] T1: Mockup of the new Home, approved by the owner on 2026-12-31 (`.ai/mockups/story-27-skill-tree.html` and its screenshots).
+      - **Scope**: `.ai/mockups/`.
+      - **Done when**: the owner approves it.
+    - [x] T2 (contract): Unit numbers, Learn batches and the current section, as pure logic.
+      - **Scope**: `src/data/content.ts`, `src/data/*.test.ts`, `content/schema/levels.schema.json`, `src/lib/path.ts`, `src/lib/pair.ts`, `src/lib/sessionUrl.ts`, `src/lib/sessionState.ts` and their `*.test.ts`.
+      - Each section owns 30 numbers: a level's number is `30 * section index + position in the section` (Beginner 2 starts at 31 however many units Beginner 1 has). More than 30 levels in a section is a `ContentError`; the schema gets `maxItems: 30`.
+      - `PairSection` gets `firstUnit` and `lastUnit` (1 and 30). `pickLearnCards(level, progress, pairKey)` returns every card of a level with 8 cards or fewer; for a longer one the next 5 unlearned cards, or every card when all are learned. `getCurrentSectionId(path, progress, pairKey)` returns the last section with any progress, else the first.
+      - `LearnProgressState` gets an optional, validated `cardIds` (non-empty, unique, known ids), so a reload resumes the same batch.
+      - User-facing "Level N" / "level" text in these files becomes "Unit N" / "unit". URL parameters, ids and type names keep `level`.
+      - **Done when**: unit tests cover the numbering with two sections, the 30 limit, batches (8 cards, over 8, all learned), the current section and `cardIds` validation.
+    - [x] T3: The new Home: top bar, section selector, skill tree and popover, as in the approved mockup.
+      - **Scope**: `src/components/{LevelPath,LevelIcon,AppHeader,LanguageSwitcher,StatsBar,LingoCatApp,LearnSession,VocabularyGallery,ReadingToggle,InstallPill}.tsx`, new files in `src/components/` for the section selector and popover, `src/assets/path-art/` (lock, flag, trophy), `src/app/globals.css`, `tests/e2e/fixtures.ts`, `tests/e2e/home.spec.ts`, new `tests/e2e/story-27-skill-tree.spec.ts`.
+      - Order: compact band, section selector (sticky), Review and Tough Cats (each hidden at 0), tree, footer (Furigana toggle, sound, install pill, reset).
+      - The learner's active state: the popover sits under its icon, never over it, stays inside the screen, and takes focus on its primary button. It closes on `Esc` (focus back to the icon), an outside press, another icon, a section or pair change, and when a session or the vocabulary opens; closing the vocabulary returns focus to the icon.
+      - After a Learn batch that leaves cards unlearned, the end screen offers "Learn next (n)" in place of the quiz. When every unit of the shown section is learned and another section follows, a "Go to <section>" button sits under the checkpoint, so the next step isn't hidden behind the selector.
+      - **Done when**: `home.spec.ts` and the new spec pass; the new spec asserts the purpose (from a fresh Home, one press on the first icon and one on Learn starts Unit 1; a learned unit offers Quiz; a locked one offers Test out), and captures the path, each popover kind, the section selector and the language switcher.
+    - [x] T4: Move the other E2E specs to the new Home, and update the docs.
+      - **Scope**: every other `tests/e2e/*.spec.ts`, `CLAUDE.md`, `.ai/ARCHITECTURE.md`.
+      - **Done when**: the whole E2E suite passes on desktop and mobile without weakening an assertion, and `responsive.spec.ts` also walks the popover, section selector and language switcher, plus the Vietnamese titles at 360px.
+
 - [x] **Story 28: Undo a Misclicked Answer**
   - **Priority**: P1 (#3)
   - **User Goal**: As a learner who knew the answer but tapped the wrong option (or pressed the wrong number key), I want to undo my answer and choose again, so a slip doesn't reset a card I actually know or skew my session stats.

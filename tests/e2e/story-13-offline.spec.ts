@@ -10,10 +10,14 @@ import {
     gotoHome,
     LEVEL_1,
     LEVEL_2,
-    levelCard,
     searchParams,
     sessionProgress,
     test,
+    startLearn,
+    startQuiz,
+    openUnit,
+    unitCardIds,
+    introduceCardsNow,
 } from './fixtures';
 
 test.use({ serviceWorkers: 'allow' });
@@ -77,7 +81,7 @@ test('after one visit to Home, the app cold-opens offline with its photos, fonts
 
     const home = await context.newPage();
     await gotoHome(home);
-    await expect(levelCard(home, LEVEL_1)).toContainText('8/8 learned');
+    await expect(await openUnit(home, LEVEL_1)).toContainText('8/8 learned');
     expect(
         await home.evaluate(async () => {
             await document.fonts.ready;
@@ -86,7 +90,8 @@ test('after one visit to Home, the app cold-opens offline with its photos, fonts
     ).toBe(true);
     await captureState(home, 'story-13-offline-home');
 
-    await levelCard(home, LEVEL_2).getByRole('button', { name: 'Learn (8)' }).click();
+    await home.keyboard.press('Escape');
+    await startLearn(home, LEVEL_2);
     await expectPhotosLoaded(home);
     expect(failed).toEqual([]);
 });
@@ -151,10 +156,11 @@ deploymentTest(
     'an update waits in the background: an open quiz is never reloaded, and the next launch uses it',
     async ({ page, context, deployment }) => {
         await visitOnce(page);
+        await introduceCardsNow(page, unitCardIds('greetings'));
         const [current, ...others] = await cacheNames(page);
         expect(others).toEqual([]);
 
-        await levelCard(page, LEVEL_1).getByRole('button', { name: 'Quiz' }).click();
+        await startQuiz(page, LEVEL_1);
         const options = page.getByRole('group', { name: 'Answer options' });
         await expect(options).toBeVisible();
         const question = await options.innerText();

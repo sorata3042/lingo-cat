@@ -2,7 +2,7 @@
 
 ## Microsoft Fluent Emoji
 
-The level icons in `src/assets/fluent-emoji/` come from [Fluent Emoji](https://github.com/microsoft/fluentui-emoji) (Color style), used under the MIT License:
+The level icons in `src/assets/fluent-emoji/`, the path art in `src/assets/path-art/` and the mockup icons in `.ai/mockups/fluent-emoji/` come from [Fluent Emoji](https://github.com/microsoft/fluentui-emoji) (Color style), used under the MIT License:
 
 ```text
 MIT License

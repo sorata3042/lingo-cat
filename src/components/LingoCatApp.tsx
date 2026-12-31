@@ -29,8 +29,10 @@ import {
 import {
     buildPairPath,
     closedRouteReason,
+    getCurrentSectionId,
     getOpenPath,
     pickCheckpointCards,
+    pickLearnCards,
     pickTestOutCards,
     type PairSection,
 } from '@/lib/path';
@@ -60,14 +62,15 @@ import { pairFromSettings } from '@/lib/store';
 import type { ConceptCard, LanguageCode, PairKey, ProgressMap, SectionInfo, UserPairProgress } from '@/types/card';
 
 import { AppHeader } from './AppHeader';
+import { keepFocusOnRemoval, PATH_HEADING_ID } from './focusFallback';
 import { InstallPill } from './InstallPill';
 import { Kbd } from './Kbd';
 import { LearnSession } from './LearnSession';
 import { ComingSoonBadge, LevelPath } from './LevelPath';
 import { QuizSession } from './QuizSession';
 import { ReadingToggle } from './ReadingToggle';
+import { SectionSelector } from './SectionSelector';
 import { SoundToggle } from './SoundToggle';
-import { StatsBar } from './StatsBar';
 import { Toast } from './Toast';
 import { VocabularyGallery } from './VocabularyGallery';
 
@@ -87,7 +90,13 @@ interface SessionInfo {
 }
 
 type SessionView =
-    | { kind: 'learn'; session: SessionInfo; level: PairLevel; initialState?: LearnProgressState }
+    | {
+          kind: 'learn';
+          session: SessionInfo;
+          level: PairLevel;
+          cards: PairCard[];
+          initialState?: LearnProgressState;
+      }
     | {
           kind: 'quiz';
           session: SessionInfo;
@@ -136,7 +145,7 @@ function pathTarget(route: PlayRoute, path: readonly PairSection[]) {
     if (!('levelId' in route)) return null;
     const level = path.flatMap((section) => section.levels).find(({ id }) => id === route.levelId);
     if (!level) return null;
-    const name = `Level ${level.level}`;
+    const name = `Unit ${level.level}`;
     return { name, levels: [level], title: `${prefix} · ${level.title}`, subtitle: name };
 }
 
@@ -234,13 +243,17 @@ function createSessionView(
     if (!('levelId' in route)) return null;
     const level = syllabus.levels.find((l) => l.id === route.levelId);
     if (!level || level.cards.length === 0) return null;
-    if (route.view === 'learn') return { kind: 'learn', session, level };
+    if (route.view === 'learn') {
+        const cards = pickLearnCards(level, progress, syllabus.pairKey);
+        const initialState = { index: 0, finished: false, cardIds: cards.map((c) => c.id) };
+        return { kind: 'learn', session, level, cards, initialState };
+    }
     return {
         kind: 'quiz',
         session,
         pool: syllabus.cards,
         title: `Quiz · ${level.title}`,
-        subtitle: `Level ${level.level}`,
+        subtitle: `Unit ${level.level}`,
         questions: buildQuiz(level.cards, syllabus.cards, random),
     };
 }
@@ -286,7 +299,10 @@ function restoreSessionView(
     if (!level) return null;
     if (route.view === 'learn') {
         if (stored.kind !== 'learn' || !stored.learn) return null;
-        return { kind: 'learn', session, level, initialState: stored.learn };
+        const { cardIds } = stored.learn;
+        const cards = cardIds ? cardIds.flatMap((cardId) => level.cards.filter((c) => c.id === cardId)) : level.cards;
+        if (cardIds && cards.length !== cardIds.length) return null;
+        return { kind: 'learn', session, level, cards, initialState: stored.learn };
     }
     if (!quiz) return null;
     return {
@@ -294,7 +310,7 @@ function restoreSessionView(
         session,
         pool: syllabus.cards,
         title: `Quiz · ${level.title}`,
-        subtitle: `Level ${level.level}`,
+        subtitle: `Unit ${level.level}`,
         questions: quiz.queue,
         initialState: quiz,
     };
@@ -344,6 +360,7 @@ export function LingoCatApp({
     const [vocabulary, setVocabulary] = useState<OpenVocabulary | null>(null);
     const vocabularyTrigger = useRef<HTMLElement | null>(null);
     const shownGalleryLevelId = useRef<string | null>(null);
+    const [chosenSection, setChosenSection] = useState<{ sectionId: string; pairKey: PairKey } | null>(null);
     // Id of the session on screen, updated synchronously so re-resolving the same
     // history entry (StrictMode, rapid Back/Forward) never remounts or restarts it.
     const shownSessionId = useRef<string | null>(null);
@@ -367,6 +384,7 @@ export function LingoCatApp({
             : undefined;
     if (vocabulary !== null && ready && !vocabularyLevel) setVocabulary(null);
     const galleryLevelId = vocabularyLevel?.id ?? null;
+    if (chosenSection !== null && ready && chosenSection.pairKey !== pairKey) setChosenSection(null);
 
     const show = (next: View) => {
         shownSessionId.current = next.kind === 'home' ? null : next.session.id;
@@ -522,17 +540,22 @@ export function LingoCatApp({
         const target =
             (trigger?.isConnected ? trigger : null) ??
             document.querySelector<HTMLElement>(`[data-vocabulary-level="${CSS.escape(closedLevelId)}"]`) ??
-            document.getElementById('path-heading');
+            document.getElementById(PATH_HEADING_ID);
         target?.focus();
     }, [galleryLevelId]);
 
     if (view.kind === 'learn') {
-        const { session, level } = view;
+        const { session, level, cards } = view;
+        const unitLearned = level.cards.every((c) => getPairProgress(progress, session.pairKey, c.id) !== undefined);
+        const sessionCardIds = cards.map((c) => c.id);
         return (
             <Shell session>
                 <LearnSession
                     key={session.id}
                     level={level}
+                    cards={cards}
+                    nextBatchSize={unitLearned ? 0 : pickLearnCards(level, progress, session.pairKey).length}
+                    onLearnNext={() => continueWith({ view: 'learn', levelId: level.id, pair: session.route.pair })}
                     showReading={settings.showReading}
                     readingLabel={session.readingLabel}
                     onToggleReading={store.toggleShowReading}
@@ -541,7 +564,7 @@ export function LingoCatApp({
                     onStartQuiz={() => continueWith({ view: 'quiz', levelId: level.id, pair: session.route.pair })}
                     onExit={() => exitSession()}
                     initialState={view.initialState}
-                    onStateChange={(state) => persistLearn(session, state)}
+                    onStateChange={(state) => persistLearn(session, { ...state, cardIds: sessionCardIds })}
                 />
             </Shell>
         );
@@ -603,13 +626,21 @@ export function LingoCatApp({
     }
 
     const path = buildPairPath(sections, syllabus);
-    const summaryFor = (level: PairLevel) =>
-        summarizeCards(
-            progress,
-            pairKey,
-            level.cards.map((c) => c.id),
-            clock,
-        );
+    const open = ready ? getOpenPath(path, progress, pairKey) : null;
+    const shownSectionId =
+        chosenSection?.pairKey === pairKey ? chosenSection.sectionId : getCurrentSectionId(path, progress, pairKey);
+    const sectionIndex = Math.max(
+        0,
+        path.findIndex(({ id }) => id === shownSectionId),
+    );
+    const section = path[sectionIndex];
+    const nextSection = open?.checkpointIds.has(section.id)
+        ? path.slice(sectionIndex + 1).find(({ levels }) => levels.length > 0)
+        : undefined;
+    const showSection = (sectionId: string) => {
+        setChosenSection({ sectionId, pairKey });
+        window.scrollTo({ top: 0 });
+    };
     const openVocabulary = (level: PairLevel, trigger: HTMLElement) => {
         if (!ready) return;
         vocabularyTrigger.current = trigger;
@@ -621,11 +652,9 @@ export function LingoCatApp({
     const dueCount = overall?.due ?? 0;
     const toughCount = ready ? getToughCardIds(progress, pairKey, cardIds).length : 0;
     const reviewLabel =
-        dueCount === 0
-            ? 'Nothing due right now'
-            : dueCount > REVIEW_BATCH_SIZE
-              ? `Review next ${REVIEW_BATCH_SIZE} (${dueCount} due)`
-              : `Review All Due (${dueCount})`;
+        dueCount > REVIEW_BATCH_SIZE
+            ? `Review next ${REVIEW_BATCH_SIZE} (${dueCount} due)`
+            : `Review All Due (${dueCount})`;
 
     return (
         <Shell>
@@ -635,64 +664,66 @@ export function LingoCatApp({
                 onChangeTarget={store.setTargetLang}
                 onSwap={store.swapLanguages}
                 isPairAvailable={isPairAvailable}
+                stats={
+                    pairCards.length === 0 ? null : { due: overall?.due ?? null, mastered: overall?.mastered ?? null }
+                }
             />
 
             {pairCards.length === 0 ? (
                 <EmptyPair pair={pair} isPairAvailable={isPairAvailable} onPickTarget={store.setTargetLang} />
             ) : (
                 <>
-                    <StatsBar
-                        due={overall?.due ?? null}
-                        mastered={overall?.mastered ?? null}
-                        totalCards={pairCards.length}
+                    <SectionSelector
+                        sections={path}
+                        shown={section}
+                        open={open}
+                        progress={progress}
+                        pairKey={pairKey}
+                        targetLang={pair.target}
+                        onSelect={showSection}
                     />
 
-                    <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-                        <button
-                            type="button"
-                            onClick={() => startFromHome({ view: 'review', pair })}
-                            disabled={dueCount === 0}
-                            className="inline-flex items-center justify-center gap-2 rounded-md border-b-4 border-blue-800 bg-blue-600 px-6 py-3 font-semibold text-white transition hover:bg-blue-700 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-200 disabled:cursor-not-allowed disabled:border-ink/10 disabled:bg-ink/10 disabled:text-ink/40 dark:disabled:text-ink/60"
-                        >
-                            <Sparkles size={18} aria-hidden />
-                            {reviewLabel}
-                        </button>
-                        <button
-                            type="button"
-                            onClick={() => startFromHome({ view: 'tough', pair })}
-                            disabled={toughCount === 0}
-                            className="inline-flex items-center justify-center gap-2 rounded-md border-2 border-blue-500 bg-surface px-5 py-2.5 font-semibold text-blue-600 transition hover:border-blue-600 hover:bg-blue-50 active:scale-[0.98] dark:border-blue-400 dark:text-blue-400 dark:hover:border-blue-300 dark:hover:bg-blue-950/40 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-200 disabled:cursor-not-allowed disabled:border-ink/10 disabled:bg-transparent disabled:text-ink/40 disabled:hover:bg-transparent dark:disabled:border-ink/10 dark:disabled:text-ink/60"
-                        >
-                            <Cat size={18} aria-hidden />
-                            {toughCount === 0 ? 'No tough cats!' : `Tough Cats (${toughCount})`}
-                        </button>
-                        {readingLabel && (
-                            <div className="self-start sm:ml-auto sm:self-auto">
-                                <ReadingToggle
-                                    showReading={settings.showReading}
-                                    label={readingLabel}
-                                    onToggle={store.toggleShowReading}
-                                />
-                            </div>
-                        )}
-                    </div>
-
-                    <section aria-labelledby="path-heading" className="flex flex-col gap-3">
-                        <div className="flex min-h-8 items-center justify-between gap-3 pointer-coarse:min-h-11">
-                            <h2
-                                id="path-heading"
-                                tabIndex={-1}
-                                className="text-sm font-bold uppercase tracking-wider text-ink/50 focus:outline-none dark:text-ink/70"
-                            >
-                                Your path
-                            </h2>
-                            <InstallPill />
+                    {(dueCount > 0 || toughCount > 0) && (
+                        <div className="flex flex-wrap gap-2 sm:gap-2.5">
+                            {dueCount > 0 && (
+                                <button
+                                    ref={keepFocusOnRemoval}
+                                    type="button"
+                                    onClick={() => startFromHome({ view: 'review', pair })}
+                                    className="inline-flex min-h-11.5 flex-auto items-center justify-center gap-1.5 rounded-md border-b-4 border-blue-800 bg-blue-600 px-2 text-[0.9375rem] font-bold text-white transition hover:bg-blue-700 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-200 sm:flex-none sm:gap-2 sm:px-5 sm:text-base"
+                                >
+                                    <Sparkles size={18} aria-hidden />
+                                    {reviewLabel}
+                                </button>
+                            )}
+                            {toughCount > 0 && (
+                                <button
+                                    ref={keepFocusOnRemoval}
+                                    type="button"
+                                    onClick={() => startFromHome({ view: 'tough', pair })}
+                                    className="inline-flex min-h-11.5 flex-auto items-center justify-center gap-1.5 rounded-md border-2 border-blue-500 bg-surface px-2 text-[0.9375rem] font-bold text-blue-600 transition hover:bg-blue-50 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-200 sm:flex-none sm:gap-2 sm:px-5 sm:text-base dark:border-blue-400 dark:text-blue-400 dark:hover:bg-blue-950/40"
+                                >
+                                    <Cat size={18} aria-hidden className="hidden sm:block" />
+                                    Tough Cats ({toughCount})
+                                </button>
+                            )}
                         </div>
+                    )}
+
+                    <section aria-labelledby={PATH_HEADING_ID}>
+                        <h2 id={PATH_HEADING_ID} tabIndex={-1} className="sr-only">
+                            Your path
+                        </h2>
                         <LevelPath
-                            sections={path}
-                            open={ready ? getOpenPath(path, progress, pairKey) : null}
-                            summaryFor={summaryFor}
-                            targetLang={pair.target}
+                            key={`${pairKey}:${section.id}`}
+                            path={path}
+                            section={section}
+                            open={open}
+                            progress={progress}
+                            pairKey={pairKey}
+                            now={clock}
+                            nextSection={nextSection}
+                            onShowSection={showSection}
                             onLearn={(level) => startFromHome({ view: 'learn', levelId: level.id, pair })}
                             onQuiz={(level) => startFromHome({ view: 'quiz', levelId: level.id, pair })}
                             onVocabulary={openVocabulary}
@@ -719,7 +750,7 @@ export function LingoCatApp({
                 </>
             )}
 
-            <footer className="mt-4 flex flex-col gap-3 border-t border-ink/10 pt-5 text-xs text-ink/55 dark:text-ink/70 sm:flex-row sm:items-center sm:justify-between">
+            <footer className="mt-4 flex flex-col gap-3 border-t border-ink/10 pt-5 text-xs text-ink/55 dark:text-ink/70">
                 <p className="hidden flex-wrap items-center gap-x-3 gap-y-1 sm:flex">
                     <Keyboard size={14} aria-hidden />
                     <span>
@@ -738,8 +769,16 @@ export function LingoCatApp({
                         <Kbd>Esc</Kbd> exit
                     </span>
                 </p>
-                <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+                <div className="relative flex flex-wrap items-center gap-x-4 gap-y-2">
+                    {readingLabel && (
+                        <ReadingToggle
+                            showReading={settings.showReading}
+                            label={readingLabel}
+                            onToggle={store.toggleShowReading}
+                        />
+                    )}
                     <SoundToggle enabled={settings.soundEffects} onToggle={store.toggleSoundEffects} />
+                    <InstallPill />
                     {confirmReset ? (
                         <span className="flex flex-wrap items-center gap-2">
                             Erase progress for all pairs?
@@ -765,7 +804,7 @@ export function LingoCatApp({
                         <button
                             type="button"
                             onClick={() => setConfirmReset(true)}
-                            className="inline-flex items-center gap-1.5 self-start rounded-full px-2 py-1 pointer-coarse:min-h-11 pointer-coarse:px-3 hover:bg-ink/5 hover:text-ink sm:self-auto"
+                            className="inline-flex items-center gap-1.5 self-start rounded-full px-2 py-1 pointer-coarse:min-h-11 pointer-coarse:px-3 hover:bg-ink/5 hover:text-ink"
                         >
                             <RotateCcw size={13} aria-hidden /> Reset progress
                         </button>
@@ -818,7 +857,7 @@ function EmptyPair({
                     ))}
                 </div>
             ) : (
-                <p className="text-sm font-medium text-ink/60">Try a different &ldquo;I speak&rdquo; language above.</p>
+                <p className="text-sm font-medium text-ink/60">Change languages at the top to try another pair.</p>
             )}
         </section>
     );
@@ -827,8 +866,8 @@ function EmptyPair({
 function Shell({ children, session = false }: { children: ReactNode; session?: boolean }) {
     return (
         <main
-            className={`mx-auto flex w-full max-w-3xl flex-1 flex-col gap-6 px-4 sm:px-6 ${
-                session ? 'pt-0 pb-16' : 'pt-0 pb-6 sm:pb-10'
+            className={`mx-auto flex w-full max-w-3xl flex-1 flex-col px-4 sm:px-6 ${
+                session ? 'gap-6 pt-0 pb-16' : 'gap-4 pt-0 pb-6 sm:pb-10'
             }`}
         >
             {children}

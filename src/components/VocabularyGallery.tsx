@@ -106,7 +106,7 @@ export function VocabularyGallery({
             <header className="flex shrink-0 items-start justify-between gap-3 border-b border-ink/10 bg-surface pt-[calc(0.75rem+var(--safe-top))] pr-[calc(1rem+var(--safe-right))] pb-3 pl-4 sm:px-6 sm:py-4">
                 <div className={WRAP}>
                     <p className="text-xs font-semibold uppercase tracking-wide text-ink/50 dark:text-ink/70">
-                        Level {level.level} · Vocabulary
+                        Unit {level.level} · Vocabulary
                     </p>
                     <h2 id={titleId} className={`text-xl font-extrabold text-ink ${WRAP}`}>
                         {level.title}

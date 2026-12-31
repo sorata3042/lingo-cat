@@ -12,6 +12,7 @@ import type {
 } from '@/types/card';
 
 import { LEVEL_ICONS, type LevelIcon } from './levelIcons.ts';
+import { UNITS_PER_SECTION } from './units.ts';
 
 export const CONTENT_DIR = join(process.cwd(), 'content');
 export const LEVELS_FILE = 'levels.json';
@@ -224,6 +225,12 @@ function parseSections(json: unknown): BaseSection[] {
             sectionOfLevel.set(levelId, id);
             return levelId;
         });
+        if (levelIds.length > UNITS_PER_SECTION) {
+            throw new ContentError(
+                `${where}.levels`,
+                `${levelIds.length} levels, but a section holds at most ${UNITS_PER_SECTION}; start a new section`,
+            );
+        }
         return {
             id,
             title: text(raw.title, `${where}.title`),
@@ -286,7 +293,10 @@ function parseBaseLevel(id: string, json: unknown, levelOfSlug: Map<string, stri
 
 export function buildContent({ levels: levelsJson, levelFiles, translationFiles }: ContentFiles): Content {
     const baseSections = parseSections(levelsJson);
-    const order = baseSections.flatMap((section) => section.levelIds);
+    const numbered = baseSections.flatMap((section, s) =>
+        section.levelIds.map((id, i) => ({ id, level: s * UNITS_PER_SECTION + i + 1 })),
+    );
+    const order = numbered.map(({ id }) => id);
     const stray = Object.keys(levelFiles).filter((id) => !order.includes(id));
     if (stray.length > 0) {
         throw new ContentError(
@@ -296,10 +306,10 @@ export function buildContent({ levels: levelsJson, levelFiles, translationFiles 
     }
 
     const levelOfSlug = new Map<string, string>();
-    const base = order.map((id) => {
+    const base = numbered.map(({ id, level }) => {
         if (!(id in levelFiles))
             throw new ContentError(`${LEVELS_FILE} sections`, `level "${id}" has no ${levelPath(id)}`);
-        return parseBaseLevel(id, levelFiles[id], levelOfSlug);
+        return { ...parseBaseLevel(id, levelFiles[id], levelOfSlug), level };
     });
 
     const sectionTitles = new Map<string, SectionInfo['title']>();
@@ -349,8 +359,8 @@ export function buildContent({ levels: levelsJson, levelFiles, translationFiles 
 
     const levels: LevelInfo[] = [];
     const concepts: ConceptCard[] = [];
-    base.forEach((entry, index) => {
-        const level = index + 1;
+    base.forEach((entry) => {
+        const { level } = entry;
         const title = mergeTitles(entry.title, titles.get(entry.id));
 
         const conceptIds = entry.concepts.map(({ slug, text: en, photo: picked }, i) => {

@@ -94,7 +94,7 @@ export function buildPairSyllabus(concepts: readonly ConceptCard[], pair: Langua
     for (const concept of concepts) {
         let entry = byLevel.get(concept.level);
         if (!entry) {
-            const title = localize(concept.levelTitle, pair.source) ?? `Level ${concept.level}`;
+            const title = localize(concept.levelTitle, pair.source) ?? `Unit ${concept.level}`;
             entry = { id: concept.levelId, level: concept.level, title, cards: [] };
             byLevel.set(concept.level, entry);
         }

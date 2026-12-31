@@ -9,9 +9,13 @@ import {
     LEVEL_2,
     LEVEL_3,
     openLaterLevels,
-    levelCard,
     quizSummary,
     test,
+    startLearn,
+    startQuiz,
+    openVocabulary,
+    unitCardIds,
+    introduceCardsNow,
 } from './fixtures';
 
 type Pairs = [kanji: string, reading: string][];
@@ -260,7 +264,7 @@ for (const { variant, theme, nunitoFirst } of [
         await setTheme(page, theme);
         await gotoHome(page);
         if (nunitoFirst) await useNunitoFirst(page);
-        await levelCard(page, LEVEL_3).getByRole('button', { name: 'Learn (8)' }).click();
+        await startLearn(page, LEVEL_3);
 
         const seen: string[] = [];
         for (let card = 0; card < 8; card++) {
@@ -288,19 +292,19 @@ for (const { variant, theme, nunitoFirst } of [
             [LEVEL_2, 'Lost Cat Travel', TRAVEL],
             [LEVEL_3, 'Hungry Cat Cafe', CAFE],
         ] as const) {
-            await levelCard(page, name).getByRole('button', { name: 'Vocabulary (8)' }).click();
+            await openVocabulary(page, name);
             const dialog = page.getByRole('dialog', { name: title });
             const list = dialog.getByRole('list', { name: `${title} cards` });
             await expect(list.getByRole('button')).toHaveCount(8);
 
-            const state = `story-26-gallery-${name.slice(6, 7)}-${variant}`;
+            const state = `story-26-gallery-${name.slice(5, 6)}-${variant}`;
             await expectFurigana(page, list, expected, `${state}-off`);
             await captureState(page, state);
             await dialog.getByRole('button', { name: 'Close' }).click();
             await expect(dialog).toHaveCount(0);
         }
 
-        await levelCard(page, LEVEL_3).getByRole('button', { name: 'Vocabulary (8)' }).click();
+        await openVocabulary(page, LEVEL_3);
         const dialog = page.getByRole('dialog', { name: 'Hungry Cat Cafe' });
         await dialog.locator('button[data-card-id="check-please-cat-01"]').click();
         const inspector = dialog.getByRole('group', { name: 'Card details' });
@@ -323,11 +327,12 @@ for (const { variant, theme, nunitoFirst } of [
         test.setTimeout(90_000);
         await setTheme(page, theme);
         await gotoHome(page);
+        await introduceCardsNow(page, unitCardIds('cafe'));
         if (nunitoFirst) await useNunitoFirst(page);
         await page.evaluate(() => {
             Math.random = () => 0;
         });
-        await levelCard(page, LEVEL_3).getByRole('button', { name: 'Quiz' }).click();
+        await startQuiz(page, LEVEL_3);
 
         const options = page.getByRole('group', { name: 'Answer options' });
         const gotIt = page.getByRole('button', { name: /^Got it/ });

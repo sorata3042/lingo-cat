@@ -126,9 +126,9 @@ describe('parseSessionUrl', () => {
         it.each([
             ['?view=testout&pair=en-ja', "That lesson link isn't valid"],
             ['?view=testout&level=greetings&section=beginner-1&pair=en-ja', "That lesson link isn't valid"],
-            ['?view=testout&level=&pair=en-ja', "That lesson link doesn't say which level to open"],
-            ['?view=testout&level=moon&pair=en-ja', "That level doesn't exist"],
-            ['?view=testout&level=cafe&pair=vi-ja', `That level ${NO_VI}`],
+            ['?view=testout&level=&pair=en-ja', "That lesson link doesn't say which unit to open"],
+            ['?view=testout&level=moon&pair=en-ja', "That unit doesn't exist"],
+            ['?view=testout&level=cafe&pair=vi-ja', `That unit ${NO_VI}`],
             ['?view=testout&section=&pair=en-ja', "That lesson link doesn't say which section to open"],
             ['?view=testout&section=moon&pair=en-ja', "That section doesn't exist"],
             ['?view=testout&section=beginner-2&pair=vi-ja', `That section ${NO_VI}`],
@@ -175,23 +175,23 @@ describe('parseSessionUrl', () => {
             'rejects the missing level in %j',
             (search) => {
                 expect(parse(search)).toEqual(
-                    rejected("That lesson link doesn't say which level to open, so we took you home."),
+                    rejected("That lesson link doesn't say which unit to open, so we took you home."),
                 );
             },
         );
 
         it('rejects an unknown level id', () => {
             expect(parse('?view=quiz&level=moon&pair=en-ja')).toEqual(
-                rejected("That level doesn't exist, so we took you home."),
+                rejected("That unit doesn't exist, so we took you home."),
             );
             expect(parse('?view=learn&level=Cafe&pair=en-ja')).toEqual(
-                rejected("That level doesn't exist, so we took you home."),
+                rejected("That unit doesn't exist, so we took you home."),
             );
         });
 
         it('rejects a level with no cards for the pair', () => {
             expect(parse('?view=learn&level=cafe&pair=vi-ja')).toEqual(
-                rejected("That level isn't available for Tiếng Việt → 日本語 yet, so we took you home."),
+                rejected("That unit isn't available for Tiếng Việt → 日本語 yet, so we took you home."),
             );
         });
     });

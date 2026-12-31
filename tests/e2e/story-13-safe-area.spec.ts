@@ -1,6 +1,18 @@
 import type { Locator, Page } from '@playwright/test';
 
-import { captureState, expect, expectHome, gotoHome, LEVEL_1, levelCard, overflowingElements, test } from './fixtures';
+import {
+    captureState,
+    expect,
+    expectHome,
+    gotoHome,
+    LEVEL_1,
+    overflowingElements,
+    test,
+    startQuiz,
+    openVocabulary,
+    unitCardIds,
+    introduceCardsNow,
+} from './fixtures';
 
 /**
  * Story 13: with `viewport-fit=cover` the page extends under the notch, status bar and home indicator. These tests
@@ -89,7 +101,8 @@ async function resolveColor(page: Page, variable: string): Promise<string> {
 }
 
 async function openQuiz(page: Page): Promise<void> {
-    await levelCard(page, LEVEL_1).getByRole('button', { name: 'Quiz', exact: true }).click();
+    await introduceCardsNow(page, unitCardIds('greetings'));
+    await startQuiz(page, LEVEL_1);
     await expect(page.getByRole('button', { name: /^Option 1:/ })).toBeVisible();
 }
 
@@ -137,7 +150,29 @@ test.describe('safe-area insets, portrait phone', () => {
         await reset.scrollIntoViewIfNeeded();
         await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
         await expectClearOfInsets(page, reset, PORTRAIT);
+        await expectClearOfInsets(page, page.getByRole('button', { name: /^Beginner 1 Units/ }), PORTRAIT);
         await captureState(page, '13-safe-home-end');
+    });
+
+    test('the top bar controls are not covered by the sticky section selector', async ({ page }) => {
+        await setInsets(page, PORTRAIT);
+        await gotoHome(page);
+        await expectInsets(page, PORTRAIT);
+
+        const languages = page.getByRole('button', { name: /^Change languages/ });
+        const stats = page.getByRole('region', { name: 'Your stats' });
+        for (const [locator, vertical] of [
+            [languages, 'centre'],
+            [languages, 'bottom'],
+            [stats, 'centre'],
+        ] as const) {
+            const hit = await locator.evaluate((element, where) => {
+                const rect = element.getBoundingClientRect();
+                const y = where === 'centre' ? rect.y + rect.height / 2 : rect.bottom - 3;
+                return element.contains(document.elementFromPoint(rect.x + rect.width / 2, y));
+            }, vertical);
+            expect(hit, `${vertical} of ${await locator.evaluate((el) => el.tagName)} is on top`).toBe(true);
+        }
     });
 
     test('a short page does not scroll when the insets are zero', async ({ page }) => {
@@ -200,7 +235,7 @@ test.describe('safe-area insets, portrait phone', () => {
     test('the vocabulary gallery header and last row clear the insets', async ({ page }) => {
         await setInsets(page, PORTRAIT);
         await gotoHome(page);
-        await levelCard(page, LEVEL_1).getByRole('button', { name: 'Vocabulary (8)' }).click();
+        await openVocabulary(page, LEVEL_1);
         const dialog = page.getByRole('dialog');
         await expect(dialog).toBeVisible();
         await expectInsets(page, PORTRAIT);

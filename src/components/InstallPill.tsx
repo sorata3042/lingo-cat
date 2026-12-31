@@ -1,10 +1,12 @@
 'use client';
 
 import { Download, Share } from 'lucide-react';
-import { useEffect, useId, useRef, useState } from 'react';
+import { useId, useRef, useState } from 'react';
 
 import { useAccount } from '@/hooks/useAccount';
 import { useInstallPrompt } from '@/hooks/useInstallPrompt';
+
+import { useDismiss } from './useDismiss';
 
 export function InstallPill() {
     const { kind, install } = useInstallPrompt();
@@ -15,28 +17,15 @@ export function InstallPill() {
     const buttonRef = useRef<HTMLButtonElement>(null);
     const popoverOpen = open && kind === 'ios';
 
-    useEffect(() => {
-        if (!popoverOpen) return;
-        const onPointerDown = (event: PointerEvent) => {
-            if (!containerRef.current?.contains(event.target as Node)) setOpen(false);
-        };
-        const onKeyDown = (event: KeyboardEvent) => {
-            if (event.key !== 'Escape') return;
-            setOpen(false);
-            buttonRef.current?.focus();
-        };
-        document.addEventListener('pointerdown', onPointerDown);
-        document.addEventListener('keydown', onKeyDown);
-        return () => {
-            document.removeEventListener('pointerdown', onPointerDown);
-            document.removeEventListener('keydown', onKeyDown);
-        };
-    }, [popoverOpen]);
+    useDismiss(popoverOpen, containerRef, (restoreFocus) => {
+        setOpen(false);
+        if (restoreFocus) buttonRef.current?.focus();
+    });
 
     if (kind === 'none') return null;
 
     return (
-        <div ref={containerRef} className="relative">
+        <div ref={containerRef}>
             <button
                 ref={buttonRef}
                 type="button"
@@ -51,7 +40,7 @@ export function InstallPill() {
             {popoverOpen && (
                 <div
                     id={popoverId}
-                    className="absolute top-full right-0 z-20 mt-2 w-72 max-w-[calc(100vw-2rem)] rounded-md bg-surface p-3 text-sm text-ink shadow-xl ring-1 ring-ink/10 dark:shadow-black/40 dark:ring-white/10"
+                    className="absolute bottom-full left-0 z-30 mb-2 w-72 max-w-[calc(100vw-2rem)] rounded-md bg-surface p-3 text-sm text-ink shadow-xl ring-1 ring-ink/10 dark:shadow-black/40 dark:ring-white/10"
                 >
                     <p className="flex flex-wrap items-center gap-1.5 font-semibold">
                         Tap <Share size={16} aria-hidden className="shrink-0 text-blue-600 dark:text-blue-300" /> Share

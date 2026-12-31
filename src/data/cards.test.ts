@@ -10,6 +10,7 @@ import type { LanguageCode, LocalizedPhrase } from '@/types/card';
 import { CAT_IMAGE_DIR, MAX_IMAGE_BYTES, parseManifest, SOURCES_FILE } from '../../scripts/catapi/imageAsset.mts';
 import { CONCEPTS, LEVELS, SECTIONS } from './cards';
 import { LEVEL_ICONS } from './levelIcons';
+import { UNITS_PER_SECTION } from './units';
 
 const MIN_LEVEL_SIZE = 4;
 const MAX_LEVEL_SIZE = 12;
@@ -34,7 +35,9 @@ function allStrings(phrase: LocalizedPhrase): string[] {
 
 describe('syllabus shape', () => {
     it('numbers levels 1..n in path order, with unique ids', () => {
-        expect(LEVELS.map((l) => l.level)).toEqual(LEVELS.map((_, i) => i + 1));
+        expect(LEVELS.map((l) => l.level)).toEqual(
+            SECTIONS.flatMap((section, s) => section.levels.map((_, i) => s * UNITS_PER_SECTION + i + 1)),
+        );
         expect(new Set(LEVELS.map((l) => l.id)).size).toBe(LEVELS.length);
     });
 
@@ -47,7 +50,7 @@ describe('syllabus shape', () => {
 
     it('lists concepts in level order, matching levels.json', () => {
         expect(CONCEPTS.map((c) => c.id)).toEqual(LEVELS.flatMap((l) => l.conceptIds));
-        for (const c of CONCEPTS) expect(LEVELS[c.level - 1].conceptIds, c.id).toContain(c.id);
+        for (const c of CONCEPTS) expect(LEVELS.find((l) => l.level === c.level)?.conceptIds, c.id).toContain(c.id);
     });
 
     it('uses unique `${slug}-cat-01` ids with matching image paths', () => {

@@ -10,6 +10,7 @@ export const SESSION_STORAGE_KEY = 'lingocat:session';
 export interface LearnProgressState {
     index: number;
     finished: boolean;
+    cardIds?: string[];
 }
 
 export interface QuizResult {
@@ -182,8 +183,22 @@ function isQuizResult(value: unknown, ctx: ValidationContext): value is QuizResu
     );
 }
 
-function isLearnProgressState(value: unknown): value is LearnProgressState {
-    return isRecord(value) && isIndex(value.index) && typeof value.finished === 'boolean';
+function isBatch(value: unknown, validCardIds: ReadonlySet<string>): value is string[] {
+    return (
+        isStringArray(value) &&
+        value.length > 0 &&
+        new Set(value).size === value.length &&
+        value.every((id) => validCardIds.has(id))
+    );
+}
+
+function isLearnProgressState(value: unknown, ctx: ValidationContext): value is LearnProgressState {
+    return (
+        isRecord(value) &&
+        isIndex(value.index) &&
+        typeof value.finished === 'boolean' &&
+        (value.cardIds === undefined || isBatch(value.cardIds, ctx.validCardIds))
+    );
 }
 
 function isQuizHint(value: unknown, question: QuizQuestion): value is QuizHint {
@@ -231,8 +246,9 @@ function parseSession(value: unknown, validCardIds: ReadonlySet<string>): Persis
     const base = { id, url, pairKey, status };
 
     if (kind === 'learn') {
-        if (quiz !== undefined || !isLearnProgressState(learn)) return null;
-        return { ...base, kind, learn: { index: learn.index, finished: learn.finished } };
+        if (quiz !== undefined || !isLearnProgressState(learn, ctx)) return null;
+        const { index, finished, cardIds } = learn;
+        return { ...base, kind, learn: { index, finished, ...(cardIds ? { cardIds } : {}) } };
     }
     if (kind === 'quiz') {
         if (learn !== undefined || !isQuizProgressState(quiz, ctx)) return null;

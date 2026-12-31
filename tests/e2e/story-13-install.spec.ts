@@ -1,6 +1,6 @@
 import type { Page } from '@playwright/test';
 
-import { captureState, expect, expectHome, gotoHome, LEVEL_1, levelCard, test } from './fixtures';
+import { captureState, expect, expectHome, gotoHome, LEVEL_1, test, startLearn, unitButton } from './fixtures';
 
 const IPHONE_UA =
     'Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Mobile/15E148 Safari/604.1';
@@ -32,22 +32,28 @@ const installButton = (page: Page) => page.getByRole('button', { name: 'Install 
 test.describe('install pill (Chromium-style prompt)', () => {
     test('is hidden until the browser offers install, then prompts once and goes away', async ({ page }) => {
         await gotoHome(page);
-        const card = levelCard(page, LEVEL_1);
+        const card = unitButton(page, LEVEL_1);
         await expect(card).toBeVisible();
-        const before = await card.boundingBox();
+        // The pill sits in the footer, so clicking it scrolls: compare where the card is on the page.
+        const cardPosition = () =>
+            card.evaluate((el) => {
+                const { x, y, width, height } = el.getBoundingClientRect();
+                return { x, y: y + window.scrollY, width, height };
+            });
+        const before = await cardPosition();
 
         // A real beforeinstallprompt may already have fired in headed Chromium, so only a default-hidden check
         // is made when none has: the pill must come from the event dispatched here.
         const prevented = await fireInstallPrompt(page);
         expect(prevented, 'the mini-infobar is suppressed').toBe(true);
         await expect(installButton(page)).toBeVisible();
-        expect(await card.boundingBox(), 'the pill arriving shifts nothing').toEqual(before);
+        expect(await cardPosition(), 'the pill arriving shifts nothing').toEqual(before);
         await captureState(page, '13-install-pill');
 
         await installButton(page).click();
         await expect(installButton(page)).toHaveCount(0);
         expect(await page.evaluate(() => window.__installPromptCalls)).toBe(1);
-        expect(await card.boundingBox()).toEqual(before);
+        expect(await cardPosition()).toEqual(before);
     });
 
     test('shows no pill by default', async ({ page }) => {
@@ -57,7 +63,7 @@ test.describe('install pill (Chromium-style prompt)', () => {
 
     test('is not offered inside a Learn session but waits on Home', async ({ page }) => {
         await gotoHome(page);
-        await levelCard(page, LEVEL_1).getByRole('button', { name: 'Learn (8)' }).click();
+        await startLearn(page, LEVEL_1);
         await expect(page.getByRole('button', { name: /^Got it/ })).toBeVisible();
         await fireInstallPrompt(page);
         await expect(installButton(page)).toHaveCount(0);
@@ -118,7 +124,7 @@ test.describe('install pill on iOS Safari', () => {
 
         await pill.click();
         await expect(steps).toBeVisible();
-        await page.getByRole('heading', { name: 'Your path' }).click();
+        await page.getByRole('heading', { name: 'LingoCat' }).click();
         await expect(steps).toHaveCount(0);
         await expect(pill).toHaveAttribute('aria-expanded', 'false');
     });

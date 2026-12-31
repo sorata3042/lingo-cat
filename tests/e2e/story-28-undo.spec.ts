@@ -1,6 +1,18 @@
 import type { Page } from '@playwright/test';
 
-import { captureState, expect, expectHome, gotoHome, LEVEL_1, levelCard, quizSummary, test } from './fixtures';
+import {
+    captureState,
+    expect,
+    expectHome,
+    gotoHome,
+    LEVEL_1,
+    quizSummary,
+    test,
+    startQuiz,
+    openVocabulary,
+    unitCardIds,
+    introduceCards,
+} from './fixtures';
 
 const PROGRESS_KEY = 'lingocat:progress';
 const SESSION_KEY = 'lingocat:session';
@@ -105,9 +117,10 @@ async function questionSnapshot(page: Page) {
     return { options, outside };
 }
 
-async function startQuiz(page: Page): Promise<void> {
+async function startLevelOneQuiz(page: Page): Promise<void> {
+    await introduceCards(page, unitCardIds('greetings'));
     await gotoHome(page);
-    await levelCard(page, LEVEL_1).getByRole('button', { name: 'Quiz' }).click();
+    await startQuiz(page, LEVEL_1);
     await expect(optionButtons(page)).toHaveCount(4);
 }
 
@@ -188,7 +201,7 @@ async function seedProgress(page: Page, value: string): Promise<void> {
 
 test.describe('Undo a misclicked answer', () => {
     test('a slip, Undo, then the right answer counts as one Good review and a first-try success', async ({ page }) => {
-        await startQuiz(page);
+        await startLevelOneQuiz(page);
         const question = await currentQuestion(page);
         await expect(undoButton(page)).toHaveCount(0);
         const open = await questionSnapshot(page);
@@ -237,7 +250,7 @@ test.describe('Undo a misclicked answer', () => {
     });
 
     test('a photo-grid question reopens without showing its answer', async ({ page }) => {
-        await startQuiz(page);
+        await startLevelOneQuiz(page);
         for (let i = 0; (await currentQuestion(page)).mode !== 'meaning'; i++) {
             expect(i, 'no Phrase-to-Meaning question').toBeLessThan(7);
             await answer(page, true);
@@ -251,7 +264,7 @@ test.describe('Undo a misclicked answer', () => {
     });
 
     test('a right answer undone and then missed counts as one Again and queues one re-ask', async ({ page }) => {
-        await startQuiz(page);
+        await startLevelOneQuiz(page);
         const question = await currentQuestion(page);
         await answer(page, true);
         await undo(page);
@@ -268,7 +281,7 @@ test.describe('Undo a misclicked answer', () => {
 
     test('repeated undos never add repetitions or lapses', async ({ page }) => {
         await seedProgress(page, reviewedProgress());
-        await startQuiz(page);
+        await startLevelOneQuiz(page);
         const { card } = await currentQuestion(page);
         for (let round = 0; round < 3; round++) {
             await answer(page, false);
@@ -313,7 +326,7 @@ test.describe('Undo a misclicked answer', () => {
     }
 
     test('a used Cat Paw hint stays used, and the right answer is still graded Hard', async ({ page }) => {
-        await startQuiz(page);
+        await startLevelOneQuiz(page);
         const { card } = await currentQuestion(page);
         await page.keyboard.press('h');
         await expect(enabledOptions(page)).toHaveCount(2);
@@ -335,7 +348,7 @@ test.describe('Undo a misclicked answer', () => {
     });
 
     test('Undo works after a reload, both before and after it is used', async ({ page }) => {
-        await startQuiz(page);
+        await startLevelOneQuiz(page);
         const { card } = await currentQuestion(page);
         await answer(page, false);
 
@@ -353,7 +366,7 @@ test.describe('Undo a misclicked answer', () => {
     });
 
     test('an answered question saved without its earlier progress offers no Undo', async ({ page }) => {
-        await startQuiz(page);
+        await startLevelOneQuiz(page);
         await answer(page, false);
         await page.evaluate((key) => {
             const session = JSON.parse(window.sessionStorage.getItem(key) ?? '{}') as { quiz: { graded?: unknown } };
@@ -368,7 +381,7 @@ test.describe('Undo a misclicked answer', () => {
     });
 
     test('Z, Ctrl+Z and Cmd+Z undo; other modifiers do not', async ({ page }) => {
-        await startQuiz(page);
+        await startLevelOneQuiz(page);
         const press = (init: { key: string; ctrlKey?: boolean }) =>
             page.evaluate(
                 (options) =>
@@ -399,7 +412,7 @@ test.describe('Undo a misclicked answer', () => {
     });
 
     test('keys landing together never grade twice, or advance an undone question', async ({ page }) => {
-        await startQuiz(page);
+        await startLevelOneQuiz(page);
         const { card, correctIndex } = await currentQuestion(page);
         /** Several keys in one task, so React may not re-render in between. */
         const burst = (keys: string[]) =>
@@ -428,7 +441,7 @@ test.describe('Undo a misclicked answer', () => {
     });
 
     test('leaving after Undo keeps the first grade', async ({ page }) => {
-        await startQuiz(page);
+        await startLevelOneQuiz(page);
         const { card } = await currentQuestion(page);
         await answer(page, false);
         const graded = await rawProgress(page);
@@ -444,7 +457,7 @@ test.describe('Undo a misclicked answer', () => {
     });
 
     test('a "Second chance" question can be undone without ever grading', async ({ page }) => {
-        await startQuiz(page);
+        await startLevelOneQuiz(page);
         await answer(page, false);
         await gotIt(page).click();
         for (let step = 0; step < 8 && !(await currentQuestion(page)).isRetry; step++) {
@@ -491,7 +504,7 @@ test.describe('Undo a misclicked answer', () => {
 
     test("the inspector's practice question has no Undo", async ({ page }) => {
         await gotoHome(page);
-        await levelCard(page, LEVEL_1).getByRole('button', { name: 'Vocabulary (8)' }).click();
+        await openVocabulary(page, LEVEL_1);
         const dialog = page.getByRole('dialog');
         await dialog.getByRole('list').getByRole('button').first().click();
         await dialog.getByRole('button', { name: 'Practice this card' }).click();

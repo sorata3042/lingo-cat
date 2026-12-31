@@ -8,12 +8,21 @@ import {
     forceNextRandom,
     gotoHome,
     LEVEL_1,
+    LEVEL_2,
     LEVEL_3,
-    levelCard,
     openLaterLevelsNow,
     overflowingElements,
     quizSummary,
     test,
+    startLearn,
+    startQuiz,
+    openVocabulary,
+    openUnit,
+    openLanguages,
+    unitCardIds,
+    introduceCardsNow,
+    testOutUnit,
+    openCheckpoint,
 } from './fixtures';
 
 /**
@@ -239,6 +248,20 @@ for (const viewport of VIEWPORTS) {
         await gotoHome(page);
         await checkState(page, viewport, 'home', body, touch);
 
+        await openUnit(page, LEVEL_1);
+        await checkState(page, viewport, 'unit-popover', body, touch);
+        await page.keyboard.press('Escape');
+
+        await page.getByRole('button', { name: /^Beginner 1 Units/ }).click();
+        await expect(page.getByRole('list', { name: 'Sections' })).toBeVisible();
+        await checkState(page, viewport, 'section-selector', body, touch);
+        await page.keyboard.press('Escape');
+
+        // Scoped to the panel: it is meant to be wider than the header button it hangs from.
+        const languages = await openLanguages(page);
+        await checkState(page, viewport, 'language-panel', languages, touch);
+        await page.keyboard.press('Escape');
+
         await page.evaluate(() => {
             const event = new Event('beforeinstallprompt', { cancelable: true });
             Object.assign(event, { prompt: () => Promise.resolve() });
@@ -247,7 +270,7 @@ for (const viewport of VIEWPORTS) {
         await expect(page.getByRole('button', { name: 'Install App' })).toBeVisible();
         await checkState(page, viewport, 'home-install', body, touch);
 
-        await levelCard(page, LEVEL_1).getByRole('button', { name: 'Vocabulary (8)' }).click();
+        await openVocabulary(page, LEVEL_1);
         const dialog = page.getByRole('dialog', { name: LEVEL_1_TITLE });
         await expect(dialog.getByRole('list', { name: `${LEVEL_1_TITLE} cards` }).getByRole('button')).toHaveCount(8);
         await checkState(page, viewport, 'gallery', dialog, touch);
@@ -264,27 +287,28 @@ for (const viewport of VIEWPORTS) {
         await dialog.getByRole('button', { name: 'Close' }).click();
         await expect(dialog).toHaveCount(0);
 
-        await levelCard(page, LEVEL_1).getByRole('button', { name: 'Learn (8)' }).click();
+        await startLearn(page, LEVEL_1);
         await expect(page.getByRole('button', { name: /^Got it/ })).toBeVisible();
         await checkState(page, viewport, 'learn', body, touch);
         await page.keyboard.press('Escape');
         await expectHome(page);
 
         await openLaterLevelsNow(page);
-        await levelCard(page, LEVEL_3).getByRole('button', { name: 'Vocabulary (8)' }).click();
+        await openVocabulary(page, LEVEL_3);
         const cafe = page.getByRole('dialog', { name: 'Hungry Cat Cafe' });
         await expect(cafe.locator('rt').first()).toBeVisible();
         await checkState(page, viewport, 'gallery-furigana', cafe, touch);
         await cafe.getByRole('button', { name: 'Close' }).click();
         await expect(cafe).toHaveCount(0);
 
-        await levelCard(page, LEVEL_3).getByRole('button', { name: 'Learn (8)' }).click();
+        await startLearn(page, LEVEL_3);
         await expect(page.locator('article rt')).toHaveText('みず');
         await checkState(page, viewport, 'learn-furigana', body, touch);
         await page.keyboard.press('Escape');
         await expectHome(page);
 
-        await levelCard(page, LEVEL_1).getByRole('button', { name: 'Quiz' }).click();
+        await introduceCardsNow(page, unitCardIds('greetings'));
+        await startQuiz(page, LEVEL_1);
         const firstOption = page.getByRole('button', { name: /^Option 1:/ });
         const pending = new Set(['quiz-choices', 'quiz-photos', 'quiz-hint-choices', 'quiz-hint-photos']);
         let clawChecked = false;
@@ -348,7 +372,11 @@ for (const viewport of VIEWPORTS) {
         );
         await page.goto('/');
         await expectHome(page);
-        await levelCard(page, LEVEL_1).getByRole('button', { name: 'Quiz' }).click();
+        await introduceCardsNow(
+            page,
+            unitCardIds('greetings').filter((id) => id !== 'hello-cat-01'),
+        );
+        await startQuiz(page, LEVEL_1);
         await expect(firstOption).toBeVisible();
         for (let step = 0; step < 8; step++) await answerCramQuestionRight(page);
         await expect(page.getByRole('heading', { name: 'Flawless, cool cat!' })).toBeVisible();
@@ -374,10 +402,13 @@ for (const viewport of VIEWPORTS) {
         const answers = page.getByRole('group', { name: 'Answer options' });
 
         await gotoHome(page);
-        await page.getByRole('button', { name: 'Test out of Level 3' }).scrollIntoViewIfNeeded();
+        await openUnit(page, LEVEL_3);
         await checkState(page, viewport, 'path-locked', body, touch);
+        await page.keyboard.press('Escape');
 
-        await page.getByRole('button', { name: 'Test out of Beginner 1' }).click();
+        const locked = await openCheckpoint(page);
+        await checkState(page, viewport, 'checkpoint-locked', body, touch);
+        await locked.getByRole('button', { name: 'Test out of Beginner 1' }).click();
         await expect(page.getByTestId('session-badge')).toHaveText('Test out · 12 of 15 to pass');
         await expect(answers).toBeVisible();
         await checkState(page, viewport, 'section-testout-question', body, touch);
@@ -385,7 +416,7 @@ for (const viewport of VIEWPORTS) {
         await expect.poll(() => new URL(page.url()).search).toBe('');
         await expectHome(page);
 
-        await page.getByRole('button', { name: 'Test out of Level 2' }).click();
+        await testOutUnit(page, LEVEL_2);
         await expect(page.getByTestId('session-badge')).toContainText('Test out');
         await checkState(page, viewport, 'testout-question', body, touch);
 
@@ -402,8 +433,7 @@ for (const viewport of VIEWPORTS) {
         );
         await page.goto('/');
         await expectHome(page);
-        const checkpoint = page.getByRole('button', { name: 'Take checkpoint' });
-        await checkpoint.scrollIntoViewIfNeeded();
+        const checkpoint = (await openCheckpoint(page)).getByRole('button', { name: 'Take checkpoint' });
         await checkState(page, viewport, 'checkpoint-open', body, touch);
 
         await checkpoint.click();
@@ -412,3 +442,14 @@ for (const viewport of VIEWPORTS) {
         await checkState(page, viewport, 'checkpoint-question', body, touch);
     });
 }
+
+test('layout of Home with Vietnamese as the source language at phone 360×800', async ({ page }, testInfo) => {
+    await page.setViewportSize({ width: 360, height: 800 });
+    await page.addInitScript(() => {
+        window.localStorage.setItem('lingocat:settings', JSON.stringify({ sourceLang: 'vi', targetLang: 'ja' }));
+    });
+    const touch = testInfo.project.name === 'mobile';
+    await gotoHome(page);
+    await expect(page.getByRole('button', { name: /^Change languages: Tiếng Việt/ })).toBeVisible();
+    await checkState(page, VIEWPORTS[0], 'home-vi-ja', page.locator('body'), touch);
+});

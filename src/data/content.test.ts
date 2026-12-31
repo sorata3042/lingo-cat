@@ -69,18 +69,37 @@ describe('buildContent', () => {
         ]);
     });
 
-    it('numbers levels along the whole path, across sections', () => {
+    it('gives each section its own run of 30 unit numbers', () => {
         const { levels, sections } = build({
             levels: path(section('beginner-1', ['cafe']), section('beginner-2', ['greetings'])),
         });
         expect(levels.map((l) => [l.id, l.level])).toEqual([
             ['cafe', 1],
-            ['greetings', 2],
+            ['greetings', 31],
         ]);
         expect(sections.map((s) => [s.id, s.levels.map((l) => l.id)])).toEqual([
             ['beginner-1', ['cafe']],
             ['beginner-2', ['greetings']],
         ]);
+    });
+
+    const sectionOf = (size: number) => {
+        const ids = Array.from({ length: size }, (_, i) => `unit-${i}`);
+        return {
+            levels: order(...ids),
+            levelFiles: Object.fromEntries(ids.map((id) => [id, level(id, [en(id, id)])])),
+            translationFiles: {},
+        };
+    };
+
+    it('takes up to 30 levels in a section', () => {
+        expect(build(sectionOf(30)).levels.at(-1)?.level).toBe(30);
+    });
+
+    it('rejects a section with more than 30 levels, naming it', () => {
+        const run = () => build(sectionOf(31));
+        expect(run).toThrow(ContentError);
+        expect(run).toThrow('levels.json sections[0].levels: 31 levels, but a section holds at most 30');
     });
 
     it('builds sections with exam labels, level icons and translated titles', () => {

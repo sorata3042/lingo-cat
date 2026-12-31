@@ -167,6 +167,24 @@ describe('save / load / clear', () => {
         expect(loadPersistedSession(storage, VALID_IDS)).toEqual(session);
     });
 
+    const withCardIds = (cardIds: unknown) => ({ ...learnSession(), learn: { index: 0, finished: false, cardIds } });
+
+    it('round-trips the cards of a learn batch', () => {
+        const session = withCardIds([POOL[1].id, POOL[2].id]);
+        expect(roundTrip(session)).toEqual(session);
+    });
+
+    it.each([
+        ['empty', []],
+        ['repeated', [POOL[0].id, POOL[0].id]],
+        ['unknown', [POOL[0].id, 'gone-cat-01']],
+        ['not strings', [1]],
+        ['not a list', POOL[0].id],
+        ['null', null],
+    ])('rejects learn batch cards that are %s', (_, cardIds) => {
+        expect(roundTrip(withCardIds(cardIds))).toBeNull();
+    });
+
     it('round-trips a done session and a finished quiz', () => {
         const quiz = quizState();
         const finished: PersistedSession = {
