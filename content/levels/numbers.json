@@ -1,0 +1,93 @@
+{
+    "$schema": "../schema/level.schema.json",
+    "title": "Numbers 1–10",
+    "icon": "input-numbers",
+    "concepts": [
+        {
+            "slug": "number-one",
+            "text": "One",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTk4OTAxMA"
+            }
+        },
+        {
+            "slug": "number-two",
+            "text": "Two",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTk2NjE4Mw"
+            }
+        },
+        {
+            "slug": "number-three",
+            "text": "Three",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTg0ODgxNQ",
+                "note": "three cats"
+            }
+        },
+        {
+            "slug": "number-four",
+            "text": "Four",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTgyMzMxMg",
+                "note": "four cats"
+            }
+        },
+        {
+            "slug": "number-five",
+            "text": "Five",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTk0MzgzOA"
+            }
+        },
+        {
+            "slug": "number-six",
+            "text": "Six",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTg4MzUyOA"
+            }
+        },
+        {
+            "slug": "number-seven",
+            "text": "Seven",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTgxOTExNg",
+                "note": "seven cats"
+            }
+        },
+        {
+            "slug": "number-eight",
+            "text": "Eight",
+            "photo": {
+                "source": "thecatapi",
+                "id": "9q8",
+                "note": "8 cats at the door"
+            }
+        },
+        {
+            "slug": "number-nine",
+            "text": "Nine",
+            "photo": {
+                "source": "thecatapi",
+                "id": "b4m",
+                "note": "9 kittens on the bed"
+            }
+        },
+        {
+            "slug": "number-ten",
+            "text": "Ten",
+            "photo": {
+                "source": "thecatapi",
+                "id": "9ph",
+                "note": "10 cats along the road"
+            }
+        }
+    ]
+}

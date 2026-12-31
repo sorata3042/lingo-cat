@@ -80,15 +80,8 @@ set of checks again. Before changes go to production, I try them myself on the d
 
 ### Content status
 
-24 concepts in 3 levels of 8: _Cat Greetings & Basics_, _Lost Cat Travel_, _Hungry Cat Cafe_.
-
-| Language   | Greetings | Travel | Cafe |
-| ---------- | :-------: | :----: | :--: |
-| English    |     ✓     |   ✓    |  ✓   |
-| 日本語     |     ✓     |   ✓    |  ✓   |
-| Español    |     ✓     |   —    |  —   |
-| Tiếng Việt |     ✓     |   —    |  —   |
-| 한국어     |     —     |   —    |  —   |
+108 concepts in 14 units, all in the section Beginner 1. English and Japanese have every unit; Spanish and Vietnamese have
+only the first, _Cat Greetings & Basics_, and Korean has none yet.
 
 Cards that are missing a translation are hidden for that pair. A level with no cards for the pair is shown as
 "Coming soon".

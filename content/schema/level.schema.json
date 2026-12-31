@@ -10,7 +10,22 @@
         "title": { "description": "English level title.", "type": "string", "minLength": 1 },
         "icon": {
             "description": "Emoji shown on the level's node: a file in src/assets/fluent-emoji/ listed in src/data/levelIcons.ts.",
-            "enum": ["waving-hand", "luggage", "hot-beverage"]
+            "enum": [
+                "waving-hand",
+                "luggage",
+                "hot-beverage",
+                "paw-prints",
+                "sushi",
+                "backpack",
+                "school",
+                "cityscape",
+                "newspaper",
+                "evergreen-tree",
+                "raised-hand",
+                "calendar",
+                "input-numbers",
+                "money-bag"
+            ]
         },
         "concepts": {
             "type": "array",

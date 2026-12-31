@@ -1,0 +1,116 @@
+{
+    "$schema": "../../schema/translation.schema.json",
+    "title": "すうじ",
+    "phrases": {
+        "number-one": {
+            "text": "一",
+            "readingText": "いち",
+            "readingDistractors": ["いし", "うち", "いき"],
+            "segments": [
+                {
+                    "text": "一",
+                    "reading": "いち"
+                }
+            ]
+        },
+        "number-two": {
+            "text": "二",
+            "readingText": "に",
+            "readingDistractors": ["り", "み", "ひ"],
+            "segments": [
+                {
+                    "text": "二",
+                    "reading": "に"
+                }
+            ]
+        },
+        "number-three": {
+            "text": "三",
+            "readingText": "さん",
+            "readingDistractors": ["せん", "さい", "かん"],
+            "segments": [
+                {
+                    "text": "三",
+                    "reading": "さん"
+                }
+            ]
+        },
+        "number-four": {
+            "text": "四",
+            "readingText": "よん",
+            "readingDistractors": ["よう", "ゆん", "こん"],
+            "segments": [
+                {
+                    "text": "四",
+                    "reading": "よん"
+                }
+            ]
+        },
+        "number-five": {
+            "text": "五",
+            "readingText": "ご",
+            "readingDistractors": ["こ", "げ", "ぐ"],
+            "segments": [
+                {
+                    "text": "五",
+                    "reading": "ご"
+                }
+            ]
+        },
+        "number-six": {
+            "text": "六",
+            "readingText": "ろく",
+            "readingDistractors": ["ろう", "らく", "ろつ"],
+            "segments": [
+                {
+                    "text": "六",
+                    "reading": "ろく"
+                }
+            ]
+        },
+        "number-seven": {
+            "text": "七",
+            "readingText": "なな",
+            "readingDistractors": ["なつ", "なに", "はな"],
+            "segments": [
+                {
+                    "text": "七",
+                    "reading": "なな"
+                }
+            ]
+        },
+        "number-eight": {
+            "text": "八",
+            "readingText": "はち",
+            "readingDistractors": ["はし", "ひち", "ほち"],
+            "segments": [
+                {
+                    "text": "八",
+                    "reading": "はち"
+                }
+            ]
+        },
+        "number-nine": {
+            "text": "九",
+            "readingText": "きゅう",
+            "readingDistractors": ["きょう", "ぎゅう", "しゅう"],
+            "segments": [
+                {
+                    "text": "九",
+                    "reading": "きゅう"
+                }
+            ]
+        },
+        "number-ten": {
+            "text": "十",
+            "readingText": "じゅう",
+            "readingDistractors": ["しゅう", "じょう", "ちゅう"],
+            "segments": [
+                {
+                    "text": "十",
+                    "reading": "じゅう"
+                }
+            ]
+        }
+    }
+}

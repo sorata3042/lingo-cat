@@ -1,0 +1,254 @@
+{
+    "$schema": "../../schema/translation.schema.json",
+    "title": "ようび",
+    "phrases": {
+        "monday": {
+            "text": "月曜日は宿題です",
+            "readingText": "げつようびはしゅくだいです",
+            "readingDistractors": [
+                "がつようびはしゅくだいです",
+                "げつよびはしゅくだいです",
+                "げつようひはしゅくだいです"
+            ],
+            "segments": [
+                {
+                    "text": "月",
+                    "reading": "げつ"
+                },
+                {
+                    "text": "曜",
+                    "reading": "よう"
+                },
+                {
+                    "text": "日",
+                    "reading": "び"
+                },
+                {
+                    "text": "は"
+                },
+                {
+                    "text": "宿",
+                    "reading": "しゅく"
+                },
+                {
+                    "text": "題",
+                    "reading": "だい"
+                },
+                {
+                    "text": "です"
+                }
+            ]
+        },
+        "tuesday": {
+            "text": "火曜日は病院です",
+            "readingText": "かようびはびょういんです",
+            "readingDistractors": ["がようびはびょういんです", "ひようびはびょういんです", "かようびはびよういんです"],
+            "segments": [
+                {
+                    "text": "火",
+                    "reading": "か"
+                },
+                {
+                    "text": "曜",
+                    "reading": "よう"
+                },
+                {
+                    "text": "日",
+                    "reading": "び"
+                },
+                {
+                    "text": "は"
+                },
+                {
+                    "text": "病",
+                    "reading": "びょう"
+                },
+                {
+                    "text": "院",
+                    "reading": "いん"
+                },
+                {
+                    "text": "です"
+                }
+            ]
+        },
+        "wednesday": {
+            "text": "水曜日は魚です",
+            "readingText": "すいようびはさかなです",
+            "readingDistractors": ["みずようびはさかなです", "すいよびはさかなです", "ついようびはさかなです"],
+            "segments": [
+                {
+                    "text": "水",
+                    "reading": "すい"
+                },
+                {
+                    "text": "曜",
+                    "reading": "よう"
+                },
+                {
+                    "text": "日",
+                    "reading": "び"
+                },
+                {
+                    "text": "は"
+                },
+                {
+                    "text": "魚",
+                    "reading": "さかな"
+                },
+                {
+                    "text": "です"
+                }
+            ]
+        },
+        "thursday": {
+            "text": "木曜日は肉です",
+            "readingText": "もくようびはにくです",
+            "readingDistractors": ["きようびはにくです", "もぐようびはにくです", "もくよびはにくです"],
+            "segments": [
+                {
+                    "text": "木",
+                    "reading": "もく"
+                },
+                {
+                    "text": "曜",
+                    "reading": "よう"
+                },
+                {
+                    "text": "日",
+                    "reading": "び"
+                },
+                {
+                    "text": "は"
+                },
+                {
+                    "text": "肉",
+                    "reading": "にく"
+                },
+                {
+                    "text": "です"
+                }
+            ]
+        },
+        "friday": {
+            "text": "金曜日は寿司です",
+            "readingText": "きんようびはすしです",
+            "readingDistractors": ["かねようびはすしです", "ぎんようびはすしです", "きんよびはすしです"],
+            "segments": [
+                {
+                    "text": "金",
+                    "reading": "きん"
+                },
+                {
+                    "text": "曜",
+                    "reading": "よう"
+                },
+                {
+                    "text": "日",
+                    "reading": "び"
+                },
+                {
+                    "text": "は"
+                },
+                {
+                    "text": "寿",
+                    "reading": "す"
+                },
+                {
+                    "text": "司",
+                    "reading": "し"
+                },
+                {
+                    "text": "です"
+                }
+            ]
+        },
+        "saturday": {
+            "text": "土曜日は果物です",
+            "readingText": "どようびはくだものです",
+            "readingDistractors": ["とようびはくだものです", "つちようびはくだものです", "どよびはくだものです"],
+            "segments": [
+                {
+                    "text": "土",
+                    "reading": "ど"
+                },
+                {
+                    "text": "曜",
+                    "reading": "よう"
+                },
+                {
+                    "text": "日",
+                    "reading": "び"
+                },
+                {
+                    "text": "は"
+                },
+                {
+                    "text": "果物",
+                    "reading": "くだもの"
+                },
+                {
+                    "text": "です"
+                }
+            ]
+        },
+        "sunday": {
+            "text": "日曜日は猫です",
+            "readingText": "にちようびはねこです",
+            "readingDistractors": ["ひようびはねこです", "にちよびはねこです", "にしようびはねこです"],
+            "segments": [
+                {
+                    "text": "日",
+                    "reading": "にち"
+                },
+                {
+                    "text": "曜",
+                    "reading": "よう"
+                },
+                {
+                    "text": "日",
+                    "reading": "び"
+                },
+                {
+                    "text": "は"
+                },
+                {
+                    "text": "猫",
+                    "reading": "ねこ"
+                },
+                {
+                    "text": "です"
+                }
+            ]
+        },
+        "today": {
+            "text": "今日は月曜日です",
+            "readingText": "きょうはげつようびです",
+            "readingDistractors": ["きょはげつようびです", "きゅうはげつようびです", "きようはげつようびです"],
+            "segments": [
+                {
+                    "text": "今日",
+                    "reading": "きょう"
+                },
+                {
+                    "text": "は"
+                },
+                {
+                    "text": "月",
+                    "reading": "げつ"
+                },
+                {
+                    "text": "曜",
+                    "reading": "よう"
+                },
+                {
+                    "text": "日",
+                    "reading": "び"
+                },
+                {
+                    "text": "です"
+                }
+            ]
+        }
+    }
+}

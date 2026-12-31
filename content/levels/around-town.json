@@ -1,0 +1,78 @@
+{
+    "$schema": "../schema/level.schema.json",
+    "title": "Around Town",
+    "icon": "cityscape",
+    "concepts": [
+        {
+            "slug": "station",
+            "text": "Station",
+            "photo": {
+                "source": "thecatapi",
+                "id": "bru",
+                "note": "giant cat at a model station"
+            }
+        },
+        {
+            "slug": "bank",
+            "text": "Bank",
+            "photo": {
+                "source": "thecatapi",
+                "id": "e30",
+                "note": "at the counter with a $20 bill"
+            }
+        },
+        {
+            "slug": "post-office",
+            "text": "Post office",
+            "photo": {
+                "source": "thecatapi",
+                "id": "c0",
+                "note": "guarding a parcel"
+            }
+        },
+        {
+            "slug": "hospital",
+            "text": "Hospital",
+            "photo": {
+                "source": "thecatapi",
+                "id": "55k",
+                "note": "in a cone and pyjamas"
+            }
+        },
+        {
+            "slug": "car",
+            "text": "Car",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTU5NjA4OA"
+            }
+        },
+        {
+            "slug": "entrance",
+            "text": "Entrance",
+            "photo": {
+                "source": "thecatapi",
+                "id": "c9j",
+                "note": "welcome sign"
+            }
+        },
+        {
+            "slug": "exit",
+            "text": "Exit",
+            "photo": {
+                "source": "thecatapi",
+                "id": "a5n",
+                "note": "waiting at the door"
+            }
+        },
+        {
+            "slug": "gate",
+            "text": "Gate",
+            "photo": {
+                "source": "thecatapi",
+                "id": "br1",
+                "note": "in front of a Japanese gate"
+            }
+        }
+    ]
+}

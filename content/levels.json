@@ -5,7 +5,22 @@
             "id": "beginner-1",
             "title": "Beginner 1",
             "examLabels": { "ja": "≈ JLPT N5", "es": "≈ CEFR A1", "vi": "≈ CEFR A1" },
-            "levels": ["greetings", "travel", "cafe"]
+            "levels": [
+                "greetings",
+                "travel",
+                "cafe",
+                "animals",
+                "food-basics",
+                "things-you-carry",
+                "at-school",
+                "around-town",
+                "reading-post",
+                "nature",
+                "my-body",
+                "days-of-week",
+                "numbers",
+                "money"
+            ]
         }
     ]
 }

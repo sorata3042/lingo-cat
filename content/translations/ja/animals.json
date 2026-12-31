@@ -1,0 +1,87 @@
+{
+    "$schema": "../../schema/translation.schema.json",
+    "title": "どうぶつ",
+    "phrases": {
+        "cat": {
+            "text": "猫",
+            "readingText": "ねこ",
+            "readingDistractors": ["ぬこ", "ねご", "いぬ"],
+            "segments": [
+                {
+                    "text": "猫",
+                    "reading": "ねこ"
+                }
+            ]
+        },
+        "dog": {
+            "text": "犬",
+            "readingText": "いぬ",
+            "readingDistractors": ["いね", "けん", "ねこ"],
+            "segments": [
+                {
+                    "text": "犬",
+                    "reading": "いぬ"
+                }
+            ]
+        },
+        "cow": {
+            "text": "牛",
+            "readingText": "うし",
+            "readingDistractors": ["うま", "うじ", "ゆし"],
+            "segments": [
+                {
+                    "text": "牛",
+                    "reading": "うし"
+                }
+            ]
+        },
+        "horse": {
+            "text": "馬",
+            "readingText": "うま",
+            "readingDistractors": ["うし", "ばま", "うみ"],
+            "segments": [
+                {
+                    "text": "馬",
+                    "reading": "うま"
+                }
+            ]
+        },
+        "insect": {
+            "text": "虫",
+            "readingText": "むし",
+            "readingDistractors": ["うし", "むじ", "ちゅう"],
+            "segments": [
+                {
+                    "text": "虫",
+                    "reading": "むし"
+                }
+            ]
+        },
+        "shellfish": {
+            "text": "貝",
+            "readingText": "かい",
+            "readingDistractors": ["がい", "かに", "かえ"],
+            "segments": [
+                {
+                    "text": "貝",
+                    "reading": "かい"
+                }
+            ]
+        },
+        "animal": {
+            "text": "動物",
+            "readingText": "どうぶつ",
+            "readingDistractors": ["どうもの", "とうぶつ", "どうふつ"],
+            "segments": [
+                {
+                    "text": "動",
+                    "reading": "どう"
+                },
+                {
+                    "text": "物",
+                    "reading": "ぶつ"
+                }
+            ]
+        }
+    }
+}

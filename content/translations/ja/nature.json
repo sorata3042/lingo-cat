@@ -1,0 +1,72 @@
+{
+    "$schema": "../../schema/translation.schema.json",
+    "title": "しぜん",
+    "phrases": {
+        "tree": {
+            "text": "木",
+            "readingText": "き",
+            "readingDistractors": ["ぎ", "け", "ほん"],
+            "segments": [
+                {
+                    "text": "木",
+                    "reading": "き"
+                }
+            ]
+        },
+        "moon": {
+            "text": "月",
+            "readingText": "つき",
+            "readingDistractors": ["つぎ", "すき", "がつ"],
+            "segments": [
+                {
+                    "text": "月",
+                    "reading": "つき"
+                }
+            ]
+        },
+        "fire": {
+            "text": "火",
+            "readingText": "ひ",
+            "readingDistractors": ["び", "ほ", "か"],
+            "segments": [
+                {
+                    "text": "火",
+                    "reading": "ひ"
+                }
+            ]
+        },
+        "water": {
+            "text": "水",
+            "readingText": "みず",
+            "readingDistractors": ["みつ", "すい", "むず"],
+            "segments": [
+                {
+                    "text": "水",
+                    "reading": "みず"
+                }
+            ]
+        },
+        "soil": {
+            "text": "土",
+            "readingText": "つち",
+            "readingDistractors": ["つぢ", "すち", "ど"],
+            "segments": [
+                {
+                    "text": "土",
+                    "reading": "つち"
+                }
+            ]
+        },
+        "stone": {
+            "text": "石",
+            "readingText": "いし",
+            "readingDistractors": ["いす", "いじ", "せき"],
+            "segments": [
+                {
+                    "text": "石",
+                    "reading": "いし"
+                }
+            ]
+        }
+    }
+}

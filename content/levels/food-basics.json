@@ -1,0 +1,77 @@
+{
+    "$schema": "../schema/level.schema.json",
+    "title": "Food Basics",
+    "icon": "sushi",
+    "concepts": [
+        {
+            "slug": "sushi",
+            "text": "Sushi",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTg3NjM0MA"
+            }
+        },
+        {
+            "slug": "meat",
+            "text": "Meat",
+            "photo": {
+                "source": "thecatapi",
+                "id": "a2j",
+                "note": "paw on a huge ham"
+            }
+        },
+        {
+            "slug": "fish",
+            "text": "Fish",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTkyNzEyOQ"
+            }
+        },
+        {
+            "slug": "fruit",
+            "text": "Fruit",
+            "photo": {
+                "source": "thecatapi",
+                "id": "acm",
+                "note": "orange on its head"
+            }
+        },
+        {
+            "slug": "apple",
+            "text": "Apple",
+            "photo": {
+                "source": "thecatapi",
+                "id": "291",
+                "note": "next to green apples"
+            }
+        },
+        {
+            "slug": "salt",
+            "text": "Salt",
+            "photo": {
+                "source": "thecatapi",
+                "id": "962",
+                "note": "with a box of table salt"
+            }
+        },
+        {
+            "slug": "rice-uncooked",
+            "text": "Rice (uncooked)",
+            "photo": {
+                "source": "thecatapi",
+                "id": "8dp",
+                "note": "asleep in a rice cooker"
+            }
+        },
+        {
+            "slug": "cooked-rice",
+            "text": "Cooked rice, meal",
+            "photo": {
+                "source": "thecatapi",
+                "id": "cgp",
+                "note": "everyone eating in a circle"
+            }
+        }
+    ]
+}

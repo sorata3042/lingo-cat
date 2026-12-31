@@ -5,6 +5,21 @@
  *
  * Import-free, so content.ts still loads with plain Node (photos scripts).
  */
-export const LEVEL_ICONS = ['waving-hand', 'luggage', 'hot-beverage'] as const;
+export const LEVEL_ICONS = [
+    'waving-hand',
+    'luggage',
+    'hot-beverage',
+    'paw-prints',
+    'sushi',
+    'backpack',
+    'school',
+    'cityscape',
+    'newspaper',
+    'evergreen-tree',
+    'raised-hand',
+    'calendar',
+    'input-numbers',
+    'money-bag',
+] as const;
 
 export type LevelIcon = (typeof LEVEL_ICONS)[number];
