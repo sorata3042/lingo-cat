@@ -22,7 +22,6 @@ export function ServiceWorkerRegistration(): null {
     return null;
 }
 
-/** Offline use is a bonus: without it (private mode, blocked storage, old browsers) the app works as before. */
 async function register(): Promise<void> {
     try {
         await navigator.serviceWorker?.register('/sw.js', { scope: '/', updateViaCache: 'none' });

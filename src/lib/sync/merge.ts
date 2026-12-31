@@ -27,7 +27,6 @@ export function pickWinner(a: UserPairProgress, b: UserPairProgress): UserPairPr
 
 export interface ProgressMergeResult {
     merged: ProgressMap;
-    /** Local entries the remote is missing or holds a losing copy of. */
     toPush: UserPairProgress[];
 }
 

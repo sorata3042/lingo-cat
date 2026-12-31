@@ -9,16 +9,10 @@ interface PhraseDisplayProps {
     lang: LanguageCode;
     showReading: boolean;
     size?: 'md' | 'lg';
-    /** `onBlue` renders white text for use on the session band. */
     tone?: 'blue' | 'onBlue';
-    /** Source-language translation shown smaller below the phrase. */
     translation?: { text: string; lang: LanguageCode };
 }
 
-/**
- * Target-language phrase with its reading aid when enabled: above each kanji when the phrase has segments,
- * otherwise one line above the whole phrase.
- */
 export function PhraseDisplay({
     phrase,
     lang,

@@ -4,10 +4,8 @@ import { CONCEPTS } from '@/data/cards';
 
 import { fetchCatImage } from './catApi';
 
-/** Local image path (`ConceptCard.imageUrl`) -> TheCatAPI CDN URL used when that file is missing. */
 export type CatImageFallbacks = Record<string, string>;
 
-/** CDN URL for a TheCatAPI image id, or null (logged) if it can't be resolved right now. */
 async function resolveCatApiImage(imageId: string): Promise<string | null> {
     try {
         const image = await fetchCatImage({ imageId });

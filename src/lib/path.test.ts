@@ -18,7 +18,6 @@ const enJa: LanguagePair = { source: 'en', target: 'ja' };
 const viJa: LanguagePair = { source: 'vi', target: 'ja' };
 const NOW = new Date('2026-12-01T10:00:00.000Z');
 
-/** `count` concepts `<levelId>-<n>`; Vietnamese only when `vi`. */
 function concepts(levelId: string, level: number, count: number, { ja = true, vi = false } = {}): ConceptCard[] {
     return Array.from({ length: count }, (_, i) => {
         const id = `${levelId}-${i}`;
@@ -37,7 +36,6 @@ function concepts(levelId: string, level: number, count: number, { ja = true, vi
     });
 }
 
-// en-ja plays one, two, four, five ("three" is upcoming); vi-ja plays only two and five.
 const CONCEPTS = [
     ...concepts('one', 1, 2),
     ...concepts('two', 2, 2, { vi: true }),
@@ -72,7 +70,6 @@ function open(ids: readonly string[], pair = enJa, pairKey: PairKey = 'en->ja') 
     return { levels: [...levelIds], checkpoints: [...checkpointIds] };
 }
 
-/** Small deterministic generator (mulberry32). */
 function seeded(seed: number) {
     let state = seed;
     return () => {
@@ -100,7 +97,6 @@ describe('buildPairPath', () => {
 
     it('titles sections in the language spoken and labels them for the language learned', () => {
         expect(pathOf(viJa)[0]).toMatchObject({ title: 'Sơ cấp 1', examLabel: '≈ JLPT N5' });
-        // No English fallback for a label: it would name the wrong exam.
         expect(pathOf({ source: 'ja', target: 'vi' })[0]).toMatchObject({ title: 'Beginner 1', examLabel: null });
     });
 });
@@ -197,7 +193,6 @@ describe('card sampling', () => {
             expect(countPerLevel(cards, 3)).toEqual([3, 6, 6]);
             expect(cards.some((c) => toProgressKey('en->ja', c.id) in tracked)).toBe(false);
         }
-        // Another pair's progress doesn't count.
         expect(pickTestOutCards(levelsOf(4), progressOf(['l0-0'], 'vi->ja'), 'en->ja', seeded(1))).toHaveLength(4);
     });
 });

@@ -1,15 +1,4 @@
-/* global SW_VERSION */
-/**
- * LingoCat's service worker: after one visit the whole app opens and runs offline. Plain dependency-free JS,
- * served at /sw.js by src/app/sw.js/route.ts, which puts `const SW_VERSION = "…";` (different in every build)
- * in front of it. Tested in sw.test.ts and tests/e2e/story-13-offline.spec.ts.
- *
- * - Each version installs a complete copy of the app (`/`, its JS, CSS, fonts and cat photos) into its own cache, so
- *   the cached page always finds exactly the files it was built with.
- * - A new version never interrupts anyone: it waits until every LingoCat tab is closed. Don't add `skipWaiting` or a
- *   reload here.
- * - Sign-in redirects and other origins (Supabase, TheCatAPI) always go to the network, untouched.
- */
+// `skipWaiting` would swap the worker under open tabs, whose files are only in the old version's cache.
 const CACHE_PREFIX = 'lingocat-';
 const CACHE = `${CACHE_PREFIX}${SW_VERSION}`;
 const SHELL = '/';
@@ -27,7 +16,7 @@ self.addEventListener('install', (event) => {
     event.waitUntil(
         install().catch(async (error) => {
             await caches.delete(CACHE);
-            throw error; // The browser drops this worker and retries on a later visit.
+            throw error;
         }),
     );
 });
@@ -72,7 +61,6 @@ async function install() {
     await Promise.all([...files].map(([url, response]) => cache.put(url, response)));
     await cache.put(SHELL, shell);
 
-    // Best effort: a missing photo falls back to the app's placeholder and is stored once it has loaded.
     await Promise.allSettled(
         photos.map(async (url) => {
             // Photo names are stable and cached for a week, so ask the server whether the photo has changed.
@@ -89,7 +77,6 @@ async function activate() {
         const old = names.filter((name) => name.startsWith(CACHE_PREFIX) && name !== CACHE);
         await Promise.all(old.map((name) => caches.delete(name)));
     }
-    // Photos work offline from the first visit, without a reload.
     await self.clients.claim();
 }
 
@@ -108,13 +95,12 @@ async function respondCacheFirst(event) {
             caches
                 .open(CACHE)
                 .then((cache) => cache.put(request.url, copy))
-                .catch(() => undefined), // e.g. storage is full: the page still gets its file
+                .catch(() => undefined),
         );
     }
     return response;
 }
 
-/** Unreadable storage counts as "not cached", so the request still goes to the network. */
 async function findCached(url) {
     try {
         return await caches.match(url, MATCH);
@@ -129,7 +115,6 @@ async function fetchAsset(url) {
     return [url, response];
 }
 
-/** Complete, direct answers only: no errors, no partial content, nothing that came from a redirect. */
 function isStorable(response) {
     return response.status === 200 && !response.redirected;
 }
@@ -142,9 +127,8 @@ function isCatPhoto(pathname) {
     return /^\/cats\/[^/]+\.jpg$/.test(pathname);
 }
 
-/** URLs of the files the page uses, from its tags and from the (escaped) React data in its inline scripts. */
 function findAssets(html) {
-    // Next may split that data anywhere, even inside a URL, so join the pieces first.
+    // Next may split its inline data anywhere, even inside a URL.
     const text = html.replace(/"\]\)<\/script><script>self\.__next_f\.push\(\[1,"/g, '');
     const urls = text.match(/\/(?:_next\/static|cats)\/[^"'\\\s<>()&]+/g) ?? [];
     const found = byPath(urls.map((url) => new URL(url, self.location.origin).href));
@@ -157,7 +141,6 @@ function findAssets(html) {
     };
 }
 
-/** Same-origin files a stylesheet refers to (fonts), relative to the stylesheet. */
 function findCssAssets(css, cssUrl) {
     return [...css.matchAll(/url\(\s*["']?([^"')]+?)["']?\s*\)/g)]
         .map(([, url]) => new URL(url, cssUrl))
@@ -165,7 +148,6 @@ function findCssAssets(css, cssUrl) {
         .map((url) => url.href);
 }
 
-/** One URL per path, keeping a query string (Vercel's `?dpl=…`) if any of them has one. */
 function byPath(urls) {
     const found = new Map();
     for (const url of urls) {

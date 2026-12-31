@@ -16,22 +16,13 @@ const ANSWER_WRONG = 'animate-wiggle border-rose-800 bg-rose-600';
 
 interface AnswerOptionsProps {
     question: QuizQuestion;
-    /** Index of the picked option, or null while unanswered. */
     selected: number | null;
     onChoose: (optionIndex: number) => void;
     showReading: boolean;
-    /** Indices removed by a Cat Paw hint: disabled, dimmed and ignored. Absent in the inspector's practice check. */
     eliminated?: readonly number[];
-    /** The answer group itself, made focusable so the quiz can return focus to it after an Undo. */
     groupRef?: Ref<HTMLDivElement>;
 }
 
-/**
- * The 4 answer buttons of a quiz question, shared by the quiz and the inspector's practice check so both
- * play the same game: stacked blue buttons, or (Phrase-to-Meaning) a 2×2 grid of cat photos with their
- * translations. Once answered, the right option turns green and a wrong pick rose. Keys `1`–`4` are
- * handled by the caller.
- */
 export function AnswerOptions({ question, selected, onChoose, showReading, eliminated, groupRef }: AnswerOptionsProps) {
     const answered = selected !== null;
     const isImageGrid = question.mode === 'meaning';
@@ -113,7 +104,7 @@ function OptionContent({ option, showReading }: { option: QuizOption; showReadin
     if (option.imageUrl) {
         return (
             <>
-                <CatImage src={option.imageUrl} shape="square" framed sizes="(max-width: 640px) 45vw, 200px" />
+                <CatImage src={option.imageUrl} shape="square" framed />
                 <span
                     lang={option.lang}
                     className={`px-1 pb-1 text-sm font-semibold text-ink sm:text-base ${font} ${WRAP}`}

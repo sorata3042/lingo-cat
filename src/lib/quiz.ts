@@ -1,16 +1,7 @@
-/**
- * Pure quiz-question generation for one language pair. Randomness is injected
- * (`rng`) so sessions are reproducible in tests and never generated during render.
- */
 import type { LanguageCode, PhraseSegment } from '@/types/card';
 
 import { readingAid, readingSegments, type PairCard } from './pair';
 
-/**
- * - `match`: cat image + source prompt → pick the target phrase.
- * - `reading`: target phrase (no reading aid) → pick its reading.
- * - `meaning`: target phrase → pick the matching cat image + source translation.
- */
 export type QuizMode = 'match' | 'reading' | 'meaning';
 
 export const QUIZ_MODE_LABELS: Record<QuizMode, string> = {
@@ -23,11 +14,8 @@ export interface QuizOption {
     key: string;
     text: string;
     lang: LanguageCode;
-    /** Reading aid for target-language options (shown when the reading toggle is on). */
     reading: string | null;
-    /** That reading split per kanji; only on `match` options whose phrase has segments. */
     segments?: readonly PhraseSegment[];
-    /** Cat picture shown on phrase-to-meaning options. */
     imageUrl: string | null;
 }
 
@@ -37,7 +25,6 @@ export interface QuizQuestion {
     card: PairCard;
     options: QuizOption[];
     correctIndex: number;
-    /** Re-asked after a miss; not graded again. */
     isRetry: boolean;
 }
 
@@ -45,10 +32,8 @@ export type Rng = () => number;
 
 const OPTION_COUNT = 4;
 
-/** Most wrong options one Cat Paw hint removes. */
 const MAX_HINT_ELIMINATIONS = 2;
 
-/** Reading quizzes need a reading that differs from the written form (e.g. kanji). */
 export function supportsReadingQuiz(card: PairCard): boolean {
     return readingAid(card.target) !== null;
 }
@@ -62,7 +47,6 @@ export function shuffle<T>(items: readonly T[], rng: Rng): T[] {
     return result;
 }
 
-/** Other cards of the pair, same level first, so distractors share a topic. */
 function neighbours(card: PairCard, pool: readonly PairCard[], rng: Rng): PairCard[] {
     const others = pool.filter((c) => c.id !== card.id);
     const sameLevel = shuffle(
@@ -96,7 +80,6 @@ function readingOption(text: string, lang: LanguageCode): QuizOption {
     return { key: `reading:${text}`, text, lang, reading: null, imageUrl: null };
 }
 
-/** The correct option plus up to three distractors with distinct text, shuffled. */
 function assemble(
     card: PairCard,
     mode: QuizMode,
@@ -147,7 +130,6 @@ export function buildQuestion(
         return assemble(card, 'reading', readingOption(reading, lang), candidates, rng, isRetry);
     }
 
-    // Reading Recognition falls back to Phrase-to-Meaning when there is no reading aid.
     if (mode === 'reading' || mode === 'meaning') {
         return assemble(card, 'meaning', meaningOption(card), others.map(meaningOption), rng, isRetry);
     }
@@ -155,12 +137,10 @@ export function buildQuestion(
     return assemble(card, 'match', targetOption(card), others.map(targetOption), rng, isRetry);
 }
 
-/** How many wrong options a hint removes: up to two, always leaving the answer and at least one distractor. */
 export function hintEliminationCount(question: QuizQuestion): number {
     return Math.min(MAX_HINT_ELIMINATIONS, Math.max(0, question.options.length - 2));
 }
 
-/** Random wrong options for a hint to remove, as ascending option indices (never the correct one). */
 export function pickEliminatedOptions(question: QuizQuestion, rng: Rng): number[] {
     const wrong = question.options.map((_, i) => i).filter((i) => i !== question.correctIndex);
     return shuffle(wrong, rng)
@@ -168,7 +148,6 @@ export function pickEliminatedOptions(question: QuizQuestion, rng: Rng): number[
         .sort((a, b) => a - b);
 }
 
-/** One question per card, rotating through the three mini-games. */
 export function buildQuiz(cards: readonly PairCard[], pool: readonly PairCard[], rng: Rng): QuizQuestion[] {
     const rotation: QuizMode[] = ['match', 'reading', 'meaning'];
     let cursor = Math.floor(rng() * rotation.length);

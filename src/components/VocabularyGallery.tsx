@@ -16,24 +16,16 @@ interface VocabularyGalleryProps {
     level: PairLevel;
     progress: ProgressMap;
     pairKey: PairKey;
-    /** Reference time for "Next review" labels. */
     now: Date;
-    /** All cards of the active pair, used for practice distractors. */
     pool: readonly PairCard[];
     showReading: boolean;
     readingLabel: string | null;
     onToggleReading: () => void;
-    /** Called once the dialog has closed (Escape on the list, the close button or a backdrop click). */
     onClose: () => void;
 }
 
 const WRAP = 'min-w-0 break-words [overflow-wrap:anywhere]';
 
-/**
- * Modal vocabulary list of one level for the active pair, with a card detail inspector in the same
- * native `<dialog>`. Mount it to open it; it calls `onClose` when it closes. Keydown events are not
- * stopped, so the global `F` reading shortcut keeps working. Never touches history, the URL or storage.
- */
 export function VocabularyGallery({
     level,
     progress,
@@ -48,9 +40,7 @@ export function VocabularyGallery({
     const dialogRef = useRef<HTMLDialogElement>(null);
     const inspectorRef = useRef<HTMLDivElement>(null);
     const cardButtons = useRef(new Map<string, HTMLButtonElement>());
-    // Card whose list button gets focus once the list is back on screen.
     const refocusCardId = useRef<string | null>(null);
-    // Whether the current press started on the backdrop (see the dialog's onClick).
     const pressedBackdrop = useRef(false);
     const titleId = useId();
     const [inspectingId, setInspectingId] = useState<string | null>(null);
@@ -81,8 +71,7 @@ export function VocabularyGallery({
         setInspectingId(null);
     };
 
-    // Escape while inspecting goes back to the list instead of closing the dialog. Handled on keydown
-    // (which keeps Chromium from turning it into a close request) and on `cancel` for other close requests.
+    // Chromium turns an unhandled Escape keydown into a dialog close request, so `cancel` alone is too late.
     const onKeyDown = (event: KeyboardEvent<HTMLDialogElement>) => {
         if (event.key !== 'Escape' || !inspecting || event.defaultPrevented) return;
         event.preventDefault();
@@ -202,7 +191,7 @@ function VocabularyCardButton({
             className="flex w-full min-w-0 items-center gap-3 rounded-md bg-surface p-2 text-left shadow-sm ring-1 ring-ink/10 transition hover:ring-blue-300 active:scale-[0.99] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-200 dark:ring-white/10 dark:hover:ring-blue-500 dark:focus-visible:ring-blue-400/40 sm:gap-4 sm:p-3"
         >
             <div className="w-16 shrink-0 sm:w-20">
-                <CatImage src={card.imageUrl} shape="square" sizes="80px" />
+                <CatImage src={card.imageUrl} shape="square" />
             </div>
             <div className="flex min-w-0 flex-1 flex-col items-start gap-1.5 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
                 <div className={`flex w-full flex-col sm:w-auto sm:flex-1 ${WRAP}`}>

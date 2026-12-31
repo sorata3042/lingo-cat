@@ -1,25 +1,18 @@
-/** Session summary numbers and the rule for celebrating them. Pure: first-try results in, plain values out. */
 import type { QuizResult } from './sessionState';
 
 export interface SessionStats {
-    /** First-try answers given. */
     reviewed: number;
     correct: number;
-    /** Whole percent of first tries that were right; 100 only when all of them were, 0 for no answers. */
     accuracy: number;
-    /** Longest run of right answers in a row. */
     bestStreak: number;
     newlyMastered: number;
 }
 
-/** What kind of session ended. `remaining` is the number of cards still due after a review round. */
 export type CelebrationSession =
     { kind: 'level' } | { kind: 'review'; remaining: number } | { kind: 'cram' } | { kind: 'testout'; passed: boolean };
 
-/** Share of a test-out's cards that must be right on the first try. */
 export const TEST_OUT_PASS_RATIO = 0.8;
 
-/** Fewest right answers that pass a test-out of `total` cards. */
 export function testOutPassMark(total: number): number {
     return Math.ceil(total * TEST_OUT_PASS_RATIO);
 }
@@ -34,7 +27,6 @@ function accuracyPercent(correct: number, reviewed: number): number {
     return Math.min(99, Math.round((correct / reviewed) * 100));
 }
 
-/** Stats of a session's first-try results, in answer order. */
 export function getSessionStats(results: readonly Pick<QuizResult, 'correct' | 'newlyMastered'>[]): SessionStats {
     let correct = 0;
     let streak = 0;
@@ -50,7 +42,6 @@ export function getSessionStats(results: readonly Pick<QuizResult, 'correct' | '
     return { reviewed, correct, accuracy: accuracyPercent(correct, reviewed), bestStreak, newlyMastered };
 }
 
-/** Level quiz: a new mastery or a perfect score. Review: nothing left due. Test-out: passed. Cram: never. */
 export function shouldCelebrate(stats: SessionStats, session: CelebrationSession): boolean {
     switch (session.kind) {
         case 'level':

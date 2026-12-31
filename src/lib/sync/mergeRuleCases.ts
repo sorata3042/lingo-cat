@@ -13,7 +13,6 @@ export interface MergeRuleSide {
 
 export interface MergeRuleCase {
     name: string;
-    /** The copy already stored (server) or held first (client). */
     stored: MergeRuleSide;
     incoming: MergeRuleSide;
     winner: 'stored' | 'incoming';

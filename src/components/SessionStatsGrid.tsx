@@ -2,7 +2,6 @@ import type { SessionStats } from '@/lib/sessionStats';
 
 interface SessionStatsGridProps {
     stats: SessionStats;
-    /** Ungraded sessions (Tough Cats) show no mastery tile and count "cards practiced". */
     graded: boolean;
 }
 
@@ -20,10 +19,6 @@ function Tile({ value, label }: TileProps) {
     );
 }
 
-/**
- * Compact one-row summary of a finished session. Zeros stay neutral: no colour changes for a bad run. The mastered
- * tile only shows when there's something to celebrate: mastery takes weeks, so a new learner would always see 0.
- */
 export function SessionStatsGrid({ stats, graded }: SessionStatsGridProps) {
     return (
         <div role="group" aria-label="Session stats" className="flex w-full max-w-md gap-2">

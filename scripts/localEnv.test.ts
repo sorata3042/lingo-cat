@@ -9,7 +9,6 @@ import {
     verifyTargetProblem,
 } from './localEnv.ts';
 
-// Shape of `supabase status -o json` (dummy values; the real keys are local-only defaults).
 const STATUS = {
     API_URL: 'http://127.0.0.1:54321',
     DB_URL: 'postgresql://postgres:postgres@127.0.0.1:54322/postgres',
@@ -42,7 +41,6 @@ describe('isLocalHost', () => {
         'postgresql://u@localhost.evil.example:54322/postgres',
         'postgresql://u@127.0.0.1.evil.example/postgres',
         'https://abcdefgh.supabase.co',
-        // pg-connection-string lets `host` / `hostaddr` override the authority host.
         'postgresql://u@127.0.0.1/db?host=db.x.supabase.co',
         'postgresql://u@localhost:54322/db?sslmode=disable&hostaddr=1.2.3.4',
         'postgresql://u@[::1]/db?HOST=db.x.supabase.co',
@@ -93,7 +91,6 @@ describe('mapStatusToEnv', () => {
 
     it('fails when the stack is not running or values are missing', () => {
         expect(mapStatusToEnv(null).ok).toBe(false);
-        // Error object the CLI prints when the containers are gone.
         expect(mapStatusToEnv({ _tag: 'Error', error: { message: 'No such container' } })).toMatchObject({
             ok: false,
             problems: expect.arrayContaining([expect.stringContaining('NEXT_PUBLIC_SUPABASE_URL')]),

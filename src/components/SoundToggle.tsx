@@ -10,7 +10,6 @@ interface SoundToggleProps {
     onToggle: () => void;
 }
 
-/** Opt-in UI sound effects switch (no hotkey). Turning it on plays a short preview chime. */
 export function SoundToggle({ enabled, onToggle }: SoundToggleProps) {
     const playerRef = useRef<SoundPlayer | null>(null);
 
@@ -25,7 +24,6 @@ export function SoundToggle({ enabled, onToggle }: SoundToggleProps) {
     useEffect(() => dispose, [dispose]);
 
     const handleClick = () => {
-        // `enabled` is still the old value here: turning on previews the chime.
         if (!enabled) {
             playerRef.current ??= new SoundPlayer();
             playerRef.current.play('correct');

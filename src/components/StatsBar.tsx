@@ -1,7 +1,6 @@
 import { Hourglass, Trophy, type LucideIcon } from 'lucide-react';
 
 interface StatsBarProps {
-    /** `null` while progress is still loading from storage. */
     due: number | null;
     mastered: number | null;
     totalCards: number;
@@ -38,7 +37,6 @@ function Stat({ icon: Icon, label, value, suffix, tone }: StatProps) {
     );
 }
 
-/** Stats for the active pair: due count and mastered cards. */
 export function StatsBar({ due, mastered, totalCards }: StatsBarProps) {
     return (
         <section aria-label="Your stats" className="grid grid-cols-2 gap-2 sm:gap-3">

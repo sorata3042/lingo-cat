@@ -1,36 +1,3 @@
-/**
- * Loads and validates the syllabus in `content/`. English is the required
- * baseline; every other language is a layer of translation files:
- *
- *   content/levels.json                          sections in path order: id, English title,
- *                                                approximate exam labels, level ids in order
- *   content/levels/<level-id>.json               English master: title, icon + concepts
- *                                                ({ slug, text, photo }) in teaching order
- *   content/translations/<lang>/<level-id>.json  one language's title + phrases for one level
- *   content/translations/<lang>/sections.json    one language's section titles (optional)
- *   content/schema/*.json                        JSON Schemas (editor autocomplete only)
- *
- * Every level is in exactly one section. A level's number is its position along the
- * whole path (sections don't restart it) and its size is however many concepts its
- * English file lists. Its `icon` is one of LEVEL_ICONS (levelIcons.ts). A section's
- * exam labels are keyed by the language being learned and start with "≈ ". A concept is available in a language when
- * that language's file for the concept's level has a phrase for its slug, so
- * partial translations simply show fewer cards. Slugs are unique across levels,
- * since a card's id (and its saved progress) comes from the slug alone.
- *
- * Two mistakes that would silently weaken quizzes are rejected too: two concepts
- * with the same text in one language (a quiz drops the duplicate option), and
- * reading distractors on a phrase with no reading aid (they are never shown).
- *
- * A phrase's optional `segments` place its reading over each kanji; they must
- * join to exactly its text and its readingText.
- *
- * Invalid content throws a `ContentError` naming the file, so `next build` and
- * the tests fail fast instead of shipping a broken path.
- *
- * Runtime imports are limited to `node:` modules and the import-free
- * `./levelIcons.ts`, so the catapi scripts can load this file with plain Node. Server-only: never import it from a client component.
- */
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
@@ -50,10 +17,8 @@ export const CONTENT_DIR = join(process.cwd(), 'content');
 export const LEVELS_FILE = 'levels.json';
 export const LEVELS_DIR = 'levels';
 export const TRANSLATIONS_DIR = 'translations';
-/** File name (without .json) of a language's section titles, so no level can have this id. */
 const SECTION_TITLES = 'sections';
 
-/** Languages that come from translation files (English lives in the level files). */
 const TRANSLATED: readonly LanguageCode[] = ['ja', 'es', 'ko', 'vi'];
 const LANGUAGES: readonly LanguageCode[] = ['en', ...TRANSLATED];
 const EXAM_LABEL = /^≈ \S/;
@@ -76,25 +41,16 @@ export interface Content {
     concepts: ConceptCard[];
 }
 
-/** Raw parsed files, as `loadContent` reads them. */
 export interface ContentFiles {
-    /** content/levels.json */
     levels: unknown;
-    /** content/levels/<level-id>.json, keyed by level id */
     levelFiles: Readonly<Record<string, unknown>>;
-    /** content/translations/<folder>/<file>.json (levels and sections.json), keyed by folder then file name (without .json) */
     translationFiles: Readonly<Record<string, Readonly<Record<string, unknown>>>>;
 }
 
 export const conceptIdFor = (slug: string) => `${slug}-cat-01`;
-/** Paths relative to content/, for messages: "levels/greetings.json", "translations/ja/greetings.json". */
 export const levelPath = (levelId: string) => `${LEVELS_DIR}/${levelId}.json`;
 export const translationPath = (lang: string, levelId: string) => `${TRANSLATIONS_DIR}/${lang}/${levelId}.json`;
 export const levelFileFor = (levelId: string, dir = CONTENT_DIR) => join(dir, LEVELS_DIR, `${levelId}.json`);
-
-// ---------------------------------------------------------------------------
-// Field validators
-// ---------------------------------------------------------------------------
 
 type JsonObject = Record<string, unknown>;
 
@@ -158,7 +114,6 @@ function segment(value: unknown, where: string): PhraseSegment {
     return result;
 }
 
-/** Segments of `whole`, each checked on its own first so the most specific message wins. */
 function phraseSegments(value: unknown, whole: LocalizedPhrase, hasReadingAid: boolean, where: string) {
     const segments = nonEmptyArray(value, where, 'segments').map((s, i) => segment(s, `${where}[${i}]`));
     if (!hasReadingAid) throw new ContentError(where, 'need a readingText that differs from text; remove them');
@@ -211,11 +166,6 @@ function photo(value: unknown, where: string): CatPhoto | null {
     throw new ContentError(`${where}.source`, 'expected "thecatapi"');
 }
 
-// ---------------------------------------------------------------------------
-// Pure assembly
-// ---------------------------------------------------------------------------
-
-/** One entry of levels.json, validated. */
 interface BaseSection {
     id: string;
     title: string;
@@ -223,7 +173,6 @@ interface BaseSection {
     levelIds: string[];
 }
 
-/** One level's English master file, validated. */
 interface BaseLevel {
     id: string;
     title: string;
@@ -295,7 +244,6 @@ function levelIcon(value: unknown, where: string): LevelIcon {
     return icon;
 }
 
-/** Add one language's sections.json to `titles` (section id, then language). */
 function parseSectionTitles(
     lang: LanguageCode,
     json: unknown,
@@ -315,7 +263,6 @@ function parseSectionTitles(
     }
 }
 
-/** English title first, then every translated one. */
 function mergeTitles(en: string, translated: Partial<Record<LanguageCode, string>> = {}) {
     const title: Partial<Record<LanguageCode, string>> = { en };
     for (const lang of TRANSLATED) if (translated[lang]) title[lang] = translated[lang];
@@ -337,7 +284,6 @@ function parseBaseLevel(id: string, json: unknown, levelOfSlug: Map<string, stri
     return { id, title: text(raw.title, `${file} title`), icon: levelIcon(raw.icon, `${file} icon`), concepts };
 }
 
-/** Validate every content file and assemble the cards in path order. */
 export function buildContent({ levels: levelsJson, levelFiles, translationFiles }: ContentFiles): Content {
     const baseSections = parseSections(levelsJson);
     const order = baseSections.flatMap((section) => section.levelIds);
@@ -356,7 +302,6 @@ export function buildContent({ levels: levelsJson, levelFiles, translationFiles 
         return parseBaseLevel(id, levelFiles[id], levelOfSlug);
     });
 
-    // Translations: titles[levelId][lang], sectionTitles[sectionId][lang] and phrases[slug][lang].
     const sectionTitles = new Map<string, SectionInfo['title']>();
     const titles = new Map<string, Partial<Record<LanguageCode, string>>>();
     const phrases = new Map<string, Partial<Record<LanguageCode, LocalizedPhrase>>>();
@@ -394,7 +339,6 @@ export function buildContent({ levels: levelsJson, levelFiles, translationFiles 
         }
     }
 
-    // Where each text was first used, per language. A quiz drops options with the same text, across levels too.
     const usedTexts = new Map<string, string>();
     const claimText = (lang: LanguageCode, value: string, where: string) => {
         const key = `${lang}:${value.trim().normalize('NFC')}`;
@@ -445,10 +389,6 @@ export function buildContent({ levels: levelsJson, levelFiles, translationFiles 
     return { sections, levels, concepts };
 }
 
-// ---------------------------------------------------------------------------
-// File system
-// ---------------------------------------------------------------------------
-
 function readJson(file: string, label: string): unknown {
     try {
         return JSON.parse(readFileSync(file, 'utf8').trimStart()) as unknown;
@@ -457,7 +397,6 @@ function readJson(file: string, label: string): unknown {
     }
 }
 
-/** Every `<name>.json` in `dir`, parsed and keyed by name. */
 function readJsonFolder(dir: string, label: string): Record<string, unknown> {
     const result: Record<string, unknown> = {};
     for (const file of readdirSync(dir).sort()) {
@@ -469,7 +408,6 @@ function readJsonFolder(dir: string, label: string): Record<string, unknown> {
     return result;
 }
 
-/** Read and validate `content/` (or `dir`). */
 export function loadContent(dir = CONTENT_DIR): Content {
     const translationsDir = join(dir, TRANSLATIONS_DIR);
     const translationFiles: Record<string, Record<string, unknown>> = {};

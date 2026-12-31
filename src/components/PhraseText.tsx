@@ -4,7 +4,6 @@ import type { PhraseSegment } from '@/types/card';
 
 interface PhraseTextProps {
     text: string;
-    /** Per-kanji readings (`readingSegments`), or nothing for a phrase without them. */
     segments?: readonly PhraseSegment[] | null;
     showReading: boolean;
 }

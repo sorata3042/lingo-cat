@@ -24,19 +24,14 @@ interface LearnSessionProps {
     showReading: boolean;
     readingLabel: string | null;
     onToggleReading: () => void;
-    /** Whether opt-in UI sound effects are on. */
     soundEffects: boolean;
-    /** Called once per card after the learner has seen it. */
     onCardsSeen: (cardIds: string[]) => void;
     onStartQuiz: () => void;
     onExit: () => void;
-    /** Progress to resume from (read on mount only; remount with a new `key` to restore another session). */
     initialState?: LearnProgressState;
-    /** Called from the navigation handlers with the new progress, so it can be persisted. */
     onStateChange?: (state: LearnProgressState) => void;
 }
 
-/** Visual mnemonic discovery: step through the level's cards one by one. */
 export function LearnSession({
     level,
     showReading,
@@ -68,7 +63,6 @@ export function LearnSession({
             return;
         }
         onCardsSeen([card.id]);
-        // Only the last card's Got it opens the learned screen; leaving that screen plays nothing.
         if (isLast) feedback.complete(false);
         update(isLast ? { index, finished: true } : { index: index + 1, finished: false });
     };
@@ -84,7 +78,6 @@ export function LearnSession({
         Escape: onExit,
     });
 
-    // Each card and the "learned!" screen start at the top of the page.
     useScrollToTop(finished ? 'finished' : index);
 
     return (
@@ -125,7 +118,6 @@ export function LearnSession({
                             priority
                             shape="square"
                             framed
-                            sizes="(max-width: 640px) 256px, 288px"
                             className="relative z-10 -mt-32 w-64 sm:-mt-36 sm:w-72"
                         />
                         <PhraseDisplay

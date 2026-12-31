@@ -1,13 +1,8 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-/**
- * Serves src/service-worker/sw.js at the stable URL `/sw.js` (scope `/`), prerendered at build time.
- *
- * The URL must never change: the cached app shell registers it, so a hashed file name would keep an old shell on
- * its old worker forever. The bytes must change with every build, because that is how browsers notice an update;
- * hence the version line (`SW_VERSION` in next.config.ts) in front.
- */
+// Browsers only update a worker whose bytes change at the same URL, so /sw.js must never move and every
+// build must differ.
 const WORKER = readFileSync(join(process.cwd(), 'src', 'service-worker', 'sw.js'), 'utf8');
 
 /**

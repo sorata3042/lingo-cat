@@ -12,7 +12,6 @@ interface LanguageSwitcherProps {
     onChangeSource: (lang: LanguageCode) => void;
     onChangeTarget: (lang: LanguageCode) => void;
     onSwap: () => void;
-    /** Whether any cards exist for a pair, used to flag "coming soon" courses. */
     isPairAvailable: (pair: LanguagePair) => boolean;
 }
 
@@ -60,7 +59,6 @@ function LanguageSelect({ label, value, onChange, optionSuffix }: LanguageSelect
     );
 }
 
-/** "I speak [ ] ⇄ I'm learning [ ]" language-pair picker. */
 export function LanguageSwitcher({
     pair,
     onChangeSource,

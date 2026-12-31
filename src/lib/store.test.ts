@@ -8,7 +8,6 @@ import { createProgress, Grade, reviewProgress } from './srs';
 import { DEFAULT_SETTINGS, type AppSettings, type LingoCatRepository } from './storage';
 import { LingoCatStore, type LocalChange } from './store';
 
-/** In-memory repository; the store never touches `window` unless subscribed. */
 class MemoryRepository implements LingoCatRepository {
     readonly keys = ['lingocat:progress', 'lingocat:settings'] as const;
     readonly savedSettings: AppSettings[] = [];
@@ -96,7 +95,6 @@ describe('LingoCatStore.replaceReview', () => {
     beforeEach(() => void vi.useFakeTimers({ now: FIRST }));
     afterEach(() => void vi.useRealTimers());
 
-    /** A card in long-term review, so a wrong answer costs it a lapse. */
     function learned(): UserPairProgress {
         let entry: UserPairProgress | undefined;
         let at = new Date('2026-10-01T10:00:00.000Z');
@@ -108,7 +106,6 @@ describe('LingoCatStore.replaceReview', () => {
         return entry;
     }
 
-    /** A store where the card has just been graded at FIRST, starting from `before`. */
     function graded(before: UserPairProgress | null, grade: Grade) {
         const context = setup();
         context.repo.progress = before ? { [KEY]: before } : {};

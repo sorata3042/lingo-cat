@@ -11,13 +11,11 @@ import { LevelIcon } from './LevelIcon';
 
 interface LevelPathProps {
     sections: readonly PairSection[];
-    /** Which levels and checkpoints are open; null (progress not loaded yet) shows everything open. */
     open: OpenPath | null;
     summaryFor: (level: PairLevel) => LevelProgressSummary;
     targetLang: LanguageCode;
     onLearn: (level: PairLevel) => void;
     onQuiz: (level: PairLevel) => void;
-    /** Open the level's vocabulary gallery; `trigger` is the clicked button, refocused when the gallery closes. */
     onVocabulary: (level: PairLevel, trigger: HTMLElement) => void;
     onTestOutLevel: (level: PairLevel) => void;
     onTestOutSection: (section: PairSection) => void;
@@ -41,7 +39,6 @@ export function ComingSoonBadge() {
     );
 }
 
-/** The round marker on the path line. */
 function Node({ tone, children }: { tone: string; children: ReactNode }) {
     return (
         // Opaque backing: the tones may be translucent, and the path line runs behind.
@@ -55,9 +52,7 @@ function Node({ tone, children }: { tone: string; children: ReactNode }) {
     );
 }
 
-/** The vertical path: difficulty sections of levels, opened in order, each ending in a checkpoint. */
 export function LevelPath({ sections, open, summaryFor, targetLang, ...actions }: LevelPathProps) {
-    // Playable levels in path order, across sections: a locked level names the one before it.
     const levels = sections.flatMap((section) => section.levels);
 
     return (
@@ -71,7 +66,6 @@ export function LevelPath({ sections, open, summaryFor, targetLang, ...actions }
                         )}
                     </h3>
                     <ol className="relative flex flex-col gap-4" aria-label={`Level path: ${section.title}`}>
-                        {/* Path line connecting the level nodes */}
                         <span
                             aria-hidden
                             className="absolute top-6 bottom-6 left-6 w-1 -translate-x-1/2 rounded-full bg-ink/10"
@@ -123,7 +117,6 @@ export function LevelPath({ sections, open, summaryFor, targetLang, ...actions }
 
 type LevelItemProps = Pick<LevelPathProps, 'targetLang' | 'onLearn' | 'onQuiz' | 'onVocabulary' | 'onTestOutLevel'> & {
     level: PairSection['levels'][number];
-    /** The level to finish first, when this one is locked. */
     lockedBehind: PairLevel | undefined;
     summary: LevelProgressSummary;
 };
@@ -182,7 +175,6 @@ function LevelItem({ level, lockedBehind, summary, targetLang, ...actions }: Lev
 
                 {locked ? (
                     <p className="mt-3 flex items-start gap-1.5 text-sm font-semibold text-ink/70">
-                        {/* Centred on the first line when the text wraps. */}
                         <Lock size={14} aria-hidden className="mt-[3px] shrink-0" />
                         <span>
                             Finish Level {lockedBehind.level} to open this level, or test out if you already know it

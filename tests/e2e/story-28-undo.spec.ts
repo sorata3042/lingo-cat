@@ -7,7 +7,6 @@ const SESSION_KEY = 'lingocat:session';
 const ANNOUNCEMENT = 'Answer undone. Choose again.';
 const DAY = 24 * 60 * 60 * 1000;
 
-/** The 8 card slugs of Level 1 (content/levels/greetings.json). */
 const LEVEL_1_SLUGS = ['hello', 'thank-you', 'excuse-me', 'yes', 'no', 'please', 'dont-understand', 'good-morning'];
 
 interface StoredQuestion {
@@ -49,7 +48,6 @@ async function currentQuestion(page: Page): Promise<StoredQuestion> {
     return queue[index];
 }
 
-/** The stored en->ja progress of a card, plus the seconds from its review to its next due date. */
 async function progressOf(page: Page, cardId: string): Promise<StoredProgress & { gap: number }> {
     const all = JSON.parse((await rawProgress(page)) ?? '{}') as Record<string, StoredProgress>;
     const entry = all[`en->ja:${cardId}`];
@@ -64,7 +62,6 @@ const gotIt = (page: Page) => page.getByRole('button', { name: /^Got it/ });
 const undoButton = (page: Page) => page.getByRole('button', { name: /^Undo/ });
 const announcement = (page: Page) => page.getByTestId('undo-announcement');
 
-/** Click the right option or a wrong one that is still enabled; doesn't advance. */
 async function answer(page: Page, correct: boolean): Promise<void> {
     const { queue, index, hint } = await storedQuiz(page);
     const { correctIndex, options } = queue[index];
@@ -75,7 +72,6 @@ async function answer(page: Page, correct: boolean): Promise<void> {
     await expect(gotIt(page)).toBeVisible();
 }
 
-/** Click Undo and wait for the question to be open again. */
 async function undo(page: Page): Promise<void> {
     await undoButton(page).click();
     await expectReopened(page);
@@ -88,7 +84,6 @@ async function expectReopened(page: Page): Promise<void> {
     expect((await storedQuiz(page)).selected).toBeNull();
 }
 
-/** What the learner (and a screen reader) can tell about the question, the Undo announcement aside. */
 async function questionSnapshot(page: Page) {
     const options = await optionButtons(page).evaluateAll((buttons) =>
         buttons.map((b) => ({
@@ -116,7 +111,6 @@ async function startQuiz(page: Page): Promise<void> {
     await expect(optionButtons(page)).toHaveCount(4);
 }
 
-/** Answer everything still open right and advance, up to the summary. */
 async function finishRight(page: Page): Promise<void> {
     for (let step = 0; step < 20; step++) {
         await expect(quizSummary(page).or(answerGroup(page))).toBeVisible();
@@ -127,7 +121,6 @@ async function finishRight(page: Page): Promise<void> {
     throw new Error('the quiz never reached its summary');
 }
 
-/** `lingocat:progress` JSON with every Level 1 card reviewed, overdue and without lapses. */
 function reviewedProgress(lapses = 0): string {
     const reviewed = new Date(Date.now() - 3 * DAY).toISOString();
     const due = new Date(Date.now() - 2 * DAY).toISOString();
@@ -157,7 +150,6 @@ function reviewedProgress(lapses = 0): string {
     return JSON.stringify(Object.fromEntries(entries));
 }
 
-/** `lingocat:progress` JSON with one overdue card that a `Good` review takes past the mastery interval. */
 function nearlyMasteredProgress(): string {
     const reviewed = new Date(Date.now() - 12 * DAY).toISOString();
     const due = new Date(Date.now() - 2 * DAY).toISOString();
@@ -204,13 +196,11 @@ test.describe('Undo a misclicked answer', () => {
         await answer(page, false);
         await expect(page.getByText('Not quite!')).toBeVisible();
         await expect(undoButton(page)).toBeVisible();
-        // "Got it" stays the primary action.
         await expect(gotIt(page)).toBeFocused();
         expect((await storedQuiz(page)).queue).toHaveLength(9);
         await captureState(page, 'story-28-answered');
 
         await undo(page);
-        // Exactly the question as it was first asked: same options, same order, no colours, marks or feedback.
         expect(await questionSnapshot(page)).toEqual(open);
         await expect(page.locator('[data-correct]')).toHaveCount(0);
         await expect(page.getByText(/Purr-fect!|Not quite!/)).toHaveCount(0);
@@ -236,7 +226,6 @@ test.describe('Undo a misclicked answer', () => {
             await answer(page, true);
             await gotIt(page).click();
         }
-        // No "Second chance" was left behind.
         await expect(page.getByRole('heading', { name: 'Flawless, cool cat!' })).toBeVisible();
         await expect(page.getByText('8 of 8 correct on the first try')).toBeVisible();
         await expect(page.getByRole('group', { name: 'Session stats' })).toContainText(
@@ -380,7 +369,6 @@ test.describe('Undo a misclicked answer', () => {
 
     test('Z, Ctrl+Z and Cmd+Z undo; other modifiers do not', async ({ page }) => {
         await startQuiz(page);
-        /** Dispatch a key; true when the app left the browser's default alone. */
         const press = (init: { key: string; ctrlKey?: boolean }) =>
             page.evaluate(
                 (options) =>
@@ -388,7 +376,6 @@ test.describe('Undo a misclicked answer', () => {
                 init,
             );
 
-        // Nothing to undo yet: the browser keeps Ctrl+Z.
         expect(await press({ key: 'z', ctrlKey: true })).toBe(true);
 
         for (const keys of ['z', 'Control+z', 'Meta+z']) {
@@ -402,11 +389,9 @@ test.describe('Undo a misclicked answer', () => {
             await page.keyboard.press(keys);
             await expect(gotIt(page), keys).toBeVisible();
         }
-        // Plain shortcuts still ignore modifiers.
         await page.keyboard.press('Control+Enter');
         await expect(gotIt(page)).toBeVisible();
 
-        // Enter on the focused Undo button presses it rather than advancing.
         await undoButton(page).focus();
         await page.keyboard.press('Enter');
         await expectReopened(page);

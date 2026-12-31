@@ -2,7 +2,6 @@ import type { Page } from '@playwright/test';
 
 import { captureState, expect, expectHome, gotoHome, LEVEL_1, levelCard, quizSummary, test } from './fixtures';
 
-/** en-ja card slugs in path order (content/levels/*.json); ids are `<slug>-cat-01`. */
 const SLUGS = [
     'hello',
     'thank-you',
@@ -31,16 +30,13 @@ const idOf = (slug: string) => `${slug}-cat-01`;
 
 interface Seed {
     slug: string;
-    /** Days since the last review (default 3). */
     reviewedDaysAgo?: number;
-    /** Days from now until due (negative = overdue; default -2). */
     dueInDays?: number;
     intervalDays?: number;
     stability?: number;
     lapses?: number;
 }
 
-/** Valid `lingocat:progress` JSON of reviewed, `review`-state cards. */
 function seedProgress(cards: readonly Seed[]): string {
     const now = Date.now();
     const entries = cards.map(
@@ -75,7 +71,6 @@ function seedProgress(cards: readonly Seed[]): string {
     return JSON.stringify(Object.fromEntries(entries));
 }
 
-/** Seed a localStorage value before the first load; reloads keep whatever the app has stored since. */
 async function seedStorage(page: Page, key: string, value: string): Promise<void> {
     await page.addInitScript(
         ([k, v]) => {
@@ -94,7 +89,6 @@ type TestWindow = Window & {
     __pawLayers: number;
 };
 
-/** Counts created and closed AudioContexts (as `window.__audio`) and the tones played (as `window.__tones`). */
 async function recordAudio(page: Page): Promise<void> {
     await page.addInitScript(() => {
         const w = window as unknown as TestWindow;
@@ -119,7 +113,6 @@ async function recordAudio(page: Page): Promise<void> {
     });
 }
 
-/** Counts every paw layer ever added to the page (as `window.__pawLayers`), however briefly it lived. */
 async function recordPawLayers(page: Page): Promise<void> {
     await page.addInitScript(() => {
         const w = window as unknown as TestWindow;
@@ -138,7 +131,6 @@ const pawLayersMounted = (page: Page) => page.evaluate(() => (window as unknown 
 const audioCounts = (page: Page) => page.evaluate(() => (window as unknown as TestWindow).__audio);
 const tonesPlayed = (page: Page) => page.evaluate(() => (window as unknown as TestWindow).__tones);
 
-/** Tones per effect (src/lib/soundEffects.ts). */
 const CORRECT_TONES = 2;
 const COMPLETE_TONES = 3;
 
@@ -156,7 +148,6 @@ async function storedQuiz(page: Page): Promise<{ queue: StoredQuestion[]; index:
     return session.quiz as { queue: StoredQuestion[]; index: number };
 }
 
-/** Answer the open question on purpose (right or wrong); doesn't advance. */
 async function answer(page: Page, correct: boolean): Promise<void> {
     const { queue, index } = await storedQuiz(page);
     const question = queue[index];
@@ -166,10 +157,6 @@ async function answer(page: Page, correct: boolean): Promise<void> {
     await expect(page.getByRole('button', { name: /^Got it/ })).toBeVisible();
 }
 
-/**
- * Play the open quiz to its summary. `shouldMiss(firstTryNumber, cardId)` decides each first try (numbered from 0);
- * retries are always answered right.
- */
 async function playToSummary(page: Page, shouldMiss: (firstTry: number, cardId: string) => boolean = () => false) {
     const summary = quizSummary(page);
     const options = page.getByRole('group', { name: 'Answer options' });
@@ -197,7 +184,6 @@ async function startLevelQuiz(page: Page): Promise<void> {
     await expect(page.getByRole('group', { name: 'Answer options' })).toBeVisible();
 }
 
-/** Pause the paw layer so it can't end (and unmount) by itself: only the app can remove it from here on. */
 async function freezeLayer(page: Page): Promise<void> {
     await expect(pawLayer(page)).toBeVisible();
     await pawLayer(page).evaluate((layer) =>
@@ -206,10 +192,6 @@ async function freezeLayer(page: Page): Promise<void> {
     await expect(pawLayer(page)).toBeVisible();
 }
 
-/**
- * Freeze the celebration mid-flight and screenshot it (captureState would wait for it to end), then let it end.
- * The layer lives 1.8s, so call this first after reaching the summary.
- */
 async function captureCelebration(page: Page, name: string): Promise<void> {
     await expect(pawLayer(page)).toBeVisible();
     await page.evaluate(() => {
@@ -233,12 +215,10 @@ test.describe('Session celebrations', () => {
         await captureCelebration(page, 'story-14-celebration');
         await expect(pawLayer(page)).toHaveCount(0);
         expect(await pawLayersMounted(page)).toBe(1);
-        // The headline and its static badge outlive the layer.
         await expect(page.getByRole('heading', { name: 'Flawless, cool cat!' })).toBeVisible();
         await expect(badge(page)).toBeVisible();
         await captureState(page, 'story-14-summary-celebrated');
 
-        // Sounds are off by default: no audio context at all.
         expect(await audioCounts(page)).toEqual({ created: 0, closed: 0 });
     });
 
@@ -275,7 +255,6 @@ test.describe('Session celebrations', () => {
                 }));
                 const paws = Array.from(document.querySelectorAll('[data-testid="paw-celebration"] > svg'));
                 const problems: string[] = [];
-                // Biggest, settled, still opaque, then fading while it drifts up.
                 for (const progress of [0.22, 0.36, 0.72, 0.86]) {
                     paws.forEach((paw, index) => {
                         for (const animation of paw.getAnimations()) {
@@ -333,7 +312,6 @@ test.describe('Session celebrations', () => {
                     label: el.textContent,
                     rect: textRect(el),
                 }));
-                // The four paws crossing the band are the 5th to 8th of the layer.
                 const bandPaws = Array.from(document.querySelectorAll('[data-testid="paw-celebration"] > svg')).slice(
                     4,
                     8,
@@ -381,7 +359,6 @@ test.describe('Session celebrations', () => {
         await expect(group).toContainText(/8\s*cards reviewed/);
         await expect(group).toContainText(/88%\s*first try/);
         await expect(group).toContainText(/5\s*in a row/);
-        // Nothing newly mastered: no discouraging "0" tile.
         await expect(group).not.toContainText('newly mastered');
         await expect(page.getByText('7 of 8 correct on the first try')).toBeVisible();
     });
@@ -474,7 +451,7 @@ test.describe('Session celebrations', () => {
         }
         await answer(page, true);
 
-        await page.reload(); // the recorder starts over too
+        await page.reload();
         await expect(page.getByRole('button', { name: /^Got it/ })).toBeVisible();
         await page.keyboard.press('Enter');
         await expect(pawLayer(page)).toBeVisible();
@@ -495,7 +472,6 @@ test.describe('Sound effects', () => {
         await answer(page, false);
         await page.getByRole('button', { name: /^Got it/ }).click();
         await answer(page, true);
-        // Had the wrong answer played anything, this would be higher.
         await expect.poll(() => tonesPlayed(page)).toBe(2 * CORRECT_TONES);
     });
 
@@ -523,7 +499,7 @@ test.describe('Sound effects', () => {
         expect(before.created).toBeGreaterThanOrEqual(1);
         expect(before.closed).toBeLessThan(before.created);
 
-        await page.keyboard.press('Enter'); // "Quiz again" remounts the session
+        await page.keyboard.press('Enter');
         await expect(page.getByRole('group', { name: 'Answer options' })).toBeVisible();
         await expect(pawLayer(page)).toHaveCount(0);
         await expect.poll(async () => (await audioCounts(page)).closed).toBe(before.created);
@@ -573,7 +549,6 @@ test.describe('Sound effects', () => {
         await expect(toggle).toHaveAttribute('aria-checked', 'false');
 
         await expect.poll(() => audioCounts(page)).toEqual({ created: 1, closed: 1 });
-        // The quiz goes on, silently.
         await page.getByRole('button', { name: /^Got it/ }).click();
         await answer(page, true);
         expect(await audioCounts(page)).toEqual({ created: 1, closed: 1 });

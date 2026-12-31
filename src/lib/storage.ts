@@ -1,11 +1,3 @@
-/**
- * Persistence layer. The app only talks to the `LingoCatRepository` interface,
- * so swapping localStorage for a database (Supabase, Postgres, …) later means
- * writing one new implementation without touching UI or SRS code.
- *
- * Progress is one map keyed per language pair:
- *   `${sourceLang}->${targetLang}:${cardId}` → UserPairProgress
- */
 import { isLanguageCode } from '@/data/languages';
 import type {
     FsrsScheduleStatus,
@@ -21,15 +13,10 @@ import { toProgressKey } from './pair';
 import { isThemeSetting, SETTINGS_STORAGE_KEY, type ThemeSetting } from './theme';
 
 export interface AppSettings {
-    /** Show `readingText` (e.g. furigana for JA) across the app. */
     showReading: boolean;
-    /** "I speak" */
     sourceLang: LanguageCode;
-    /** "I'm learning" */
     targetLang: LanguageCode;
-    /** Appearance: follow the OS, or force light / dark (per device, never synced). */
     theme: ThemeSetting;
-    /** Play soft UI sounds in sessions (per device, never synced). */
     soundEffects: boolean;
 }
 
@@ -46,13 +33,8 @@ export interface LingoCatRepository {
     saveProgress(progress: ProgressMap): void;
     loadSettings(): AppSettings;
     saveSettings(settings: AppSettings): void;
-    /** Storage keys this repository owns, so other tabs' edits can be detected. */
     readonly keys: readonly string[];
 }
-
-// ---------------------------------------------------------------------------
-// Runtime validation (localStorage content is untrusted input)
-// ---------------------------------------------------------------------------
 
 type UnknownRecord = Record<string, unknown>;
 
@@ -139,10 +121,6 @@ function parseProgress(value: unknown): ProgressMap {
     return result;
 }
 
-// ---------------------------------------------------------------------------
-// localStorage implementation
-// ---------------------------------------------------------------------------
-
 const KEYS = {
     progress: 'lingocat:progress',
     settings: SETTINGS_STORAGE_KEY,
@@ -153,7 +131,6 @@ function readJson(key: string): unknown {
         const raw = window.localStorage.getItem(key);
         return raw === null ? undefined : (JSON.parse(raw) as unknown);
     } catch {
-        // Private mode, blocked storage, or corrupt JSON: fall back to defaults.
         return undefined;
     }
 }

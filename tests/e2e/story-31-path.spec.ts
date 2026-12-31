@@ -19,7 +19,6 @@ import {
 
 const PROGRESS_KEY = 'lingocat:progress';
 
-/** The 24 cards in path order (content/levels/*.json), 8 per level. */
 const LEVEL_SLUGS = [
     ['hello', 'thank-you', 'excuse-me', 'yes', 'no', 'please', 'dont-understand', 'good-morning'],
     ['where-station', 'toilet', 'help', 'left', 'right', 'ticket', 'train', 'how-much'],
@@ -54,7 +53,6 @@ const badge = (page: Page) => page.getByTestId('session-badge');
 const heading = (page: Page, name: string) => page.getByRole('heading', { name });
 const toast = (page: Page) => page.getByRole('status');
 
-/** The open question's right answer appears nowhere on screen except among the options. */
 async function expectAnswerHidden(page: Page): Promise<void> {
     const { mode, correctIndex, options } = await currentQuestion(page);
     const outside = await page.evaluate(() => {
@@ -67,7 +65,6 @@ async function expectAnswerHidden(page: Page): Promise<void> {
     if (mode === 'reading') await expect(page.locator('main rt')).toHaveCount(0);
 }
 
-/** Answer the open question right or wrong and advance. Returns the card asked. */
 async function answer(page: Page, correct: boolean): Promise<string> {
     await expect(answerGroup(page)).toBeVisible();
     await expect(gotIt(page)).toHaveCount(0);
@@ -80,7 +77,6 @@ async function answer(page: Page, correct: boolean): Promise<string> {
     return card.id;
 }
 
-/** Answer `total` test-out questions, the first `wrong` of them wrong. Returns the ids missed. */
 async function answerTestOut(page: Page, total: number, wrong: number): Promise<string[]> {
     const missed: string[] = [];
     for (let i = 0; i < total; i++) {
@@ -92,7 +88,6 @@ async function answerTestOut(page: Page, total: number, wrong: number): Promise<
     return missed;
 }
 
-/** Each entry is exactly one `Good` review, or (for `introduced` ids) a card seen and never graded. */
 function expectScheduled(progress: Record<string, UserPairProgress>, ids: string[], introduced: string[]): void {
     for (const id of ids) {
         const entry = progress[`en->ja:${id}`];
@@ -146,7 +141,6 @@ test.describe('unlock order', () => {
         await expectOpen(page, LEVEL_2);
         await expectLocked(page, LEVEL_3, 2);
 
-        // Japanese → English has the same three levels and none of this progress.
         await page.getByRole('button', { name: 'Swap languages' }).click();
         await expect(page.getByLabel('I speak')).toHaveValue('ja');
         await expect(page.getByRole('button', { name: /^Test out of Level/ })).toHaveCount(2);
@@ -260,7 +254,6 @@ test.describe('test-out', () => {
         await expect(page.getByText('Not quite!')).toBeVisible();
         await page.keyboard.press('z');
 
-        // The same question is open again: nothing was queued after it, so Undo must not drop it.
         await expect(gotIt(page)).toHaveCount(0);
         await expect(sessionProgress(page)).toHaveAttribute('aria-label', '7 of 8');
         await expect(badge(page)).toHaveText('Test out · 7 of 8 to pass');
@@ -324,7 +317,6 @@ test.describe('test-out', () => {
         const after = await storedProgress(page);
         for (const id of all) {
             const key = `en->ja:${id}`;
-            // Each card asked got exactly one more review; the rest of the section is untouched.
             if (asked.includes(id)) expect(after[key].repetitions, id).toBe(passed[key].repetitions + 1);
             else expect(after[key], id).toEqual(passed[key]);
         }

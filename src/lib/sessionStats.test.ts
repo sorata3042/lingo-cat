@@ -9,7 +9,6 @@ import {
     type SessionStats,
 } from './sessionStats';
 
-/** Results from a string of answers: `+` right, `-` wrong, `*` right and newly mastered. */
 function results(answers: string) {
     return [...answers].map((a) => ({ correct: a !== '-', ...(a === '*' && { newlyMastered: true }) }));
 }
@@ -38,8 +37,8 @@ describe('getSessionStats', () => {
     });
 
     it.each([
-        ['+++-+', 3], // broken, then a shorter run
-        ['+-+++', 3], // resumed with a longer run
+        ['+++-+', 3],
+        ['+-+++', 3],
         ['-++-++-', 2],
         ['+-+-+', 1],
         ['-+', 1],
@@ -48,7 +47,7 @@ describe('getSessionStats', () => {
     });
 
     it('rounds accuracy to the nearest whole percent', () => {
-        expect(statsOf('+++++++-').accuracy).toBe(88); // 87.5
+        expect(statsOf('+++++++-').accuracy).toBe(88);
         expect(statsOf('++-').accuracy).toBe(67);
         expect(statsOf('+--').accuracy).toBe(33);
     });

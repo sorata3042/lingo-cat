@@ -5,15 +5,8 @@ import { useEffect, useState, type ReactElement } from 'react';
 import { useLingoCat } from '@/hooks/useLingoCat';
 import { applyResolvedTheme, DARK_MEDIA_QUERY, resolveTheme, THEME_COLORS } from '@/lib/theme';
 
-/**
- * The page's only `<meta name="theme-color">` (instead of `viewport.themeColor`).
- *
- * React hoists `<meta>` and, at hydration, claims the server node by its `content`. The
- * pre-paint script may already have switched that content to the dark color, so a fixed
- * light value would make React append a second meta. The first client render therefore
- * reads the color the script left on `<html>`; the server renders the light default.
- * The props never change afterwards, so `applyResolvedTheme`'s direct updates stick.
- */
+// React hydrates `<meta>` by matching its content, so the first client render must use the color the pre-paint
+// script left, or React appends a second meta.
 export function ThemeColorMeta(): ReactElement {
     const [content] = useState<string>(() =>
         typeof document !== 'undefined' && document.documentElement.classList.contains('dark')

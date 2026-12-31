@@ -1,12 +1,3 @@
-/**
- * TheCatAPI client (https://thecatapi.com): resolves the hand-picked image ids
- * stored on concepts (`photo: { source: 'thecatapi', id }`) to CDN URLs. Network
- * access is injected (`fetchFn`) so everything here is unit-testable.
- *
- * Finding photos is done offline with `npm run catapi`
- * (scripts/catapi.mts); the app itself never searches.
- */
-
 export const CAT_API_BASE_URL = 'https://api.thecatapi.com/v1';
 
 /**
@@ -35,7 +26,6 @@ function isCatImageUrl(value: string): boolean {
     }
 }
 
-/** Validate an image list, keeping only well-formed images served from TheCatAPI's CDN. */
 export function parseCatImages(body: unknown): CatApiImage[] {
     if (!Array.isArray(body)) return [];
     return body.flatMap((item: unknown): CatApiImage[] => {
@@ -59,10 +49,6 @@ export class CatApiError extends Error {
     }
 }
 
-/**
- * Trimmed API key from an env value, minus one pair of wrapping quotes (as
- * pasted into a hosting dashboard); blank or missing means "no key".
- */
 export function normalizeApiKey(raw: string | null | undefined): string | null {
     const key = raw
         ?.trim()
@@ -73,7 +59,6 @@ export function normalizeApiKey(raw: string | null | undefined): string | null {
 
 export type FetchFn = (url: string, init: { headers: Record<string, string> }) => Promise<Response>;
 
-/** API URL for one image by its TheCatAPI id, e.g. "3dv". */
 export function buildCatImageUrl(imageId: string): string {
     return `${CAT_API_BASE_URL}/images/${encodeURIComponent(imageId)}`;
 }
@@ -84,11 +69,6 @@ export interface FetchCatImageOptions {
     fetchFn?: FetchFn;
 }
 
-/**
- * Look up one image by id (`GET /v1/images/{id}`, no key required). Returns
- * null when TheCatAPI doesn't know the id (or answers with something that
- * isn't a CDN image); throws `CatApiError` on other HTTP errors.
- */
 export async function fetchCatImage({
     imageId,
     apiKey: rawApiKey,

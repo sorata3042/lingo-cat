@@ -11,7 +11,6 @@ try {
     if (typeof filePath === 'string') {
         const file = path.resolve(root, filePath);
         const rel = path.relative(root, file);
-        // Only files inside the project; skip anything Prettier ignores or has no parser for.
         if (rel && !rel.startsWith('..') && !path.isAbsolute(rel)) {
             const prettier = await import('prettier');
             const info = await prettier.getFileInfo(file, { ignorePath: path.join(root, '.prettierignore') });

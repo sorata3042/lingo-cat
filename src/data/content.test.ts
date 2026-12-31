@@ -13,7 +13,6 @@ const section = (id: string, levels: string[], extra: Record<string, unknown> = 
     ...extra,
 });
 
-/** A path with one section. */
 const order = (...levels: string[]) => path(section('beginner-1', levels));
 
 const level = (title: string, concepts: unknown[], extra: Record<string, unknown> = {}) => ({
@@ -39,7 +38,6 @@ const translation = (phrases: Record<string, unknown>, title?: string) => ({
 
 const NEKO = { text: '猫', readingText: 'ねこ', readingDistractors: ['ねご'] };
 
-/** Two levels, Japanese for both and Vietnamese for greetings only. */
 const BASE: ContentFiles = {
     levels: order('greetings', 'cafe'),
     levelFiles: {

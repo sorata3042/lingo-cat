@@ -41,7 +41,6 @@ function at(offsetMs: number): Date {
     return new Date(T0.getTime() + offsetMs);
 }
 
-/** Answer "Good" every time the card comes due until the scheduler graduates it to review. */
 function graduate(): UserPairProgress {
     let progress = reviewProgress(PAIR, CARD, undefined, Grade.Good, T0);
     for (let i = 0; i < 10 && progress.fsrs.scheduleStatus !== 'review'; i += 1) {
@@ -55,7 +54,6 @@ function progressMap(...entries: UserPairProgress[]): ProgressMap {
     return Object.fromEntries(entries.map((p) => [toProgressKey(p.pairKey, p.cardId), p]));
 }
 
-/** A progress record due at `dueAt`, for query tests that don't care about FSRS internals. */
 function dueAt(cardId: string, due: Date, pairKey: PairKey = PAIR): UserPairProgress {
     const base = createProgress(pairKey, cardId, T0);
     return { ...base, dueDate: due.toISOString() };
@@ -243,8 +241,8 @@ describe('queries', () => {
         const progress = progressMap(
             dueAt('a', at(-1 * DAY)),
             dueAt('b', at(-3 * DAY)),
-            dueAt('c', at(2 * DAY)), // not due yet
-            dueAt('d', at(-5 * DAY), 'vi->ja'), // other pair
+            dueAt('c', at(2 * DAY)),
+            dueAt('d', at(-5 * DAY), 'vi->ja'),
         );
         expect(getDueCardIds(progress, PAIR, ['a', 'b', 'c', 'd', 'untracked'], T0)).toEqual(['b', 'a']);
     });
@@ -295,7 +293,6 @@ describe('takeReviewBatch', () => {
     });
 
     it('takes the 10 most overdue cards from getDueCardIds', () => {
-        // card-0 is the least overdue, card-11 the most.
         const cardIds = ids(12);
         const progress = progressMap(...cardIds.map((id, i) => dueAt(id, at(-(i + 1) * DAY))));
         const due = getDueCardIds(progress, PAIR, cardIds, T0);
@@ -323,7 +320,6 @@ describe('takeReviewBatch', () => {
     });
 });
 
-/** A tracked, unmastered card with the given lapses and difficulty. */
 function rated(cardId: string, lapses: number, easeFactor: number, pairKey: PairKey = PAIR): UserPairProgress {
     return { ...createProgress(pairKey, cardId, T0), repetitions: 5, lapses, easeFactor };
 }
@@ -426,7 +422,6 @@ describe('getToughCardIds', () => {
 });
 
 describe('takeToughBatch', () => {
-    /** Ids ranked `from`..`to` (1-based, inclusive). */
     const ranked = (from: number, to: number) => Array.from({ length: to - from + 1 }, (_, i) => `card-${from + i}`);
 
     it.each<[number, number, number]>([

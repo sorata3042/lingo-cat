@@ -345,7 +345,6 @@ All of these run on the single `/` route; `LingoCatApp` switches between the `ho
 - `.ai/` and `.claude/` are committed (`.claude/settings.local.json` is ignored by the repo's `.gitignore`).
 
 ### Leftovers
-- `public/` still holds unused create-next-app SVGs (`file`, `globe`, `next`, `vercel`, `window`).
 - `docs/superpowers/plans/` has unchecked boxes even though that plan has been carried out.
 
 ### Infrastructure

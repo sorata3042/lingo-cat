@@ -46,7 +46,6 @@ function makeContext(opts: { state?: string; resume?: () => Promise<void>; close
     return { ctx, oscillators, gains };
 }
 
-/** A `resume()` whose promises settle only when the test says so. */
 function pendingResume() {
     const waiting: (() => void)[] = [];
     return {
@@ -58,7 +57,6 @@ function pendingResume() {
     };
 }
 
-/** How many tones an effect schedules on a running context. */
 function toneCount(effect: SoundEffect): number {
     const { ctx, oscillators } = makeContext();
     new SoundPlayer(() => ctx).play(effect);
@@ -105,7 +103,6 @@ describe('SoundPlayer', () => {
             const frequency = osc.frequency.setValueAtTime.mock.calls[0][0] as number;
             expect(frequency).toBeGreaterThanOrEqual(100);
             expect(frequency).toBeLessThanOrEqual(150);
-            // Click-free: ramps of at least 5ms from and to silence, in order.
             const [[zero, t0], [peak, holdEnd]] = gain.setValueAtTime.mock.calls as [number, number][];
             const [[top, attackEnd], [silence, end]] = gain.linearRampToValueAtTime.mock.calls as [number, number][];
             expect([zero, silence]).toEqual([0, 0]);

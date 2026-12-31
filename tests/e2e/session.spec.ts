@@ -60,7 +60,6 @@ test.describe('learn → quiz flow', () => {
         await expect(sessionProgress(page)).toHaveAttribute('aria-label', '0 of 8');
         await page.keyboard.press('1');
         await expect(page.getByText(/Purr-fect!|Not quite!/)).toBeVisible();
-        // "Got it" is auto-focused; Enter must advance exactly one question, not two.
         await page.keyboard.press('Enter');
         await expect(sessionProgress(page)).toHaveAttribute('aria-label', /^1 of (8|9)$/);
         await page.keyboard.press('Escape');
@@ -72,7 +71,7 @@ test.describe('review rounds', () => {
     const REVIEW = { view: 'review', pair: 'en-ja' };
 
     test('a backlog of 24 due cards is reviewed 10 at a time, each round replacing the last', async ({ page }) => {
-        test.slow(); // Learns all 24 cards first.
+        test.slow();
         await gotoHome(page);
         for (const level of [LEVEL_1, LEVEL_2, LEVEL_3]) await learnLevel(page, level);
 
@@ -80,7 +79,6 @@ test.describe('review rounds', () => {
         await expect(sessionProgress(page)).toHaveAttribute('aria-label', '0 of 10');
         expect(searchParams(page)).toEqual(REVIEW);
 
-        // Misses add ungraded retries to the progress total, so count first tries on the summary.
         await finishQuiz(page);
         await expect(page.getByText(/ of 10 correct on the first try$/)).toBeVisible();
         await expect(page.getByRole('button', { name: /Quiz again/ })).toHaveCount(0);
@@ -119,7 +117,6 @@ test.describe('review rounds', () => {
 });
 
 test.describe('dark mode', () => {
-    /** Computed `background-color` of a Tailwind color variable, serialized the same way as the band's. */
     const resolveColor = (page: Page, variable: string) =>
         page.evaluate((name) => {
             const probe = document.createElement('div');
@@ -133,7 +130,6 @@ test.describe('dark mode', () => {
     const expectDark = (page: Page) => expect(page.locator('html')).toHaveClass(/(^|\s)dark(\s|$)/);
 
     test('Learn → Quiz → summary runs in the Night Cat theme', async ({ page }) => {
-        // Runs before every navigation: only seed when the app hasn't written its own settings yet.
         await page.addInitScript(() => {
             if (!localStorage.getItem('lingocat:settings')) {
                 localStorage.setItem('lingocat:settings', JSON.stringify({ theme: 'dark' }));
@@ -211,7 +207,6 @@ test.describe('cat photos', () => {
     }
 
     test('Learn and quiz photos are the committed /cats/ files, served as-is with cache headers', async ({ page }) => {
-        // Image Optimization and TheCatAPI must never be needed: abort and record any request to them.
         const forbidden: string[] = [];
         await page.route(
             (url) => url.pathname.startsWith('/_next/image') || url.hostname === 'cdn2.thecatapi.com',
@@ -241,8 +236,6 @@ test.describe('cat photos', () => {
         expect(headers['content-type']).toBe('image/jpeg');
         expect(headers['x-content-type-options']).toBe('nosniff');
 
-        // Quiz the level: the three mini-games rotate one per question, so a Phrase-to-Meaning
-        // question (a 2x2 grid of photo options) is always among the first three.
         await page.keyboard.press('Escape');
         await expectHome(page);
         await levelCard(page, LEVEL_1).getByRole('button', { name: 'Quiz' }).click();
@@ -266,12 +259,10 @@ test.describe('cat photos', () => {
 });
 
 test.describe('scroll position', () => {
-    // A short window, so every session screen scrolls and the learner has to scroll down to reach "Got it".
     test.beforeEach(async ({ page }) => {
         await page.setViewportSize({ width: 360, height: 520 });
     });
 
-    /** Scroll to the bottom like a learner reaching the buttons, and make sure the page actually moved. */
     async function scrollToBottom(page: Page): Promise<void> {
         await page.evaluate(() => window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' }));
         await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(0);

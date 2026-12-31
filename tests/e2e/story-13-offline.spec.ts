@@ -16,18 +16,15 @@ import {
     test,
 } from './fixtures';
 
-// The only spec with a real service worker: playwright.config.ts blocks it everywhere else.
 test.use({ serviceWorkers: 'allow' });
 
 const LEARN_LEVEL_1 = '/?view=learn&level=greetings&pair=en-ja';
 
-/** Open Home once and wait until the worker has installed (everything is stored) and taken over the page. */
 async function visitOnce(page: Page): Promise<void> {
     await gotoHome(page);
     await page.waitForFunction(() => navigator.serviceWorker.controller?.state === 'activated');
 }
 
-/** Every photo on screen has decoded and is the committed one, not the TheCatAPI fallback. */
 async function expectPhotosLoaded(page: Page): Promise<void> {
     await expect
         .poll(() =>
@@ -43,12 +40,10 @@ async function expectPhotosLoaded(page: Page): Promise<void> {
         .toEqual({ some: true, broken: [] });
 }
 
-/** Names of LingoCat's caches, one per installed version. */
 async function cacheNames(page: Page): Promise<string[]> {
     return page.evaluate(async () => (await caches.keys()).filter((name) => name.startsWith('lingocat-')));
 }
 
-/** State of the new version that waits for its turn, if there is one. */
 async function waitingWorker(page: Page): Promise<string | undefined> {
     return page.evaluate(async () => (await navigator.serviceWorker.ready).waiting?.state);
 }
@@ -64,7 +59,6 @@ test('after one visit to Home, the app cold-opens offline with its photos, fonts
     const failed: string[] = [];
     context.on('requestfailed', (request) => failed.push(request.url()));
 
-    // A bookmark or reloaded tab opens straight into a session.
     const session = await context.newPage();
     await session.goto(LEARN_LEVEL_1);
     for (let card = 0; card < 8; card++) {
@@ -81,7 +75,6 @@ test('after one visit to Home, the app cold-opens offline with its photos, fonts
     await expect(session.getByText(/Purr-fect!|Not quite!/)).toBeVisible();
     await session.close();
 
-    // Tapping the app's icon the next day: still offline, and nothing learned offline is lost.
     const home = await context.newPage();
     await gotoHome(home);
     await expect(levelCard(home, LEVEL_1)).toContainText('8/8 learned');
@@ -93,7 +86,6 @@ test('after one visit to Home, the app cold-opens offline with its photos, fonts
     ).toBe(true);
     await captureState(home, 'story-13-offline-home');
 
-    // A level that was never opened online has its photos too.
     await levelCard(home, LEVEL_2).getByRole('button', { name: 'Learn (8)' }).click();
     await expectPhotosLoaded(home);
     expect(failed).toEqual([]);
@@ -110,7 +102,6 @@ test('sign-in redirects always go to the network, never to the cached app', asyn
         await expectHome(page);
     }
 
-    // Visiting one hasn't changed what `/` opens offline, and offline it fails instead of showing a cached page.
     await context.setOffline(true);
     await expect(page.goto('/?code=abc')).rejects.toThrow('ERR_INTERNET_DISCONNECTED');
     await gotoHome(await context.newPage());
@@ -118,7 +109,6 @@ test('sign-in redirects always go to the network, never to the cached app', asyn
 
 interface Deployment {
     origin: string;
-    /** From now on `/sw.js` has another version, like after a deployment. */
     update: () => void;
 }
 
@@ -175,7 +165,6 @@ deploymentTest(
         await expect.poll(() => waitingWorker(page)).toBe('installed');
         expect(await cacheNames(page)).toEqual([current, 'lingocat-next']);
 
-        // Same document, same question, still answerable, still served by the old version.
         await expect(page.locator('html[data-same-page]')).toBeAttached();
         expect(await options.innerText()).toBe(question);
         await page.getByRole('button', { name: /^Option 1:/ }).click();
@@ -183,7 +172,6 @@ deploymentTest(
         expect(searchParams(page).view).toBe('quiz');
         expect(await waitingWorker(page)).toBe('installed');
 
-        // Once every tab is closed, the next launch runs the new version and the old copy is gone.
         await page.close();
         const next = await context.newPage();
         await gotoHome(next);
