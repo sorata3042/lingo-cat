@@ -55,6 +55,8 @@ set of checks again. Before changes go to production, I try them myself on the d
 - **Quiz mode:** three recognition games: _Cat-to-Phrase_ (pick the target phrase), _Reading Recognition_ (pick the
   correct furigana, for languages with a reading aid), and _Phrase-to-Meaning_ (pick the matching cat and
   translation).
+- **Recall in review:** for cards you've known for a while, a review asks you to think of the phrase and then reveal it, or
+  to build it from scrambled word tiles (_Phrase Builder_).
 - **Cat Paw hint:** stuck on a quiz question? Remove two wrong answers. If you then get it right, the card counts as
   `Hard`, so it comes back sooner than a clean answer would.
 - **Stats:** due and mastered counts in the top bar (for the active pair).
@@ -72,10 +74,12 @@ set of checks again. Before changes go to production, I try them myself on the d
 | Key                        | Action                               |
 | -------------------------- | ------------------------------------ |
 | `1` – `4`                  | Choose a quiz answer, or grade recall |
+| `1` – `9`                  | Place a word tile (Phrase Builder)    |
+| `Backspace`                | Take back the last tile               |
 | `Space` or `Enter`         | Show the answer (recall)             |
 | `H`                        | Cat Paw hint (quiz)                  |
 | `Z`, or `Ctrl`/`Cmd` + `Z` | Undo a quiz answer                   |
-| `Enter`                    | Next card / continue                 |
+| `Enter`                    | Check tiles / next card / continue   |
 | `F`                        | Show or hide furigana / reading aids |
 | `Esc`                      | Leave the current session            |
 

@@ -2,6 +2,7 @@ import type { Page } from '@playwright/test';
 
 import {
     captureState,
+    checkButton,
     expect,
     expectHome,
     gotoHome,
@@ -9,6 +10,7 @@ import {
     LEVEL_1,
     quizSummary,
     showAnswerButton,
+    solveTiles,
     test,
     startLearn,
     startQuiz,
@@ -168,6 +170,8 @@ async function answer(page: Page, correct: boolean): Promise<void> {
     const question = queue[index];
     if (question.mode === 'recall') {
         await gradeRecall(page, correct ? 'Good' : 'Again');
+    } else if (question.mode === 'tiles') {
+        await solveTiles(page, correct);
     } else {
         const options = page.getByRole('group', { name: 'Answer options' }).getByRole('button');
         const count = await options.count();
@@ -178,7 +182,10 @@ async function answer(page: Page, correct: boolean): Promise<void> {
 
 async function playToSummary(page: Page, shouldMiss: (firstTry: number, cardId: string) => boolean = () => false) {
     const summary = quizSummary(page);
-    const options = page.getByRole('group', { name: 'Answer options' }).or(showAnswerButton(page));
+    const options = page
+        .getByRole('group', { name: 'Answer options' })
+        .or(showAnswerButton(page))
+        .or(checkButton(page));
     let firstTry = 0;
     for (let step = 0; step < 80; step++) {
         await expect(summary.or(options)).toBeVisible();
@@ -429,7 +436,7 @@ test.describe('Session celebrations', () => {
         );
         await gotoHome(page);
         await page.getByRole('button', { name: 'Review next 10 (12 due)' }).click();
-        await expect(showAnswerButton(page)).toBeVisible();
+        await expect(showAnswerButton(page).or(checkButton(page))).toBeVisible();
         await playToSummary(page);
         await expect(page.getByRole('button', { name: /^Keep going/ })).toBeVisible();
         await expect(badge(page)).toHaveCount(0);

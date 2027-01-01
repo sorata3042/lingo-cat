@@ -4,6 +4,7 @@ import {
     captureState,
     expect,
     expectHome,
+    checkButton,
     finishQuiz,
     forceNextRandom,
     gotoHome,
@@ -19,9 +20,11 @@ import {
     test,
     startLearn,
     startQuiz,
+    storedTiles,
     openVocabulary,
     openUnit,
     openLanguages,
+    placeTiles,
     unitCardIds,
     introduceCardsNow,
     testOutUnit,
@@ -360,6 +363,8 @@ for (const viewport of VIEWPORTS) {
         await expect(page.getByRole('button', { name: 'Review next 10 (24 due)' })).toBeEnabled();
         await checkState(page, viewport, 'home-tough', body, touch);
 
+        // A low draw asks the first card that has tiles as recall.
+        await forceNextRandom(page, 0);
         await page.getByRole('button', { name: 'Review next 10 (24 due)' }).click();
         await expect(showAnswerButton(page)).toBeVisible();
         await checkState(page, viewport, 'recall-question', body, touch);
@@ -369,6 +374,23 @@ for (const viewport of VIEWPORTS) {
         await gradeRecall(page, 'Again');
         await expect(page.getByText('Not quite!')).toBeVisible();
         await checkState(page, viewport, 'recall-graded', body, touch);
+
+        await page.evaluate(
+            (progress) => window.localStorage.setItem('lingocat:progress', progress),
+            allToughProgress(['strong-point-cat-01']),
+        );
+        await page.goto('/');
+        await expectHome(page);
+        await forceNextRandom(page, 0.99);
+        await page.getByRole('button', { name: 'Review All Due (1)' }).click();
+        await expect(checkButton(page)).toBeVisible();
+        await checkState(page, viewport, 'tiles-question', body, touch);
+        const { tiles } = await storedTiles(page);
+        await placeTiles(page, tiles);
+        await checkState(page, viewport, 'tiles-filled', body, touch);
+        await checkButton(page).click();
+        await expect(page.getByText('Purr-fect!')).toBeVisible();
+        await checkState(page, viewport, 'tiles-checked', body, touch);
         await page.evaluate(
             (progress) => window.localStorage.setItem('lingocat:progress', progress),
             allToughProgress(),

@@ -71,7 +71,7 @@ const POOL: PairCard[] = [
 const VALID_IDS: ReadonlySet<string> = new Set(POOL.map((c) => c.id));
 
 function choice(question: QuizQuestion): ChoiceQuestion {
-    if (question.mode === 'recall') throw new Error('not a multiple-choice question');
+    if (question.mode === 'recall' || question.mode === 'tiles') throw new Error('not a multiple-choice question');
     return question;
 }
 
@@ -628,6 +628,81 @@ describe('recall question', () => {
         const queue = [buildQuestion(hello, 'match', POOL, seeded(1))];
         expect(load({ ...base, queue })).toBeDefined();
         expect(load({ ...base, queue, revealed: true })).toBeUndefined();
+    });
+});
+
+describe('tiles question', () => {
+    const hungry: PairCard = { ...POOL[2], target: { ...POOL[2].target, tiles: ['お腹', 'が', '空きました'] } };
+    const water: PairCard = { ...POOL[3], target: { ...POOL[3].target, tiles: ['水', 'を', 'ください'] } };
+    const pool = [hungry, water, POOL[0]];
+    const REVIEWED_AT = '2026-11-25T10:00:00.000Z';
+    const graded: GradedAnswer = { before: null, reviewedAt: REVIEWED_AT };
+    const queue = buildQuiz([hungry], pool, () => 0.99, new Set([hungry.id]));
+    const [question] = queue;
+    if (question.mode !== 'tiles') throw new Error('not a tiles question');
+    const right = ['お腹', 'が', '空きました'].map((tile) => question.bank.indexOf(tile));
+    const base: QuizProgressState = { queue, index: 0, selected: null, results: [] };
+    const result = { card: hungry, correct: true, nextDue: '2026-12-25T10:00:00.000Z', reviewedAt: REVIEWED_AT };
+    const checked: QuizProgressState = { ...base, tray: right, selected: 0, graded, results: [result] };
+    const missed: QuizProgressState = {
+        ...checked,
+        tray: [right[1]],
+        results: [{ ...result, correct: false }],
+    };
+
+    function load(quiz: unknown): QuizProgressState | undefined {
+        return roundTrip({ ...quizSession(), quiz })?.quiz;
+    }
+
+    it.each<[string, QuizProgressState]>([
+        ['untouched', base],
+        ['partly filled', { ...base, tray: [right[1], right[0]] }],
+        ['emptied', { ...base, tray: [] }],
+        ['checked right', checked],
+        ['checked wrong', missed],
+        ['undone', { ...base, tray: right, graded }],
+    ])('survives save, load and refresh (%s)', (_, state) => {
+        const restored = load(state);
+        expect(restored).toEqual(state);
+        expect(restored && refreshQuizState(restored, pool)).toEqual(state);
+    });
+
+    it.each<[string, unknown]>([
+        ['a tray that is not a list', { ...base, tray: 1 }],
+        ['a repeated chip', { ...base, tray: [0, 0] }],
+        ['a chip past the bank', { ...base, tray: [question.bank.length] }],
+        ['a negative chip', { ...base, tray: [-1] }],
+        ['a fractional chip', { ...base, tray: [0.5] }],
+        ['a check without a tray', { ...checked, tray: undefined }],
+        ['a check of an empty tray', { ...checked, tray: [], results: [{ ...result, correct: false }] }],
+        ['a check without its grade', { ...checked, graded: undefined }],
+        ['a check without its result', { ...checked, results: [] }],
+        ['a right result for a wrong tray', { ...checked, tray: [right[1]] }],
+        ['a wrong result for a right tray', { ...checked, results: [{ ...result, correct: false }] }],
+        ['another selected value', { ...checked, selected: 1 }],
+        ['a hint', { ...base, hint: { eliminated: [1, 2] } }],
+        ['a revealed answer', { ...base, revealed: true }],
+        ['a retry', { ...base, queue: [{ ...question, isRetry: true }] }],
+        ['options', { ...base, queue: [{ ...question, options: [] }] }],
+        ['an empty chip', { ...base, queue: [{ ...question, bank: [...question.bank, ''] }] }],
+        ['a tray past the end', { ...base, index: 1, tray: [] }],
+        [
+            'a tray on a recall question',
+            { ...base, queue: buildQuiz([POOL[0]], pool, () => 0, new Set([POOL[0].id])), tray: [] },
+        ],
+    ])('rejects %s', (_, state) => {
+        expect(load(state)).toBeUndefined();
+    });
+
+    it.each<[string, string[]]>([
+        ['a missing tile', question.bank.filter((tile) => tile !== 'が')],
+        ['a chip from nowhere', [...question.bank, 'にせもの']],
+    ])('is dropped on refresh for %s', (_, bank) => {
+        expect(refreshQuizState({ ...base, queue: [{ ...question, bank }] }, pool)).toBeNull();
+    });
+
+    it('is dropped on refresh once its card lost its tiles', () => {
+        expect(refreshQuizState(base, [POOL[2], water, POOL[0]])).toBeNull();
     });
 });
 

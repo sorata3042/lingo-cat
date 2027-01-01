@@ -4,7 +4,8 @@
     "phrases": {
         "how-about": {
             "text": "ケーキはいかがですか",
-            "readingText": "ケーキはいかがですか"
+            "readingText": "ケーキはいかがですか",
+            "tiles": ["ケーキ", "は", "いかが", "です", "か"]
         },
         "no-thank-you": {
             "text": "もう結構です",
@@ -25,15 +26,18 @@
                 {
                     "text": "です"
                 }
-            ]
+            ],
+            "tiles": ["もう", "結構", "です"]
         },
         "here-you-go": {
             "text": "はい、どうぞ",
-            "readingText": "はい、どうぞ"
+            "readingText": "はい、どうぞ",
+            "tiles": ["はい、", "どうぞ"]
         },
         "thanks-casual": {
             "text": "どうもありがとう",
-            "readingText": "どうもありがとう"
+            "readingText": "どうもありがとう",
+            "tiles": ["どうも", "ありがとう"]
         },
         "ask-for": {
             "text": "頼みます",

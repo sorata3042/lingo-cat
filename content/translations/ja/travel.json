@@ -6,44 +6,87 @@
             "text": "駅はどこですか",
             "readingText": "えきはどこですか",
             "readingDistractors": ["いきはどこですか", "ゆきはどこですか", "えいはどこですか"],
-            "segments": [{ "text": "駅", "reading": "えき" }, { "text": "はどこですか" }]
+            "segments": [
+                {
+                    "text": "駅",
+                    "reading": "えき"
+                },
+                {
+                    "text": "はどこですか"
+                }
+            ],
+            "tiles": ["駅", "は", "どこ", "です", "か"]
         },
         "toilet": {
             "text": "お手洗い",
             "readingText": "おてあらい",
             "readingDistractors": ["おしゅあらい", "おてせんい", "おてわらい"],
             "segments": [
-                { "text": "お" },
-                { "text": "手", "reading": "て" },
-                { "text": "洗", "reading": "あら" },
-                { "text": "い" }
+                {
+                    "text": "お"
+                },
+                {
+                    "text": "手",
+                    "reading": "て"
+                },
+                {
+                    "text": "洗",
+                    "reading": "あら"
+                },
+                {
+                    "text": "い"
+                }
             ]
         },
         "help": {
             "text": "助けて！",
             "readingText": "たすけて！",
             "readingDistractors": ["じょけて！", "たすかって！", "たすけで！"],
-            "segments": [{ "text": "助", "reading": "たす" }, { "text": "けて！" }]
+            "segments": [
+                {
+                    "text": "助",
+                    "reading": "たす"
+                },
+                {
+                    "text": "けて！"
+                }
+            ]
         },
         "left": {
             "text": "左",
             "readingText": "ひだり",
             "readingDistractors": ["みぎ", "ひたり", "さ"],
-            "segments": [{ "text": "左", "reading": "ひだり" }]
+            "segments": [
+                {
+                    "text": "左",
+                    "reading": "ひだり"
+                }
+            ]
         },
         "right": {
             "text": "右",
             "readingText": "みぎ",
             "readingDistractors": ["ひだり", "う", "ゆう"],
-            "segments": [{ "text": "右", "reading": "みぎ" }]
+            "segments": [
+                {
+                    "text": "右",
+                    "reading": "みぎ"
+                }
+            ]
         },
         "ticket": {
             "text": "切符",
             "readingText": "きっぷ",
             "readingDistractors": ["きりふ", "せっぷ", "きっふ"],
             "segments": [
-                { "text": "切", "reading": "きっ" },
-                { "text": "符", "reading": "ぷ" }
+                {
+                    "text": "切",
+                    "reading": "きっ"
+                },
+                {
+                    "text": "符",
+                    "reading": "ぷ"
+                }
             ]
         },
         "train": {
@@ -51,13 +94,20 @@
             "readingText": "でんしゃ",
             "readingDistractors": ["てんしゃ", "でんくるま", "でんじゃ"],
             "segments": [
-                { "text": "電", "reading": "でん" },
-                { "text": "車", "reading": "しゃ" }
+                {
+                    "text": "電",
+                    "reading": "でん"
+                },
+                {
+                    "text": "車",
+                    "reading": "しゃ"
+                }
             ]
         },
         "how-much": {
             "text": "いくらですか",
-            "readingText": "いくらですか"
+            "readingText": "いくらですか",
+            "tiles": ["いくら", "です", "か"]
         }
     }
 }

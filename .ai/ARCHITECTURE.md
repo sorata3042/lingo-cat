@@ -153,13 +153,20 @@ docs/superpowers/        design spec + plan for the CatSpanish look (implemented
   `お` + `水`/`みず` + `をください`. `content.ts` rejects segments whose texts don't join to `text` or whose readings don't
   join to `readingText`, kanji without a reading, and hiragana or punctuation under a reading. `cards.test.ts` requires
   segments on every Japanese phrase with kanji.
+  Optional `tiles` (Story 19) are a Japanese phrase's words for Phrase Builder, which `segments` (split by reading) can't
+  give. `content.ts` rejects fewer than 2, an empty one, or texts that don't join to `text`. Phrases with more than one
+  natural word order have none.
 - `SectionInfo` (Story 31): `id`, `title` (by "I speak" language), `examLabels` (by learned language, always starting with
   "≈ ": the owner's estimate, not an official level) and `levels` (`{ id, icon }` in path order). Every level is in
   exactly one section; icons are names from `levelIcons.ts`.
 - `LevelInfo`: `id`, `level`, `title`, `icon`, `conceptIds`. Levels hold 4–12 concepts (checked in `cards.test.ts`).
 - `PairCard` (`src/lib/pair.ts`): one concept resolved to its source and target phrases for the active pair.
   `readingAid(phrase)` returns the reading only when it differs from the text, so kana-only words have none.
-  `readingSegments(phrase)` returns the segments of such a phrase, or null.
+  `readingSegments(phrase)` returns the segments of such a phrase, or null. `phraseTiles(phrase, lang)` returns `tiles`
+  for `ja`, the space-separated words for other languages, or null under 2. Tiles show no place cue: Japanese ones lose
+  `、。！？`; others lose sentence punctuation, `(glosses)` and sentence-start capitals (English names, days and months
+  keep theirs; other languages have no such list yet). English phrases with a comma, or of 3+ words with a movable time
+  expression, have none, as two orders read right.
 
 ### Progress (client)
 - `UserPairProgress`, keyed in `ProgressMap` as `${pairKey}:${cardId}` (for example `en->ja:hello-cat-01`).
@@ -189,7 +196,8 @@ docs/superpowers/        design spec + plan for the CatSpanish look (implemented
   Learn → Quiz, Quiz again and the next Review or Tough Cats round replace. Card or question changes don't touch history. Exit calls `history.back()`.
 - `sessionStorage` `lingocat:session` (`src/lib/sessionState.ts`, per tab, never synced) holds the active
   session: id, url, pairKey, kind, status (`active`/`done`) and the Learn index or the quiz queue, index,
-  selected answer (or recall grade), whether a recall answer is shown (`revealed`), results, the used hint (`hint.eliminated`) and the grade given (`graded`: the card
+  selected answer (or recall grade), whether a recall answer is shown (`revealed`), the chips placed in a tiles question (`tray`, bank indexes; `selected`
+  marks it checked, and right or wrong is always worked out from it), results, the used hint (`hint.eliminated`) and the grade given (`graded`: the card
   before it, and its review time), all but the queue, index and results only while their question is current.
   - It is written in the same handler that grades, so a reload never re-grades.
   - A restored quiz is re-bound to current content (`refreshQuizState`). Stale or tampered data goes Home silently.
@@ -254,6 +262,18 @@ All of these run on the single `/` route; `LingoCatApp` switches between the `ho
   `GRADES`. After the reveal focus goes to the grade group, never to a grade, so the revealing key press can't grade; a reveal
   within 400 ms of an advance, or a grade within 400 ms of a reveal, is ignored as a double press. `Again`
   queues an ungraded Cat-to-Phrase "Second chance" (`buildRetry`). Other sessions and cards keep the three games.
+- **Phrase Builder (Story 19):** in Review, the recall-eligible cards that have tiles alternate between `'recall'` and
+  `'tiles'`, from a random start (`buildQuiz` draws it only when there is such a card). A tiles question holds `bank`, the
+  shuffled chips: the phrase's tiles plus 2–3 distractors from other cards' tiles, same unit first. Distractors are never
+  particles, copulas, function or linking words, another form of a word in the phrase (rough stemming), a Japanese synonym
+  of one (`JA_SYNONYMS`), or from a card with the same
+  source text (`quiz.ts`; `isAllowedBank` applies the same rules to a restored bank). Chips are their bank index, so
+  repeated words move one at a time and are interchangeable when checked (`isTrayCorrect`). `TileBuilder` shows the tray,
+  the bank (placed chips leave a gap) and **Check**; it reserves the most rows the bank could wrap to (`mostTrayRows`),
+  so nothing below it moves. The session is a one-screen grid (`TILES_GRID` in `QuizSession.tsx`) whose two photo rows take
+  the height left over (8rem to 16rem, or 18rem from `sm`), with the band (`SessionHeader overlap="grid"`) ending between them.
+  Number keycaps sit on a chip's corner, so a chip is as wide in the bank as in the tray, and feedback covers the bank after Check; `Good` or `Again`, Second chance and Undo work as for recall, and
+  `Check` and the following advance ignore a double press. No reading aid or hint before the check.
 - **Cat Paw hint (Story 08):** on graded first tries in the three multiple-choice games, the band's **Cat Paw hint** button (or `H`) removes two
   random wrong options (`pickEliminatedOptions` in `quiz.ts`; always leaving the answer and one distractor). A correct
   answer is then graded FSRS `Hard` and shows "Claw-sisted! (Marked as Hard)" with the next interval; a wrong one is still
@@ -303,7 +323,7 @@ All of these run on the single `/` route; `LingoCatApp` switches between the `ho
   hydration `ThemeSync` applies changes, follows the OS live while `'system'`, and picks up other tabs via the
   store's `storage` reload. Styling uses the class-based `dark:` variant and flipping tokens in `globals.css`:
   `ink` (text), `canvas` (page) and `surface` (cards).
-- **Keyboard:** `1`–`4` answer or grade a recall question, `Space`/`Enter` show its answer, `H` uses the hint, `Z` undoes an answer, `Enter` advances, `←`/`→` move through Learn, `Esc` exits a session.
+- **Keyboard:** `1`–`4` answer or grade a recall question, `Space`/`Enter` show its answer, `H` uses the hint, `Z` undoes an answer, `1`–`9` place and `Backspace` takes back a tile (`Enter` checks), `Enter` advances, `←`/`→` move through Learn, `Esc` exits a session.
 - **Reset progress:** asks for confirmation first. While signed in it also clears the account through the
   reset epoch; a reset made offline is kept as `resetPending` and sent before any other sync step.
 - **Account (optional):** sign in with Google or an emailed link (PKCE, client-only) from the header's account
@@ -326,6 +346,9 @@ All of these run on the single `/` route; `LingoCatApp` switches between the `ho
 
 ### Content
 - Korean (`ko`) has no translation files, so every pair involving Korean is empty.
+- Phrase Builder matches exactly: a distractor that is a synonym outside the small Japanese table, or an inflection the rough stemming misses (English
+  irregular verbs, Japanese verbs written in kana), isn't a second right answer only because the phrase's own word is
+  still expected.
 - `es` and `vi` have phrases only for Greetings. Travel and Cafe exist as title-only "Coming soon" files.
 - Many TheCatAPI originals are only ~500px wide, so they look soft on high-DPI phones.
 
@@ -361,7 +384,7 @@ All of these run on the single `/` route; `LingoCatApp` switches between the `ho
 
 ### Agent workflow
 - The `run-story` skill (it replaced `next-story`; `/run-story <n>` runs Story n, otherwise the highest-priority
-  unchecked one by its `Priority` field) works from `.ai/BOARD.md` (open Stories 09, 19, 21–24, 30, 34 and 38; Stories 18 and 37 sit
+  unchecked one by its `Priority` field) works from `.ai/BOARD.md` (open Stories 09, 21–24, 30, 34 and 38; Stories 18 and 37 sit
   without checkboxes under "Owner-driven & On Hold" so it never picks them on its own; shipped ones are archived in
   `.ai/SHIPPED.md`). It branches `story/<slug>` from `dev`, runs a contract Task first when Tasks share types,
   then the `implementer` agent per Task, loops its own checks (`tsc`, lint, Vitest, format, + local

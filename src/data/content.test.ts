@@ -371,6 +371,47 @@ describe('buildContent', () => {
         });
     });
 
+    describe('tiles', () => {
+        const WATER = { text: 'お水をください', readingText: 'おみずをください' };
+        const withPhrase = (coffee: Record<string, unknown>) => () =>
+            build({ translationFiles: { ja: { cafe: translation({ coffee }) } } });
+
+        it('keeps valid tiles as written', () => {
+            const tiles = ['お水', 'を', 'ください'];
+            const { concepts } = withPhrase({ ...WATER, tiles })();
+            expect(concepts[2].translations.ja).toEqual({ ...WATER, tiles });
+        });
+
+        it('leaves tiles out when the phrase has none', () => {
+            expect(withPhrase(WATER)().concepts[2].translations.ja).not.toHaveProperty('tiles');
+        });
+
+        it.each<[string, unknown, string]>([
+            ['a non-array', 'お水', '.tiles: expected a non-empty array of tiles'],
+            ['null', null, '.tiles: expected a non-empty array of tiles'],
+            ['an empty list', [], '.tiles: expected a non-empty array of tiles'],
+            ['a single tile', ['お水をください'], '.tiles: needs at least 2 tiles'],
+            ['an empty tile', ['お水を', '', 'ください'], '.tiles[1]: expected a non-empty string'],
+            ['a tile that is not a string', ['お水を', 1], '.tiles[1]: expected a non-empty string'],
+            [
+                'tiles that do not join to the text',
+                ['お水', 'ください'],
+                '.tiles: tiles join to "お水ください", expected "お水をください" (text)',
+            ],
+        ])('rejects %s, naming the file and slug', (_name, tiles, message) => {
+            const run = withPhrase({ ...WATER, tiles });
+            expect(run).toThrow(ContentError);
+            expect(run).toThrow(`translations/ja/cafe.json phrases.coffee${message}`);
+        });
+
+        it('rejects tiles outside Japanese, where words are split on spaces', () => {
+            const hello = { text: 'Xin chào', tiles: ['Xin ', 'chào'] };
+            const run = () => build({ translationFiles: { vi: { greetings: translation({ hello }) } } });
+            expect(run).toThrow(ContentError);
+            expect(run).toThrow('translations/vi/greetings.json phrases.hello.tiles: only Japanese');
+        });
+    });
+
     it.each<[string, Partial<ContentFiles>, string]>([
         ['a path without sections', { levels: path() }, 'levels.json sections: expected a non-empty array of sections'],
         [

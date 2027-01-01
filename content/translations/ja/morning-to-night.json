@@ -144,7 +144,8 @@
         },
         "to-clean": {
             "text": "そうじをします",
-            "readingText": "そうじをします"
+            "readingText": "そうじをします",
+            "tiles": ["そうじ", "を", "します"]
         }
     }
 }

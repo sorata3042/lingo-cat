@@ -1,14 +1,18 @@
 import { describe, expect, it } from 'vitest';
 
 import { CONCEPTS } from '@/data/cards';
+import type { LanguageCode } from '@/types/card';
 
-import { buildPairSyllabus, readingAid, type PairCard } from './pair';
+import { buildPairSyllabus, phraseTiles, readingAid, type PairCard } from './pair';
 import {
     answerCount,
     buildQuestion,
     buildQuiz,
     buildRetry,
     hintEliminationCount,
+    isAllowedBank,
+    isTrayCorrect,
+    mostTrayRows,
     isRightAnswer,
     pickEliminatedOptions,
     shuffle,
@@ -17,6 +21,7 @@ import {
     type ChoiceQuestion,
     type QuizQuestion,
     type Rng,
+    type TilesQuestion,
 } from './quiz';
 
 function seeded(seed: number): Rng {
@@ -43,7 +48,7 @@ function card(pool: readonly PairCard[], id: string): PairCard {
 }
 
 function choices(questions: readonly QuizQuestion[]): ChoiceQuestion[] {
-    return questions.filter((q) => q.mode !== 'recall');
+    return questions.filter((q) => q.mode !== 'recall' && q.mode !== 'tiles');
 }
 
 function expectedAnswer(question: ChoiceQuestion): string {
@@ -289,10 +294,225 @@ describe('buildQuiz', () => {
     });
 });
 
+describe('tiles questions', () => {
+    function phrase(id: string, source: string, tiles: string[], level = 1, lang: LanguageCode = 'ja'): PairCard {
+        const text = tiles.join(lang === 'ja' ? '' : ' ');
+        return {
+            id,
+            level,
+            imageUrl: `/cats/${id}.jpg`,
+            sourceLang: lang === 'en' ? 'ja' : 'en',
+            targetLang: lang,
+            source: { text: source },
+            target: { text, ...(lang === 'ja' ? { tiles } : {}) },
+        };
+    }
+
+    const eat = phrase('eat', 'I eat fish', ['魚', 'を', '食べます']);
+    const single: PairCard = { ...phrase('hello', 'Hello', ['こんにちは']), target: { text: 'こんにちは' } };
+
+    function tilesQuestion(target: PairCard, pool: readonly PairCard[], rng: Rng = () => 0.99): TilesQuestion {
+        const [question] = buildQuiz([target], pool, rng, new Set([target.id]));
+        if (question.mode !== 'tiles') throw new Error('not a tiles question');
+        return question;
+    }
+
+    function distractors(question: TilesQuestion): string[] {
+        const rest = [...question.bank];
+        for (const tile of phraseTiles(question.card.target, question.card.targetLang) ?? []) {
+            rest.splice(rest.indexOf(tile), 1);
+        }
+        return rest.sort();
+    }
+
+    it('alternates with recall among the cards that have tiles, from a random start', () => {
+        const cards = [1, 2, 3, 4].map((n) => phrase(`c${n}`, `Card ${n}`, [`名${n}`, `詞${n}`]));
+        const ids = new Set([...cards, single].map((c) => c.id));
+        const starts = new Set<string>();
+        for (const seed of SEEDS) {
+            const quiz = buildQuiz([...cards, single], cards, seeded(seed), ids);
+            const modes = quiz.filter((q) => q.card.id !== single.id).map((q) => q.mode);
+            expect(modes.join()).toMatch(/^(tiles,recall,tiles,recall|recall,tiles,recall,tiles)$/);
+            expect(quiz.find((q) => q.card.id === single.id)?.mode).toBe('recall');
+            starts.add(modes[0]);
+        }
+        expect(starts).toEqual(new Set(['tiles', 'recall']));
+    });
+
+    it('is not asked for cards outside the recall set', () => {
+        const quiz = buildQuiz([eat], [eat, single], seeded(1));
+        expect(quiz[0].mode).not.toBe('tiles');
+    });
+
+    it('draws nothing extra from rng when no recall card has tiles', () => {
+        const count = (recallIds?: ReadonlySet<string>) => {
+            let calls = 0;
+            buildQuiz([single], [single], () => ((calls += 1), 0.5), recallIds);
+            return calls;
+        };
+        expect(count(new Set([single.id]))).toBeLessThanOrEqual(count());
+    });
+
+    it('banks the phrase with 2–3 distractors, the nearest unit first', () => {
+        const near = phrase('near', 'Near', ['犬', '鳥']);
+        const far = phrase('far', 'Far', ['馬', '牛', '虫'], 2);
+        for (const seed of SEEDS) {
+            const [question] = buildQuiz([eat], [eat, near, far], seeded(seed), new Set([eat.id]));
+            if (question.mode !== 'tiles') continue;
+            const extra = distractors(question);
+            expect([2, 3]).toContain(extra.length);
+            expect(extra).toEqual(expect.arrayContaining(['犬', '鳥']));
+        }
+    });
+
+    it('never offers particles, copulas, punctuation, another form of its own word, or a repeat', () => {
+        const other = phrase('other', 'Other', [
+            'は',
+            'です',
+            'でした',
+            'ではありません',
+            'じゃないですか',
+            'から',
+            '。',
+            '食べました',
+            '魚。',
+            '犬',
+        ]);
+        const again = phrase('again', 'Again', ['犬', 'お腹']);
+        const same = phrase('same', 'I eat fish', ['鳥', '馬']);
+        expect(distractors(tilesQuestion(eat, [eat, other, again, same]))).toEqual(['お腹', '犬']);
+    });
+
+    it('folds the politeness and tense of kana words', () => {
+        const target = phrase('a', 'A', ['ねこ', 'います']);
+        const other = phrase('b', 'B', ['いました', 'いる', 'ねこです', 'いぬ']);
+        expect(distractors(tilesQuestion(target, [target, other]))).toEqual(['いぬ']);
+    });
+
+    it.each<[LanguageCode, string[], string[], string[]]>([
+        ['en', ['I', 'like', 'fish.'], ['The', 'a', 'of', 'my', 'Fish', 'liked', 'milk'], ['milk']],
+        ['es', ['Me', 'gusta', 'el', 'gato'], ['la', 'un', 'de', 'gatos', 'Gusto', 'perro'], ['perro']],
+        ['vi', ['Tôi', 'thích', 'cá'], ['là', 'của', 'một', 'Cá!', 'sữa'], ['sữa']],
+        ['ko', ['저는', '고양이', '좋아해요'], ['그', '것', '고양이예요', '우유'], ['우유']],
+    ])('offers no function words in %s', (lang, own, theirs, expected) => {
+        const target = phrase('a', 'A', own, 1, lang);
+        const other = phrase('b', 'B', theirs, 1, lang);
+        expect(distractors(tilesQuestion(target, [target, other]))).toEqual(expected);
+    });
+
+    const SYNONYMS = [
+        'おいしい 美味しい',
+        '気持ち 気分',
+        '使用します 利用します',
+        '今晩 今夜 夕方',
+        '昼 昼間 午後',
+        '仕事 職業',
+        '考え 意見',
+        '規則 法律',
+        '市民 国民',
+        '家 お宅',
+        '所 ところ',
+        'どこ どちら どれ',
+        'それ あれ',
+        'ここ この辺',
+        'しかし でも',
+        'それから そして',
+        'いい 結構',
+        '忙しい 大変',
+        '休み 夏休み 連休',
+        '恋人 彼 彼女',
+        '話します 言います',
+        '聞きます 質問します',
+        '通います 行きます',
+        'もう一度 また',
+        'すぐに もうすぐ',
+        'ご飯 食べ物',
+        '旅行 観光',
+        '小さい 少ない',
+        '寒い 冷たい',
+        '暑い 暖かい',
+        '全然 あまり',
+        'どうも ありがとう',
+    ].map((group) => group.split(' '));
+
+    it('offers no word that could stand in for one of its own in any real Japanese card', () => {
+        const offered: string[] = [];
+        for (const target of enJa) {
+            const tiles = phraseTiles(target.target, 'ja');
+            if (!tiles) continue;
+            for (const group of SYNONYMS.filter((words) => words.some((word) => tiles.includes(word)))) {
+                for (const word of group.filter((w) => !tiles.includes(w))) {
+                    const source = phrase('source', 'Source of the word', [word, '鳥']);
+                    if (isAllowedBank(target, [...tiles, word], [target, source])) {
+                        offered.push(`${target.id}: ${word}`);
+                    }
+                }
+            }
+        }
+        expect(offered).toEqual([]);
+    });
+
+    it('treats conjugations of a synonym as the synonym, and offers no linking words', () => {
+        const target = phrase('a', 'A', ['先生', 'に', '言います']);
+        const other = phrase('b', 'B', ['話しました', 'それから', 'そして', 'しかし', 'でも', 'もし', '例えば', '猫']);
+        expect(distractors(tilesQuestion(target, [target, other]))).toEqual(['猫']);
+    });
+
+    it.each<[string, number[], number]>([
+        ['one row', [90, 90, 90], 1],
+        ['one row, exactly filled', [145, 145], 1],
+        ['two rows in any order', [200, 200], 2],
+        ['a third row only some orders need', [160, 150, 160, 100], 3],
+        ['a chip wider than the row', [400, 50], 2],
+    ])('reserves the most rows any tray can need: %s', (_, widths, rows) => {
+        expect(mostTrayRows(widths, 300, 10)).toBe(rows);
+    });
+
+    it('uses what distractors there are', () => {
+        expect(tilesQuestion(eat, [eat, single]).bank.sort()).toEqual(['を', '食べます', '魚']);
+    });
+
+    it('is checked by the text of the placed chips, so repeated chips are interchangeable', () => {
+        const repeated = phrase('r', 'R', ['ねこ', 'の', 'ねこ', 'の', 'て']);
+        const question: TilesQuestion = {
+            ...tilesQuestion(repeated, [repeated]),
+            bank: ['の', 'ねこ', 'て', 'ねこ', 'の'],
+        };
+        expect(isTrayCorrect(question, [1, 0, 3, 4, 2])).toBe(true);
+        expect(isTrayCorrect(question, [3, 4, 1, 0, 2])).toBe(true);
+        expect(isTrayCorrect(question, [1, 0, 3, 2, 4])).toBe(false);
+        expect(isTrayCorrect(question, [1, 0, 3, 4])).toBe(false);
+    });
+
+    it('allows only banks the content could have built', () => {
+        const other = phrase('o', 'O', ['犬', 'は', '鳥', '馬', '牛']);
+        const pool = [eat, other];
+        expect(isAllowedBank(eat, ['犬', '魚', '食べます', 'を', '鳥'], pool)).toBe(true);
+        for (const bank of [
+            ['魚', 'を'],
+            ['魚', 'を', '食べます', 'は'],
+            ['魚', 'を', '食べます', 'にせ'],
+            ['魚', 'を', '食べます', '犬', '犬'],
+            ['魚', 'を', '食べます', '犬', '鳥', '馬', '牛'],
+        ]) {
+            expect(isAllowedBank(eat, bank, pool)).toBe(false);
+        }
+        expect(isAllowedBank(single, ['こんにちは', '犬'], pool)).toBe(false);
+    });
+
+    it('takes one answer, Check, and is re-asked as Cat-to-Phrase', () => {
+        const question = tilesQuestion(eat, [eat, ...enJa]);
+        expect(answerCount(question)).toBe(1);
+        const retry = buildRetry(question, enJa, seeded(1));
+        expect([retry.mode, retry.isRetry]).toEqual(['match', true]);
+    });
+});
+
 describe('recall questions', () => {
     const [recall] = buildQuiz([enJa[0]], enJa, seeded(1), new Set([enJa[0].id]));
 
     it('take one of four grades, and only Again is a miss', () => {
+        if (recall.mode !== 'recall') throw new Error('not a recall question');
         expect(answerCount(recall)).toBe(4);
         expect([0, 1, 2, 3].map((i) => isRightAnswer(recall, i))).toEqual([false, true, true, true]);
     });

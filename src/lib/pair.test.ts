@@ -7,6 +7,7 @@ import {
     buildPairSyllabus,
     hasPairCards,
     localize,
+    phraseTiles,
     readingAid,
     readingSegments,
     resolvePairCard,
@@ -84,6 +85,122 @@ describe('readingSegments', () => {
         expect(readingSegments({ text: 'お水', readingText: 'おみず' })).toBeNull();
         expect(readingSegments({ text: 'お水', segments })).toBeNull();
         expect(readingSegments({ text: 'はい', readingText: 'はい', segments: [{ text: 'はい' }] })).toBeNull();
+    });
+});
+
+describe('phraseTiles', () => {
+    it('uses the hand-written tiles for Japanese', () => {
+        const tiles = ['お水', 'を', 'ください'];
+        expect(phraseTiles({ text: 'お水をください', tiles }, 'ja')).toEqual(tiles);
+    });
+
+    it('never splits Japanese without tiles, even at a space', () => {
+        expect(phraseTiles({ text: 'お水をください' }, 'ja')).toBeNull();
+        expect(phraseTiles({ text: 'はい、 そうです' }, 'ja')).toBeNull();
+    });
+
+    it.each([
+        ['en', 'Where is the station?', ['where', 'is', 'the', 'station']],
+        ['es', '¿Dónde está el gato?', ['dónde', 'está', 'el', 'gato']],
+        ['vi', 'Xin chào!', ['xin', 'chào']],
+        ['ko', '물 주세요', ['물', '주세요']],
+    ] as const)('splits %s on whitespace', (lang, text, tiles) => {
+        expect(phraseTiles({ text }, lang)).toEqual(tiles);
+    });
+
+    it('ignores surrounding and repeated whitespace, keeping repeated words', () => {
+        expect(phraseTiles({ text: '  very   very good ' }, 'en')).toEqual(['very', 'very', 'good']);
+    });
+
+    it.each([
+        ['The test is hard. We are tired!', ['the', 'test', 'is', 'hard', 'we', 'are', 'tired']],
+        ["I'm sure I'll go", ["I'm", 'sure', "I'll", 'go']],
+        ["Japan's cherry blossoms", ["Japan's", 'cherry', 'blossoms']],
+        ['Japanese-style room', ['Japanese-style', 'room']],
+        ['Mt. Fuji', ['Mt', 'Fuji']],
+        ['T-shirt and TV', ['T-shirt', 'and', 'TV']],
+        ['Sunday is fun', ['Sunday', 'is', 'fun']],
+        ['Put on (a hat)', ['put', 'on']],
+        ['The fish is 1,000 yen', ['the', 'fish', 'is', '1,000', 'yen']],
+        ["It's good-looking - very", ["it's", 'good-looking', 'very']],
+    ])('leaves no cue to a tile its place in "%s"', (text, tiles) => {
+        expect(phraseTiles({ text }, 'en')).toEqual(tiles);
+    });
+
+    it('strips Japanese punctuation from tiles, not from the text', () => {
+        const phrase = { text: 'はい、そうです。', tiles: ['はい、', 'そうです', '。'] };
+        expect(phraseTiles(phrase, 'ja')).toEqual(['はい', 'そうです']);
+        expect(phraseTiles({ text: 'はい！', tiles: ['はい', '！'] }, 'ja')).toBeNull();
+    });
+
+    it.each([
+        'Today is Monday',
+        'I drink coffee every day',
+        'I swim in the sea in July',
+        'I ran yesterday morning',
+        'We meet the day after tomorrow',
+        'I study at night',
+        'I often cook rice',
+        'The shop opens on Sunday',
+        'I go there next week',
+        'It snows in winter',
+        'The test is on the 2nd',
+        "I wake up around 8 o'clock",
+        'He is busy now',
+        "I'll eat it later",
+        'It will be spring soon',
+        "I'm busy these days",
+        'I ate a moment ago',
+        'Cats sleep in the daytime',
+        'I play outside during the day',
+        'I walk in the early evening',
+        'I wake up in the dead of night',
+        "I'll wake up in one hour",
+        'The cat suddenly stopped',
+        'I met a friend at the station by chance',
+        'I only eat fish',
+    ])('has no English tiles where a word or time expression can move: "%s"', (text) => {
+        expect(phraseTiles({ text }, 'en')).toBeNull();
+    });
+
+    it('still splits two-word time phrases, and words that only look like one', () => {
+        expect(phraseTiles({ text: 'Every day' }, 'en')).toEqual(['every', 'day']);
+        expect(phraseTiles({ text: 'I know the way' }, 'en')).toEqual(['I', 'know', 'the', 'way']);
+    });
+
+    it('has no English tiles for a phrase with a comma, whose parts read in either order', () => {
+        expect(phraseTiles({ text: 'Cool, good-looking' }, 'en')).toBeNull();
+        expect(phraseTiles({ text: 'Water, please' }, 'en')).toBeNull();
+    });
+
+    it('gives no cue anywhere in the real English content', () => {
+        const proper = new Set(
+            (
+                "I I'm I'll I've Monday Tuesday Wednesday Thursday Friday Saturday Sunday January February March April " +
+                'May June July August September October November December Japan Japanese Japanese-style English ' +
+                'French German Korean Chinese America China France Germany Italy South Korea Switzerland United ' +
+                "Kingdom East Western Western-style Golden Week Mt Fuji Japan's JLPT TV OK"
+            ).split(' '),
+        );
+        const tiles = CONCEPTS.flatMap((c) => (c.translations.en ? (phraseTiles(c.translations.en, 'en') ?? []) : []));
+        expect(tiles.length).toBeGreaterThan(500);
+        expect(tiles.filter((tile) => /[.,!?;:()¿¡"](?!\d)/.test(tile))).toEqual([]);
+        expect([...new Set(tiles.filter((tile) => /^\p{Lu}/u.test(tile) && !proper.has(tile)))]).toEqual([]);
+        // A name capitalised in mid-sentence somewhere is never lowered at the start of another phrase.
+        const phrases = CONCEPTS.flatMap((c) => (c.translations.en ? [c.translations.en] : []));
+        const midSentence = new Set(phrases.flatMap(({ text }) => text.split(/\s+/).slice(1)));
+        const lowered = phrases.flatMap((phrase) => {
+            const first = phrase.text.split(/\s+/)[0];
+            const tile = phraseTiles(phrase, 'en')?.[0];
+            return tile && tile !== first && midSentence.has(first) ? [first] : [];
+        });
+        expect(lowered).toEqual([]);
+    });
+
+    it('returns null under 2 tiles', () => {
+        expect(phraseTiles({ text: 'Hello' }, 'en')).toBeNull();
+        expect(phraseTiles({ text: ' Sí ' }, 'es')).toBeNull();
+        expect(phraseTiles({ text: 'はい', tiles: ['はい'] }, 'ja')).toBeNull();
     });
 });
 

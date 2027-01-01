@@ -132,8 +132,19 @@ function phraseSegments(value: unknown, whole: LocalizedPhrase, hasReadingAid: b
     return segments;
 }
 
-function phrase(value: unknown, where: string): LocalizedPhrase {
-    const raw = object(value, where, ['text', 'readingText', 'readingDistractors', 'segments']);
+function phraseTileList(value: unknown, whole: LocalizedPhrase, lang: LanguageCode, where: string) {
+    if (lang !== 'ja') throw new ContentError(where, 'only Japanese takes tiles (others split on spaces); remove them');
+    const tiles = nonEmptyArray(value, where, 'tiles').map((t, i) => text(t, `${where}[${i}]`));
+    if (tiles.length < 2) throw new ContentError(where, 'needs at least 2 tiles; remove them');
+    const joined = tiles.join('');
+    if (joined !== whole.text) {
+        throw new ContentError(where, `tiles join to "${joined}", expected "${whole.text}" (text)`);
+    }
+    return tiles;
+}
+
+function phrase(value: unknown, lang: LanguageCode, where: string): LocalizedPhrase {
+    const raw = object(value, where, ['text', 'readingText', 'readingDistractors', 'segments', 'tiles']);
     const result: LocalizedPhrase = { text: text(raw.text, `${where}.text`) };
     if (raw.readingText !== undefined && raw.readingText !== null) {
         result.readingText = text(raw.readingText, `${where}.readingText`);
@@ -155,6 +166,7 @@ function phrase(value: unknown, where: string): LocalizedPhrase {
     if (raw.segments !== undefined) {
         result.segments = phraseSegments(raw.segments, result, hasReadingAid, `${where}.segments`);
     }
+    if (raw.tiles !== undefined) result.tiles = phraseTileList(raw.tiles, result, lang, `${where}.tiles`);
     return result;
 }
 
@@ -347,7 +359,7 @@ export function buildContent({ levels: levelsJson, levelFiles, translationFiles 
                         `"${slug}" is in level "${home}"; move it to ${translationPath(lang, home)}`,
                     );
                 }
-                phrases.set(slug, { ...phrases.get(slug), [lang]: phrase(value, where) });
+                phrases.set(slug, { ...phrases.get(slug), [lang]: phrase(value, lang, where) });
             }
         }
     }
