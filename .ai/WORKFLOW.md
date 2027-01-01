@@ -24,7 +24,7 @@ writes testable criteria.
 **`/review-comments [files]`** (`.claude/skills/review-comments/SKILL.md`) checks the comments a diff adds before a commit:
 it deletes narration and keeps notes on outside constraints. `/run-story` follows it before committing.
 
-## 2. The `/run-story [n] [--auto]` skill (`.claude/skills/run-story/SKILL.md`)
+## 2. The `/run-story [n ...] [--auto | --merge]` skill (`.claude/skills/run-story/SKILL.md`)
 
 This skill is a supervisor. It coordinates the subagents and writes no feature code itself, apart from trivial
 one-line fixes between tasks.
@@ -67,6 +67,9 @@ one-line fixes between tasks.
       `/clear`.
     - With `--auto` it pushes and opens that PR without asking, watches CI and tries up to 2 fixes. It still stops for
       migrations, blocked Tasks, the 3-round limit and anything that needs your approval, and it never merges.
+    - With `--merge` it does all of that, squash-merges the PR into `dev` once every CI job is green and the reviews
+      pass, and moves on to the next Story you listed (`/run-story 29 19 --merge`). The queue is saved in
+      `.ai/.run-queue.json` (git-ignored). Any stop ends the whole queue. It never touches `main`.
 
 ## 3. Subagents (`.claude/agents/`)
 
@@ -92,7 +95,9 @@ The project rules `code-reviewer` enforces are:
 - The default mode is `acceptEdits`.
 - Allowed without asking: tests, `tsc`, lint, format, Playwright, `git status`/`diff`/`add`/`commit`, read-only
   Supabase commands (`status`, `migration list`, `db diff`), and the local-only `npm run db:reset` and
-  `npm run db:verify` (exact matches, so `db:verify:prod` isn't covered).
+  `npm run db:verify` (exact matches, so `db:verify:prod` isn't covered). Also pushing `story/*`
+  branches, opening PRs into `dev`, reading PR checks and runs, and squash-merging a PR at a named commit (the pattern
+  can't check the base branch; `run-story` does).
 - Denied: reading or editing `.env*`, force pushes (`--force`, `-f` or a `+ref`, anywhere in `git push`), `rm -rf`, `supabase db push`/`db reset`/`link`, and
   `npm run db:verify:prod`.
 - `.claude/settings.local.json` holds per-machine extras and is git-ignored.
@@ -105,7 +110,7 @@ The project rules `code-reviewer` enforces are:
 - On Stop: plays a beep through PowerShell.
 - On SessionStart after compaction: `.claude/hooks/board-context.sh` re-injects the Story in progress (the unchecked
   Story with `T1:`/`T2:` task lines) from `BOARD.md`, plus `.ai/.run-state.json` when a review loop is running, so
-  the supervisor keeps its place.
+  the supervisor keeps its place. It also prints the `--merge` queue, if there is one.
 
 **MCP:** `.mcp.json` is per-machine and git-ignored, so a fresh clone has no MCP servers configured. Add context7
 (library docs) to your own `.mcp.json` and enable it in `.claude/settings.local.json`.
@@ -119,5 +124,7 @@ The project rules `code-reviewer` enforces are:
     - `check`: lint, `tsc`, Vitest and `format:check` on Node 26.
     - `db`: starts a local Supabase (Postgres + Auth only) and runs `db:verify`.
     - `e2e`: Playwright on desktop and mobile Chromium, uploading the report on failure.
+- **Merge gate:** a GitHub ruleset on `dev` requires `check`, `db` and `e2e (1)` to `e2e (6)` on an up-to-date branch, and
+  blocks force pushes and deletion, for everyone. When the number of E2E shards changes, update its list of checks too.
 - **Migrations:** add a timestamped file, test it locally with `db:reset` and `db:verify`, merge, apply to prod by
   hand, then run `db:verify:prod`.

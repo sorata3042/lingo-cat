@@ -17,4 +17,4 @@ Turn `$ARGUMENTS` into one Story in `.ai/BOARD.md`. Don't write app code, create
     - **User Goal**, **Acceptance Criteria** and **Edge Cases**. Each criterion can be checked by a test, a command or a screenshot, and at least one checks the feature's purpose.
     - Cover what applies: guest-only use, sync and resets, language pairs with no cards, reduced motion, dark mode, touch sizes, keyboard and offline.
     - Mark any criterion that needs the owner's approval, or a migration, so an unattended run is known to stop there.
-7. Reply with the Story's number, title and priority, the decisions you made, and `/run-story <n>` (or `/run-story <n> --auto`).
+7. Reply with the Story's number, title and priority, the decisions you made, and `/run-story <n>` (or `/run-story <n> --auto` to stop at an open PR, `/run-story <n> --merge` to also merge it into `dev`).

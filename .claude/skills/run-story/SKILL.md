@@ -1,7 +1,7 @@
 ---
 name: run-story
 description: Supervises end-to-end execution of a Story in .ai/BOARD.md, either the one given by number (e.g. /run-story 11) or the highest-priority unchecked one (decompose -> implement -> test -> review -> fix -> close).
-argument-hint: '[story-number] [--auto]'
+argument-hint: '[story-number ...] [--auto | --merge]'
 ---
 
 You are the **Engineering Supervisor** for Lingo Cat. Do NOT write feature code directly unless fixing a trivial 1-line glue issue between tasks or small minor findings (Phase 3 step 3). Coordinate subagents to execute the target Story in `.ai/BOARD.md`:
@@ -9,15 +9,30 @@ You are the **Engineering Supervisor** for Lingo Cat. Do NOT write feature code 
 ### Target Story
 Arguments: `$ARGUMENTS`
 - **A story number was given** (e.g. `11`, `08`, `8`, `Story 8`): select the Story whose heading matches `**Story NN:` (number zero-padded to two digits). If it isn't in `.ai/BOARD.md`, search `.ai/SHIPPED.md` for the heading: if it is there, STOP and tell the user it has shipped (don't re-run it); if it is in neither file, STOP and tell the user it doesn't exist.
+- **Several numbers were given** (e.g. `29 19`): only valid with `--merge`; run them in the order given. Without `--merge`, STOP and say so.
 - **No number given:** list order does **not** set priority. Select the highest-priority unchecked (`- [ ]`) Story by its `**Priority**` field (`P0` before `P1` before `P2` before `P3`; within the same tier, lower `(#n)` rank wins first, then lowest Story ID).
 - **Resuming:** if `.ai/.run-state.json` exists and its `storyId` matches the selected Story (e.g. after compaction, or a rerun after the Circuit Breaker halted it), skip to the phase and round it records instead of starting over; its `openFindings` are the bugs still to fix. If it was `halted`, ask the user whether to resume with a fresh 3-round budget (reset `round` to 1, clear `halted`) or start the Story over. If its `storyId` names a **different** Story, it is stale: tell the user, delete it, and start normally.
 - Print the selected Story's number and title before Phase 1.
 
 ### Unattended mode (`--auto`)
-Only when `$ARGUMENTS` contains `--auto` (strip it before reading the Story number). The user typing it is their approval to push the Story branch and open its PR; it changes nothing else:
+Only when `$ARGUMENTS` contains `--auto` or `--merge` (strip it before reading the Story number). The user typing it is their approval to push the Story branch and open its PR; it changes nothing else:
 - Phase 4 step 5 doesn't ask: push, open the PR into `dev`, then follow CI as described there.
 - Every other STOP still stops: a dirty tree, an unknown Story, a `BLOCKED` Task you can't re-scope, the Circuit Breaker, the Migration Safety Gate, the staging guard, and any acceptance criterion that needs the owner's approval (e.g. a mockup).
-- Never merge a PR, push to `dev` or `main`, force-push, or start a second Story.
+- Never push to `dev` or `main`, or force-push. Without `--merge`, never merge a PR or start a second Story.
+
+### Unattended merge mode (`--merge`)
+Includes everything in `--auto`. The user typing it also approves squash-merging each listed Story's PR into `dev`, and starting the next listed Story. With no number it covers only the one Story selected above. It never covers `main`, or a Story that isn't listed.
+1. Before the first Story, write `.ai/.run-queue.json` (git-ignored; re-injected after compaction): `{ "mode": "merge", "remaining": ["29", "19"], "merged": [] }`. `remaining` includes the Story in progress. Update it after each merge and delete it after the last. If the file already exists, resume it when its `remaining` matches the Stories given; otherwise it is stale: say so and replace it.
+2. Settle open choices yourself: take the option that best fits the User Goal and the existing code, and list it under "Decisions made" in the PR. Don't ask, unless it is one of the STOP cases above.
+3. Merge only when all of these hold:
+- the PR's base is `dev` (`gh pr view <n> --json baseRefName,headRefOid,mergeStateStatus`);
+- `check`, `db` and every `e2e` shard succeeded on the current head commit. An empty or partial list is not a pass: checks take a few seconds to appear after a push;
+- `code-reviewer` is `APPROVED` and `ui-verifier`, if it ran, is `PASS`;
+- no file under `supabase/migrations/` changed.
+4. Merge with `gh pr merge <n> --squash --match-head-commit <sha>`. Never use `--admin` or change the `dev` ruleset. If the branch is behind `dev`, merge `origin/dev` into it, re-run the Phase 3 step 1 checks, push and wait for CI again. STOP on a conflict you can't resolve with certainty.
+5. Confirm the PR is `MERGED`, run `git checkout dev` and `git pull --ff-only`, and check that the Story is in `.ai/SHIPPED.md`. Then start the next Story at Phase 1, with no findings carried over from the last one.
+6. Any STOP ends the whole queue, because later Stories may build on this one. Leave the PR open and the queue file in place, and report what merged, what stopped and why, and the command to resume.
+7. After the last Story, print one summary: PR links, decisions made, and anything the owner should check before `dev` → `main`.
 
 ### Phase 1: Branch, Groom & Plan
 1. Branch: run `git branch --show-current` and `git status --porcelain`. Story branches start from `dev` (the release flow in `CLAUDE.md` is feature branch → PR into `dev` → PR `dev` → `main`).
@@ -73,6 +88,7 @@ Once the checks pass, spawn in parallel. Only `ui-verifier` may run Playwright i
 2. Update `.ai/ARCHITECTURE.md` if database tables, sync behavior, or core views changed.
 3. Mark the parent Story `- [x]` and move its whole entry from `.ai/BOARD.md` to `.ai/SHIPPED.md`, in Story ID order, so `.ai/BOARD.md` only lists open work.
 4. **Staging guard:** first read `.claude/skills/review-comments/SKILL.md` and follow it on the Story's diff; if it changed code, re-run the Phase 3 step 1 checks. Then run `git status --short`. Nothing secret or generated may be staged: `.env*`, credentials, `.claude/settings.local.json`, `playwright-report/`, `test-results/`, `blob-report/`. If any of these show up as untracked (`??`) or modified, STOP and fix `.gitignore` or the working tree first. Then delete `.ai/.run-state.json` (git-ignored, so it never shows in `git status`) and commit following **Commits** in `CLAUDE.md`: `git add -A`, then `git commit` with `feat(<area>): <short-story-title>` (the main area the Story touches, never `story`), a short body on what the learner gets, and a `Story: NN` footer.
-5. **Pull request (ask first):** ask the user whether to push the branch and open a PR (skip the question in `--auto`). Only on a yes, or in `--auto`, run `git push -u origin <branch>` and `gh pr create --base dev` with a title in the same `feat(<area>): …` format (it becomes the squash commit on `dev`) and a body listing the Story's acceptance criteria, the Tasks, and any `.ai/ARCHITECTURE.md` changes.
-- **In `--auto`**, then run `gh pr checks --watch --fail-fast` in the background. If a check fails, read its log (`gh run view <run-id> --log-failed`), fix the cause as in Phase 3 step 4, re-run the Phase 3 step 1 checks, commit and push. After 2 failed fixes, STOP and report the failing check. Never skip, retry-until-green or weaken a test.
+5. **Pull request (ask first):** ask the user whether to push the branch and open a PR (skip the question in `--auto` and `--merge`). Only on a yes, or in those modes, run `git push -u origin <branch>` and `gh pr create --base dev` with a title in the same `feat(<area>): …` format (it becomes the squash commit on `dev`) and a body listing the Story's acceptance criteria, the Tasks, and any `.ai/ARCHITECTURE.md` changes.
+- **In `--auto` and `--merge`**, then run `gh pr checks --watch --fail-fast` in the background. If a check fails, read its log (`gh run view <run-id> --log-failed`), fix the cause as in Phase 3 step 4, re-run the Phase 3 step 1 checks, commit and push. After 2 failed fixes, STOP and report the failing check. Never skip, retry-until-green or weaken a test.
+- **In `--merge`**, then merge and continue as described under **Unattended merge mode**.
 6. Print a concise summary of all completed tasks and review fixes applied. For the model trial, also list each Task with the model that built it, the number of Phase 3 rounds, and which Task each finding came from. Then remind the user to run `/clear`.
