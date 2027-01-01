@@ -2,7 +2,14 @@ import { isLanguageCode } from '@/data/languages';
 import type { LanguageCode, LocalizedPhrase, PairKey, PhraseSegment, UserPairProgress } from '@/types/card';
 
 import { readingAid, readingSegments, type PairCard } from './pair';
-import { hintEliminationCount, type QuizMode, type QuizOption, type QuizQuestion } from './quiz';
+import {
+    answerCount,
+    hintEliminationCount,
+    type ChoiceMode,
+    type ChoiceQuestion,
+    type QuizOption,
+    type QuizQuestion,
+} from './quiz';
 import { isPairKey, isUserPairProgress } from './storage';
 
 export const SESSION_STORAGE_KEY = 'lingocat:session';
@@ -33,7 +40,9 @@ export interface GradedAnswer {
 export interface QuizProgressState {
     queue: QuizQuestion[];
     index: number;
+    /** The picked option, or the picked grade of a recall question (an index in `GRADES`). */
     selected: number | null;
+    revealed?: true;
     results: QuizResult[];
     hint?: QuizHint;
     graded?: GradedAnswer;
@@ -92,7 +101,7 @@ function isSessionStatus(value: unknown): value is PersistedSession['status'] {
     return value === 'active' || value === 'done';
 }
 
-function isQuizMode(value: unknown): value is QuizMode {
+function isChoiceMode(value: unknown): value is ChoiceMode {
     return value === 'match' || value === 'reading' || value === 'meaning';
 }
 
@@ -148,11 +157,12 @@ function isQuizOption(value: unknown): value is QuizOption {
 }
 
 function isQuizQuestion(value: unknown, ctx: ValidationContext): value is QuizQuestion {
+    if (!isRecord(value) || typeof value.key !== 'string' || !isPairCard(value.card, ctx)) return false;
+    if (value.mode === 'recall') {
+        return value.isRetry === false && value.options === undefined && value.correctIndex === undefined;
+    }
     return (
-        isRecord(value) &&
-        typeof value.key === 'string' &&
-        isQuizMode(value.mode) &&
-        isPairCard(value.card, ctx) &&
+        isChoiceMode(value.mode) &&
         Array.isArray(value.options) &&
         value.options.length > 0 &&
         value.options.every(isQuizOption) &&
@@ -202,7 +212,8 @@ function isLearnProgressState(value: unknown, ctx: ValidationContext): value is 
 }
 
 function isQuizHint(value: unknown, question: QuizQuestion): value is QuizHint {
-    if (question.isRetry || !isRecord(value) || !Array.isArray(value.eliminated)) return false;
+    if (question.mode === 'recall' || question.isRetry) return false;
+    if (!isRecord(value) || !Array.isArray(value.eliminated)) return false;
     const eliminated: unknown[] = value.eliminated;
     const count = hintEliminationCount(question);
     return (
@@ -222,15 +233,18 @@ function isGradedAnswer(value: unknown, question: QuizQuestion, ctx: ValidationC
 
 function isQuizProgressState(value: unknown, ctx: ValidationContext): value is QuizProgressState {
     if (!isRecord(value)) return false;
-    const { queue, index, selected, results, hint, graded } = value;
+    const { queue, index, selected, revealed, results, hint, graded } = value;
     if (!Array.isArray(queue) || queue.length === 0 || !queue.every((q) => isQuizQuestion(q, ctx))) return false;
     if (!Array.isArray(results) || !results.every((r) => isQuizResult(r, ctx))) return false;
     if (!isIndex(index) || index > queue.length) return false;
     const current: QuizQuestion | undefined = queue[index];
     if (hint !== undefined && (current === undefined || !isQuizHint(hint, current))) return false;
     if (graded !== undefined && (current === undefined || !isGradedAnswer(graded, current, ctx))) return false;
+    if (revealed !== undefined && (revealed !== true || current?.mode !== 'recall')) return false;
+    if (current?.mode === 'recall' && revealed === undefined && graded !== undefined) return false;
     if (selected === null) return true;
-    if (current === undefined || !isIndex(selected) || selected >= current.options.length) return false;
+    if (current === undefined || !isIndex(selected) || selected >= answerCount(current)) return false;
+    if (current.mode === 'recall') return graded !== undefined;
     return hint === undefined || !hint.eliminated.includes(selected);
 }
 
@@ -283,7 +297,7 @@ interface PoolOptions {
 }
 
 function expectedOptions(
-    question: QuizQuestion,
+    question: ChoiceQuestion,
     pool: PoolOptions,
 ): { correct: string; allowed: ReadonlySet<string> } | null {
     const { card } = question;
@@ -299,7 +313,7 @@ function expectedOptions(
     };
 }
 
-function hasCurrentOptions(question: QuizQuestion, pool: PoolOptions): boolean {
+function hasCurrentOptions(question: ChoiceQuestion, pool: PoolOptions): boolean {
     const expected = expectedOptions(question, pool);
     if (!expected) return false;
     const { options, correctIndex } = question;
@@ -312,7 +326,7 @@ function hasCurrentOptions(question: QuizQuestion, pool: PoolOptions): boolean {
 /**
  * Ties a restored quiz to the current content: every question and result card is
  * replaced by the current card of `pool` (the session pair's cards) with the same
- * id, and every option must be one the current content would produce, with the
+ * id, and every option of a multiple-choice question must be one the current content would produce, with the
  * correct option matching its question's card. Returns null on any mismatch
  * (a card that's gone, changed text or images, or a tampered answer key).
  */
@@ -332,7 +346,7 @@ export function refreshQuizState(state: QuizProgressState, pool: readonly PairCa
         const card = byId.get(question.card.id);
         if (!card) return null;
         const current: QuizQuestion = { ...question, card };
-        if (!hasCurrentOptions(current, options)) return null;
+        if (current.mode !== 'recall' && !hasCurrentOptions(current, options)) return null;
         queue.push(current);
     }
 

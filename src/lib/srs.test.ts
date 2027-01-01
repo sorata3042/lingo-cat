@@ -12,16 +12,20 @@ import {
     getCardStage,
     getDueCardIds,
     getPairProgress,
+    getRecallCardIds,
     getToughCardIds,
     Grade,
     gradeAnswer,
+    GRADES,
     isDue,
     isMastered,
     isNewlyMastered,
     isTough,
     MASTERED_INTERVAL_DAYS,
+    previewDueDates,
     REVIEW_BATCH_SIZE,
     reviewProgress,
+    reviewTime,
     serializeFsrsCard,
     summarizeCards,
     takeReviewBatch,
@@ -81,6 +85,75 @@ describe('FSRS card serialization', () => {
         const { fsrs } = reviewProgress(PAIR, CARD, undefined, Grade.Good, T0);
         const json = JSON.parse(JSON.stringify(fsrs)) as typeof fsrs;
         expect(serializeFsrsCard(deserializeFsrsCard(json))).toEqual(fsrs);
+    });
+});
+
+describe('previewDueDates', () => {
+    const learned = graduate();
+    const due = new Date(learned.dueDate);
+
+    it.each<[string, UserPairProgress | undefined, Date]>([
+        ['a card in review', learned, due],
+        ['an overdue card', learned, new Date(due.getTime() + 30 * DAY)],
+        ['a card still being learned', reviewProgress(PAIR, CARD, undefined, Grade.Good, T0), at(10 * MINUTE)],
+        ['a card without progress', undefined, T0],
+    ])('matches what each grade then schedules for %s', (_, previous, now) => {
+        const preview = previewDueDates(previous, now);
+        for (const grade of GRADES) {
+            expect(preview[grade]).toBe(reviewProgress(PAIR, CARD, previous, grade, now).dueDate);
+        }
+    });
+
+    it('orders the grades from soonest to latest for a card in review, and leaves the card untouched', () => {
+        const snapshot = structuredClone(learned);
+        const preview = previewDueDates(learned, due);
+        const dates = GRADES.map((grade) => preview[grade]);
+        expect(new Set(dates).size).toBe(4);
+        expect(dates).toEqual([...dates].sort());
+        expect(learned).toEqual(snapshot);
+    });
+});
+
+describe('a last review ahead of the clock', () => {
+    const learned = graduate();
+    const lastReview = new Date(learned.lastReviewedAt);
+    const early = new Date(lastReview.getTime() - 60 * MINUTE);
+
+    it('previews and grades as if reviewed at that last review', () => {
+        const preview = previewDueDates(learned, early);
+        expect(preview).toEqual(previewDueDates(learned, lastReview));
+        for (const grade of GRADES) {
+            const next = reviewProgress(PAIR, CARD, learned, grade, early);
+            expect(next).toEqual(reviewProgress(PAIR, CARD, learned, grade, lastReview));
+            expect(next.dueDate).toBe(preview[grade]);
+            expect(next.lastReviewedAt).toBe(learned.lastReviewedAt);
+        }
+    });
+
+    it('takes the later of the clock and the last review as the review time', () => {
+        expect(reviewTime(learned, early)).toEqual(lastReview);
+        expect(reviewTime(learned, at(365 * DAY))).toEqual(at(365 * DAY));
+        expect(reviewTime(undefined, early)).toEqual(early);
+    });
+});
+
+describe('getRecallCardIds', () => {
+    it('picks the cards of the pair in review status, mastered ones included', () => {
+        const review = { ...graduate(), cardId: 'review' };
+        const mastered = { ...review, cardId: 'mastered', intervalDays: MASTERED_INTERVAL_DAYS };
+        expect(isMastered(mastered)).toBe(true);
+        const forgotten = reviewProgress(PAIR, 'forgotten', review, Grade.Again, new Date(review.dueDate));
+        const progress = progressMap(
+            review,
+            mastered,
+            forgotten,
+            createProgress(PAIR, 'new', T0),
+            reviewProgress(PAIR, 'learning', undefined, Grade.Good, T0),
+            { ...review, pairKey: 'vi->ja', cardId: 'other-pair' },
+        );
+        const ids = ['new', 'learning', 'forgotten', 'review', 'mastered', 'other-pair', 'untracked'];
+        expect(getRecallCardIds(progress, PAIR, ids)).toEqual(new Set(['review', 'mastered']));
+        expect(getRecallCardIds(progress, PAIR, ['new'])).toEqual(new Set());
     });
 });
 

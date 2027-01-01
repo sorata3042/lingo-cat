@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import type { PhraseSegment, UserPairProgress } from '@/types/card';
 
 import type { PairCard } from './pair';
-import { buildQuestion, buildQuiz, type QuizQuestion, type Rng } from './quiz';
+import { buildQuestion, buildQuiz, buildRetry, type ChoiceQuestion, type QuizQuestion, type Rng } from './quiz';
 import {
     clearPersistedSession,
     loadPersistedSession,
@@ -70,6 +70,11 @@ const POOL: PairCard[] = [
 ];
 const VALID_IDS: ReadonlySet<string> = new Set(POOL.map((c) => c.id));
 
+function choice(question: QuizQuestion): ChoiceQuestion {
+    if (question.mode === 'recall') throw new Error('not a multiple-choice question');
+    return question;
+}
+
 class MemoryStorage implements SessionStorageLike {
     readonly data = new Map<string, string>();
     getItem(key: string): string | null {
@@ -99,7 +104,7 @@ function quizState(): QuizProgressState {
     const queue = buildQuiz(POOL.slice(0, 4), POOL, seeded(7));
     const missed = queue[0];
     return {
-        queue: [...queue, buildQuestion(missed.card, missed.mode, POOL, seeded(8), true)],
+        queue: [...queue, buildRetry(missed, POOL, seeded(8))],
         index: 1,
         selected: 2,
         results: [
@@ -434,7 +439,7 @@ describe('Cat Paw hint', () => {
 
     it('expects one eliminated option when the question has three', () => {
         const state = hintedState();
-        const question = state.queue[1];
+        const question = choice(state.queue[1]);
         const dropped = question.correctIndex === 3 ? 0 : 3;
         question.options.splice(dropped, 1);
         if (dropped < question.correctIndex) question.correctIndex -= 1;
@@ -453,10 +458,10 @@ describe('Cat Paw hint', () => {
         ['too few eliminated', (_, [a]) => ({ eliminated: [a] })],
         [
             'every wrong option eliminated',
-            (s) => ({ eliminated: [0, 1, 2, 3].filter((i) => i !== s.queue[1].correctIndex) }),
+            (s) => ({ eliminated: [0, 1, 2, 3].filter((i) => i !== choice(s.queue[1]).correctIndex) }),
         ],
         ['the same option twice', (_, [a]) => ({ eliminated: [a, a] })],
-        ['the correct option eliminated', (s, [a]) => ({ eliminated: [a, s.queue[1].correctIndex] })],
+        ['the correct option eliminated', (s, [a]) => ({ eliminated: [a, choice(s.queue[1]).correctIndex] })],
         ['an index past the options', (_, [a]) => ({ eliminated: [a, 4] })],
         ['a negative index', (_, [a]) => ({ eliminated: [-1, a] })],
         ['a fractional index', (_, [a]) => ({ eliminated: [a, 0.5] })],
@@ -486,7 +491,7 @@ describe('Cat Paw hint', () => {
 
     it('rejects a hint on a question with too few options to eliminate any', () => {
         const state = hintedState();
-        const question = state.queue[1];
+        const question = choice(state.queue[1]);
         const correct = question.options[question.correctIndex];
         const other = question.options[(question.correctIndex + 1) % 4];
         state.queue[1] = { ...question, options: [correct, other], correctIndex: 0 };
@@ -564,6 +569,68 @@ describe('graded answer', () => {
     });
 });
 
+describe('recall question', () => {
+    const [hello] = POOL;
+    const REVIEWED_AT = '2026-11-25T10:00:00.000Z';
+    const graded: GradedAnswer = {
+        before: reviewProgress('en->ja', hello.id, undefined, Grade.Good, new Date('2026-11-20T10:00:00.000Z')),
+        reviewedAt: REVIEWED_AT,
+    };
+    const base: QuizProgressState = {
+        queue: buildQuiz([hello], POOL, seeded(1), new Set([hello.id])),
+        index: 0,
+        selected: null,
+        results: [],
+    };
+    const result = { card: hello, correct: true, nextDue: '2026-12-25T10:00:00.000Z', reviewedAt: REVIEWED_AT };
+
+    function load(quiz: unknown): QuizProgressState | undefined {
+        return roundTrip({ ...quizSession(), quiz })?.quiz;
+    }
+
+    it.each<[string, QuizProgressState]>([
+        ['before reveal', base],
+        ['revealed', { ...base, revealed: true }],
+        ['graded', { ...base, revealed: true, selected: 3, graded, results: [result] }],
+        ['undone', { ...base, revealed: true, graded }],
+    ])('survives save, load and refresh (%s)', (_, state) => {
+        expect(state.queue[0].mode).toBe('recall');
+        const restored = load(state);
+        expect(restored).toEqual(state);
+        expect(restored && refreshQuizState(restored, POOL)).toEqual(state);
+    });
+
+    it('takes the current content of its card', () => {
+        const changed = { ...hello, target: { text: 'やあ' } };
+        const refreshed = refreshQuizState(base, [changed, ...POOL.slice(1)]);
+        expect(refreshed?.queue[0].card).toBe(changed);
+        expect(refreshQuizState(base, POOL.slice(1))).toBeNull();
+    });
+
+    it.each<[string, unknown]>([
+        ['a grade without the answer shown', { ...base, selected: 2, graded }],
+        ['a stored grade without the answer shown', { ...base, graded }],
+        ['a picked grade that was never stored', { ...base, revealed: true, selected: 2 }],
+        ['a grade past Easy', { ...base, revealed: true, selected: 4, graded }],
+        ['a negative grade', { ...base, revealed: true, selected: -1, graded }],
+        ['revealed: false', { ...base, revealed: false }],
+        ['a non-boolean revealed', { ...base, revealed: 'yes' }],
+        ['a hint', { ...base, hint: { eliminated: [1, 2] } }],
+        ['a retry', { ...base, queue: [{ ...base.queue[0], isRetry: true }] }],
+        ['options', { ...base, queue: [{ ...base.queue[0], options: [] }] }],
+        ['a correctIndex', { ...base, queue: [{ ...base.queue[0], correctIndex: 0 }] }],
+        ['an answer shown past the end', { ...base, index: 1, revealed: true }],
+    ])('rejects %s', (_, state) => {
+        expect(load(state)).toBeUndefined();
+    });
+
+    it('rejects a shown answer on a multiple-choice question', () => {
+        const queue = [buildQuestion(hello, 'match', POOL, seeded(1))];
+        expect(load({ ...base, queue })).toBeDefined();
+        expect(load({ ...base, queue, revealed: true })).toBeUndefined();
+    });
+});
+
 describe('refreshQuizState', () => {
     const [hello, thanks, hungry] = POOL;
 
@@ -593,11 +660,11 @@ describe('refreshQuizState', () => {
         return POOL.map((card) => (card.id === id ? edit(card) : card));
     }
 
-    function wrong(question: QuizQuestion): number {
+    function wrong(question: ChoiceQuestion): number {
         return (question.correctIndex + 1) % question.options.length;
     }
 
-    function distractorCard(question: QuizQuestion): PairCard {
+    function distractorCard(question: ChoiceQuestion): PairCard {
         const option = question.options.find((_, i) => i !== question.correctIndex);
         const card = POOL.find((c) => c.target.text === option?.text);
         if (!card) throw new Error('distractor card not found');
@@ -644,7 +711,7 @@ describe('refreshQuizState', () => {
         [
             'a distractor card whose text changed',
             () => {
-                const card = distractorCard(storedState().queue[0]);
+                const card = distractorCard(choice(storedState().queue[0]));
                 return poolWith(card.id, (c) => ({ ...c, target: { ...c.target, text: 'ちがう' } }));
             },
         ],
@@ -654,15 +721,18 @@ describe('refreshQuizState', () => {
     });
 
     it.each<[string, (s: QuizProgressState) => void]>([
-        ['a tampered option image', (s) => (s.queue[2].options[wrong(s.queue[2])].imageUrl = '/x.jpg')],
-        ['a tampered correct image', (s) => (s.queue[2].options[s.queue[2].correctIndex].imageUrl = '/x.jpg')],
-        ['a tampered option text', (s) => (s.queue[0].options[wrong(s.queue[0])].text = 'にせもの')],
-        ['a tampered reading option', (s) => (s.queue[1].options[wrong(s.queue[1])].text = 'にせもの')],
-        ['a tampered option language', (s) => (s.queue[0].options[0].lang = 'es')],
-        ['a wrong correct option', (s) => (s.queue[0].correctIndex = wrong(s.queue[0]))],
-        ['a wrong correct reading', (s) => (s.queue[1].correctIndex = wrong(s.queue[1]))],
+        ['a tampered option image', (s) => (choice(s.queue[2]).options[wrong(choice(s.queue[2]))].imageUrl = '/x.jpg')],
+        [
+            'a tampered correct image',
+            (s) => (choice(s.queue[2]).options[choice(s.queue[2]).correctIndex].imageUrl = '/x.jpg'),
+        ],
+        ['a tampered option text', (s) => (choice(s.queue[0]).options[wrong(choice(s.queue[0]))].text = 'にせもの')],
+        ['a tampered reading option', (s) => (choice(s.queue[1]).options[wrong(choice(s.queue[1]))].text = 'にせもの')],
+        ['a tampered option language', (s) => (choice(s.queue[0]).options[0].lang = 'es')],
+        ['a wrong correct option', (s) => (choice(s.queue[0]).correctIndex = wrong(choice(s.queue[0])))],
+        ['a wrong correct reading', (s) => (choice(s.queue[1]).correctIndex = wrong(choice(s.queue[1])))],
         ['a mode swapped for another', (s) => (s.queue[0].mode = 'meaning')],
-        ['duplicate options', (s) => (s.queue[0].options[1] = { ...s.queue[0].options[0] })],
+        ['duplicate options', (s) => (choice(s.queue[0]).options[1] = { ...choice(s.queue[0]).options[0] })],
         ['a question card id that is gone', (s) => (s.queue[0].card.id = 'gone-cat-01')],
         ['a result card id that is gone', (s) => (s.results[0].card.id = 'gone-cat-01')],
     ])('rejects a stored quiz with %s', (_, mutate) => {
@@ -675,13 +745,13 @@ describe('refreshQuizState', () => {
 describe('option segments', () => {
     const hungry = POOL[2];
 
-    function restored(): { quiz: QuizProgressState; question: QuizQuestion } {
+    function restored(): { quiz: QuizProgressState; question: ChoiceQuestion } {
         const question = buildQuestion(hungry, 'match', POOL, seeded(3));
         const quiz: QuizProgressState = { queue: [question], index: 0, selected: null, results: [] };
         const loaded = roundTrip({ ...quizSession(), quiz })?.quiz;
         if (!loaded) throw new Error('session was rejected');
         expect(loaded).toEqual(quiz);
-        return { quiz: loaded, question: loaded.queue[0] };
+        return { quiz: loaded, question: choice(loaded.queue[0]) };
     }
 
     it('survive save, load and refresh', () => {
@@ -690,7 +760,7 @@ describe('option segments', () => {
         expect(refreshQuizState(quiz, POOL)).toEqual(quiz);
     });
 
-    it.each<[string, (question: QuizQuestion) => void]>([
+    it.each<[string, (question: ChoiceQuestion) => void]>([
         [
             'a tampered segment reading',
             (q) =>

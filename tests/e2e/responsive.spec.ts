@@ -7,12 +7,15 @@ import {
     finishQuiz,
     forceNextRandom,
     gotoHome,
+    gradeGroup,
+    gradeRecall,
     LEVEL_1,
     LEVEL_2,
     LEVEL_3,
     openLaterLevelsNow,
     overflowingElements,
     quizSummary,
+    showAnswerButton,
     test,
     startLearn,
     startQuiz,
@@ -356,6 +359,22 @@ for (const viewport of VIEWPORTS) {
         await expect(page.getByRole('button', { name: 'Tough Cats (24)' })).toBeEnabled();
         await expect(page.getByRole('button', { name: 'Review next 10 (24 due)' })).toBeEnabled();
         await checkState(page, viewport, 'home-tough', body, touch);
+
+        await page.getByRole('button', { name: 'Review next 10 (24 due)' }).click();
+        await expect(showAnswerButton(page)).toBeVisible();
+        await checkState(page, viewport, 'recall-question', body, touch);
+        await showAnswerButton(page).click();
+        await expect(gradeGroup(page).getByRole('button')).toHaveCount(4);
+        await checkState(page, viewport, 'recall-revealed', body, touch);
+        await gradeRecall(page, 'Again');
+        await expect(page.getByText('Not quite!')).toBeVisible();
+        await checkState(page, viewport, 'recall-graded', body, touch);
+        await page.evaluate(
+            (progress) => window.localStorage.setItem('lingocat:progress', progress),
+            allToughProgress(),
+        );
+        await page.goto('/');
+        await expectHome(page);
 
         await page.getByRole('button', { name: 'Tough Cats (24)' }).click();
         await expect(page.getByTestId('session-badge')).toHaveText('Cram Mode · Ungraded');

@@ -15,6 +15,10 @@ function isTypingTarget(target: EventTarget | null): boolean {
     return target.isContentEditable || tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
 }
 
+function isPressable(target: EventTarget | null): boolean {
+    return target instanceof Element && target.closest('button, a[href]') !== null;
+}
+
 function bindingName(event: KeyboardEvent): string | null {
     if (event.altKey) return null;
     if (!event.ctrlKey && !event.metaKey) return normalizeKey(event);
@@ -25,6 +29,7 @@ export function useHotkeys(bindings: HotkeyMap, enabled = true): void {
     const onKeyDown = useEffectEvent((event: KeyboardEvent) => {
         if (event.defaultPrevented || isTypingTarget(event.target)) return;
         const name = bindingName(event);
+        if (name === 'Space' && isPressable(event.target)) return;
         const handler = name === null ? undefined : bindings[name];
         if (!handler) return;
         event.preventDefault();

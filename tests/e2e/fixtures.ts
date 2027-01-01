@@ -131,13 +131,40 @@ export async function learnLevel(page: Page, name: string): Promise<void> {
     await expectHome(page);
 }
 
+export const showAnswerButton = (page: Page) => page.getByRole('button', { name: /^Show answer/ });
+export const gradeGroup = (page: Page) => page.getByRole('group', { name: 'How well did you know it?' });
+
+/**
+ * Repeats `press` until `done` shows: a recall question ignores a press that follows an advance or a reveal at once, as
+ * the second half of a double press. `press` must be harmless once `done` shows.
+ */
+export async function pressUntil(press: () => Promise<void>, done: Locator): Promise<void> {
+    await expect(async () => {
+        if (!(await done.isVisible())) await press();
+        await expect(done).toBeVisible({ timeout: 150 });
+    }).toPass({ timeout: 10_000, intervals: [50] });
+}
+
+export async function revealRecall(page: Page): Promise<void> {
+    await expect(showAnswerButton(page).or(gradeGroup(page))).toBeVisible();
+    await pressUntil(() => showAnswerButton(page).click({ timeout: 1000 }), gradeGroup(page));
+}
+
+/** Grades the open recall question, showing its answer first if needed. */
+export async function gradeRecall(page: Page, grade: 'Again' | 'Hard' | 'Good' | 'Easy'): Promise<void> {
+    await revealRecall(page);
+    const button = gradeGroup(page).getByRole('button', { name: new RegExp(`^${grade},`) });
+    await pressUntil(() => button.click({ timeout: 1000 }), page.getByRole('button', { name: /^Got it/ }));
+}
+
 export async function finishQuiz(page: Page): Promise<void> {
     const summary = quizSummary(page);
     const firstOption = page.getByRole('button', { name: /^Option 1:/ });
     for (let step = 0; step < 40; step++) {
-        await expect(summary.or(firstOption)).toBeVisible();
+        await expect(summary.or(firstOption).or(showAnswerButton(page))).toBeVisible();
         if (await summary.isVisible()) return;
-        await firstOption.click();
+        if (await showAnswerButton(page).isVisible()) await gradeRecall(page, 'Good');
+        else await firstOption.click();
         await page.getByRole('button', { name: /^Got it/ }).click();
     }
     await expect(summary).toBeVisible();

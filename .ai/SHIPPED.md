@@ -477,6 +477,27 @@ the current design: for how the app works today, read [`ARCHITECTURE.md`](ARCHIT
       - Add Undo to the keyboard list in `CLAUDE.md` and to the Home footer hints; describe it briefly in the quiz section of `CLAUDE.md`.
       - **Done when:** `story-28-undo.spec.ts` shows that a wrong tap, Undo, then the right tap leaves one `Good` review (repetitions 1, lapses 0, due about 10 min later) and a first-try-correct summary with no "Second chance"; that the reopened question has the same options in order and shows no answer; and covers right-then-wrong, a used hint, reload before and after Undo, repeated undos, `Z` and `Ctrl+Z`, leaving after Undo, "Second chance" and Tough Cats, and no Undo on the summary or in the inspector. It calls `captureState` for the answered state with Undo and the reopened question. The responsive walk covers the answered state.
 
+- [x] **Story 29: "Think, Then Reveal" Recall Mode**
+  - **Priority**: P2 (#1)
+  - **User Goal**: As a learner whose cards have passed the learning stage, I want to recall the Japanese myself before seeing it, then grade how well I knew it, so that "Mastered" means I can produce the phrase, not just pick it out of four options. Today all three games are multiple choice, and a card is Mastered after about three correct picks over ~10 days.
+  - **Acceptance Criteria**:
+    - Add a `QuizMode` `'recall'` in `src/lib/quiz.ts`. The prompt shows the cat photo and the source phrase only. **Show answer** (`Space`/`Enter`) reveals the target phrase, its reading (respecting the reading toggle) and the translation.
+    - After revealing, four grade buttons **Again / Hard / Good / Easy** (keys `1`–`4`) each show the interval they would schedule (e.g. "in 3 days"), from a pure preview function in `srs.ts`. This is the first use of `Grade.Easy`.
+    - Only cards in `review` schedule status get `'recall'`, in Review sessions (default: always, for those cards). New and learning cards, level quizzes and Tough Cats keep the multiple-choice games. `buildQuiz` and `createSessionView` (`LingoCatApp.tsx`) don't receive progress today; pass it in (Story 19 reuses this).
+    - Stats: `Again` counts as a miss and queues an ungraded "Second chance" (as a multiple-choice question); `Hard`/`Good`/`Easy` count as correct on the first try. Newly mastered and the celebration work as for other modes.
+    - The Cat Paw hint is not offered on `'recall'`. Undo (Story 28) applies to the grade press, returning to the revealed state.
+    - `sessionState.ts` persists and validates `'recall'` questions and whether the answer is revealed, so a reload resumes in the same state.
+    - Update `CLAUDE.md` (the list of mini-games, keyboard shortcuts) and `.ai/ARCHITECTURE.md`.
+  - **Edge Cases**:
+    - Nothing on screen gives the answer away before **Show answer**: no target text, reading or answer options, and no speaker button if Story 18 has shipped.
+    - Grade buttons meet the touch-size rule (44×44px) at 360px and don't wrap into an ambiguous order; their colours read in dark mode.
+    - Pressing `1`–`4` before revealing does nothing.
+  - **Tasks**:
+    - [x] T1: Recall mode, end to end.
+      - **Scope:** `src/lib/{quiz,srs,sessionState}.ts` and their tests, `src/components/QuizSession.tsx`, `src/components/AnswerOptions.tsx`, `src/components/LingoCatApp.tsx`, `src/components/CardInspector.tsx` (type names only), new `src/components/RecallCard.tsx`, `src/hooks/useHotkeys.ts` (only if `Space` needs it), new `tests/e2e/story-29-recall.spec.ts`, `tests/e2e/{fixtures,responsive.spec,session.spec,story-14-celebration.spec,story-28-undo.spec}.ts` (only for review cards that now get recall, plus the layout walk), `CLAUDE.md`, `.ai/ARCHITECTURE.md`.
+      - **Design:** `QuizQuestion` becomes a union discriminated by `mode`: choice questions keep `options`/`correctIndex`; a recall question has neither. After a grade, the revealed answer stays with the chosen grade marked, and the usual "Got it" + Undo follow. `Enter`/`Space` reveal; they grade only on a grade button the learner has focused. Undo returns to the revealed state, with intervals previewed from the card as it was before the first grade.
+      - **Done when:** the E2E spec shows that before **Show answer** neither the target text nor its reading is anywhere in the DOM (alt text and aria labels included) and `1`–`4` do nothing; that each button's interval matches what its press schedules; that `Again` queues a multiple-choice "Second chance"; and that a reload resumes before reveal, after reveal and after the grade. `captureState` covers all three states, in light and dark at 360px. New, learning, level-quiz and Tough Cats cards still get multiple choice.
+
 - [x] **Story 31: Difficulty Sections, Unlock Order & Checkpoints**
   - **Priority**: P1 (#4)
   - **User Goal**: As a learner, I want the course grouped into difficulty sections with an approximate exam level (JLPT for Japanese, CEFR for Spanish and Vietnamese), levels that open in order, a way to test out of levels I already know, and a checkpoint at the end of each section.

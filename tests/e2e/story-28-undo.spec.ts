@@ -5,8 +5,11 @@ import {
     expect,
     expectHome,
     gotoHome,
+    gradeGroup,
+    gradeRecall,
     LEVEL_1,
     quizSummary,
+    showAnswerButton,
     test,
     startQuiz,
     openVocabulary,
@@ -23,7 +26,7 @@ const LEVEL_1_SLUGS = ['hello', 'thank-you', 'excuse-me', 'yes', 'no', 'please',
 
 interface StoredQuestion {
     card: { id: string; source: { text: string } };
-    mode: 'match' | 'reading' | 'meaning';
+    mode: 'match' | 'reading' | 'meaning' | 'recall';
     correctIndex: number;
     isRetry: boolean;
     options: { text: string }[];
@@ -76,11 +79,15 @@ const announcement = (page: Page) => page.getByTestId('undo-announcement');
 
 async function answer(page: Page, correct: boolean): Promise<void> {
     const { queue, index, hint } = await storedQuiz(page);
-    const { correctIndex, options } = queue[index];
-    const wrong = options.findIndex((_, i) => i !== correctIndex && !hint?.eliminated.includes(i));
-    await optionButtons(page)
-        .nth(correct ? correctIndex : wrong)
-        .click();
+    const { mode, correctIndex, options } = queue[index];
+    if (mode === 'recall') {
+        await gradeRecall(page, correct ? 'Good' : 'Again');
+    } else {
+        const wrong = options.findIndex((_, i) => i !== correctIndex && !hint?.eliminated.includes(i));
+        await optionButtons(page)
+            .nth(correct ? correctIndex : wrong)
+            .click();
+    }
     await expect(gotIt(page)).toBeVisible();
 }
 
@@ -304,14 +311,16 @@ test.describe('Undo a misclicked answer', () => {
             await gotoHome(page);
             await page.getByRole('button', { name: 'Review All Due (1)' }).click();
             await expect(page).toHaveURL(/view=review/);
-            await expect(optionButtons(page)).toHaveCount(4);
+            await expect(showAnswerButton(page)).toBeVisible();
 
             await answer(page, true);
             await undo(page);
+            await expect(gradeGroup(page).getByRole('button', { disabled: false })).toHaveCount(4);
             await answer(page, finalCorrect);
             await gotIt(page).click();
             if (!finalCorrect) {
                 await expect(page.getByText('Second chance', { exact: true })).toBeVisible();
+                await expect(optionButtons(page)).toHaveCount(4);
                 await answer(page, true);
                 await gotIt(page).click();
             }

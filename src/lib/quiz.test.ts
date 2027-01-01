@@ -4,13 +4,17 @@ import { CONCEPTS } from '@/data/cards';
 
 import { buildPairSyllabus, readingAid, type PairCard } from './pair';
 import {
+    answerCount,
     buildQuestion,
     buildQuiz,
+    buildRetry,
     hintEliminationCount,
+    isRightAnswer,
     pickEliminatedOptions,
     shuffle,
     supportsReadingQuiz,
-    type QuizMode,
+    type ChoiceMode,
+    type ChoiceQuestion,
     type QuizQuestion,
     type Rng,
 } from './quiz';
@@ -27,7 +31,7 @@ function seeded(seed: number): Rng {
 }
 
 const SEEDS = Array.from({ length: 25 }, (_, i) => i + 1);
-const MODES: readonly QuizMode[] = ['match', 'reading', 'meaning'];
+const MODES: readonly ChoiceMode[] = ['match', 'reading', 'meaning'];
 
 const enJa = buildPairSyllabus(CONCEPTS, { source: 'en', target: 'ja' }).cards;
 const viEs = buildPairSyllabus(CONCEPTS, { source: 'vi', target: 'es' }).cards;
@@ -38,14 +42,18 @@ function card(pool: readonly PairCard[], id: string): PairCard {
     return found;
 }
 
-function expectedAnswer(question: QuizQuestion): string {
+function choices(questions: readonly QuizQuestion[]): ChoiceQuestion[] {
+    return questions.filter((q) => q.mode !== 'recall');
+}
+
+function expectedAnswer(question: ChoiceQuestion): string {
     const { card: c } = question;
     if (question.mode === 'match') return c.target.text;
     if (question.mode === 'reading') return readingAid(c.target) ?? '';
     return c.source.text;
 }
 
-function expectWellFormed(question: QuizQuestion): void {
+function expectWellFormed(question: ChoiceQuestion): void {
     const texts = question.options.map((o) => o.text);
     expect(question.options).toHaveLength(4);
     expect(new Set(texts).size).toBe(texts.length);
@@ -190,7 +198,7 @@ describe('buildQuestion', () => {
 });
 
 describe('Cat Paw hint', () => {
-    function questionWith(count: number, correctIndex = 0): QuizQuestion {
+    function questionWith(count: number, correctIndex = 0): ChoiceQuestion {
         const base = buildQuestion(enJa[0], 'match', enJa, seeded(1));
         const wrong = base.options.filter((_, i) => i !== base.correctIndex);
         const options = wrong.slice(0, count - 1);
@@ -243,7 +251,8 @@ describe('buildQuiz', () => {
         const quiz = buildQuiz(level1, enJa, seeded(42));
         expect(quiz.map((q) => q.card.id).sort()).toEqual(level1.map((c) => c.id).sort());
         expect(quiz.every((q) => !q.isRetry)).toBe(true);
-        quiz.forEach(expectWellFormed);
+        expect(choices(quiz)).toHaveLength(quiz.length);
+        choices(quiz).forEach(expectWellFormed);
     });
 
     it('mixes the mini-games', () => {
@@ -253,5 +262,56 @@ describe('buildQuiz', () => {
 
     it('is reproducible for the same seed', () => {
         expect(buildQuiz(level1, enJa, seeded(9))).toEqual(buildQuiz(level1, enJa, seeded(9)));
+    });
+
+    it('asks exactly the given cards as recall questions, which carry no options', () => {
+        const recallIds = new Set(level1.slice(0, 3).map((c) => c.id));
+        const quiz = buildQuiz(level1, enJa, seeded(42), recallIds);
+        expect(quiz.map((q) => q.card.id).sort()).toEqual(level1.map((c) => c.id).sort());
+        const recall = quiz.filter((q) => q.mode === 'recall');
+        expect(new Set(recall.map((q) => q.card.id))).toEqual(recallIds);
+        for (const { card: c, ...question } of recall) {
+            expect(question).toEqual({ key: `recall:${c.id}:first`, mode: 'recall', isRetry: false });
+        }
+        expect(choices(quiz)).toHaveLength(level1.length - 3);
+        choices(quiz).forEach(expectWellFormed);
+    });
+
+    it('builds the same multiple-choice quiz when no card is recalled', () => {
+        expect(buildQuiz(level1, enJa, seeded(9), new Set())).toEqual(buildQuiz(level1, enJa, seeded(9)));
+    });
+
+    it('keeps the other cards rotating evenly through the mini-games', () => {
+        const withReading = enJa.filter(supportsReadingQuiz).slice(0, 12);
+        const recallIds = new Set(withReading.filter((_, i) => i % 2 === 0).map((c) => c.id));
+        const modes = choices(buildQuiz(withReading, enJa, seeded(4), recallIds)).map((q) => q.mode);
+        for (const mode of MODES) expect(modes.filter((m) => m === mode)).toHaveLength(2);
+    });
+});
+
+describe('recall questions', () => {
+    const [recall] = buildQuiz([enJa[0]], enJa, seeded(1), new Set([enJa[0].id]));
+
+    it('take one of four grades, and only Again is a miss', () => {
+        expect(answerCount(recall)).toBe(4);
+        expect([0, 1, 2, 3].map((i) => isRightAnswer(recall, i))).toEqual([false, true, true, true]);
+    });
+
+    it('are re-asked as Cat-to-Phrase', () => {
+        const retry = buildRetry(recall, enJa, seeded(1));
+        expect([retry.mode, retry.isRetry, retry.card]).toEqual(['match', true, enJa[0]]);
+        expectWellFormed(retry);
+    });
+});
+
+describe('multiple-choice questions', () => {
+    it('have only their correct option right, and are re-asked in the same mode', () => {
+        for (const mode of MODES) {
+            const question = buildQuestion(card(enJa, 'hungry-cat-01'), mode, enJa, seeded(2));
+            expect(answerCount(question)).toBe(4);
+            const right = [0, 1, 2, 3].filter((i) => isRightAnswer(question, i));
+            expect(right).toEqual([question.correctIndex]);
+            expect(buildRetry(question, enJa, seeded(2))).toMatchObject({ mode, isRetry: true });
+        }
     });
 });
