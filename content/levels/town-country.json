@@ -1,0 +1,79 @@
+{
+    "$schema": "../schema/level.schema.json",
+    "title": "Town & Country",
+    "icon": "cityscape",
+    "concepts": [
+        {
+            "slug": "city",
+            "text": "City",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTU1ODY2MA"
+            }
+        },
+        {
+            "slug": "countryside",
+            "text": "Countryside",
+            "photo": {
+                "source": "thecatapi",
+                "id": "24p"
+            }
+        },
+        {
+            "slug": "country-nation",
+            "text": "Country (nation)",
+            "photo": {
+                "source": "thecatapi",
+                "id": "5ic"
+            }
+        },
+        {
+            "slug": "river",
+            "text": "River",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTg5OTI0Ng"
+            }
+        },
+        {
+            "slug": "desert-island",
+            "text": "Desert island",
+            "photo": {
+                "source": "thecatapi",
+                "id": "9m4"
+            }
+        },
+        {
+            "slug": "rain",
+            "text": "Rain",
+            "photo": {
+                "source": "thecatapi",
+                "id": "75k"
+            }
+        },
+        {
+            "slug": "art-museum",
+            "text": "Art museum",
+            "photo": {
+                "source": "thecatapi",
+                "id": "8bo"
+            }
+        },
+        {
+            "slug": "stationery-shop",
+            "text": "Stationery shop",
+            "photo": {
+                "source": "thecatapi",
+                "id": "8hi"
+            }
+        },
+        {
+            "slug": "place",
+            "text": "It's a quiet place",
+            "photo": {
+                "source": "thecatapi",
+                "id": "UFao82MoD"
+            }
+        }
+    ]
+}

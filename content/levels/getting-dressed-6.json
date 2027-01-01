@@ -1,0 +1,63 @@
+{
+    "$schema": "../schema/level.schema.json",
+    "title": "Getting Dressed",
+    "icon": "necktie",
+    "concepts": [
+        {
+            "slug": "jacket",
+            "text": "Jacket",
+            "photo": {
+                "source": "thecatapi",
+                "id": "2vc"
+            }
+        },
+        {
+            "slug": "underwear",
+            "text": "Underwear",
+            "photo": {
+                "source": "thecatapi",
+                "id": "3cs"
+            }
+        },
+        {
+            "slug": "japanese-clothes",
+            "text": "Japanese clothes",
+            "photo": {
+                "source": "thecatapi",
+                "id": "99f"
+            }
+        },
+        {
+            "slug": "put-on-a-hat",
+            "text": "Put on (a hat)",
+            "photo": {
+                "source": "thecatapi",
+                "id": "7g9"
+            }
+        },
+        {
+            "slug": "put-on-glasses",
+            "text": "Put on (glasses)",
+            "photo": {
+                "source": "thecatapi",
+                "id": "8ru"
+            }
+        },
+        {
+            "slug": "handmade",
+            "text": "Handmade",
+            "photo": {
+                "source": "thecatapi",
+                "id": "l7"
+            }
+        },
+        {
+            "slug": "one-pair-of-shoes",
+            "text": "There is one pair of shoes",
+            "photo": {
+                "source": "thecatapi",
+                "id": "1eb"
+            }
+        }
+    ]
+}

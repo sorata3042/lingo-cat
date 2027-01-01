@@ -1,0 +1,146 @@
+{
+    "$schema": "../../schema/translation.schema.json",
+    "title": "もっと くわしく",
+    "phrases": {
+        "same": {
+            "text": "同じ色",
+            "readingText": "おなじいろ",
+            "readingDistractors": ["おのじいろ", "おなしいろ", "どうじいろ"],
+            "segments": [
+                {
+                    "text": "同",
+                    "reading": "おな"
+                },
+                {
+                    "text": "じ"
+                },
+                {
+                    "text": "色",
+                    "reading": "いろ"
+                }
+            ]
+        },
+        "be-different": {
+            "text": "目の色が違います",
+            "readingText": "めのいろがちがいます",
+            "readingDistractors": ["めのいろがちかいます", "めのいろがじがいます", "めのいろがいがいます"],
+            "segments": [
+                {
+                    "text": "目",
+                    "reading": "め"
+                },
+                {
+                    "text": "の"
+                },
+                {
+                    "text": "色",
+                    "reading": "いろ"
+                },
+                {
+                    "text": "が"
+                },
+                {
+                    "text": "違",
+                    "reading": "ちが"
+                },
+                {
+                    "text": "います"
+                }
+            ]
+        },
+        "thick-round-things": {
+            "text": "太い",
+            "readingText": "ふとい",
+            "readingDistractors": ["ぶとい", "ふどい", "おおい"],
+            "segments": [
+                {
+                    "text": "太",
+                    "reading": "ふと"
+                },
+                {
+                    "text": "い"
+                }
+            ]
+        },
+        "thin-slender": {
+            "text": "細い",
+            "readingText": "ほそい",
+            "readingDistractors": ["ほぞい", "ほうそい", "ほさい"],
+            "segments": [
+                {
+                    "text": "細",
+                    "reading": "ほそ"
+                },
+                {
+                    "text": "い"
+                }
+            ]
+        },
+        "slow-late": {
+            "text": "遅い",
+            "readingText": "おそい",
+            "readingDistractors": ["おぞい", "おくい", "おうそい"],
+            "segments": [
+                {
+                    "text": "遅",
+                    "reading": "おそ"
+                },
+                {
+                    "text": "い"
+                }
+            ]
+        },
+        "bad-at": {
+            "text": "下手",
+            "readingText": "へた",
+            "readingDistractors": ["へだ", "へて", "べた"],
+            "segments": [
+                {
+                    "text": "下手",
+                    "reading": "へた"
+                }
+            ]
+        },
+        "sturdy": {
+            "text": "丈夫な箱",
+            "readingText": "じょうぶなはこ",
+            "readingDistractors": ["じょぶなはこ", "じょうふなはこ", "しょうぶなはこ"],
+            "segments": [
+                {
+                    "text": "丈",
+                    "reading": "じょう"
+                },
+                {
+                    "text": "夫",
+                    "reading": "ぶ"
+                },
+                {
+                    "text": "な"
+                },
+                {
+                    "text": "箱",
+                    "reading": "はこ"
+                }
+            ]
+        },
+        "cute": {
+            "text": "かわいい",
+            "readingText": "かわいい"
+        },
+        "splendid": {
+            "text": "立派",
+            "readingText": "りっぱ",
+            "readingDistractors": ["りぱ", "りつは", "りっは"],
+            "segments": [
+                {
+                    "text": "立",
+                    "reading": "りっ"
+                },
+                {
+                    "text": "派",
+                    "reading": "ぱ"
+                }
+            ]
+        }
+    }
+}

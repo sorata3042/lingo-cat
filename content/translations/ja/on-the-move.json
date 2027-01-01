@@ -1,0 +1,123 @@
+{
+    "$schema": "../../schema/translation.schema.json",
+    "title": "うごきます",
+    "phrases": {
+        "walk": {
+            "text": "歩きます",
+            "readingText": "あるきます",
+            "readingDistractors": ["あろきます", "あるぎます", "ほきます"],
+            "segments": [
+                {
+                    "text": "歩",
+                    "reading": "ある"
+                },
+                {
+                    "text": "きます"
+                }
+            ]
+        },
+        "run": {
+            "text": "走ります",
+            "readingText": "はしります",
+            "readingDistractors": ["はじります", "はちります", "そうります"],
+            "segments": [
+                {
+                    "text": "走",
+                    "reading": "はし"
+                },
+                {
+                    "text": "ります"
+                }
+            ]
+        },
+        "stand-up": {
+            "text": "立ちます",
+            "readingText": "たちます",
+            "readingDistractors": ["だちます", "たつます", "りつちます"],
+            "segments": [
+                {
+                    "text": "立",
+                    "reading": "た"
+                },
+                {
+                    "text": "ちます"
+                }
+            ]
+        },
+        "fly-jump": {
+            "text": "飛びます",
+            "readingText": "とびます",
+            "readingDistractors": ["とみます", "どびます", "ひびます"],
+            "segments": [
+                {
+                    "text": "飛",
+                    "reading": "と"
+                },
+                {
+                    "text": "びます"
+                }
+            ]
+        },
+        "walk-stroll": {
+            "text": "散歩",
+            "readingText": "さんぽ",
+            "readingDistractors": ["さんほ", "さんぼ", "さっぽ"],
+            "segments": [
+                {
+                    "text": "散",
+                    "reading": "さん"
+                },
+                {
+                    "text": "歩",
+                    "reading": "ぽ"
+                }
+            ]
+        },
+        "jogging": {
+            "text": "ジョギング",
+            "readingText": "ジョギング"
+        },
+        "athletic-person": {
+            "text": "スポーツマン",
+            "readingText": "スポーツマン"
+        },
+        "slowly": {
+            "text": "ゆっくり歩きます",
+            "readingText": "ゆっくりあるきます",
+            "readingDistractors": ["ゆっくりあろきます", "ゆっくりあるぎます", "ゆっくりほきます"],
+            "segments": [
+                {
+                    "text": "ゆっくり"
+                },
+                {
+                    "text": "歩",
+                    "reading": "ある"
+                },
+                {
+                    "text": "きます"
+                }
+            ]
+        },
+        "quickly-early": {
+            "text": "早く起きます",
+            "readingText": "はやくおきます",
+            "readingDistractors": ["はあくおきます", "ばやくおきます", "そうくおきます"],
+            "segments": [
+                {
+                    "text": "早",
+                    "reading": "はや"
+                },
+                {
+                    "text": "く"
+                },
+                {
+                    "text": "起",
+                    "reading": "お"
+                },
+                {
+                    "text": "きます"
+                }
+            ]
+        }
+    }
+}

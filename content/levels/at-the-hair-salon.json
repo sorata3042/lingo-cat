@@ -1,0 +1,55 @@
+{
+    "$schema": "../schema/level.schema.json",
+    "title": "At the Hair Salon",
+    "icon": "scissors",
+    "concepts": [
+        {
+            "slug": "haircut",
+            "text": "Haircut",
+            "photo": {
+                "source": "thecatapi",
+                "id": "JKITuMU25"
+            }
+        },
+        {
+            "slug": "perm",
+            "text": "Perm",
+            "photo": {
+                "source": "thecatapi",
+                "id": "jnqO9lwG2"
+            }
+        },
+        {
+            "slug": "hair-color",
+            "text": "Hair color",
+            "photo": {
+                "source": "thecatapi",
+                "id": "366"
+            }
+        },
+        {
+            "slug": "hairstyle",
+            "text": "Hairstyle",
+            "photo": {
+                "source": "thecatapi",
+                "id": "7ig"
+            }
+        },
+        {
+            "slug": "decoration",
+            "text": "Decoration",
+            "photo": {
+                "source": "thecatapi",
+                "id": "O4yjcTJOh"
+            }
+        },
+        {
+            "slug": "performance",
+            "text": "Performance",
+            "photo": {
+                "source": "thecatapi",
+                "id": "3oa"
+            }
+        }
+    ]
+}

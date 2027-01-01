@@ -4,7 +4,11 @@
         {
             "id": "beginner-1",
             "title": "Beginner 1",
-            "examLabels": { "ja": "≈ JLPT N5", "es": "≈ CEFR A1", "vi": "≈ CEFR A1" },
+            "examLabels": {
+                "ja": "≈ JLPT N5",
+                "es": "≈ CEFR A1",
+                "vi": "≈ CEFR A1"
+            },
             "levels": [
                 "greetings",
                 "travel",
@@ -20,6 +24,219 @@
                 "days-of-week",
                 "numbers",
                 "money"
+            ]
+        },
+        {
+            "id": "beginner-2",
+            "title": "Beginner 2",
+            "examLabels": {
+                "ja": "≈ JLPT N5"
+            },
+            "levels": [
+                "people",
+                "jobs",
+                "countries",
+                "this-that",
+                "fruit",
+                "snacks-drinks",
+                "clothes-accessories",
+                "gadgets-stationery",
+                "home",
+                "out-about",
+                "eating-going-out",
+                "sizes-shapes",
+                "good-bad-tasty",
+                "how-it-feels",
+                "what-its-like",
+                "counting-things",
+                "time",
+                "calendar-holidays"
+            ]
+        },
+        {
+            "id": "beginner-3",
+            "title": "Beginner 3",
+            "examLabels": {
+                "ja": "≈ JLPT N5"
+            },
+            "levels": [
+                "meals",
+                "dishes",
+                "groceries-sweets",
+                "drinks",
+                "places-to-shop",
+                "work-study",
+                "languages",
+                "music-film-games",
+                "sports-outdoors",
+                "morning-to-night",
+                "going-places",
+                "sights-travel",
+                "seasons-weather",
+                "yesterday-today-tomorrow",
+                "months",
+                "dates",
+                "weeks-months-years",
+                "how-often-how-much",
+                "joining-sentences",
+                "family-people",
+                "around-the-house",
+                "things-at-home",
+                "small-creatures",
+                "where-is-it",
+                "north-south-east-west"
+            ]
+        },
+        {
+            "id": "beginner-4",
+            "title": "Beginner 4",
+            "examLabels": {
+                "ja": "≈ JLPT N5"
+            },
+            "levels": [
+                "family",
+                "zoo-pets",
+                "polite-family-people",
+                "at-the-table",
+                "body",
+                "colors-shapes",
+                "bigger-smaller-more",
+                "feelings",
+                "food-drink",
+                "getting-dressed",
+                "transport",
+                "hobbies",
+                "on-the-move",
+                "home-moving",
+                "turn-it-on-close-it",
+                "washing-up",
+                "helping-talking",
+                "town-country",
+                "health",
+                "school-life",
+                "at-work-in-shops",
+                "take-it-bring-it",
+                "little-words"
+            ]
+        },
+        {
+            "id": "beginner-5",
+            "title": "Beginner 5",
+            "examLabels": {
+                "ja": "≈ JLPT N5"
+            },
+            "levels": [
+                "food-cooking",
+                "fruit-vegetables",
+                "about-a-person",
+                "style-clothes",
+                "shops-streets",
+                "japanese-culture",
+                "office-tech",
+                "in-class",
+                "nature-world",
+                "daily-life",
+                "how-it-is",
+                "streets-buildings",
+                "more-actions",
+                "describing-more",
+                "words-paper",
+                "when-how-much-more",
+                "little-words-5",
+                "please-thank-you"
+            ]
+        },
+        {
+            "id": "beginner-6",
+            "title": "Beginner 6",
+            "examLabels": {
+                "ja": "≈ JLPT N4"
+            },
+            "levels": [
+                "more-animals",
+                "sky-forest",
+                "time-of-day",
+                "meals-6",
+                "meat-taste",
+                "getting-dressed-6",
+                "plans-breaks",
+                "on-the-move-6",
+                "finding-the-way",
+                "everyday-phrases",
+                "feelings-dreams",
+                "staying-healthy",
+                "numbers-weather-alarms",
+                "who-they-are",
+                "starting-out",
+                "paying",
+                "at-the-hair-salon",
+                "doing-things",
+                "changing",
+                "around-the-world",
+                "study-sound",
+                "rooms-restrooms",
+                "arms-whiskers-injuries",
+                "land-water",
+                "around-the-room",
+                "more-to-wear"
+            ]
+        },
+        {
+            "id": "beginner-7",
+            "title": "Beginner 7",
+            "examLabels": {
+                "ja": "≈ JLPT N4"
+            },
+            "levels": [
+                "weather-light",
+                "tired-sleepy",
+                "feeling-unwell",
+                "friends-family",
+                "love-marriage",
+                "school-days",
+                "reading-writing",
+                "homes-neighbors",
+                "days-out",
+                "good-luck",
+                "sports-day",
+                "up-down-moving",
+                "on-the-road",
+                "true-or-false",
+                "lost-found",
+                "work-world",
+                "small-things",
+                "getting-there",
+                "around-the-city",
+                "crash-slip-run",
+                "hands-on"
+            ]
+        },
+        {
+            "id": "beginner-8",
+            "title": "Beginner 8",
+            "examLabels": {
+                "ja": "≈ JLPT N4"
+            },
+            "levels": [
+                "at-the-office",
+                "jobs-industry",
+                "research-study-abroad",
+                "oops",
+                "moods",
+                "thoughts-memories",
+                "visits-parties",
+                "tickets-travel",
+                "open-closed",
+                "around-the-house-8",
+                "taking-care",
+                "how-often-how-long",
+                "for-whom",
+                "describing-it-all",
+                "people-around-you",
+                "give-receive",
+                "try-win-or-lose",
+                "press-media",
+                "surely-finally"
             ]
         }
     ]

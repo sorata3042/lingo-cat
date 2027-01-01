@@ -1,0 +1,71 @@
+{
+    "$schema": "../schema/level.schema.json",
+    "title": "Arms, Whiskers & Injuries",
+    "icon": "grinning-cat",
+    "concepts": [
+        {
+            "slug": "arm",
+            "text": "Arm",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTk0MzEwNg"
+            }
+        },
+        {
+            "slug": "finger",
+            "text": "Finger",
+            "photo": {
+                "source": "thecatapi",
+                "id": "zGDgXEuKc"
+            }
+        },
+        {
+            "slug": "back-body",
+            "text": "Back (body)",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTg2Njg2MQ"
+            }
+        },
+        {
+            "slug": "throat",
+            "text": "Throat",
+            "photo": {
+                "source": "thecatapi",
+                "id": "4d4V586nt"
+            }
+        },
+        {
+            "slug": "beard-whiskers",
+            "text": "Beard, whiskers",
+            "photo": {
+                "source": "thecatapi",
+                "id": "q3fsSXiaj"
+            }
+        },
+        {
+            "slug": "blood",
+            "text": "Blood",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTY4NDM4Mg"
+            }
+        },
+        {
+            "slug": "injury",
+            "text": "Injury",
+            "photo": {
+                "source": "thecatapi",
+                "id": "7fq"
+            }
+        },
+        {
+            "slug": "injection",
+            "text": "Injection",
+            "photo": {
+                "source": "thecatapi",
+                "id": "u2Ezm_CgQ"
+            }
+        }
+    ]
+}

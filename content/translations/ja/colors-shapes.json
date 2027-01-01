@@ -1,0 +1,113 @@
+{
+    "$schema": "../../schema/translation.schema.json",
+    "title": "いろとかたち",
+    "phrases": {
+        "red": {
+            "text": "赤い",
+            "readingText": "あかい",
+            "readingDistractors": ["あがい", "あおい", "せきい"],
+            "segments": [
+                {
+                    "text": "赤",
+                    "reading": "あか"
+                },
+                {
+                    "text": "い"
+                }
+            ]
+        },
+        "blue": {
+            "text": "青い",
+            "readingText": "あおい",
+            "readingDistractors": ["あうい", "あかい", "せいい"],
+            "segments": [
+                {
+                    "text": "青",
+                    "reading": "あお"
+                },
+                {
+                    "text": "い"
+                }
+            ]
+        },
+        "yellow": {
+            "text": "黄色い",
+            "readingText": "きいろい",
+            "readingDistractors": ["きろい", "きいいろい", "こういろい"],
+            "segments": [
+                {
+                    "text": "黄",
+                    "reading": "き"
+                },
+                {
+                    "text": "色",
+                    "reading": "いろ"
+                },
+                {
+                    "text": "い"
+                }
+            ]
+        },
+        "brown": {
+            "text": "茶色い",
+            "readingText": "ちゃいろい",
+            "readingDistractors": ["ちゃいろうい", "ちゃしょくい", "ちいろい"],
+            "segments": [
+                {
+                    "text": "茶",
+                    "reading": "ちゃ"
+                },
+                {
+                    "text": "色",
+                    "reading": "いろ"
+                },
+                {
+                    "text": "い"
+                }
+            ]
+        },
+        "green": {
+            "text": "緑",
+            "readingText": "みどり",
+            "readingDistractors": ["みとり", "みどい", "めどり"],
+            "segments": [
+                {
+                    "text": "緑",
+                    "reading": "みどり"
+                }
+            ]
+        },
+        "square": {
+            "text": "四角い",
+            "readingText": "しかくい",
+            "readingDistractors": ["しがくい", "よんかくい", "しっかくい"],
+            "segments": [
+                {
+                    "text": "四",
+                    "reading": "し"
+                },
+                {
+                    "text": "角",
+                    "reading": "かく"
+                },
+                {
+                    "text": "い"
+                }
+            ]
+        },
+        "round": {
+            "text": "丸い",
+            "readingText": "まるい",
+            "readingDistractors": ["まろい", "まっるい", "がんい"],
+            "segments": [
+                {
+                    "text": "丸",
+                    "reading": "まる"
+                },
+                {
+                    "text": "い"
+                }
+            ]
+        }
+    }
+}

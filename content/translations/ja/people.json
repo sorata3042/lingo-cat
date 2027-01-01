@@ -1,0 +1,152 @@
+{
+    "$schema": "../../schema/translation.schema.json",
+    "title": "ひと",
+    "phrases": {
+        "you": {
+            "text": "あなた",
+            "readingText": "あなた"
+        },
+        "he": {
+            "text": "彼",
+            "readingText": "かれ",
+            "readingDistractors": ["がれ", "かれい", "かね"],
+            "segments": [
+                {
+                    "text": "彼",
+                    "reading": "かれ"
+                }
+            ]
+        },
+        "she": {
+            "text": "彼女",
+            "readingText": "かのじょ",
+            "readingDistractors": ["かのじょう", "かれじょ", "かのしょ"],
+            "segments": [
+                {
+                    "text": "彼",
+                    "reading": "かの"
+                },
+                {
+                    "text": "女",
+                    "reading": "じょ"
+                }
+            ]
+        },
+        "person": {
+            "text": "人",
+            "readingText": "ひと",
+            "readingDistractors": ["ひど", "びと", "いと"],
+            "segments": [
+                {
+                    "text": "人",
+                    "reading": "ひと"
+                }
+            ]
+        },
+        "classmate": {
+            "text": "クラスメート",
+            "readingText": "クラスメート"
+        },
+        "landlord": {
+            "text": "大家さん",
+            "readingText": "おおやさん",
+            "readingDistractors": ["おやさん", "おうやさん", "おおいえさん"],
+            "segments": [
+                {
+                    "text": "大",
+                    "reading": "おお"
+                },
+                {
+                    "text": "家",
+                    "reading": "や"
+                },
+                {
+                    "text": "さん"
+                }
+            ]
+        },
+        "adult": {
+            "text": "大人",
+            "readingText": "おとな",
+            "readingDistractors": ["おどな", "おとうな", "おおひと"],
+            "segments": [
+                {
+                    "text": "大人",
+                    "reading": "おとな"
+                }
+            ]
+        },
+        "man": {
+            "text": "男の人",
+            "readingText": "おとこのひと",
+            "readingDistractors": ["おどこのひと", "おとこのじん", "おとごのひと"],
+            "segments": [
+                {
+                    "text": "男",
+                    "reading": "おとこ"
+                },
+                {
+                    "text": "の"
+                },
+                {
+                    "text": "人",
+                    "reading": "ひと"
+                }
+            ]
+        },
+        "woman": {
+            "text": "女の人",
+            "readingText": "おんなのひと",
+            "readingDistractors": ["おんなのひど", "おなのひと", "じょのひと"],
+            "segments": [
+                {
+                    "text": "女",
+                    "reading": "おんな"
+                },
+                {
+                    "text": "の"
+                },
+                {
+                    "text": "人",
+                    "reading": "ひと"
+                }
+            ]
+        },
+        "boy": {
+            "text": "男の子",
+            "readingText": "おとこのこ",
+            "readingDistractors": ["おとこのし", "おとごのこ", "おとこのご"],
+            "segments": [
+                {
+                    "text": "男",
+                    "reading": "おとこ"
+                },
+                {
+                    "text": "の"
+                },
+                {
+                    "text": "子",
+                    "reading": "こ"
+                }
+            ]
+        },
+        "girl": {
+            "text": "女の子",
+            "readingText": "おんなのこ",
+            "readingDistractors": ["おなのこ", "おんなのし", "おんなのご"],
+            "segments": [
+                {
+                    "text": "女",
+                    "reading": "おんな"
+                },
+                {
+                    "text": "の"
+                },
+                {
+                    "text": "子",
+                    "reading": "こ"
+                }
+            ]
+        }
+    }
+}

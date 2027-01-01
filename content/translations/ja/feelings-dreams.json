@@ -1,0 +1,153 @@
+{
+    "$schema": "../../schema/translation.schema.json",
+    "title": "気持ちと夢",
+    "phrases": {
+        "cry": {
+            "text": "泣きます",
+            "readingText": "なきます",
+            "readingDistractors": ["なみきます", "りつきます", "らきます"],
+            "segments": [
+                {
+                    "text": "泣",
+                    "reading": "な"
+                },
+                {
+                    "text": "きます"
+                }
+            ]
+        },
+        "get-angry": {
+            "text": "怒ります",
+            "readingText": "おこります",
+            "readingDistractors": ["おごります", "どります", "おとります"],
+            "segments": [
+                {
+                    "text": "怒",
+                    "reading": "おこ"
+                },
+                {
+                    "text": "ります"
+                }
+            ]
+        },
+        "feel-relieved": {
+            "text": "安心します",
+            "readingText": "あんしんします",
+            "readingDistractors": ["あんじんします", "やすしんします", "あしんします"],
+            "segments": [
+                {
+                    "text": "安",
+                    "reading": "あん"
+                },
+                {
+                    "text": "心",
+                    "reading": "しん"
+                },
+                {
+                    "text": "します"
+                }
+            ]
+        },
+        "worry": {
+            "text": "心配します",
+            "readingText": "しんぱいします",
+            "readingDistractors": ["しんはいします", "しんばいします", "こころはいします"],
+            "segments": [
+                {
+                    "text": "心",
+                    "reading": "しん"
+                },
+                {
+                    "text": "配",
+                    "reading": "ぱい"
+                },
+                {
+                    "text": "します"
+                }
+            ]
+        },
+        "think-it-over": {
+            "text": "考えます",
+            "readingText": "かんがえます",
+            "readingDistractors": ["おしえます", "かんかえます", "こうえます"],
+            "segments": [
+                {
+                    "text": "考",
+                    "reading": "かんが"
+                },
+                {
+                    "text": "えます"
+                }
+            ]
+        },
+        "dream": {
+            "text": "夢",
+            "readingText": "ゆめ",
+            "readingDistractors": ["ゆみ", "うめ", "ゆうめ"],
+            "segments": [
+                {
+                    "text": "夢",
+                    "reading": "ゆめ"
+                }
+            ]
+        },
+        "easy-comfortable": {
+            "text": "楽",
+            "readingText": "らく",
+            "readingDistractors": ["やく", "らぐ", "らっく"],
+            "segments": [
+                {
+                    "text": "楽",
+                    "reading": "らく"
+                }
+            ]
+        },
+        "free-freedom": {
+            "text": "自由",
+            "readingText": "じゆう",
+            "readingDistractors": ["じゆ", "しゆう", "じゅう"],
+            "segments": [
+                {
+                    "text": "自",
+                    "reading": "じ"
+                },
+                {
+                    "text": "由",
+                    "reading": "ゆう"
+                }
+            ]
+        },
+        "live-be-alive": {
+            "text": "猫は自由に生きます",
+            "readingText": "ねこはじゆうにいきます",
+            "readingDistractors": ["ねこはじゆうになまきます", "ねこはじゆうにうきます", "ねこはじゆうにせいきます"],
+            "segments": [
+                {
+                    "text": "猫",
+                    "reading": "ねこ"
+                },
+                {
+                    "text": "は"
+                },
+                {
+                    "text": "自",
+                    "reading": "じ"
+                },
+                {
+                    "text": "由",
+                    "reading": "ゆう"
+                },
+                {
+                    "text": "に"
+                },
+                {
+                    "text": "生",
+                    "reading": "い"
+                },
+                {
+                    "text": "きます"
+                }
+            ]
+        }
+    }
+}

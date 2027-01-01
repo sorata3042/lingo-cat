@@ -1,0 +1,79 @@
+{
+    "$schema": "../schema/level.schema.json",
+    "title": "How It Is",
+    "icon": "thinking-face",
+    "concepts": [
+        {
+            "slug": "fast",
+            "text": "Fast",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTg5NjYzMA"
+            }
+        },
+        {
+            "slug": "dangerous",
+            "text": "Dangerous",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MjA4ODgxMw"
+            }
+        },
+        {
+            "slug": "embarrassed",
+            "text": "Embarrassed",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTQ5OTQwMg"
+            }
+        },
+        {
+            "slug": "strange",
+            "text": "A strange face",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MjAyMTgwNA"
+            }
+        },
+        {
+            "slug": "rare-unusual",
+            "text": "Rare, unusual",
+            "photo": {
+                "source": "thecatapi",
+                "id": "165ok6ESN"
+            }
+        },
+        {
+            "slug": "be-enough",
+            "text": "There isn't enough food",
+            "photo": {
+                "source": "thecatapi",
+                "id": "2m2"
+            }
+        },
+        {
+            "slug": "be-late",
+            "text": "I'll be late for school",
+            "photo": {
+                "source": "thecatapi",
+                "id": "3qf"
+            }
+        },
+        {
+            "slug": "decide",
+            "text": "I'll decide on a name",
+            "photo": {
+                "source": "thecatapi",
+                "id": "3kg"
+            }
+        },
+        {
+            "slug": "give",
+            "text": "Give",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTY0Njg3MA"
+            }
+        }
+    ]
+}

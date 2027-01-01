@@ -1,0 +1,63 @@
+{
+    "$schema": "../schema/level.schema.json",
+    "title": "Good Luck",
+    "icon": "four-leaf-clover",
+    "concepts": [
+        {
+            "slug": "lottery-ticket",
+            "text": "Lottery ticket",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTYyNDMwMg"
+            }
+        },
+        {
+            "slug": "win-a-prize",
+            "text": "Win (a prize)",
+            "photo": {
+                "source": "thecatapi",
+                "id": "jd"
+            }
+        },
+        {
+            "slug": "lucky",
+            "text": "Lucky",
+            "photo": {
+                "source": "thecatapi",
+                "id": "sxIXJax6h"
+            }
+        },
+        {
+            "slug": "by-chance",
+            "text": "I met a friend at the station by chance",
+            "photo": {
+                "source": "thecatapi",
+                "id": "cZHbIzC_l"
+            }
+        },
+        {
+            "slug": "god",
+            "text": "God",
+            "photo": {
+                "source": "thecatapi",
+                "id": "5d6"
+            }
+        },
+        {
+            "slug": "save-money",
+            "text": "Save money",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTgyMDcwNA"
+            }
+        },
+        {
+            "slug": "freebie",
+            "text": "Freebie",
+            "photo": {
+                "source": "thecatapi",
+                "id": "ziBew-QH2"
+            }
+        }
+    ]
+}

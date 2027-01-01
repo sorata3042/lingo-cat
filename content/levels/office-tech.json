@@ -1,0 +1,103 @@
+{
+    "$schema": "../schema/level.schema.json",
+    "title": "Office & Tech",
+    "icon": "office-building",
+    "concepts": [
+        {
+            "slug": "salary",
+            "text": "Salary",
+            "photo": {
+                "source": "thecatapi",
+                "id": "ZdhQh9wc9"
+            }
+        },
+        {
+            "slug": "overtime",
+            "text": "Overtime every day",
+            "photo": {
+                "source": "thecatapi",
+                "id": "12d"
+            }
+        },
+        {
+            "slug": "file",
+            "text": "File",
+            "photo": {
+                "source": "thecatapi",
+                "id": "1mc"
+            }
+        },
+        {
+            "slug": "printout",
+            "text": "Printout",
+            "photo": {
+                "source": "thecatapi",
+                "id": "4o1"
+            }
+        },
+        {
+            "slug": "digital-camera",
+            "text": "Digital camera",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTU0ODE0NQ"
+            }
+        },
+        {
+            "slug": "manual",
+            "text": "Manual",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MjAzNjQ3Mw"
+            }
+        },
+        {
+            "slug": "setup",
+            "text": "Setting up a computer",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTk1NDM2NA"
+            }
+        },
+        {
+            "slug": "use",
+            "text": "Use",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTU4NDY0MQ"
+            }
+        },
+        {
+            "slug": "press-push",
+            "text": "Press, push",
+            "photo": {
+                "source": "thecatapi",
+                "id": "27l"
+            }
+        },
+        {
+            "slug": "quit",
+            "text": "Quit",
+            "photo": {
+                "source": "thecatapi",
+                "id": "6ja"
+            }
+        },
+        {
+            "slug": "get-tired",
+            "text": "Get tired",
+            "photo": {
+                "source": "thecatapi",
+                "id": "GIpj4xxPA"
+            }
+        },
+        {
+            "slug": "make-a-copy",
+            "text": "Make a copy",
+            "photo": {
+                "source": "thecatapi",
+                "id": "2fg"
+            }
+        }
+    ]
+}

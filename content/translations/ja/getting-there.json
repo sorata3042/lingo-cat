@@ -1,0 +1,152 @@
+{
+    "$schema": "../../schema/translation.schema.json",
+    "title": "のりもので いく",
+    "phrases": {
+        "boat-ship": {
+            "text": "船",
+            "readingText": "ふね",
+            "readingDistractors": ["ぶね", "ふに", "ほね"],
+            "segments": [
+                {
+                    "text": "船",
+                    "reading": "ふね"
+                }
+            ]
+        },
+        "motorcycle": {
+            "text": "オートバイ",
+            "readingText": "オートバイ"
+        },
+        "vehicle": {
+            "text": "乗り物",
+            "readingText": "のりもの",
+            "readingDistractors": ["のりぶつ", "のりもつ", "じょうりもの"],
+            "segments": [
+                {
+                    "text": "乗",
+                    "reading": "の"
+                },
+                {
+                    "text": "り"
+                },
+                {
+                    "text": "物",
+                    "reading": "もの"
+                }
+            ]
+        },
+        "limited-express": {
+            "text": "特急",
+            "readingText": "とっきゅう",
+            "readingDistractors": ["ときゅう", "とっきゅ", "とっこう"],
+            "segments": [
+                {
+                    "text": "特",
+                    "reading": "とっ"
+                },
+                {
+                    "text": "急",
+                    "reading": "きゅう"
+                }
+            ]
+        },
+        "depart": {
+            "text": "出発します",
+            "readingText": "しゅっぱつします",
+            "readingDistractors": ["しゅぱつします", "しゅっはつします", "しゅつばつします"],
+            "segments": [
+                {
+                    "text": "出",
+                    "reading": "しゅっ"
+                },
+                {
+                    "text": "発",
+                    "reading": "ぱつ"
+                },
+                {
+                    "text": "します"
+                }
+            ]
+        },
+        "driver": {
+            "text": "運転手",
+            "readingText": "うんてんしゅ",
+            "readingDistractors": ["うんてんて", "うんでんしゅ", "うんてんしゅう"],
+            "segments": [
+                {
+                    "text": "運",
+                    "reading": "うん"
+                },
+                {
+                    "text": "転",
+                    "reading": "てん"
+                },
+                {
+                    "text": "手",
+                    "reading": "しゅ"
+                }
+            ]
+        },
+        "gasoline": {
+            "text": "ガソリン",
+            "readingText": "ガソリン"
+        },
+        "gas-station": {
+            "text": "ガソリンスタンド",
+            "readingText": "ガソリンスタンド"
+        },
+        "return-go-back": {
+            "text": "戻ります",
+            "readingText": "もどります",
+            "readingDistractors": ["もとります", "もぞります", "もどれます"],
+            "segments": [
+                {
+                    "text": "戻",
+                    "reading": "もど"
+                },
+                {
+                    "text": "ります"
+                }
+            ]
+        },
+        "pass-through": {
+            "text": "通ります",
+            "readingText": "とおります",
+            "readingDistractors": ["とうります", "とります", "つうります"],
+            "segments": [
+                {
+                    "text": "通",
+                    "reading": "とお"
+                },
+                {
+                    "text": "ります"
+                }
+            ]
+        },
+        "commute": {
+            "text": "学校に通います",
+            "readingText": "がっこうにかよいます",
+            "readingDistractors": ["がっこうにとおいます", "がっこうにかゆいます", "がっこうにがよいます"],
+            "segments": [
+                {
+                    "text": "学",
+                    "reading": "がっ"
+                },
+                {
+                    "text": "校",
+                    "reading": "こう"
+                },
+                {
+                    "text": "に"
+                },
+                {
+                    "text": "通",
+                    "reading": "かよ"
+                },
+                {
+                    "text": "います"
+                }
+            ]
+        }
+    }
+}

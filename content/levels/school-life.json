@@ -1,0 +1,87 @@
+{
+    "$schema": "../schema/level.schema.json",
+    "title": "School Life",
+    "icon": "graduation-cap",
+    "concepts": [
+        {
+            "slug": "math",
+            "text": "Math",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MjAyOTM5Ng"
+            }
+        },
+        {
+            "slug": "kanji",
+            "text": "Kanji",
+            "photo": {
+                "source": "thecatapi",
+                "id": "9pk"
+            }
+        },
+        {
+            "slug": "pronunciation",
+            "text": "Japanese pronunciation is difficult",
+            "photo": {
+                "source": "thecatapi",
+                "id": "zyW4wflo3"
+            }
+        },
+        {
+            "slug": "high-school-student",
+            "text": "High school student",
+            "photo": {
+                "source": "thecatapi",
+                "id": "8ui"
+            }
+        },
+        {
+            "slug": "self-introduction",
+            "text": "Self-introduction",
+            "photo": {
+                "source": "thecatapi",
+                "id": "5u8"
+            }
+        },
+        {
+            "slug": "cheating-on-a-test",
+            "text": "Cheating (on a test)",
+            "photo": {
+                "source": "thecatapi",
+                "id": "JQMGbOP3q"
+            }
+        },
+        {
+            "slug": "rule",
+            "text": "Rule",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTk0MzI2Ng"
+            }
+        },
+        {
+            "slug": "during-a-test",
+            "text": "There's a test going on now",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTYwNzk5MA"
+            }
+        },
+        {
+            "slug": "take-a-test",
+            "text": "I'm taking a test tomorrow",
+            "photo": {
+                "source": "thecatapi",
+                "id": "447"
+            }
+        },
+        {
+            "slug": "one-more-time",
+            "text": "One more time, please",
+            "photo": {
+                "source": "thecatapi",
+                "id": "9g5"
+            }
+        }
+    ]
+}

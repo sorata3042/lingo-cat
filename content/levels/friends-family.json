@@ -1,0 +1,79 @@
+{
+    "$schema": "../schema/level.schema.json",
+    "title": "Friends & Family",
+    "icon": "red-heart",
+    "concepts": [
+        {
+            "slug": "sisters",
+            "text": "Sisters",
+            "photo": {
+                "source": "thecatapi",
+                "id": "0c9_EEtqQ"
+            }
+        },
+        {
+            "slug": "my-husband",
+            "text": "My husband",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTc1MTU2Mg"
+            }
+        },
+        {
+            "slug": "married-couple",
+            "text": "Married couple",
+            "photo": {
+                "source": "thecatapi",
+                "id": "9c8"
+            }
+        },
+        {
+            "slug": "husband-master",
+            "text": "Husband, master",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTY3MTcwMg"
+            }
+        },
+        {
+            "slug": "single-unmarried",
+            "text": "Single (unmarried)",
+            "photo": {
+                "source": "thecatapi",
+                "id": "797"
+            }
+        },
+        {
+            "slug": "elderly-person",
+            "text": "Elderly person",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MjA4ODk0Nw"
+            }
+        },
+        {
+            "slug": "acquaintance",
+            "text": "Acquaintance",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTczNDI5OQ"
+            }
+        },
+        {
+            "slug": "close-friends",
+            "text": "Close (friends)",
+            "photo": {
+                "source": "thecatapi",
+                "id": "i5"
+            }
+        },
+        {
+            "slug": "fight-argue",
+            "text": "Fight, argue",
+            "photo": {
+                "source": "thecatapi",
+                "id": "3bo"
+            }
+        }
+    ]
+}

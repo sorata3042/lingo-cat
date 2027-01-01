@@ -1,0 +1,87 @@
+{
+    "$schema": "../schema/level.schema.json",
+    "title": "Who They Are",
+    "icon": "busts-in-silhouette",
+    "concepts": [
+        {
+            "slug": "writer",
+            "text": "Writer",
+            "photo": {
+                "source": "thecatapi",
+                "id": "GVR6HHxv-"
+            }
+        },
+        {
+            "slug": "painter",
+            "text": "Painter",
+            "photo": {
+                "source": "thecatapi",
+                "id": "7ff"
+            }
+        },
+        {
+            "slug": "athlete",
+            "text": "Athlete",
+            "photo": {
+                "source": "thecatapi",
+                "id": "1dl"
+            }
+        },
+        {
+            "slug": "teacher-profession",
+            "text": "Teacher (profession)",
+            "photo": {
+                "source": "thecatapi",
+                "id": "163"
+            }
+        },
+        {
+            "slug": "prime-minister",
+            "text": "Prime minister",
+            "photo": {
+                "source": "thecatapi",
+                "id": "12k"
+            }
+        },
+        {
+            "slug": "parent",
+            "text": "Parent",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTkyMTY1OQ"
+            }
+        },
+        {
+            "slug": "my-wife",
+            "text": "My wife",
+            "photo": {
+                "source": "thecatapi",
+                "id": "902"
+            }
+        },
+        {
+            "slug": "i-casual-male",
+            "text": "I (casual, male)",
+            "photo": {
+                "source": "thecatapi",
+                "id": "1t8"
+            }
+        },
+        {
+            "slug": "oneself",
+            "text": "Oneself",
+            "photo": {
+                "source": "thecatapi",
+                "id": "7qr"
+            }
+        },
+        {
+            "slug": "human-being",
+            "text": "Human being",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTUwNzM3Mw"
+            }
+        }
+    ]
+}

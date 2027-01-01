@@ -1,0 +1,150 @@
+{
+    "$schema": "../../schema/translation.schema.json",
+    "title": "おちる すべる にげる",
+    "phrases": {
+        "break-down": {
+            "text": "壊れます",
+            "readingText": "こわれます",
+            "readingDistractors": ["こはれます", "ごわれます", "かいれます"],
+            "segments": [
+                {
+                    "text": "壊",
+                    "reading": "こわ"
+                },
+                {
+                    "text": "れます"
+                }
+            ]
+        },
+        "shatter": {
+            "text": "割れます",
+            "readingText": "われます",
+            "readingDistractors": ["はれます", "わられます", "かつれます"],
+            "segments": [
+                {
+                    "text": "割",
+                    "reading": "わ"
+                },
+                {
+                    "text": "れます"
+                }
+            ]
+        },
+        "collapse": {
+            "text": "倒れます",
+            "readingText": "たおれます",
+            "readingDistractors": ["たうれます", "だおれます", "とうれます"],
+            "segments": [
+                {
+                    "text": "倒",
+                    "reading": "たお"
+                },
+                {
+                    "text": "れます"
+                }
+            ]
+        },
+        "fall-off": {
+            "text": "落ちます",
+            "readingText": "おちます",
+            "readingDistractors": ["おじます", "おつます", "らくちます"],
+            "segments": [
+                {
+                    "text": "落",
+                    "reading": "お"
+                },
+                {
+                    "text": "ちます"
+                }
+            ]
+        },
+        "get-wet": {
+            "text": "ぬれます",
+            "readingText": "ぬれます"
+        },
+        "shake-sway": {
+            "text": "揺れます",
+            "readingText": "ゆれます",
+            "readingDistractors": ["よれます", "ゆられます", "ようれます"],
+            "segments": [
+                {
+                    "text": "揺",
+                    "reading": "ゆ"
+                },
+                {
+                    "text": "れます"
+                }
+            ]
+        },
+        "slip-slide": {
+            "text": "滑ります",
+            "readingText": "すべります",
+            "readingDistractors": ["すめります", "ずべります", "すへります"],
+            "segments": [
+                {
+                    "text": "滑",
+                    "reading": "すべ"
+                },
+                {
+                    "text": "ります"
+                }
+            ]
+        },
+        "run-away": {
+            "text": "逃げます",
+            "readingText": "にげます",
+            "readingDistractors": ["にけます", "とうげます", "なげます"],
+            "segments": [
+                {
+                    "text": "逃",
+                    "reading": "に"
+                },
+                {
+                    "text": "げます"
+                }
+            ]
+        },
+        "be-surprised": {
+            "text": "驚きます",
+            "readingText": "おどろきます",
+            "readingDistractors": ["おとろきます", "おどります", "おどろぎます"],
+            "segments": [
+                {
+                    "text": "驚",
+                    "reading": "おどろ"
+                },
+                {
+                    "text": "きます"
+                }
+            ]
+        },
+        "make-a-racket": {
+            "text": "騒ぎます",
+            "readingText": "さわぎます",
+            "readingDistractors": ["さわきます", "さばぎます", "そうぎます"],
+            "segments": [
+                {
+                    "text": "騒",
+                    "reading": "さわ"
+                },
+                {
+                    "text": "ぎます"
+                }
+            ]
+        },
+        "steal": {
+            "text": "盗みます",
+            "readingText": "ぬすみます",
+            "readingDistractors": ["ぬずみます", "ねすみます", "とうみます"],
+            "segments": [
+                {
+                    "text": "盗",
+                    "reading": "ぬす"
+                },
+                {
+                    "text": "みます"
+                }
+            ]
+        }
+    }
+}

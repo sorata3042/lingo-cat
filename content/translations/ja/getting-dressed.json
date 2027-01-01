@@ -1,0 +1,76 @@
+{
+    "$schema": "../../schema/translation.schema.json",
+    "title": "きるもの",
+    "phrases": {
+        "sweater": {
+            "text": "セーター",
+            "readingText": "セーター"
+        },
+        "western-clothes": {
+            "text": "洋服",
+            "readingText": "ようふく",
+            "readingDistractors": ["よふく", "ようぶく", "ようふうく"],
+            "segments": [
+                {
+                    "text": "洋",
+                    "reading": "よう"
+                },
+                {
+                    "text": "服",
+                    "reading": "ふく"
+                }
+            ]
+        },
+        "coat": {
+            "text": "コート",
+            "readingText": "コート"
+        },
+        "swimsuit": {
+            "text": "水着",
+            "readingText": "みずぎ",
+            "readingDistractors": ["みずき", "すいぎ", "みすぎ"],
+            "segments": [
+                {
+                    "text": "水",
+                    "reading": "みず"
+                },
+                {
+                    "text": "着",
+                    "reading": "ぎ"
+                }
+            ]
+        },
+        "button": {
+            "text": "ボタン",
+            "readingText": "ボタン"
+        },
+        "take-off-clothes": {
+            "text": "脱ぎます",
+            "readingText": "ぬぎます",
+            "readingDistractors": ["ぬきます", "むぎます", "だつぎます"],
+            "segments": [
+                {
+                    "text": "脱",
+                    "reading": "ぬ"
+                },
+                {
+                    "text": "ぎます"
+                }
+            ]
+        },
+        "knit": {
+            "text": "編みます",
+            "readingText": "あみます",
+            "readingDistractors": ["あびます", "へんみます", "あにます"],
+            "segments": [
+                {
+                    "text": "編",
+                    "reading": "あ"
+                },
+                {
+                    "text": "みます"
+                }
+            ]
+        }
+    }
+}

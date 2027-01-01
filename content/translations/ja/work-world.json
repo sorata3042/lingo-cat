@@ -1,0 +1,190 @@
+{
+    "$schema": "../../schema/translation.schema.json",
+    "title": "しごとと せかい",
+    "phrases": {
+        "new-employee": {
+            "text": "新入社員",
+            "readingText": "しんにゅうしゃいん",
+            "readingDistractors": ["しんにゅしゃいん", "しんいりしゃいん", "しんにゅうじゃいん"],
+            "segments": [
+                {
+                    "text": "新",
+                    "reading": "しん"
+                },
+                {
+                    "text": "入",
+                    "reading": "にゅう"
+                },
+                {
+                    "text": "社",
+                    "reading": "しゃ"
+                },
+                {
+                    "text": "員",
+                    "reading": "いん"
+                }
+            ]
+        },
+        "president-of-a-country": {
+            "text": "大統領",
+            "readingText": "だいとうりょう",
+            "readingDistractors": ["たいとうりょう", "だいとりょう", "だいとうりょ"],
+            "segments": [
+                {
+                    "text": "大",
+                    "reading": "だい"
+                },
+                {
+                    "text": "統",
+                    "reading": "とう"
+                },
+                {
+                    "text": "領",
+                    "reading": "りょう"
+                }
+            ]
+        },
+        "scholar": {
+            "text": "学者",
+            "readingText": "がくしゃ",
+            "readingDistractors": ["がっしゃ", "かくしゃ", "がくもの"],
+            "segments": [
+                {
+                    "text": "学",
+                    "reading": "がく"
+                },
+                {
+                    "text": "者",
+                    "reading": "しゃ"
+                }
+            ]
+        },
+        "introduce": {
+            "text": "紹介します",
+            "readingText": "しょうかいします",
+            "readingDistractors": ["しょかいします", "しょうがいします", "しゅうかいします"],
+            "segments": [
+                {
+                    "text": "紹",
+                    "reading": "しょう"
+                },
+                {
+                    "text": "介",
+                    "reading": "かい"
+                },
+                {
+                    "text": "します"
+                }
+            ]
+        },
+        "experience": {
+            "text": "初めての経験です",
+            "readingText": "はじめてのけいけんです",
+            "readingDistractors": ["はじめてのけけんです", "はじめてのけいげんです", "はじめてのきょうけんです"],
+            "segments": [
+                {
+                    "text": "初",
+                    "reading": "はじ"
+                },
+                {
+                    "text": "めての"
+                },
+                {
+                    "text": "経",
+                    "reading": "けい"
+                },
+                {
+                    "text": "験",
+                    "reading": "けん"
+                },
+                {
+                    "text": "です"
+                }
+            ]
+        },
+        "english-conversation": {
+            "text": "英会話",
+            "readingText": "えいかいわ",
+            "readingDistractors": ["えかいわ", "えいがいわ", "えいかいはなし"],
+            "segments": [
+                {
+                    "text": "英",
+                    "reading": "えい"
+                },
+                {
+                    "text": "会",
+                    "reading": "かい"
+                },
+                {
+                    "text": "話",
+                    "reading": "わ"
+                }
+            ]
+        },
+        "environment": {
+            "text": "この町は環境がいいです",
+            "readingText": "このまちはかんきょうがいいです",
+            "readingDistractors": [
+                "このまちはかんきょがいいです",
+                "このまちはかんきゅうがいいです",
+                "このまちはがんきょうがいいです"
+            ],
+            "segments": [
+                {
+                    "text": "この"
+                },
+                {
+                    "text": "町",
+                    "reading": "まち"
+                },
+                {
+                    "text": "は"
+                },
+                {
+                    "text": "環",
+                    "reading": "かん"
+                },
+                {
+                    "text": "境",
+                    "reading": "きょう"
+                },
+                {
+                    "text": "がいいです"
+                }
+            ]
+        },
+        "after-later": {
+            "text": "一時間後に起きます",
+            "readingText": "いちじかんごにおきます",
+            "readingDistractors": ["いちじかんこにおきます", "いちじかんこうにおきます", "いちじかんごうにおきます"],
+            "segments": [
+                {
+                    "text": "一",
+                    "reading": "いち"
+                },
+                {
+                    "text": "時",
+                    "reading": "じ"
+                },
+                {
+                    "text": "間",
+                    "reading": "かん"
+                },
+                {
+                    "text": "後",
+                    "reading": "ご"
+                },
+                {
+                    "text": "に"
+                },
+                {
+                    "text": "起",
+                    "reading": "お"
+                },
+                {
+                    "text": "きます"
+                }
+            ]
+        }
+    }
+}

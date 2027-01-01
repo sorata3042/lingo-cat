@@ -1,0 +1,79 @@
+{
+    "$schema": "../schema/level.schema.json",
+    "title": "Work & Study",
+    "icon": "briefcase",
+    "concepts": [
+        {
+            "slug": "company",
+            "text": "Company",
+            "photo": {
+                "source": "thecatapi",
+                "id": "3to"
+            }
+        },
+        {
+            "slug": "work-job",
+            "text": "Work, job",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTU1Njg0MQ"
+            }
+        },
+        {
+            "slug": "part-time-job",
+            "text": "Part-time job",
+            "photo": {
+                "source": "thecatapi",
+                "id": "vk"
+            }
+        },
+        {
+            "slug": "library",
+            "text": "Library",
+            "photo": {
+                "source": "thecatapi",
+                "id": "8i7"
+            }
+        },
+        {
+            "slug": "read",
+            "text": "Read",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTkxNTA0MA"
+            }
+        },
+        {
+            "slug": "write",
+            "text": "Write",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTYyNjEwMQ"
+            }
+        },
+        {
+            "slug": "study",
+            "text": "Study",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTU0NzEwOA"
+            }
+        },
+        {
+            "slug": "to-work",
+            "text": "To work",
+            "photo": {
+                "source": "thecatapi",
+                "id": "665"
+            }
+        },
+        {
+            "slug": "letter",
+            "text": "Letter",
+            "photo": {
+                "source": "thecatapi",
+                "id": "5rn"
+            }
+        }
+    ]
+}

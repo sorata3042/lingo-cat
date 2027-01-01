@@ -1,0 +1,145 @@
+{
+    "$schema": "../../schema/translation.schema.json",
+    "title": "ともだちと かぞく",
+    "phrases": {
+        "sisters": {
+            "text": "姉妹",
+            "readingText": "しまい",
+            "readingDistractors": ["しめい", "じまい", "あねまい"],
+            "segments": [
+                {
+                    "text": "姉",
+                    "reading": "し"
+                },
+                {
+                    "text": "妹",
+                    "reading": "まい"
+                }
+            ]
+        },
+        "my-husband": {
+            "text": "夫",
+            "readingText": "おっと",
+            "readingDistractors": ["おと", "おうと", "おとと"],
+            "segments": [
+                {
+                    "text": "夫",
+                    "reading": "おっと"
+                }
+            ]
+        },
+        "married-couple": {
+            "text": "夫婦",
+            "readingText": "ふうふ",
+            "readingDistractors": ["ふふ", "ふうふう", "おっとふ"],
+            "segments": [
+                {
+                    "text": "夫",
+                    "reading": "ふう"
+                },
+                {
+                    "text": "婦",
+                    "reading": "ふ"
+                }
+            ]
+        },
+        "husband-master": {
+            "text": "主人",
+            "readingText": "しゅじん",
+            "readingDistractors": ["しゅうじん", "しゅにん", "しょじん"],
+            "segments": [
+                {
+                    "text": "主",
+                    "reading": "しゅ"
+                },
+                {
+                    "text": "人",
+                    "reading": "じん"
+                }
+            ]
+        },
+        "single-unmarried": {
+            "text": "独身",
+            "readingText": "どくしん",
+            "readingDistractors": ["とくしん", "どっしん", "どくみ"],
+            "segments": [
+                {
+                    "text": "独",
+                    "reading": "どく"
+                },
+                {
+                    "text": "身",
+                    "reading": "しん"
+                }
+            ]
+        },
+        "elderly-person": {
+            "text": "老人",
+            "readingText": "ろうじん",
+            "readingDistractors": ["ろじん", "ろうにん", "りょうじん"],
+            "segments": [
+                {
+                    "text": "老",
+                    "reading": "ろう"
+                },
+                {
+                    "text": "人",
+                    "reading": "じん"
+                }
+            ]
+        },
+        "acquaintance": {
+            "text": "知り合い",
+            "readingText": "しりあい",
+            "readingDistractors": ["しりごうい", "しりわい", "ちりあい"],
+            "segments": [
+                {
+                    "text": "知",
+                    "reading": "し"
+                },
+                {
+                    "text": "り"
+                },
+                {
+                    "text": "合",
+                    "reading": "あ"
+                },
+                {
+                    "text": "い"
+                }
+            ]
+        },
+        "close-friends": {
+            "text": "仲のいい",
+            "readingText": "なかのいい",
+            "readingDistractors": ["ながのいい", "ちゅうのいい", "なこのいい"],
+            "segments": [
+                {
+                    "text": "仲",
+                    "reading": "なか"
+                },
+                {
+                    "text": "のいい"
+                }
+            ]
+        },
+        "fight-argue": {
+            "text": "喧嘩します",
+            "readingText": "けんかします",
+            "readingDistractors": ["けんがします", "げんかします", "けいかします"],
+            "segments": [
+                {
+                    "text": "喧",
+                    "reading": "けん"
+                },
+                {
+                    "text": "嘩",
+                    "reading": "か"
+                },
+                {
+                    "text": "します"
+                }
+            ]
+        }
+    }
+}

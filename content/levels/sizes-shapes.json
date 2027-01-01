@@ -1,0 +1,95 @@
+{
+    "$schema": "../schema/level.schema.json",
+    "title": "Sizes & Shapes",
+    "icon": "straight-ruler",
+    "concepts": [
+        {
+            "slug": "big",
+            "text": "Big",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTYzMzkxOA"
+            }
+        },
+        {
+            "slug": "small",
+            "text": "Small",
+            "photo": {
+                "source": "thecatapi",
+                "id": "b94",
+                "note": "kitten in two hands"
+            }
+        },
+        {
+            "slug": "high-expensive",
+            "text": "High, expensive",
+            "photo": {
+                "source": "thecatapi",
+                "id": "2t9",
+                "note": "up on the roof"
+            }
+        },
+        {
+            "slug": "cheap",
+            "text": "Cheap",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTYyODkzNQ"
+            }
+        },
+        {
+            "slug": "low",
+            "text": "Low",
+            "photo": {
+                "source": "thecatapi",
+                "id": "d51",
+                "note": "flat on the floor"
+            }
+        },
+        {
+            "slug": "long",
+            "text": "Long",
+            "photo": {
+                "source": "thecatapi",
+                "id": "cge",
+                "note": "very long cat"
+            }
+        },
+        {
+            "slug": "short",
+            "text": "Short",
+            "photo": {
+                "source": "thecatapi",
+                "id": "W3fUcHI8z",
+                "note": "short legs"
+            }
+        },
+        {
+            "slug": "heavy",
+            "text": "Heavy",
+            "photo": {
+                "source": "thecatapi",
+                "id": "a5k",
+                "note": "behind a big dumbbell"
+            }
+        },
+        {
+            "slug": "light-weight",
+            "text": "Light (weight)",
+            "photo": {
+                "source": "thecatapi",
+                "id": "cjd",
+                "note": "floating in the air"
+            }
+        },
+        {
+            "slug": "hair",
+            "text": "Hair",
+            "photo": {
+                "source": "thecatapi",
+                "id": "8ik",
+                "note": "orange wig"
+            }
+        }
+    ]
+}

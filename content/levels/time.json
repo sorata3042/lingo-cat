@@ -1,0 +1,74 @@
+{
+    "$schema": "../schema/level.schema.json",
+    "title": "Time",
+    "icon": "hourglass-done",
+    "concepts": [
+        {
+            "slug": "oclock",
+            "text": "The meal is at four o'clock",
+            "photo": {
+                "source": "thecatapi",
+                "id": "7LsPJSIuO"
+            }
+        },
+        {
+            "slug": "minutes",
+            "text": "The train is at five minutes past four",
+            "photo": {
+                "source": "thecatapi",
+                "id": "9k4"
+            }
+        },
+        {
+            "slug": "half-past",
+            "text": "The date is at half past seven",
+            "photo": {
+                "source": "thecatapi",
+                "id": "9l6"
+            }
+        },
+        {
+            "slug": "now",
+            "text": "I'm busy now",
+            "photo": {
+                "source": "thecatapi",
+                "id": "3bl"
+            }
+        },
+        {
+            "slug": "morning-a-m",
+            "text": "Mornings are quiet",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MjA4Nzc3OA",
+                "note": "weak: morning light"
+            }
+        },
+        {
+            "slug": "what-time",
+            "text": "What time is the movie?",
+            "photo": {
+                "source": "thecatapi",
+                "id": "128",
+                "note": "clock behind the cat"
+            }
+        },
+        {
+            "slug": "time",
+            "text": "It's time for a meal",
+            "photo": {
+                "source": "thecatapi",
+                "id": "PKblw2RPe"
+            }
+        },
+        {
+            "slug": "schedule",
+            "text": "Schedule",
+            "photo": {
+                "source": "thecatapi",
+                "id": "6d3",
+                "note": "asleep on a calendar"
+            }
+        }
+    ]
+}

@@ -1,0 +1,103 @@
+{
+    "$schema": "../schema/level.schema.json",
+    "title": "Hobbies",
+    "icon": "guitar",
+    "concepts": [
+        {
+            "slug": "hobby",
+            "text": "Hobby",
+            "photo": {
+                "source": "thecatapi",
+                "id": "7ho"
+            }
+        },
+        {
+            "slug": "piano",
+            "text": "Piano",
+            "photo": {
+                "source": "thecatapi",
+                "id": "BbtRK5XT6"
+            }
+        },
+        {
+            "slug": "guitar",
+            "text": "Guitar",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTczNDQ3NA"
+            }
+        },
+        {
+            "slug": "play-strings-piano",
+            "text": "Play (strings, piano)",
+            "photo": {
+                "source": "thecatapi",
+                "id": "7mm"
+            }
+        },
+        {
+            "slug": "sing",
+            "text": "Sing",
+            "photo": {
+                "source": "thecatapi",
+                "id": "2qo"
+            }
+        },
+        {
+            "slug": "fishing",
+            "text": "Fishing",
+            "photo": {
+                "source": "thecatapi",
+                "id": "681"
+            }
+        },
+        {
+            "slug": "to-fish",
+            "text": "To fish",
+            "photo": {
+                "source": "thecatapi",
+                "id": "69o"
+            }
+        },
+        {
+            "slug": "photo",
+            "text": "Photo",
+            "photo": {
+                "source": "thecatapi",
+                "id": "2d8"
+            }
+        },
+        {
+            "slug": "take-a-photo",
+            "text": "Take (a photo)",
+            "photo": {
+                "source": "thecatapi",
+                "id": "9fk"
+            }
+        },
+        {
+            "slug": "draw",
+            "text": "Draw",
+            "photo": {
+                "source": "thecatapi",
+                "id": "4m5"
+            }
+        },
+        {
+            "slug": "dance",
+            "text": "Dance",
+            "photo": {
+                "source": "thecatapi",
+                "id": "5se"
+            }
+        },
+        {
+            "slug": "play",
+            "text": "Play",
+            "photo": {
+                "source": "thecatapi",
+                "id": "6-hYtDpc0"
+            }
+        }
+    ]
+}

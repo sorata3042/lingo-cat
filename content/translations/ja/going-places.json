@@ -1,0 +1,159 @@
+{
+    "$schema": "../../schema/translation.schema.json",
+    "title": "おでかけ",
+    "phrases": {
+        "go": {
+            "text": "行きます",
+            "readingText": "いきます",
+            "readingDistractors": ["いぎます", "いります", "こうきます"],
+            "segments": [
+                {
+                    "text": "行",
+                    "reading": "い"
+                },
+                {
+                    "text": "きます"
+                }
+            ]
+        },
+        "come": {
+            "text": "来ます",
+            "readingText": "きます",
+            "readingDistractors": ["くます", "こます", "らいます"],
+            "segments": [
+                {
+                    "text": "来",
+                    "reading": "き"
+                },
+                {
+                    "text": "ます"
+                }
+            ]
+        },
+        "go-home": {
+            "text": "帰ります",
+            "readingText": "かえります",
+            "readingDistractors": ["がえります", "かいります", "きります"],
+            "segments": [
+                {
+                    "text": "帰",
+                    "reading": "かえ"
+                },
+                {
+                    "text": "ります"
+                }
+            ]
+        },
+        "meet": {
+            "text": "会います",
+            "readingText": "あいます",
+            "readingDistractors": ["おいます", "あえます", "かいます"],
+            "segments": [
+                {
+                    "text": "会",
+                    "reading": "あ"
+                },
+                {
+                    "text": "います"
+                }
+            ]
+        },
+        "friend": {
+            "text": "友達",
+            "readingText": "ともだち",
+            "readingDistractors": ["ともたち", "どもだち", "ともだじ"],
+            "segments": [
+                {
+                    "text": "友",
+                    "reading": "とも"
+                },
+                {
+                    "text": "達",
+                    "reading": "だち"
+                }
+            ]
+        },
+        "together": {
+            "text": "一緒に帰ります",
+            "readingText": "いっしょにかえります",
+            "readingDistractors": ["いしょにかえります", "いっしょうにかえります", "いちしょにかえります"],
+            "segments": [
+                {
+                    "text": "一",
+                    "reading": "いっ"
+                },
+                {
+                    "text": "緒",
+                    "reading": "しょ"
+                },
+                {
+                    "text": "に"
+                },
+                {
+                    "text": "帰",
+                    "reading": "かえ"
+                },
+                {
+                    "text": "ります"
+                }
+            ]
+        },
+        "bicycle": {
+            "text": "自転車",
+            "readingText": "じてんしゃ",
+            "readingDistractors": ["じでんしゃ", "じてんじゃ", "してんしゃ"],
+            "segments": [
+                {
+                    "text": "自",
+                    "reading": "じ"
+                },
+                {
+                    "text": "転",
+                    "reading": "てん"
+                },
+                {
+                    "text": "車",
+                    "reading": "しゃ"
+                }
+            ]
+        },
+        "parking-lot": {
+            "text": "駐車場",
+            "readingText": "ちゅうしゃじょう",
+            "readingDistractors": ["ちゅしゃじょう", "ちゅうしゃば", "ちゅうしゃじょ"],
+            "segments": [
+                {
+                    "text": "駐",
+                    "reading": "ちゅう"
+                },
+                {
+                    "text": "車",
+                    "reading": "しゃ"
+                },
+                {
+                    "text": "場",
+                    "reading": "じょう"
+                }
+            ]
+        },
+        "map": {
+            "text": "地図",
+            "readingText": "ちず",
+            "readingDistractors": ["じず", "ちす", "ちと"],
+            "segments": [
+                {
+                    "text": "地",
+                    "reading": "ち"
+                },
+                {
+                    "text": "図",
+                    "reading": "ず"
+                }
+            ]
+        },
+        "building": {
+            "text": "ビル",
+            "readingText": "ビル"
+        }
+    }
+}

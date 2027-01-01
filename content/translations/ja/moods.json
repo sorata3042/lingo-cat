@@ -1,0 +1,143 @@
+{
+    "$schema": "../../schema/translation.schema.json",
+    "title": "きぶん",
+    "phrases": {
+        "unpleasant-no-way": {
+            "text": "嫌",
+            "readingText": "いや",
+            "readingDistractors": ["いいや", "いよ", "きら"],
+            "segments": [
+                {
+                    "text": "嫌",
+                    "reading": "いや"
+                }
+            ]
+        },
+        "impossible": {
+            "text": "無理",
+            "readingText": "むり",
+            "readingDistractors": ["ぶり", "むうり", "なしり"],
+            "segments": [
+                {
+                    "text": "無",
+                    "reading": "む"
+                },
+                {
+                    "text": "理",
+                    "reading": "り"
+                }
+            ]
+        },
+        "unbothered": {
+            "text": "平気",
+            "readingText": "へいき",
+            "readingDistractors": ["へき", "へいけ", "ひらき"],
+            "segments": [
+                {
+                    "text": "平",
+                    "reading": "へい"
+                },
+                {
+                    "text": "気",
+                    "reading": "き"
+                }
+            ]
+        },
+        "serious-diligent": {
+            "text": "まじめ",
+            "readingText": "まじめ"
+        },
+        "get-tired-of": {
+            "text": "飽きます",
+            "readingText": "あきます",
+            "readingDistractors": ["はきます", "あいきます", "ほうきます"],
+            "segments": [
+                {
+                    "text": "飽",
+                    "reading": "あ"
+                },
+                {
+                    "text": "きます"
+                }
+            ]
+        },
+        "put-up-with-it": {
+            "text": "我慢します",
+            "readingText": "がまんします",
+            "readingDistractors": ["かまんします", "がまします", "がばんします"],
+            "segments": [
+                {
+                    "text": "我",
+                    "reading": "が"
+                },
+                {
+                    "text": "慢",
+                    "reading": "まん"
+                },
+                {
+                    "text": "します"
+                }
+            ]
+        },
+        "get-drunk": {
+            "text": "酔っ払います",
+            "readingText": "よっぱらいます",
+            "readingDistractors": ["よぱらいます", "よっばらいます", "すっぱらいます"],
+            "segments": [
+                {
+                    "text": "酔",
+                    "reading": "よ"
+                },
+                {
+                    "text": "っ"
+                },
+                {
+                    "text": "払",
+                    "reading": "ぱら"
+                },
+                {
+                    "text": "います"
+                }
+            ]
+        },
+        "unexpected": {
+            "text": "この猫は意外と重いです",
+            "readingText": "このねこはいがいとおもいです",
+            "readingDistractors": [
+                "このねこはいかいとおもいです",
+                "このねこはいそととおもいです",
+                "このねこはいいがいとおもいです"
+            ],
+            "segments": [
+                {
+                    "text": "この"
+                },
+                {
+                    "text": "猫",
+                    "reading": "ねこ"
+                },
+                {
+                    "text": "は"
+                },
+                {
+                    "text": "意",
+                    "reading": "い"
+                },
+                {
+                    "text": "外",
+                    "reading": "がい"
+                },
+                {
+                    "text": "と"
+                },
+                {
+                    "text": "重",
+                    "reading": "おも"
+                },
+                {
+                    "text": "いです"
+                }
+            ]
+        }
+    }
+}

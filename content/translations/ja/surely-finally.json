@@ -1,0 +1,222 @@
+{
+    "$schema": "../../schema/translation.schema.json",
+    "title": "きっと・やっと",
+    "phrases": {
+        "surely": {
+            "text": "友達はきっと来ます",
+            "readingText": "ともだちはきっときます",
+            "readingDistractors": ["ともたちはきっときます", "ともだちはきっとくます", "どもだちはきっときます"],
+            "segments": [
+                {
+                    "text": "友",
+                    "reading": "とも"
+                },
+                {
+                    "text": "達",
+                    "reading": "だち"
+                },
+                {
+                    "text": "はきっと"
+                },
+                {
+                    "text": "来",
+                    "reading": "き"
+                },
+                {
+                    "text": "ます"
+                }
+            ]
+        },
+        "finally": {
+            "text": "やっと寝ました",
+            "readingText": "やっとねました",
+            "readingDistractors": ["やっとねいました", "やっとしんました", "やっとねむました"],
+            "segments": [
+                {
+                    "text": "やっと"
+                },
+                {
+                    "text": "寝",
+                    "reading": "ね"
+                },
+                {
+                    "text": "ました"
+                }
+            ]
+        },
+        "without-fail": {
+            "text": "毎日必ず寝ます",
+            "readingText": "まいにちかならずねます",
+            "readingDistractors": ["まいにちかなずねます", "まいにちがならずねます", "まいにちひつずねます"],
+            "segments": [
+                {
+                    "text": "毎",
+                    "reading": "まい"
+                },
+                {
+                    "text": "日",
+                    "reading": "にち"
+                },
+                {
+                    "text": "必",
+                    "reading": "かなら"
+                },
+                {
+                    "text": "ず"
+                },
+                {
+                    "text": "寝",
+                    "reading": "ね"
+                },
+                {
+                    "text": "ます"
+                }
+            ]
+        },
+        "especially": {
+            "text": "特に魚が好きです",
+            "readingText": "とくにさかながすきです",
+            "readingDistractors": ["どくにさかながすきです", "とぐにさかながすきです", "とっくにさかながすきです"],
+            "segments": [
+                {
+                    "text": "特",
+                    "reading": "とく"
+                },
+                {
+                    "text": "に"
+                },
+                {
+                    "text": "魚",
+                    "reading": "さかな"
+                },
+                {
+                    "text": "が"
+                },
+                {
+                    "text": "好",
+                    "reading": "す"
+                },
+                {
+                    "text": "きです"
+                }
+            ]
+        },
+        "of-course": {
+            "text": "もちろん食べます",
+            "readingText": "もちろんたべます",
+            "readingDistractors": ["もちろんだべます", "もちろんしょくべます", "もちろんたっべます"],
+            "segments": [
+                {
+                    "text": "もちろん"
+                },
+                {
+                    "text": "食",
+                    "reading": "た"
+                },
+                {
+                    "text": "べます"
+                }
+            ]
+        },
+        "soon": {
+            "text": "もうすぐ春です",
+            "readingText": "もうすぐはるです",
+            "readingDistractors": ["もうすぐばるです", "もうすぐはるうです", "もうすぐしゅんです"],
+            "segments": [
+                {
+                    "text": "もうすぐ"
+                },
+                {
+                    "text": "春",
+                    "reading": "はる"
+                },
+                {
+                    "text": "です"
+                }
+            ]
+        },
+        "if": {
+            "text": "もし雨なら、行きません",
+            "readingText": "もしあめなら、いきません",
+            "readingDistractors": [
+                "もしあまなら、いきません",
+                "もしあめなら、ぎょうきません",
+                "もしうなら、いきません"
+            ],
+            "segments": [
+                {
+                    "text": "もし"
+                },
+                {
+                    "text": "雨",
+                    "reading": "あめ"
+                },
+                {
+                    "text": "なら、"
+                },
+                {
+                    "text": "行",
+                    "reading": "い"
+                },
+                {
+                    "text": "きません"
+                }
+            ]
+        },
+        "almost-all": {
+            "text": "ほとんど食べました",
+            "readingText": "ほとんどたべました",
+            "readingDistractors": ["ほとんどだべました", "ほとんどたっべました", "ほとんどしょくべました"],
+            "segments": [
+                {
+                    "text": "ほとんど"
+                },
+                {
+                    "text": "食",
+                    "reading": "た"
+                },
+                {
+                    "text": "べました"
+                }
+            ]
+        },
+        "for-example": {
+            "text": "例えば、この猫です",
+            "readingText": "たとえば、このねこです",
+            "readingDistractors": ["たどえば、このねこです", "たとうえば、このねこです", "れいえば、このねこです"],
+            "segments": [
+                {
+                    "text": "例",
+                    "reading": "たと"
+                },
+                {
+                    "text": "えば、この"
+                },
+                {
+                    "text": "猫",
+                    "reading": "ねこ"
+                },
+                {
+                    "text": "です"
+                }
+            ]
+        },
+        "clearly": {
+            "text": "はっきり言います",
+            "readingText": "はっきりいいます",
+            "readingDistractors": ["はっきりゆうます", "はっきりごんいます", "はっきりことます"],
+            "segments": [
+                {
+                    "text": "はっきり"
+                },
+                {
+                    "text": "言",
+                    "reading": "い"
+                },
+                {
+                    "text": "います"
+                }
+            ]
+        }
+    }
+}

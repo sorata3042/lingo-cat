@@ -1,0 +1,71 @@
+{
+    "$schema": "../schema/level.schema.json",
+    "title": "How Often & How Long",
+    "icon": "hourglass-done",
+    "concepts": [
+        {
+            "slug": "one-time-once",
+            "text": "We met only one time",
+            "photo": {
+                "source": "thecatapi",
+                "id": "8b6"
+            }
+        },
+        {
+            "slug": "once-one-round",
+            "text": "We play once every day",
+            "photo": {
+                "source": "thecatapi",
+                "id": "44r"
+            }
+        },
+        {
+            "slug": "how-many-times",
+            "text": "How many times do you eat every day?",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTY5OTU0NQ"
+            }
+        },
+        {
+            "slug": "the-week-after-next",
+            "text": "My day off is the week after next",
+            "photo": {
+                "source": "thecatapi",
+                "id": "ixXGyLmIW"
+            }
+        },
+        {
+            "slug": "short-term",
+            "text": "I do a short-term part-time job",
+            "photo": {
+                "source": "thecatapi",
+                "id": "8tj"
+            }
+        },
+        {
+            "slug": "era",
+            "text": "The age of cats has come",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTc5Nzg0MQ"
+            }
+        },
+        {
+            "slug": "go-around-spin",
+            "text": "Go around, spin",
+            "photo": {
+                "source": "thecatapi",
+                "id": "6j6"
+            }
+        },
+        {
+            "slug": "limit",
+            "text": "I've reached my limit",
+            "photo": {
+                "source": "thecatapi",
+                "id": "32u84LkNG"
+            }
+        }
+    ]
+}

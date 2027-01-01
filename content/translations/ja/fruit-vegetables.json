@@ -1,0 +1,33 @@
+{
+    "$schema": "../../schema/translation.schema.json",
+    "title": "くだものと やさい",
+    "phrases": {
+        "cucumber": {
+            "text": "きゅうり",
+            "readingText": "きゅうり"
+        },
+        "grapes": {
+            "text": "ぶどう",
+            "readingText": "ぶどう"
+        },
+        "daikon-radish": {
+            "text": "大根",
+            "readingText": "だいこん",
+            "readingDistractors": ["たいこん", "だいごん", "おおこん"],
+            "segments": [
+                {
+                    "text": "大",
+                    "reading": "だい"
+                },
+                {
+                    "text": "根",
+                    "reading": "こん"
+                }
+            ]
+        },
+        "strawberry": {
+            "text": "いちご",
+            "readingText": "いちご"
+        }
+    }
+}

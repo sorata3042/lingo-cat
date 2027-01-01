@@ -1,0 +1,103 @@
+{
+    "$schema": "../schema/level.schema.json",
+    "title": "Hands On",
+    "icon": "artist-palette",
+    "concepts": [
+        {
+            "slug": "throw",
+            "text": "Throw",
+            "photo": {
+                "source": "thecatapi",
+                "id": "774"
+            }
+        },
+        {
+            "slug": "pick-up-off-the-ground",
+            "text": "Pick up (off the ground)",
+            "photo": {
+                "source": "thecatapi",
+                "id": "68j"
+            }
+        },
+        {
+            "slug": "catch",
+            "text": "Catch",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTY5Njc5Mg"
+            }
+        },
+        {
+            "slug": "wrap",
+            "text": "Wrap",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTU1NTIxNQ"
+            }
+        },
+        {
+            "slug": "paint-spread",
+            "text": "Paint, spread",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTc2NDc3OQ"
+            }
+        },
+        {
+            "slug": "step-on",
+            "text": "Step on",
+            "photo": {
+                "source": "thecatapi",
+                "id": "xfkK4cQvp"
+            }
+        },
+        {
+            "slug": "bite-chew",
+            "text": "Bite, chew",
+            "photo": {
+                "source": "thecatapi",
+                "id": "2ck"
+            }
+        },
+        {
+            "slug": "plant",
+            "text": "Plant",
+            "photo": {
+                "source": "thecatapi",
+                "id": "9qk"
+            }
+        },
+        {
+            "slug": "decorate",
+            "text": "Decorate",
+            "photo": {
+                "source": "thecatapi",
+                "id": "1qq"
+            }
+        },
+        {
+            "slug": "collect",
+            "text": "Collect",
+            "photo": {
+                "source": "thecatapi",
+                "id": "6g9"
+            }
+        },
+        {
+            "slug": "choose",
+            "text": "Choose",
+            "photo": {
+                "source": "thecatapi",
+                "id": "3pp"
+            }
+        },
+        {
+            "slug": "find",
+            "text": "Find",
+            "photo": {
+                "source": "thecatapi",
+                "id": "3l6"
+            }
+        }
+    ]
+}

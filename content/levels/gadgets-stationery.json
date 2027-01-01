@@ -1,0 +1,66 @@
+{
+    "$schema": "../schema/level.schema.json",
+    "title": "Gadgets & Stationery",
+    "icon": "memo",
+    "concepts": [
+        {
+            "slug": "pen",
+            "text": "Pen",
+            "photo": {
+                "source": "thecatapi",
+                "id": "2kl"
+            }
+        },
+        {
+            "slug": "notebook",
+            "text": "Notebook",
+            "photo": {
+                "source": "thecatapi",
+                "id": "6vg"
+            }
+        },
+        {
+            "slug": "tv",
+            "text": "TV",
+            "photo": {
+                "source": "thecatapi",
+                "id": "a7b",
+                "note": "climbing the TV"
+            }
+        },
+        {
+            "slug": "computer",
+            "text": "Computer",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTUyNzQ4MA"
+            }
+        },
+        {
+            "slug": "camera",
+            "text": "Camera",
+            "photo": {
+                "source": "thecatapi",
+                "id": "9f8",
+                "note": "behind a camera"
+            }
+        },
+        {
+            "slug": "phone-number",
+            "text": "Phone number",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTYzNTg1Ng",
+                "note": "weak: phone next to a cat"
+            }
+        },
+        {
+            "slug": "battery",
+            "text": "Battery",
+            "photo": {
+                "source": "thecatapi",
+                "id": "3eg"
+            }
+        }
+    ]
+}

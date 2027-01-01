@@ -1,0 +1,95 @@
+{
+    "$schema": "../schema/level.schema.json",
+    "title": "Study & Sound",
+    "icon": "guitar",
+    "concepts": [
+        {
+            "slug": "foreign-book",
+            "text": "Foreign book",
+            "photo": {
+                "source": "thecatapi",
+                "id": "78p"
+            }
+        },
+        {
+            "slug": "chemistry",
+            "text": "Chemistry",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTUyNTM3Nw"
+            }
+        },
+        {
+            "slug": "how-to-read-it",
+            "text": "How to read it",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTg3MDU4Mw"
+            }
+        },
+        {
+            "slug": "kanji-radical",
+            "text": "Kanji radical",
+            "photo": {
+                "source": "thecatapi",
+                "id": "60a"
+            }
+        },
+        {
+            "slug": "prepare-for-class",
+            "text": "Prepare for class",
+            "photo": {
+                "source": "thecatapi",
+                "id": "993"
+            }
+        },
+        {
+            "slug": "instruction-manual",
+            "text": "Instruction manual",
+            "photo": {
+                "source": "thecatapi",
+                "id": "2bl"
+            }
+        },
+        {
+            "slug": "reason",
+            "text": "I don't know the reason",
+            "photo": {
+                "source": "thecatapi",
+                "id": "Tbc8_VStM"
+            }
+        },
+        {
+            "slug": "oppose",
+            "text": "Oppose",
+            "photo": {
+                "source": "thecatapi",
+                "id": "pl"
+            }
+        },
+        {
+            "slug": "get-to-know",
+            "text": "Get to know",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTg0NTAzMA"
+            }
+        },
+        {
+            "slug": "musical-instrument",
+            "text": "Musical instrument",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTg2NTc0MQ"
+            }
+        },
+        {
+            "slug": "sound",
+            "text": "Sound",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MjA2MTM5NQ"
+            }
+        }
+    ]
+}

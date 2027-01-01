@@ -1,0 +1,159 @@
+{
+    "$schema": "../../schema/translation.schema.json",
+    "title": "ことばと かみ",
+    "phrases": {
+        "word-language": {
+            "text": "新しい言葉",
+            "readingText": "あたらしいことば",
+            "readingDistractors": ["あたらしいことは", "あたらしいごとば", "あたらしいげんば"],
+            "segments": [
+                {
+                    "text": "新",
+                    "reading": "あたら"
+                },
+                {
+                    "text": "しい"
+                },
+                {
+                    "text": "言",
+                    "reading": "こと"
+                },
+                {
+                    "text": "葉",
+                    "reading": "ば"
+                }
+            ]
+        },
+        "meaning": {
+            "text": "言葉の意味",
+            "readingText": "ことばのいみ",
+            "readingDistractors": ["ことばのいいみ", "ことばのいあじ", "ことばのおみ"],
+            "segments": [
+                {
+                    "text": "言",
+                    "reading": "こと"
+                },
+                {
+                    "text": "葉",
+                    "reading": "ば"
+                },
+                {
+                    "text": "の"
+                },
+                {
+                    "text": "意",
+                    "reading": "い"
+                },
+                {
+                    "text": "味",
+                    "reading": "み"
+                }
+            ]
+        },
+        "problem-question": {
+            "text": "難しい問題",
+            "readingText": "むずかしいもんだい",
+            "readingDistractors": ["むずかしいもんたい", "むずかしいもだい", "むずかしいぶんだい"],
+            "segments": [
+                {
+                    "text": "難",
+                    "reading": "むずか"
+                },
+                {
+                    "text": "しい"
+                },
+                {
+                    "text": "問",
+                    "reading": "もん"
+                },
+                {
+                    "text": "題",
+                    "reading": "だい"
+                }
+            ]
+        },
+        "practice": {
+            "text": "練習",
+            "readingText": "れんしゅう",
+            "readingDistractors": ["れんしゅ", "れんじゅう", "ねんしゅう"],
+            "segments": [
+                {
+                    "text": "練",
+                    "reading": "れん"
+                },
+                {
+                    "text": "習",
+                    "reading": "しゅう"
+                }
+            ]
+        },
+        "number": {
+            "text": "部屋の番号",
+            "readingText": "へやのばんごう",
+            "readingDistractors": ["へやのばんご", "へやのばんこう", "へやのはんごう"],
+            "segments": [
+                {
+                    "text": "部",
+                    "reading": "へ"
+                },
+                {
+                    "text": "屋",
+                    "reading": "や"
+                },
+                {
+                    "text": "の"
+                },
+                {
+                    "text": "番",
+                    "reading": "ばん"
+                },
+                {
+                    "text": "号",
+                    "reading": "ごう"
+                }
+            ]
+        },
+        "page": {
+            "text": "ページ",
+            "readingText": "ページ"
+        },
+        "calendar": {
+            "text": "カレンダー",
+            "readingText": "カレンダー"
+        },
+        "news": {
+            "text": "ニュース",
+            "readingText": "ニュース"
+        },
+        "marriage": {
+            "text": "結婚",
+            "readingText": "けっこん",
+            "readingDistractors": ["けこん", "けつこん", "けっごん"],
+            "segments": [
+                {
+                    "text": "結",
+                    "reading": "けっ"
+                },
+                {
+                    "text": "婚",
+                    "reading": "こん"
+                }
+            ]
+        },
+        "piece-of-writing": {
+            "text": "文章",
+            "readingText": "ぶんしょう",
+            "readingDistractors": ["ぶんしょ", "もんしょう", "ふんしょう"],
+            "segments": [
+                {
+                    "text": "文",
+                    "reading": "ぶん"
+                },
+                {
+                    "text": "章",
+                    "reading": "しょう"
+                }
+            ]
+        }
+    }
+}

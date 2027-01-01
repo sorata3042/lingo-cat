@@ -1,0 +1,103 @@
+{
+    "$schema": "../schema/level.schema.json",
+    "title": "This & That",
+    "icon": "magnifying-glass-tilted-left",
+    "concepts": [
+        {
+            "slug": "this",
+            "text": "This is my fish",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTU4ODAyMg"
+            }
+        },
+        {
+            "slug": "that-near-you",
+            "text": "That is the cat's chair",
+            "photo": {
+                "source": "thecatapi",
+                "id": "4s8"
+            }
+        },
+        {
+            "slug": "that-over-there",
+            "text": "That one over there, please",
+            "photo": {
+                "source": "thecatapi",
+                "id": "b76",
+                "note": "reaching for that one"
+            }
+        },
+        {
+            "slug": "which-one",
+            "text": "Which shoes are the cat's?",
+            "photo": {
+                "source": "thecatapi",
+                "id": "e5u",
+                "note": "which pair of shoes?"
+            }
+        },
+        {
+            "slug": "who",
+            "text": "Who are you?",
+            "photo": {
+                "source": "thecatapi",
+                "id": "c8a",
+                "note": "who is under there?"
+            }
+        },
+        {
+            "slug": "what",
+            "text": "What is delicious?",
+            "photo": {
+                "source": "thecatapi",
+                "id": "7nj",
+                "note": "head tilt"
+            }
+        },
+        {
+            "slug": "where",
+            "text": "Where is the cat?",
+            "photo": {
+                "source": "thecatapi",
+                "id": "e7v",
+                "note": "peeking around a corner"
+            }
+        },
+        {
+            "slug": "when",
+            "text": "When is the meal?",
+            "photo": {
+                "source": "thecatapi",
+                "id": "yKXeUMNZ8"
+            }
+        },
+        {
+            "slug": "why",
+            "text": "Why is that?",
+            "photo": {
+                "source": "thecatapi",
+                "id": "aov",
+                "note": "shocked"
+            }
+        },
+        {
+            "slug": "how-many",
+            "text": "How many apples are there?",
+            "photo": {
+                "source": "thecatapi",
+                "id": "2k2",
+                "note": "how many in the box?"
+            }
+        },
+        {
+            "slug": "which-of-two",
+            "text": "Which of the two is my luggage?",
+            "photo": {
+                "source": "thecatapi",
+                "id": "cfu",
+                "note": "two boxes"
+            }
+        }
+    ]
+}

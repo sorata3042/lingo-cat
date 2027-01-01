@@ -1,0 +1,185 @@
+{
+    "$schema": "../../schema/translation.schema.json",
+    "title": "うちの なか",
+    "phrases": {
+        "drawer": {
+            "text": "引き出し",
+            "readingText": "ひきだし",
+            "readingDistractors": ["ひきたし", "ひきでし", "びきだし"],
+            "segments": [
+                {
+                    "text": "引",
+                    "reading": "ひ"
+                },
+                {
+                    "text": "き"
+                },
+                {
+                    "text": "出",
+                    "reading": "だ"
+                },
+                {
+                    "text": "し"
+                }
+            ]
+        },
+        "oil-heater": {
+            "text": "石油ストーブ",
+            "readingText": "せきゆストーブ",
+            "readingDistractors": ["せきゅストーブ", "せきゆうストーブ", "せっゆストーブ"],
+            "segments": [
+                {
+                    "text": "石",
+                    "reading": "せき"
+                },
+                {
+                    "text": "油",
+                    "reading": "ゆ"
+                },
+                {
+                    "text": "ストーブ"
+                }
+            ]
+        },
+        "electricity-bill": {
+            "text": "冬は電気代が高いです",
+            "readingText": "ふゆはでんきだいがたかいです",
+            "readingDistractors": [
+                "ふゆはでんきたいがたかいです",
+                "ふゆはてんきだいがたかいです",
+                "ふゆはでんきだがたかいです"
+            ],
+            "segments": [
+                {
+                    "text": "冬",
+                    "reading": "ふゆ"
+                },
+                {
+                    "text": "は"
+                },
+                {
+                    "text": "電",
+                    "reading": "でん"
+                },
+                {
+                    "text": "気",
+                    "reading": "き"
+                },
+                {
+                    "text": "代",
+                    "reading": "だい"
+                },
+                {
+                    "text": "が"
+                },
+                {
+                    "text": "高",
+                    "reading": "たか"
+                },
+                {
+                    "text": "いです"
+                }
+            ]
+        },
+        "away-from-home": {
+            "text": "留守",
+            "readingText": "るす",
+            "readingDistractors": ["るず", "りゅうす", "るしゅ"],
+            "segments": [
+                {
+                    "text": "留",
+                    "reading": "る"
+                },
+                {
+                    "text": "守",
+                    "reading": "す"
+                }
+            ]
+        },
+        "answering-machine": {
+            "text": "留守番電話",
+            "readingText": "るすばんでんわ",
+            "readingDistractors": ["るすはんでんわ", "りゅうすばんでんわ", "るすばんてんわ"],
+            "segments": [
+                {
+                    "text": "留",
+                    "reading": "る"
+                },
+                {
+                    "text": "守",
+                    "reading": "す"
+                },
+                {
+                    "text": "番",
+                    "reading": "ばん"
+                },
+                {
+                    "text": "電",
+                    "reading": "でん"
+                },
+                {
+                    "text": "話",
+                    "reading": "わ"
+                }
+            ]
+        },
+        "take-care-of": {
+            "text": "世話をします",
+            "readingText": "せわをします",
+            "readingDistractors": ["せいわをします", "せはなしをします", "よわをします"],
+            "segments": [
+                {
+                    "text": "世",
+                    "reading": "せ"
+                },
+                {
+                    "text": "話",
+                    "reading": "わ"
+                },
+                {
+                    "text": "をします"
+                }
+            ]
+        },
+        "cosmetics": {
+            "text": "化粧品",
+            "readingText": "けしょうひん",
+            "readingDistractors": ["かしょうひん", "けしょひん", "けしょうびん"],
+            "segments": [
+                {
+                    "text": "化",
+                    "reading": "け"
+                },
+                {
+                    "text": "粧",
+                    "reading": "しょう"
+                },
+                {
+                    "text": "品",
+                    "reading": "ひん"
+                }
+            ]
+        },
+        "hot-and-humid": {
+            "text": "蒸し暑い",
+            "readingText": "むしあつい",
+            "readingDistractors": ["むじあつい", "むしあずい", "ぶしあつい"],
+            "segments": [
+                {
+                    "text": "蒸",
+                    "reading": "む"
+                },
+                {
+                    "text": "し"
+                },
+                {
+                    "text": "暑",
+                    "reading": "あつ"
+                },
+                {
+                    "text": "い"
+                }
+            ]
+        }
+    }
+}

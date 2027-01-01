@@ -1,0 +1,365 @@
+{
+    "$schema": "../../schema/translation.schema.json",
+    "title": "しゅう・つき・とし",
+    "phrases": {
+        "this-week": {
+            "text": "今週は忙しいです",
+            "readingText": "こんしゅうはいそがしいです",
+            "readingDistractors": [
+                "こんしゅはいそがしいです",
+                "こんじゅうはいそがしいです",
+                "いましゅうはいそがしいです"
+            ],
+            "segments": [
+                {
+                    "text": "今",
+                    "reading": "こん"
+                },
+                {
+                    "text": "週",
+                    "reading": "しゅう"
+                },
+                {
+                    "text": "は"
+                },
+                {
+                    "text": "忙",
+                    "reading": "いそが"
+                },
+                {
+                    "text": "しいです"
+                }
+            ]
+        },
+        "last-week": {
+            "text": "先週、温泉に行きました",
+            "readingText": "せんしゅう、おんせんにいきました",
+            "readingDistractors": [
+                "せんしゅ、おんせんにいきました",
+                "ぜんしゅう、おんせんにいきました",
+                "さきしゅう、おんせんにいきました"
+            ],
+            "segments": [
+                {
+                    "text": "先",
+                    "reading": "せん"
+                },
+                {
+                    "text": "週",
+                    "reading": "しゅう"
+                },
+                {
+                    "text": "、"
+                },
+                {
+                    "text": "温",
+                    "reading": "おん"
+                },
+                {
+                    "text": "泉",
+                    "reading": "せん"
+                },
+                {
+                    "text": "に"
+                },
+                {
+                    "text": "行",
+                    "reading": "い"
+                },
+                {
+                    "text": "きました"
+                }
+            ]
+        },
+        "next-week": {
+            "text": "来週、病院に行きます",
+            "readingText": "らいしゅう、びょういんにいきます",
+            "readingDistractors": [
+                "らいしゅ、びょういんにいきます",
+                "らいじゅう、びょういんにいきます",
+                "きしゅう、びょういんにいきます"
+            ],
+            "segments": [
+                {
+                    "text": "来",
+                    "reading": "らい"
+                },
+                {
+                    "text": "週",
+                    "reading": "しゅう"
+                },
+                {
+                    "text": "、"
+                },
+                {
+                    "text": "病",
+                    "reading": "びょう"
+                },
+                {
+                    "text": "院",
+                    "reading": "いん"
+                },
+                {
+                    "text": "に"
+                },
+                {
+                    "text": "行",
+                    "reading": "い"
+                },
+                {
+                    "text": "きます"
+                }
+            ]
+        },
+        "every-week": {
+            "text": "毎週、買い物をします",
+            "readingText": "まいしゅう、かいものをします",
+            "readingDistractors": [
+                "まいしゅ、かいものをします",
+                "まいじゅう、かいものをします",
+                "めいしゅう、かいものをします"
+            ],
+            "segments": [
+                {
+                    "text": "毎",
+                    "reading": "まい"
+                },
+                {
+                    "text": "週",
+                    "reading": "しゅう"
+                },
+                {
+                    "text": "、"
+                },
+                {
+                    "text": "買",
+                    "reading": "か"
+                },
+                {
+                    "text": "い"
+                },
+                {
+                    "text": "物",
+                    "reading": "もの"
+                },
+                {
+                    "text": "をします"
+                }
+            ]
+        },
+        "this-month": {
+            "text": "今月は仕事が大変です",
+            "readingText": "こんげつはしごとがたいへんです",
+            "readingDistractors": [
+                "こんがつはしごとがたいへんです",
+                "こんけつはしごとがたいへんです",
+                "いまげつはしごとがたいへんです"
+            ],
+            "segments": [
+                {
+                    "text": "今",
+                    "reading": "こん"
+                },
+                {
+                    "text": "月",
+                    "reading": "げつ"
+                },
+                {
+                    "text": "は"
+                },
+                {
+                    "text": "仕",
+                    "reading": "し"
+                },
+                {
+                    "text": "事",
+                    "reading": "ごと"
+                },
+                {
+                    "text": "が"
+                },
+                {
+                    "text": "大",
+                    "reading": "たい"
+                },
+                {
+                    "text": "変",
+                    "reading": "へん"
+                },
+                {
+                    "text": "です"
+                }
+            ]
+        },
+        "last-month": {
+            "text": "先月、車を買いました",
+            "readingText": "せんげつ、くるまをかいました",
+            "readingDistractors": [
+                "せんがつ、くるまをかいました",
+                "せんけつ、くるまをかいました",
+                "さきげつ、くるまをかいました"
+            ],
+            "segments": [
+                {
+                    "text": "先",
+                    "reading": "せん"
+                },
+                {
+                    "text": "月",
+                    "reading": "げつ"
+                },
+                {
+                    "text": "、"
+                },
+                {
+                    "text": "車",
+                    "reading": "くるま"
+                },
+                {
+                    "text": "を"
+                },
+                {
+                    "text": "買",
+                    "reading": "か"
+                },
+                {
+                    "text": "いました"
+                }
+            ]
+        },
+        "next-month": {
+            "text": "来月、韓国に行きます",
+            "readingText": "らいげつ、かんこくにいきます",
+            "readingDistractors": [
+                "らいがつ、かんこくにいきます",
+                "らいけつ、かんこくにいきます",
+                "れいげつ、かんこくにいきます"
+            ],
+            "segments": [
+                {
+                    "text": "来",
+                    "reading": "らい"
+                },
+                {
+                    "text": "月",
+                    "reading": "げつ"
+                },
+                {
+                    "text": "、"
+                },
+                {
+                    "text": "韓",
+                    "reading": "かん"
+                },
+                {
+                    "text": "国",
+                    "reading": "こく"
+                },
+                {
+                    "text": "に"
+                },
+                {
+                    "text": "行",
+                    "reading": "い"
+                },
+                {
+                    "text": "きます"
+                }
+            ]
+        },
+        "this-year": {
+            "text": "今年は暖かいです",
+            "readingText": "ことしはあたたかいです",
+            "readingDistractors": ["こどしはあたたかいです", "ことじはあたたかいです", "いまとしはあたたかいです"],
+            "segments": [
+                {
+                    "text": "今年",
+                    "reading": "ことし"
+                },
+                {
+                    "text": "は"
+                },
+                {
+                    "text": "暖",
+                    "reading": "あたた"
+                },
+                {
+                    "text": "かいです"
+                }
+            ]
+        },
+        "last-year": {
+            "text": "去年は寒かったです",
+            "readingText": "きょねんはさむかったです",
+            "readingDistractors": [
+                "きょうねんはさむかったです",
+                "ぎょねんはさむかったです",
+                "きょとしはさむかったです"
+            ],
+            "segments": [
+                {
+                    "text": "去",
+                    "reading": "きょ"
+                },
+                {
+                    "text": "年",
+                    "reading": "ねん"
+                },
+                {
+                    "text": "は"
+                },
+                {
+                    "text": "寒",
+                    "reading": "さむ"
+                },
+                {
+                    "text": "かったです"
+                }
+            ]
+        },
+        "next-year": {
+            "text": "来年、日本で仕事をします",
+            "readingText": "らいねん、にほんでしごとをします",
+            "readingDistractors": [
+                "らいとし、にほんでしごとをします",
+                "らねん、にほんでしごとをします",
+                "れいねん、にほんでしごとをします"
+            ],
+            "segments": [
+                {
+                    "text": "来",
+                    "reading": "らい"
+                },
+                {
+                    "text": "年",
+                    "reading": "ねん"
+                },
+                {
+                    "text": "、"
+                },
+                {
+                    "text": "日",
+                    "reading": "に"
+                },
+                {
+                    "text": "本",
+                    "reading": "ほん"
+                },
+                {
+                    "text": "で"
+                },
+                {
+                    "text": "仕",
+                    "reading": "し"
+                },
+                {
+                    "text": "事",
+                    "reading": "ごと"
+                },
+                {
+                    "text": "をします"
+                }
+            ]
+        }
+    }
+}

@@ -1,0 +1,63 @@
+{
+    "$schema": "../schema/level.schema.json",
+    "title": "Zoo & Pets",
+    "icon": "elephant",
+    "concepts": [
+        {
+            "slug": "elephant",
+            "text": "Elephant",
+            "photo": {
+                "source": "thecatapi",
+                "id": "2dl"
+            }
+        },
+        {
+            "slug": "giraffe",
+            "text": "Giraffe",
+            "photo": {
+                "source": "thecatapi",
+                "id": "5ot"
+            }
+        },
+        {
+            "slug": "rabbit",
+            "text": "Rabbit",
+            "photo": {
+                "source": "thecatapi",
+                "id": "9e5"
+            }
+        },
+        {
+            "slug": "monkey",
+            "text": "Monkey",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTU3NTY3Nw"
+            }
+        },
+        {
+            "slug": "lion",
+            "text": "Lion",
+            "photo": {
+                "source": "thecatapi",
+                "id": "9j6"
+            }
+        },
+        {
+            "slug": "pet",
+            "text": "Pet",
+            "photo": {
+                "source": "thecatapi",
+                "id": "8re"
+            }
+        },
+        {
+            "slug": "raise-grow",
+            "text": "Raise, grow",
+            "photo": {
+                "source": "thecatapi",
+                "id": "sf"
+            }
+        }
+    ]
+}

@@ -1,0 +1,154 @@
+{
+    "$schema": "../../schema/translation.schema.json",
+    "title": "かんこうと りょこう",
+    "phrases": {
+        "sea": {
+            "text": "海",
+            "readingText": "うみ",
+            "readingDistractors": ["うに", "かい", "うめ"],
+            "segments": [
+                {
+                    "text": "海",
+                    "reading": "うみ"
+                }
+            ]
+        },
+        "mountain": {
+            "text": "山",
+            "readingText": "やま",
+            "readingDistractors": ["やも", "さん", "かわ"],
+            "segments": [
+                {
+                    "text": "山",
+                    "reading": "やま"
+                }
+            ]
+        },
+        "volcano": {
+            "text": "火山",
+            "readingText": "かざん",
+            "readingDistractors": ["かさん", "ひやま", "がざん"],
+            "segments": [
+                {
+                    "text": "火",
+                    "reading": "か"
+                },
+                {
+                    "text": "山",
+                    "reading": "ざん"
+                }
+            ]
+        },
+        "hot-spring": {
+            "text": "温泉",
+            "readingText": "おんせん",
+            "readingDistractors": ["おんぜん", "おんせ", "おうせん"],
+            "segments": [
+                {
+                    "text": "温",
+                    "reading": "おん"
+                },
+                {
+                    "text": "泉",
+                    "reading": "せん"
+                }
+            ]
+        },
+        "temple": {
+            "text": "お寺",
+            "readingText": "おてら",
+            "readingDistractors": ["おでら", "おてな", "おじ"],
+            "segments": [
+                {
+                    "text": "お"
+                },
+                {
+                    "text": "寺",
+                    "reading": "てら"
+                }
+            ]
+        },
+        "shrine": {
+            "text": "神社",
+            "readingText": "じんじゃ",
+            "readingDistractors": ["しんじゃ", "じんしゃ", "かみしゃ"],
+            "segments": [
+                {
+                    "text": "神",
+                    "reading": "じん"
+                },
+                {
+                    "text": "社",
+                    "reading": "じゃ"
+                }
+            ]
+        },
+        "japanese-inn": {
+            "text": "旅館",
+            "readingText": "りょかん",
+            "readingDistractors": ["りょうかん", "りょがん", "たびかん"],
+            "segments": [
+                {
+                    "text": "旅",
+                    "reading": "りょ"
+                },
+                {
+                    "text": "館",
+                    "reading": "かん"
+                }
+            ]
+        },
+        "hotel": {
+            "text": "ホテル",
+            "readingText": "ホテル"
+        },
+        "stay-overnight": {
+            "text": "泊まります",
+            "readingText": "とまります",
+            "readingDistractors": ["とめります", "どまります", "はくまります"],
+            "segments": [
+                {
+                    "text": "泊",
+                    "reading": "と"
+                },
+                {
+                    "text": "まります"
+                }
+            ]
+        },
+        "tourist": {
+            "text": "観光客",
+            "readingText": "かんこうきゃく",
+            "readingDistractors": ["かんこきゃく", "かんこうぎゃく", "がんこうきゃく"],
+            "segments": [
+                {
+                    "text": "観",
+                    "reading": "かん"
+                },
+                {
+                    "text": "光",
+                    "reading": "こう"
+                },
+                {
+                    "text": "客",
+                    "reading": "きゃく"
+                }
+            ]
+        },
+        "famous": {
+            "text": "有名",
+            "readingText": "ゆうめい",
+            "readingDistractors": ["ゆめい", "ゆうめ", "ゆうみょう"],
+            "segments": [
+                {
+                    "text": "有",
+                    "reading": "ゆう"
+                },
+                {
+                    "text": "名",
+                    "reading": "めい"
+                }
+            ]
+        }
+    }
+}

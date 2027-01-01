@@ -1,0 +1,143 @@
+{
+    "$schema": "../../schema/translation.schema.json",
+    "title": "ちいさいことば",
+    "phrases": {
+        "really": {
+            "text": "本当に美味しいです",
+            "readingText": "ほんとうにおいしいです",
+            "readingDistractors": ["ほんどうにおいしいです", "ほんとおにおいしいです", "もとうにおいしいです"],
+            "segments": [
+                {
+                    "text": "本",
+                    "reading": "ほん"
+                },
+                {
+                    "text": "当",
+                    "reading": "とう"
+                },
+                {
+                    "text": "に"
+                },
+                {
+                    "text": "美味",
+                    "reading": "おい"
+                },
+                {
+                    "text": "しいです"
+                }
+            ]
+        },
+        "various": {
+            "text": "色々な猫がいます",
+            "readingText": "いろいろなねこがいます",
+            "readingDistractors": ["いろなねこがいます", "いるいるなねこがいます", "しょくしょくなねこがいます"],
+            "segments": [
+                {
+                    "text": "色",
+                    "reading": "いろ"
+                },
+                {
+                    "text": "々",
+                    "reading": "いろ"
+                },
+                {
+                    "text": "な"
+                },
+                {
+                    "text": "猫",
+                    "reading": "ねこ"
+                },
+                {
+                    "text": "がいます"
+                }
+            ]
+        },
+        "probably": {
+            "text": "たぶん猫です",
+            "readingText": "たぶんねこです",
+            "readingDistractors": ["たぶんねごです", "たぶんねっこです", "たぶんねくです"],
+            "segments": [
+                {
+                    "text": "たぶん"
+                },
+                {
+                    "text": "猫",
+                    "reading": "ねこ"
+                },
+                {
+                    "text": "です"
+                }
+            ]
+        },
+        "first-of-all": {
+            "text": "まず手を洗います",
+            "readingText": "まずてをあらいます",
+            "readingDistractors": ["まずてをわらいます", "まずてをあれいます", "まずでをあらいます"],
+            "segments": [
+                {
+                    "text": "まず"
+                },
+                {
+                    "text": "手",
+                    "reading": "て"
+                },
+                {
+                    "text": "を"
+                },
+                {
+                    "text": "洗",
+                    "reading": "あら"
+                },
+                {
+                    "text": "います"
+                }
+            ]
+        },
+        "type-of-person": {
+            "text": "彼は静かなタイプです",
+            "readingText": "かれはしずかなタイプです",
+            "readingDistractors": ["かれはしすかなタイプです", "かれはじずかなタイプです", "かれはせいかなタイプです"],
+            "segments": [
+                {
+                    "text": "彼",
+                    "reading": "かれ"
+                },
+                {
+                    "text": "は"
+                },
+                {
+                    "text": "静",
+                    "reading": "しず"
+                },
+                {
+                    "text": "かなタイプです"
+                }
+            ]
+        },
+        "years-old": {
+            "text": "猫は三才です",
+            "readingText": "ねこはさんさいです",
+            "readingDistractors": ["ねこはさんざいです", "ねこはみさいです", "ねこはさんせいです"],
+            "segments": [
+                {
+                    "text": "猫",
+                    "reading": "ねこ"
+                },
+                {
+                    "text": "は"
+                },
+                {
+                    "text": "三",
+                    "reading": "さん"
+                },
+                {
+                    "text": "才",
+                    "reading": "さい"
+                },
+                {
+                    "text": "です"
+                }
+            ]
+        }
+    }
+}

@@ -194,6 +194,7 @@ const LATER_LEVEL_CARDS = ['how-much-cat-01', 'delicious-fish-cat-01'];
 const { sections } = JSON.parse(readFileSync(path.join(process.cwd(), 'content', 'levels.json'), 'utf8')) as {
     sections: { levels: string[] }[];
 };
+export const SECTION_COUNT = sections.length;
 export const BEGINNER_1_UNITS = sections[0].levels;
 export const BEGINNER_1 = `Beginner 1 Units 1–${BEGINNER_1_UNITS.length} · Japanese ≈ JLPT N5`;
 

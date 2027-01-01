@@ -1,0 +1,103 @@
+{
+    "$schema": "../schema/level.schema.json",
+    "title": "Countries",
+    "icon": "airplane",
+    "concepts": [
+        {
+            "slug": "country",
+            "text": "It's a country of cats",
+            "photo": {
+                "source": "thecatapi",
+                "id": "9bd"
+            }
+        },
+        {
+            "slug": "japan",
+            "text": "It's a cat from Japan",
+            "photo": {
+                "source": "thecatapi",
+                "id": "arg",
+                "note": "Mt. Fuji bathhouse mural"
+            }
+        },
+        {
+            "slug": "japanese-person",
+            "text": "The company president is Japanese",
+            "photo": {
+                "source": "thecatapi",
+                "id": "dfp",
+                "note": "samurai helmet"
+            }
+        },
+        {
+            "slug": "south-korea",
+            "text": "It's spicy fish from South Korea",
+            "photo": {
+                "source": "thecatapi",
+                "id": "76k"
+            }
+        },
+        {
+            "slug": "china",
+            "text": "It's an animal from China",
+            "photo": {
+                "source": "thecatapi",
+                "id": "9tj",
+                "note": "panda hat"
+            }
+        },
+        {
+            "slug": "united-kingdom",
+            "text": "It's a hat from the United Kingdom",
+            "photo": {
+                "source": "thecatapi",
+                "id": "90c",
+                "note": "tartan beret"
+            }
+        },
+        {
+            "slug": "france",
+            "text": "He is a singer from France",
+            "photo": {
+                "source": "thecatapi",
+                "id": "90k",
+                "note": "beret and stripes"
+            }
+        },
+        {
+            "slug": "america",
+            "text": "She is a student from America",
+            "photo": {
+                "source": "thecatapi",
+                "id": "363",
+                "note": "New York hat"
+            }
+        },
+        {
+            "slug": "germany",
+            "text": "It's a car from Germany",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTgzNjYwMQ"
+            }
+        },
+        {
+            "slug": "switzerland",
+            "text": "Meals in Switzerland are delicious",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MjAzNjkzMg",
+                "note": "cheese with holes"
+            }
+        },
+        {
+            "slug": "italy",
+            "text": "I'm a cat from Italy",
+            "photo": {
+                "source": "thecatapi",
+                "id": "b53",
+                "note": "weak: looks like a pizza"
+            }
+        }
+    ]
+}

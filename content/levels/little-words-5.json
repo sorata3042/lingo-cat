@@ -1,0 +1,103 @@
+{
+    "$schema": "../schema/level.schema.json",
+    "title": "Little Words",
+    "icon": "speech-balloon",
+    "concepts": [
+        {
+            "slug": "much-more-all-along",
+            "text": "I've been here all along",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTgzNTY5Mg"
+            }
+        },
+        {
+            "slug": "exactly",
+            "text": "It's exactly three o'clock",
+            "photo": {
+                "source": "thecatapi",
+                "id": "Pqcy8pOZG"
+            }
+        },
+        {
+            "slug": "a-bit",
+            "text": "It's a bit small",
+            "photo": {
+                "source": "thecatapi",
+                "id": "f2"
+            }
+        },
+        {
+            "slug": "still-without-moving",
+            "text": "Still, without moving",
+            "photo": {
+                "source": "thecatapi",
+                "id": "30i"
+            }
+        },
+        {
+            "slug": "a-moment-ago",
+            "text": "I ate a moment ago",
+            "photo": {
+                "source": "thecatapi",
+                "id": "7pCnjXd47"
+            }
+        },
+        {
+            "slug": "recently",
+            "text": "I'm busy these days",
+            "photo": {
+                "source": "thecatapi",
+                "id": "6er"
+            }
+        },
+        {
+            "slug": "beginning",
+            "text": "It's the beginning of summer",
+            "photo": {
+                "source": "thecatapi",
+                "id": "3v8"
+            }
+        },
+        {
+            "slug": "first-time",
+            "text": "It's my first time seeing snow",
+            "photo": {
+                "source": "thecatapi",
+                "id": "gXyHm7ozO"
+            }
+        },
+        {
+            "slug": "all-day-long",
+            "text": "I sleep all day long",
+            "photo": {
+                "source": "thecatapi",
+                "id": "_ulVqeR9J"
+            }
+        },
+        {
+            "slug": "on-time",
+            "text": "The train is on time",
+            "photo": {
+                "source": "thecatapi",
+                "id": "2b2pFY0-t"
+            }
+        },
+        {
+            "slug": "about-a-topic",
+            "text": "We talk about cats",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTY5NjAwOQ"
+            }
+        },
+        {
+            "slug": "next",
+            "text": "I'm next",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTk2NTM4NA"
+            }
+        }
+    ]
+}

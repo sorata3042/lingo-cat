@@ -1,0 +1,86 @@
+{
+    "$schema": "../schema/level.schema.json",
+    "title": "How It Feels",
+    "icon": "hot-beverage",
+    "concepts": [
+        {
+            "slug": "hot-weather",
+            "text": "Hot (weather)",
+            "photo": {
+                "source": "thecatapi",
+                "id": "bq2",
+                "note": "lying by the fan"
+            }
+        },
+        {
+            "slug": "cold-weather",
+            "text": "Cold (weather)",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTU1NDMzNg",
+                "note": "cold AC"
+            }
+        },
+        {
+            "slug": "noisy",
+            "text": "Noisy",
+            "photo": {
+                "source": "thecatapi",
+                "id": "r5FkDFDre",
+                "note": "yelling"
+            }
+        },
+        {
+            "slug": "busy",
+            "text": "Busy",
+            "photo": {
+                "source": "thecatapi",
+                "id": "3g3",
+                "note": "behind the laptop"
+            }
+        },
+        {
+            "slug": "dirty",
+            "text": "Dirty",
+            "photo": {
+                "source": "thecatapi",
+                "id": "ehh",
+                "note": "wet and grubby"
+            }
+        },
+        {
+            "slug": "white",
+            "text": "White",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MjA1MzQ0Mg"
+            }
+        },
+        {
+            "slug": "black",
+            "text": "Black",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MjA3MTUwNA"
+            }
+        },
+        {
+            "slug": "near",
+            "text": "Near",
+            "photo": {
+                "source": "thecatapi",
+                "id": "c75",
+                "note": "nose close to the camera"
+            }
+        },
+        {
+            "slug": "eye",
+            "text": "Eye",
+            "photo": {
+                "source": "thecatapi",
+                "id": "d9e",
+                "note": "bright blue eyes"
+            }
+        }
+    ]
+}

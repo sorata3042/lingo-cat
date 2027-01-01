@@ -1,0 +1,79 @@
+{
+    "$schema": "../schema/level.schema.json",
+    "title": "Days Out",
+    "icon": "ticket",
+    "concepts": [
+        {
+            "slug": "aquarium",
+            "text": "Aquarium",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MjA0OTYyNA"
+            }
+        },
+        {
+            "slug": "museum",
+            "text": "Museum",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTg1NjkxNQ"
+            }
+        },
+        {
+            "slug": "church",
+            "text": "Church",
+            "photo": {
+                "source": "thecatapi",
+                "id": "2sk"
+            }
+        },
+        {
+            "slug": "sightseeing",
+            "text": "Sightseeing",
+            "photo": {
+                "source": "thecatapi",
+                "id": "3if"
+            }
+        },
+        {
+            "slug": "stay-at-a-hotel",
+            "text": "Stay (at a hotel)",
+            "photo": {
+                "source": "thecatapi",
+                "id": "5Esmfiggi"
+            }
+        },
+        {
+            "slug": "event",
+            "text": "Event",
+            "photo": {
+                "source": "thecatapi",
+                "id": "94i"
+            }
+        },
+        {
+            "slug": "enjoy",
+            "text": "Enjoy",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTU1ODMyMQ"
+            }
+        },
+        {
+            "slug": "be-in-fashion-go-around",
+            "text": "This hat is in fashion",
+            "photo": {
+                "source": "thecatapi",
+                "id": "8vh"
+            }
+        },
+        {
+            "slug": "get-lively",
+            "text": "Get lively",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MjAyNDc5Ng"
+            }
+        }
+    ]
+}

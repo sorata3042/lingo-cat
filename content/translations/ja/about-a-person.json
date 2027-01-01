@@ -1,0 +1,164 @@
+{
+    "$schema": "../../schema/translation.schema.json",
+    "title": "ひとの こと",
+    "phrases": {
+        "height-body": {
+            "text": "身長",
+            "readingText": "しんちょう",
+            "readingDistractors": ["しんちょ", "じんちょう", "みちょう"],
+            "segments": [
+                {
+                    "text": "身",
+                    "reading": "しん"
+                },
+                {
+                    "text": "長",
+                    "reading": "ちょう"
+                }
+            ]
+        },
+        "weight-body": {
+            "text": "体重",
+            "readingText": "たいじゅう",
+            "readingDistractors": ["たいじゅ", "だいじゅう", "たいちょう"],
+            "segments": [
+                {
+                    "text": "体",
+                    "reading": "たい"
+                },
+                {
+                    "text": "重",
+                    "reading": "じゅう"
+                }
+            ]
+        },
+        "age": {
+            "text": "猫の年齢",
+            "readingText": "ねこのねんれい",
+            "readingDistractors": ["ねこのねんれ", "ねこのとしれい", "ねこのねんりょう"],
+            "segments": [
+                {
+                    "text": "猫",
+                    "reading": "ねこ"
+                },
+                {
+                    "text": "の"
+                },
+                {
+                    "text": "年",
+                    "reading": "ねん"
+                },
+                {
+                    "text": "齢",
+                    "reading": "れい"
+                }
+            ]
+        },
+        "body": {
+            "text": "体",
+            "readingText": "からだ",
+            "readingDistractors": ["からた", "がらだ", "かだら"],
+            "segments": [
+                {
+                    "text": "体",
+                    "reading": "からだ"
+                }
+            ]
+        },
+        "young": {
+            "text": "若い",
+            "readingText": "わかい",
+            "readingDistractors": ["わがい", "にがい", "わこい"],
+            "segments": [
+                {
+                    "text": "若",
+                    "reading": "わか"
+                },
+                {
+                    "text": "い"
+                }
+            ]
+        },
+        "cool-good-looking": {
+            "text": "かっこいい",
+            "readingText": "かっこいい"
+        },
+        "beautiful-woman": {
+            "text": "美人",
+            "readingText": "びじん",
+            "readingDistractors": ["びにん", "みじん", "びしん"],
+            "segments": [
+                {
+                    "text": "美",
+                    "reading": "び"
+                },
+                {
+                    "text": "人",
+                    "reading": "じん"
+                }
+            ]
+        },
+        "rich-person": {
+            "text": "金持ち",
+            "readingText": "かねもち",
+            "readingDistractors": ["きんもち", "かねまち", "がねもち"],
+            "segments": [
+                {
+                    "text": "金",
+                    "reading": "かね"
+                },
+                {
+                    "text": "持",
+                    "reading": "も"
+                },
+                {
+                    "text": "ち"
+                }
+            ]
+        },
+        "gentle-kind": {
+            "text": "優しい",
+            "readingText": "やさしい",
+            "readingDistractors": ["やざしい", "やすしい", "ゆうしい"],
+            "segments": [
+                {
+                    "text": "優",
+                    "reading": "やさ"
+                },
+                {
+                    "text": "しい"
+                }
+            ]
+        },
+        "grandfather": {
+            "text": "おじいさん",
+            "readingText": "おじいさん"
+        },
+        "grandmother": {
+            "text": "おばあさん",
+            "readingText": "おばあさん"
+        },
+        "person-polite": {
+            "text": "親切な方",
+            "readingText": "しんせつなかた",
+            "readingDistractors": ["しんせつながた", "しんせつなかだ", "しんせつなほか"],
+            "segments": [
+                {
+                    "text": "親",
+                    "reading": "しん"
+                },
+                {
+                    "text": "切",
+                    "reading": "せつ"
+                },
+                {
+                    "text": "な"
+                },
+                {
+                    "text": "方",
+                    "reading": "かた"
+                }
+            ]
+        }
+    }
+}

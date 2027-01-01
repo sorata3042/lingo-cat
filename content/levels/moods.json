@@ -1,0 +1,71 @@
+{
+    "$schema": "../schema/level.schema.json",
+    "title": "Moods",
+    "icon": "grinning-cat",
+    "concepts": [
+        {
+            "slug": "unpleasant-no-way",
+            "text": "Unpleasant, no way",
+            "photo": {
+                "source": "thecatapi",
+                "id": "L5QYxsrYw"
+            }
+        },
+        {
+            "slug": "impossible",
+            "text": "Impossible",
+            "photo": {
+                "source": "thecatapi",
+                "id": "3cf"
+            }
+        },
+        {
+            "slug": "unbothered",
+            "text": "Unbothered",
+            "photo": {
+                "source": "thecatapi",
+                "id": "40t"
+            }
+        },
+        {
+            "slug": "serious-diligent",
+            "text": "Serious, diligent",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTU3MjYxMw"
+            }
+        },
+        {
+            "slug": "get-tired-of",
+            "text": "Get tired of",
+            "photo": {
+                "source": "thecatapi",
+                "id": "6lc"
+            }
+        },
+        {
+            "slug": "put-up-with-it",
+            "text": "Put up with it",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTgwMTA3MA"
+            }
+        },
+        {
+            "slug": "get-drunk",
+            "text": "Get drunk",
+            "photo": {
+                "source": "thecatapi",
+                "id": "59p"
+            }
+        },
+        {
+            "slug": "unexpected",
+            "text": "This cat is unexpectedly heavy",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTczNDU1Mg"
+            }
+        }
+    ]
+}

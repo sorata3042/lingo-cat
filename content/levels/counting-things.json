@@ -1,0 +1,83 @@
+{
+    "$schema": "../schema/level.schema.json",
+    "title": "Counting Things",
+    "icon": "input-numbers",
+    "concepts": [
+        {
+            "slug": "one-thing",
+            "text": "One of these, please",
+            "photo": {
+                "source": "thecatapi",
+                "id": "acp",
+                "note": "one peach in front"
+            }
+        },
+        {
+            "slug": "two-things",
+            "text": "Two bowls of rice, please",
+            "photo": {
+                "source": "thecatapi",
+                "id": "bkf",
+                "note": "two bowls"
+            }
+        },
+        {
+            "slug": "three-things",
+            "text": "There are three mandarin oranges",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTYzMzA5OA",
+                "note": "three pumpkins in front"
+            }
+        },
+        {
+            "slug": "four-things",
+            "text": "There are four pieces of luggage",
+            "photo": {
+                "source": "thecatapi",
+                "id": "nt",
+                "note": "four boxes"
+            }
+        },
+        {
+            "slug": "five-things",
+            "text": "Five cakes, please",
+            "photo": {
+                "source": "thecatapi",
+                "id": "WzFJScmOO"
+            }
+        },
+        {
+            "slug": "six-things",
+            "text": "There are six lemons",
+            "photo": {
+                "source": "thecatapi",
+                "id": "O2Xx5d4rV"
+            }
+        },
+        {
+            "slug": "seven-things",
+            "text": "There are seven rooms",
+            "photo": {
+                "source": "thecatapi",
+                "id": "9qu"
+            }
+        },
+        {
+            "slug": "eight-things",
+            "text": "Eight apples, please",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTY4NzI0Ng"
+            }
+        },
+        {
+            "slug": "nine-things",
+            "text": "There are nine cups",
+            "photo": {
+                "source": "thecatapi",
+                "id": "428"
+            }
+        }
+    ]
+}

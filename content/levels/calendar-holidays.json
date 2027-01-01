@@ -1,0 +1,86 @@
+{
+    "$schema": "../schema/level.schema.json",
+    "title": "Calendar & Holidays",
+    "icon": "calendar",
+    "concepts": [
+        {
+            "slug": "day-of-the-week",
+            "text": "Which day of the week is good?",
+            "photo": {
+                "source": "thecatapi",
+                "id": "9ed"
+            }
+        },
+        {
+            "slug": "day-off",
+            "text": "Day off",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTg3NzAxMA",
+                "note": "sign says closed today"
+            }
+        },
+        {
+            "slug": "trip",
+            "text": "Trip",
+            "photo": {
+                "source": "thecatapi",
+                "id": "c5s",
+                "note": "in a suitcase"
+            }
+        },
+        {
+            "slug": "birthday",
+            "text": "Birthday",
+            "photo": {
+                "source": "thecatapi",
+                "id": "7i1",
+                "note": "Happy Birthday hat"
+            }
+        },
+        {
+            "slug": "summer-vacation",
+            "text": "Summer vacation",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTYzMzE4MQ",
+                "note": "floating in the pool"
+            }
+        },
+        {
+            "slug": "golden-week",
+            "text": "When is Golden Week?",
+            "photo": {
+                "source": "thecatapi",
+                "id": "16c",
+                "note": "weak: sunbathing by the sea"
+            }
+        },
+        {
+            "slug": "test",
+            "text": "Test",
+            "photo": {
+                "source": "thecatapi",
+                "id": "cg5",
+                "note": "paper on the table"
+            }
+        },
+        {
+            "slug": "class",
+            "text": "Class",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTc3ODcyNA"
+            }
+        },
+        {
+            "slug": "weekend",
+            "text": "I'm free on the weekend",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTg4NDA3MA",
+                "note": "lounging"
+            }
+        }
+    ]
+}

@@ -1,0 +1,70 @@
+{
+    "$schema": "../../schema/translation.schema.json",
+    "title": "いえ",
+    "phrases": {
+        "apartment": {
+            "text": "アパート",
+            "readingText": "アパート"
+        },
+        "home": {
+            "text": "うち",
+            "readingText": "うち"
+        },
+        "room": {
+            "text": "部屋",
+            "readingText": "へや",
+            "readingDistractors": ["べや", "へいや", "ぶや"],
+            "segments": [
+                {
+                    "text": "部屋",
+                    "reading": "へや"
+                }
+            ]
+        },
+        "next-door": {
+            "text": "隣",
+            "readingText": "となり",
+            "readingDistractors": ["どなり", "とまり", "となみ"],
+            "segments": [
+                {
+                    "text": "隣",
+                    "reading": "となり"
+                }
+            ]
+        },
+        "door": {
+            "text": "ドア",
+            "readingText": "ドア"
+        },
+        "entrance-hall": {
+            "text": "玄関",
+            "readingText": "げんかん",
+            "readingDistractors": ["げんがん", "けんかん", "げんせき"],
+            "segments": [
+                {
+                    "text": "玄",
+                    "reading": "げん"
+                },
+                {
+                    "text": "関",
+                    "reading": "かん"
+                }
+            ]
+        },
+        "stairs": {
+            "text": "階段",
+            "readingText": "かいだん",
+            "readingDistractors": ["かいたん", "かだん", "がいだん"],
+            "segments": [
+                {
+                    "text": "階",
+                    "reading": "かい"
+                },
+                {
+                    "text": "段",
+                    "reading": "だん"
+                }
+            ]
+        }
+    }
+}

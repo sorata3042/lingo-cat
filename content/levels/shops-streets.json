@@ -1,0 +1,87 @@
+{
+    "$schema": "../schema/level.schema.json",
+    "title": "Shops & Streets",
+    "icon": "shopping-bags",
+    "concepts": [
+        {
+            "slug": "shop",
+            "text": "Shop",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTkwODE5Mw"
+            }
+        },
+        {
+            "slug": "town-downtown",
+            "text": "Town, downtown",
+            "photo": {
+                "source": "thecatapi",
+                "id": "6b1"
+            }
+        },
+        {
+            "slug": "in-front-of-the-station",
+            "text": "In front of the station",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTgzNDkwNA"
+            }
+        },
+        {
+            "slug": "hair-salon",
+            "text": "Hair salon",
+            "photo": {
+                "source": "thecatapi",
+                "id": "35e"
+            }
+        },
+        {
+            "slug": "real-estate-agency",
+            "text": "Real estate agency",
+            "photo": {
+                "source": "thecatapi",
+                "id": "ybdcskeHc"
+            }
+        },
+        {
+            "slug": "seat",
+            "text": "Seat",
+            "photo": {
+                "source": "thecatapi",
+                "id": "njaF1fyqI"
+            }
+        },
+        {
+            "slug": "goods",
+            "text": "Goods",
+            "photo": {
+                "source": "thecatapi",
+                "id": "2tf"
+            }
+        },
+        {
+            "slug": "soap",
+            "text": "Soap",
+            "photo": {
+                "source": "thecatapi",
+                "id": "8lu"
+            }
+        },
+        {
+            "slug": "far",
+            "text": "Far",
+            "photo": {
+                "source": "thecatapi",
+                "id": "69g"
+            }
+        },
+        {
+            "slug": "get-lost",
+            "text": "Get lost",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTY4OTM4MA"
+            }
+        }
+    ]
+}

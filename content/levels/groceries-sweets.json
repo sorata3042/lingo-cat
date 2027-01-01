@@ -1,0 +1,63 @@
+{
+    "$schema": "../schema/level.schema.json",
+    "title": "Groceries & Sweets",
+    "icon": "cheese-wedge",
+    "concepts": [
+        {
+            "slug": "egg",
+            "text": "Egg",
+            "photo": {
+                "source": "thecatapi",
+                "id": "20o"
+            }
+        },
+        {
+            "slug": "cheese",
+            "text": "Cheese",
+            "photo": {
+                "source": "thecatapi",
+                "id": "2m1"
+            }
+        },
+        {
+            "slug": "tomato",
+            "text": "Tomato",
+            "photo": {
+                "source": "thecatapi",
+                "id": "1i1"
+            }
+        },
+        {
+            "slug": "vegetables",
+            "text": "Vegetables",
+            "photo": {
+                "source": "thecatapi",
+                "id": "1ts"
+            }
+        },
+        {
+            "slug": "butter",
+            "text": "Butter",
+            "photo": {
+                "source": "thecatapi",
+                "id": "227"
+            }
+        },
+        {
+            "slug": "chicken-meat",
+            "text": "Chicken (meat)",
+            "photo": {
+                "source": "thecatapi",
+                "id": "5fl"
+            }
+        },
+        {
+            "slug": "steamed-bun",
+            "text": "Steamed bun",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTg3MTM3OQ"
+            }
+        }
+    ]
+}

@@ -1,0 +1,75 @@
+{
+    "$schema": "../schema/level.schema.json",
+    "title": "Jobs",
+    "icon": "briefcase",
+    "concepts": [
+        {
+            "slug": "office-worker",
+            "text": "Office worker",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTgwNjM3OA"
+            }
+        },
+        {
+            "slug": "doctor",
+            "text": "Doctor",
+            "photo": {
+                "source": "thecatapi",
+                "id": "3ab"
+            }
+        },
+        {
+            "slug": "singer",
+            "text": "Singer",
+            "photo": {
+                "source": "thecatapi",
+                "id": "clf",
+                "note": "singing into a microphone"
+            }
+        },
+        {
+            "slug": "police-officer",
+            "text": "Police officer",
+            "photo": {
+                "source": "thecatapi",
+                "id": "93b"
+            }
+        },
+        {
+            "slug": "station-attendant",
+            "text": "Station attendant",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTkwMTE3Ng",
+                "note": "station cats with conductor bags"
+            }
+        },
+        {
+            "slug": "company-president",
+            "text": "Company president",
+            "photo": {
+                "source": "thecatapi",
+                "id": "54m",
+                "note": "boss in a suit"
+            }
+        },
+        {
+            "slug": "shop-manager",
+            "text": "Shop manager",
+            "photo": {
+                "source": "thecatapi",
+                "id": "cep",
+                "note": "minding the fruit stall"
+            }
+        },
+        {
+            "slug": "police-officer-friendly",
+            "text": "Police officer (friendly)",
+            "photo": {
+                "source": "thecatapi",
+                "id": "354"
+            }
+        }
+    ]
+}

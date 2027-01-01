@@ -1,0 +1,103 @@
+{
+    "$schema": "../schema/level.schema.json",
+    "title": "Home & Moving",
+    "icon": "key",
+    "concepts": [
+        {
+            "slug": "window",
+            "text": "Window",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTg3NjQ0Mg"
+            }
+        },
+        {
+            "slug": "futon",
+            "text": "Futon",
+            "photo": {
+                "source": "thecatapi",
+                "id": "q2"
+            }
+        },
+        {
+            "slug": "rent",
+            "text": "The rent is expensive",
+            "photo": {
+                "source": "thecatapi",
+                "id": "hhlrCmF2k"
+            }
+        },
+        {
+            "slug": "moving-house",
+            "text": "Moving house",
+            "photo": {
+                "source": "thecatapi",
+                "id": "5kc"
+            }
+        },
+        {
+            "slug": "move-house",
+            "text": "Move house",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTU4OTkyMA"
+            }
+        },
+        {
+            "slug": "lobby",
+            "text": "Lobby",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MjAxMTk1Mw"
+            }
+        },
+        {
+            "slug": "light-electricity",
+            "text": "Light, electricity",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTYyMzkxOQ"
+            }
+        },
+        {
+            "slug": "air-conditioner",
+            "text": "Air conditioner",
+            "photo": {
+                "source": "thecatapi",
+                "id": "65o"
+            }
+        },
+        {
+            "slug": "radio",
+            "text": "Radio",
+            "photo": {
+                "source": "thecatapi",
+                "id": "9ma"
+            }
+        },
+        {
+            "slug": "your-home-polite",
+            "text": "Is this the landlord's home?",
+            "photo": {
+                "source": "thecatapi",
+                "id": "ZUumV9qmY"
+            }
+        },
+        {
+            "slug": "heater",
+            "text": "Heater",
+            "photo": {
+                "source": "thecatapi",
+                "id": "6tj"
+            }
+        },
+        {
+            "slug": "ashtray",
+            "text": "Ashtray",
+            "photo": {
+                "source": "thecatapi",
+                "id": "YnPrYEmfe"
+            }
+        }
+    ]
+}

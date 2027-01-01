@@ -80,7 +80,7 @@ set of checks again. Before changes go to production, I try them myself on the d
 
 ### Content status
 
-108 concepts in 14 units, all in the section Beginner 1. English and Japanese have every unit; Spanish and Vietnamese have
+1,441 concepts in 164 units, in the sections Beginner 1 to Beginner 8. English and Japanese have every unit; Spanish and Vietnamese have
 only the first, _Cat Greetings & Basics_, and Korean has none yet.
 
 Cards that are missing a translation are hidden for that pair. A level with no cards for the pair is shown as

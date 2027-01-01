@@ -1,0 +1,180 @@
+{
+    "$schema": "../../schema/translation.schema.json",
+    "title": "世界",
+    "phrases": {
+        "world": {
+            "text": "世界",
+            "readingText": "せかい",
+            "readingDistractors": ["せいかい", "せがい", "よかい"],
+            "segments": [
+                {
+                    "text": "世",
+                    "reading": "せ"
+                },
+                {
+                    "text": "界",
+                    "reading": "かい"
+                }
+            ]
+        },
+        "the-west": {
+            "text": "西洋の絵を見ます",
+            "readingText": "せいようのえをみます",
+            "readingDistractors": ["さいようのえをみます", "せようのえをみます", "にしようのえをみます"],
+            "segments": [
+                {
+                    "text": "西",
+                    "reading": "せい"
+                },
+                {
+                    "text": "洋",
+                    "reading": "よう"
+                },
+                {
+                    "text": "の"
+                },
+                {
+                    "text": "絵",
+                    "reading": "え"
+                },
+                {
+                    "text": "を"
+                },
+                {
+                    "text": "見",
+                    "reading": "み"
+                },
+                {
+                    "text": "ます"
+                }
+            ]
+        },
+        "the-east-asia": {
+            "text": "東洋のお茶を飲みます",
+            "readingText": "とうようのおちゃをのみます",
+            "readingDistractors": [
+                "とようのおちゃをのみます",
+                "ひがしようのおちゃをのみます",
+                "どうようのおちゃをのみます"
+            ],
+            "segments": [
+                {
+                    "text": "東",
+                    "reading": "とう"
+                },
+                {
+                    "text": "洋",
+                    "reading": "よう"
+                },
+                {
+                    "text": "のお"
+                },
+                {
+                    "text": "茶",
+                    "reading": "ちゃ"
+                },
+                {
+                    "text": "を"
+                },
+                {
+                    "text": "飲",
+                    "reading": "の"
+                },
+                {
+                    "text": "みます"
+                }
+            ]
+        },
+        "capital-city": {
+            "text": "首都",
+            "readingText": "しゅと",
+            "readingDistractors": ["しゅうと", "しゅど", "くびと"],
+            "segments": [
+                {
+                    "text": "首",
+                    "reading": "しゅ"
+                },
+                {
+                    "text": "都",
+                    "reading": "と"
+                }
+            ]
+        },
+        "culture": {
+            "text": "文化",
+            "readingText": "ぶんか",
+            "readingDistractors": ["もんか", "ぶんが", "ふんか"],
+            "segments": [
+                {
+                    "text": "文",
+                    "reading": "ぶん"
+                },
+                {
+                    "text": "化",
+                    "reading": "か"
+                }
+            ]
+        },
+        "economy": {
+            "text": "経済のニュースを見ます",
+            "readingText": "けいざいのニュースをみます",
+            "readingDistractors": [
+                "けざいのニュースをみます",
+                "けいさいのニュースをみます",
+                "きょうざいのニュースをみます"
+            ],
+            "segments": [
+                {
+                    "text": "経",
+                    "reading": "けい"
+                },
+                {
+                    "text": "済",
+                    "reading": "ざい"
+                },
+                {
+                    "text": "のニュースを"
+                },
+                {
+                    "text": "見",
+                    "reading": "み"
+                },
+                {
+                    "text": "ます"
+                }
+            ]
+        },
+        "citizens-of-a-country": {
+            "text": "国民の声を聞きます",
+            "readingText": "こくみんのこえをききます",
+            "readingDistractors": ["くにみんのこえをききます", "ごくみんのこえをききます", "こくめんのこえをききます"],
+            "segments": [
+                {
+                    "text": "国",
+                    "reading": "こく"
+                },
+                {
+                    "text": "民",
+                    "reading": "みん"
+                },
+                {
+                    "text": "の"
+                },
+                {
+                    "text": "声",
+                    "reading": "こえ"
+                },
+                {
+                    "text": "を"
+                },
+                {
+                    "text": "聞",
+                    "reading": "き"
+                },
+                {
+                    "text": "きます"
+                }
+            ]
+        }
+    }
+}

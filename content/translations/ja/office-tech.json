@@ -1,0 +1,127 @@
+{
+    "$schema": "../../schema/translation.schema.json",
+    "title": "オフィスと パソコン",
+    "phrases": {
+        "salary": {
+            "text": "給料",
+            "readingText": "きゅうりょう",
+            "readingDistractors": ["きゅりょう", "きゅうりょ", "ぎゅうりょう"],
+            "segments": [
+                {
+                    "text": "給",
+                    "reading": "きゅう"
+                },
+                {
+                    "text": "料",
+                    "reading": "りょう"
+                }
+            ]
+        },
+        "overtime": {
+            "text": "毎日残業です",
+            "readingText": "まいにちざんぎょうです",
+            "readingDistractors": ["まいにちざんぎょです", "まいにちさんぎょうです", "まいにちざんごうです"],
+            "segments": [
+                {
+                    "text": "毎",
+                    "reading": "まい"
+                },
+                {
+                    "text": "日",
+                    "reading": "にち"
+                },
+                {
+                    "text": "残",
+                    "reading": "ざん"
+                },
+                {
+                    "text": "業",
+                    "reading": "ぎょう"
+                },
+                {
+                    "text": "です"
+                }
+            ]
+        },
+        "file": {
+            "text": "ファイル",
+            "readingText": "ファイル"
+        },
+        "printout": {
+            "text": "プリントアウト",
+            "readingText": "プリントアウト"
+        },
+        "digital-camera": {
+            "text": "デジカメ",
+            "readingText": "デジカメ"
+        },
+        "manual": {
+            "text": "マニュアル",
+            "readingText": "マニュアル"
+        },
+        "setup": {
+            "text": "パソコンのセットアップ",
+            "readingText": "パソコンのセットアップ"
+        },
+        "use": {
+            "text": "使います",
+            "readingText": "つかいます",
+            "readingDistractors": ["つがいます", "すかいます", "つくいます"],
+            "segments": [
+                {
+                    "text": "使",
+                    "reading": "つか"
+                },
+                {
+                    "text": "います"
+                }
+            ]
+        },
+        "press-push": {
+            "text": "押します",
+            "readingText": "おします",
+            "readingDistractors": ["おうします", "だします", "おじます"],
+            "segments": [
+                {
+                    "text": "押",
+                    "reading": "お"
+                },
+                {
+                    "text": "します"
+                }
+            ]
+        },
+        "quit": {
+            "text": "辞めます",
+            "readingText": "やめます",
+            "readingDistractors": ["じめます", "やすめます", "よめます"],
+            "segments": [
+                {
+                    "text": "辞",
+                    "reading": "や"
+                },
+                {
+                    "text": "めます"
+                }
+            ]
+        },
+        "get-tired": {
+            "text": "疲れます",
+            "readingText": "つかれます",
+            "readingDistractors": ["つがれます", "ひれます", "つくれます"],
+            "segments": [
+                {
+                    "text": "疲",
+                    "reading": "つか"
+                },
+                {
+                    "text": "れます"
+                }
+            ]
+        },
+        "make-a-copy": {
+            "text": "コピーします",
+            "readingText": "コピーします"
+        }
+    }
+}

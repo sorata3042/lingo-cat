@@ -1,0 +1,136 @@
+{
+    "$schema": "../../schema/translation.schema.json",
+    "title": "まわりの ひと",
+    "phrases": {
+        "son": {
+            "text": "息子",
+            "readingText": "むすこ",
+            "readingDistractors": ["むずこ", "むすご", "いきこ"],
+            "segments": [
+                {
+                    "text": "息子",
+                    "reading": "むすこ"
+                }
+            ]
+        },
+        "daughter": {
+            "text": "娘",
+            "readingText": "むすめ",
+            "readingDistractors": ["むずめ", "むしめ", "むすみ"],
+            "segments": [
+                {
+                    "text": "娘",
+                    "reading": "むすめ"
+                }
+            ]
+        },
+        "my-grandfather": {
+            "text": "祖父",
+            "readingText": "そふ",
+            "readingDistractors": ["そぶ", "そうふ", "そちち"],
+            "segments": [
+                {
+                    "text": "祖",
+                    "reading": "そ"
+                },
+                {
+                    "text": "父",
+                    "reading": "ふ"
+                }
+            ]
+        },
+        "my-grandmother": {
+            "text": "祖母",
+            "readingText": "そぼ",
+            "readingDistractors": ["そば", "そうぼ", "そはは"],
+            "segments": [
+                {
+                    "text": "祖",
+                    "reading": "そ"
+                },
+                {
+                    "text": "母",
+                    "reading": "ぼ"
+                }
+            ]
+        },
+        "senior-at-school-or-work": {
+            "text": "先輩",
+            "readingText": "せんぱい",
+            "readingDistractors": ["せんはい", "せんばい", "ぜんぱい"],
+            "segments": [
+                {
+                    "text": "先",
+                    "reading": "せん"
+                },
+                {
+                    "text": "輩",
+                    "reading": "ぱい"
+                }
+            ]
+        },
+        "customer-guest": {
+            "text": "客",
+            "readingText": "きゃく",
+            "readingDistractors": ["きゃあく", "ぎゃく", "きやく"],
+            "segments": [
+                {
+                    "text": "客",
+                    "reading": "きゃく"
+                }
+            ]
+        },
+        "department-manager": {
+            "text": "部長",
+            "readingText": "ぶちょう",
+            "readingDistractors": ["ぶちょ", "ふちょう", "ぶじょう"],
+            "segments": [
+                {
+                    "text": "部",
+                    "reading": "ぶ"
+                },
+                {
+                    "text": "長",
+                    "reading": "ちょう"
+                }
+            ]
+        },
+        "announcer": {
+            "text": "アナウンサー",
+            "readingText": "アナウンサー"
+        },
+        "civil-servant": {
+            "text": "公務員",
+            "readingText": "こうむいん",
+            "readingDistractors": ["こむいん", "こうむうん", "こうぶいん"],
+            "segments": [
+                {
+                    "text": "公",
+                    "reading": "こう"
+                },
+                {
+                    "text": "務",
+                    "reading": "む"
+                },
+                {
+                    "text": "員",
+                    "reading": "いん"
+                }
+            ]
+        },
+        "they": {
+            "text": "彼ら",
+            "readingText": "かれら",
+            "readingDistractors": ["がれら", "かれいら", "かのら"],
+            "segments": [
+                {
+                    "text": "彼",
+                    "reading": "かれ"
+                },
+                {
+                    "text": "ら"
+                }
+            ]
+        }
+    }
+}

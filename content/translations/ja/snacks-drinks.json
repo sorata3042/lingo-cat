@@ -1,0 +1,50 @@
+{
+    "$schema": "../../schema/translation.schema.json",
+    "title": "おやつ・のみもの",
+    "phrases": {
+        "bread": {
+            "text": "パン",
+            "readingText": "パン"
+        },
+        "cake": {
+            "text": "ケーキ",
+            "readingText": "ケーキ"
+        },
+        "tea": {
+            "text": "お茶",
+            "readingText": "おちゃ",
+            "readingDistractors": ["おちや", "おじゃ", "おっちゃ"],
+            "segments": [
+                {
+                    "text": "お"
+                },
+                {
+                    "text": "茶",
+                    "reading": "ちゃ"
+                }
+            ]
+        },
+        "alcohol": {
+            "text": "お酒",
+            "readingText": "おさけ",
+            "readingDistractors": ["おざけ", "おさげ", "おしゅ"],
+            "segments": [
+                {
+                    "text": "お"
+                },
+                {
+                    "text": "酒",
+                    "reading": "さけ"
+                }
+            ]
+        },
+        "cup": {
+            "text": "カップ",
+            "readingText": "カップ"
+        },
+        "glass-for-drinking": {
+            "text": "コップ",
+            "readingText": "コップ"
+        }
+    }
+}

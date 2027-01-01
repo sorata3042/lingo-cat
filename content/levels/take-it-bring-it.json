@@ -1,0 +1,79 @@
+{
+    "$schema": "../schema/level.schema.json",
+    "title": "Take It, Bring It",
+    "icon": "package",
+    "concepts": [
+        {
+            "slug": "take-something-along",
+            "text": "I take an umbrella along",
+            "photo": {
+                "source": "thecatapi",
+                "id": "pm"
+            }
+        },
+        {
+            "slug": "bring-something",
+            "text": "The cat brings a bug",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTUwMjU0OQ"
+            }
+        },
+        {
+            "slug": "take-home",
+            "text": "I take the fish home",
+            "photo": {
+                "source": "thecatapi",
+                "id": "6an"
+            }
+        },
+        {
+            "slug": "take-someone-along",
+            "text": "I take the cat along",
+            "photo": {
+                "source": "thecatapi",
+                "id": "41m"
+            }
+        },
+        {
+            "slug": "buy-and-take",
+            "text": "I buy a souvenir to take along",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTYxMjY2MA"
+            }
+        },
+        {
+            "slug": "go-and-buy",
+            "text": "I'll go and buy milk",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MjAzOTM4Mg"
+            }
+        },
+        {
+            "slug": "buy-and-take-home",
+            "text": "I buy a cake and take it home",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MjAxMDA5NQ"
+            }
+        },
+        {
+            "slug": "make-and-take",
+            "text": "I make a boxed lunch to take along",
+            "photo": {
+                "source": "thecatapi",
+                "id": "9ev"
+            }
+        },
+        {
+            "slug": "go-and-come-back",
+            "text": "Go and come back",
+            "photo": {
+                "source": "thecatapi",
+                "id": "1n7"
+            }
+        }
+    ]
+}

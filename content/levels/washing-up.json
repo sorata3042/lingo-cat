@@ -1,0 +1,47 @@
+{
+    "$schema": "../schema/level.schema.json",
+    "title": "Washing Up",
+    "icon": "soap",
+    "concepts": [
+        {
+            "slug": "wash",
+            "text": "Wash",
+            "photo": {
+                "source": "thecatapi",
+                "id": "10b"
+            }
+        },
+        {
+            "slug": "shower",
+            "text": "Shower",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTcwMDE1Mw"
+            }
+        },
+        {
+            "slug": "take-a-shower",
+            "text": "Take (a shower)",
+            "photo": {
+                "source": "thecatapi",
+                "id": "3o8"
+            }
+        },
+        {
+            "slug": "eraser",
+            "text": "Eraser",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTk3NDY2Mg"
+            }
+        },
+        {
+            "slug": "ballpoint-pen",
+            "text": "Ballpoint pen",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTYwNDE0MQ"
+            }
+        }
+    ]
+}

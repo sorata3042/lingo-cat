@@ -1,0 +1,209 @@
+{
+    "$schema": "../../schema/translation.schema.json",
+    "title": "もっと うごこう",
+    "phrases": {
+        "work-do-a-job": {
+            "text": "働きます",
+            "readingText": "はたらきます",
+            "readingDistractors": ["はだらきます", "はたきます", "どうきます"],
+            "segments": [
+                {
+                    "text": "働",
+                    "reading": "はたら"
+                },
+                {
+                    "text": "きます"
+                }
+            ]
+        },
+        "take-lessons": {
+            "text": "ピアノを習います",
+            "readingText": "ピアノをならいます",
+            "readingDistractors": ["ピアノをなれいます", "ピアノをならべます", "ピアノをわらいます"],
+            "segments": [
+                {
+                    "text": "ピアノを"
+                },
+                {
+                    "text": "習",
+                    "reading": "なら"
+                },
+                {
+                    "text": "います"
+                }
+            ]
+        },
+        "start": {
+            "text": "映画が始まります",
+            "readingText": "えいががはじまります",
+            "readingDistractors": ["えいががはしまります", "えいががはじめます", "えいががばじまります"],
+            "segments": [
+                {
+                    "text": "映",
+                    "reading": "えい"
+                },
+                {
+                    "text": "画",
+                    "reading": "が"
+                },
+                {
+                    "text": "が"
+                },
+                {
+                    "text": "始",
+                    "reading": "はじ"
+                },
+                {
+                    "text": "まります"
+                }
+            ]
+        },
+        "end": {
+            "text": "仕事が終わります",
+            "readingText": "しごとがおわります",
+            "readingDistractors": ["しごとがおります", "しごとがおえます", "しごとがしゅわります"],
+            "segments": [
+                {
+                    "text": "仕",
+                    "reading": "し"
+                },
+                {
+                    "text": "事",
+                    "reading": "ごと"
+                },
+                {
+                    "text": "が"
+                },
+                {
+                    "text": "終",
+                    "reading": "お"
+                },
+                {
+                    "text": "わります"
+                }
+            ]
+        },
+        "open-by-itself": {
+            "text": "ドアが開きます",
+            "readingText": "ドアがあきます",
+            "readingDistractors": ["ドアがあけます", "ドアがあぎます", "ドアがかいきます"],
+            "segments": [
+                {
+                    "text": "ドアが"
+                },
+                {
+                    "text": "開",
+                    "reading": "あ"
+                },
+                {
+                    "text": "きます"
+                }
+            ]
+        },
+        "close-by-itself": {
+            "text": "店が閉まります",
+            "readingText": "みせがしまります",
+            "readingDistractors": ["みせがとまります", "みせがしめます", "みせがじまります"],
+            "segments": [
+                {
+                    "text": "店",
+                    "reading": "みせ"
+                },
+                {
+                    "text": "が"
+                },
+                {
+                    "text": "閉",
+                    "reading": "し"
+                },
+                {
+                    "text": "まります"
+                }
+            ]
+        },
+        "cross": {
+            "text": "渡ります",
+            "readingText": "わたります",
+            "readingDistractors": ["わだります", "わかります", "はたります"],
+            "segments": [
+                {
+                    "text": "渡",
+                    "reading": "わた"
+                },
+                {
+                    "text": "ります"
+                }
+            ]
+        },
+        "hand-over": {
+            "text": "渡します",
+            "readingText": "わたします",
+            "readingDistractors": ["わだします", "わかします", "はたします"],
+            "segments": [
+                {
+                    "text": "渡",
+                    "reading": "わた"
+                },
+                {
+                    "text": "します"
+                }
+            ]
+        },
+        "give-back": {
+            "text": "返します",
+            "readingText": "かえします",
+            "readingDistractors": ["かいします", "がえします", "へんします"],
+            "segments": [
+                {
+                    "text": "返",
+                    "reading": "かえ"
+                },
+                {
+                    "text": "します"
+                }
+            ]
+        },
+        "line-up": {
+            "text": "並びます",
+            "readingText": "ならびます",
+            "readingDistractors": ["ならいます", "ならみます", "なろびます"],
+            "segments": [
+                {
+                    "text": "並",
+                    "reading": "なら"
+                },
+                {
+                    "text": "びます"
+                }
+            ]
+        },
+        "be-in-trouble": {
+            "text": "困ります",
+            "readingText": "こまります",
+            "readingDistractors": ["ごまります", "こもります", "こんります"],
+            "segments": [
+                {
+                    "text": "困",
+                    "reading": "こま"
+                },
+                {
+                    "text": "ります"
+                }
+            ]
+        },
+        "climb": {
+            "text": "登ります",
+            "readingText": "のぼります",
+            "readingDistractors": ["のびります", "のほります", "とうります"],
+            "segments": [
+                {
+                    "text": "登",
+                    "reading": "のぼ"
+                },
+                {
+                    "text": "ります"
+                }
+            ]
+        }
+    }
+}

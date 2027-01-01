@@ -1,0 +1,129 @@
+{
+    "$schema": "../../schema/translation.schema.json",
+    "title": "こいと けっこん",
+    "phrases": {
+        "go-out-with": {
+            "text": "付き合います",
+            "readingText": "つきあいます",
+            "readingDistractors": ["つぎあいます", "つけあいます", "ふきあいます"],
+            "segments": [
+                {
+                    "text": "付",
+                    "reading": "つ"
+                },
+                {
+                    "text": "き"
+                },
+                {
+                    "text": "合",
+                    "reading": "あ"
+                },
+                {
+                    "text": "います"
+                }
+            ]
+        },
+        "propose": {
+            "text": "プロポーズします",
+            "readingText": "プロポーズします"
+        },
+        "wedding": {
+            "text": "結婚式",
+            "readingText": "けっこんしき",
+            "readingDistractors": ["けこんしき", "けっこうしき", "けっこんしょく"],
+            "segments": [
+                {
+                    "text": "結",
+                    "reading": "けっ"
+                },
+                {
+                    "text": "婚",
+                    "reading": "こん"
+                },
+                {
+                    "text": "式",
+                    "reading": "しき"
+                }
+            ]
+        },
+        "get-divorced": {
+            "text": "離婚します",
+            "readingText": "りこんします",
+            "readingDistractors": ["りっこんします", "りごんします", "れこんします"],
+            "segments": [
+                {
+                    "text": "離",
+                    "reading": "り"
+                },
+                {
+                    "text": "婚",
+                    "reading": "こん"
+                },
+                {
+                    "text": "します"
+                }
+            ]
+        },
+        "partner-the-other-person": {
+            "text": "デートの相手はだれですか",
+            "readingText": "デートのあいてはだれですか",
+            "readingDistractors": [
+                "デートのあいではだれですか",
+                "デートのそうてはだれですか",
+                "デートのあいしゅはだれですか"
+            ],
+            "segments": [
+                {
+                    "text": "デートの"
+                },
+                {
+                    "text": "相",
+                    "reading": "あい"
+                },
+                {
+                    "text": "手",
+                    "reading": "て"
+                },
+                {
+                    "text": "はだれですか"
+                }
+            ]
+        },
+        "find-a-girlfriend-or-boyfriend": {
+            "text": "恋人ができます",
+            "readingText": "こいびとができます",
+            "readingDistractors": ["こいひとができます", "こいじんができます", "れんびとができます"],
+            "segments": [
+                {
+                    "text": "恋",
+                    "reading": "こい"
+                },
+                {
+                    "text": "人",
+                    "reading": "びと"
+                },
+                {
+                    "text": "ができます"
+                }
+            ]
+        },
+        "suit-look-good-on": {
+            "text": "似合います",
+            "readingText": "にあいます",
+            "readingDistractors": ["にわいます", "にごういます", "ねあいます"],
+            "segments": [
+                {
+                    "text": "似",
+                    "reading": "に"
+                },
+                {
+                    "text": "合",
+                    "reading": "あ"
+                },
+                {
+                    "text": "います"
+                }
+            ]
+        }
+    }
+}

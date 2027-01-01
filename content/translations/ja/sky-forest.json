@@ -1,0 +1,132 @@
+{
+    "$schema": "../../schema/translation.schema.json",
+    "title": "空と森",
+    "phrases": {
+        "woods": {
+            "text": "林",
+            "readingText": "はやし",
+            "readingDistractors": ["もり", "はゆし", "はいし"],
+            "segments": [
+                {
+                    "text": "林",
+                    "reading": "はやし"
+                }
+            ]
+        },
+        "forest": {
+            "text": "森",
+            "readingText": "もり",
+            "readingDistractors": ["はやし", "もうり", "もい"],
+            "segments": [
+                {
+                    "text": "森",
+                    "reading": "もり"
+                }
+            ]
+        },
+        "mountain-path": {
+            "text": "山道",
+            "readingText": "やまみち",
+            "readingDistractors": ["やまどう", "さんみち", "やまみつ"],
+            "segments": [
+                {
+                    "text": "山",
+                    "reading": "やま"
+                },
+                {
+                    "text": "道",
+                    "reading": "みち"
+                }
+            ]
+        },
+        "mt-fuji": {
+            "text": "富士山",
+            "readingText": "ふじさん",
+            "readingDistractors": ["ふじやま", "ふしさん", "ふうじさん"],
+            "segments": [
+                {
+                    "text": "富",
+                    "reading": "ふ"
+                },
+                {
+                    "text": "士",
+                    "reading": "じ"
+                },
+                {
+                    "text": "山",
+                    "reading": "さん"
+                }
+            ]
+        },
+        "star": {
+            "text": "星",
+            "readingText": "ほし",
+            "readingDistractors": ["ぼし", "ほうし", "ほす"],
+            "segments": [
+                {
+                    "text": "星",
+                    "reading": "ほし"
+                }
+            ]
+        },
+        "light-blue": {
+            "text": "水色",
+            "readingText": "みずいろ",
+            "readingDistractors": ["みずしょく", "みすいろ", "すいいろ"],
+            "segments": [
+                {
+                    "text": "水",
+                    "reading": "みず"
+                },
+                {
+                    "text": "色",
+                    "reading": "いろ"
+                }
+            ]
+        },
+        "blue-sky": {
+            "text": "青空",
+            "readingText": "あおぞら",
+            "readingDistractors": ["あおそら", "あおくう", "あおから"],
+            "segments": [
+                {
+                    "text": "青",
+                    "reading": "あお"
+                },
+                {
+                    "text": "空",
+                    "reading": "ぞら"
+                }
+            ]
+        },
+        "fireworks": {
+            "text": "花火",
+            "readingText": "はなび",
+            "readingDistractors": ["はなひ", "かび", "はねび"],
+            "segments": [
+                {
+                    "text": "花",
+                    "reading": "はな"
+                },
+                {
+                    "text": "火",
+                    "reading": "び"
+                }
+            ]
+        },
+        "bloom": {
+            "text": "咲きます",
+            "readingText": "さきます",
+            "readingDistractors": ["ざきます", "わきます", "しょうきます"],
+            "segments": [
+                {
+                    "text": "咲",
+                    "reading": "さ"
+                },
+                {
+                    "text": "きます"
+                }
+            ]
+        }
+    }
+}

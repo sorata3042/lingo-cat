@@ -1,0 +1,119 @@
+{
+    "$schema": "../../schema/translation.schema.json",
+    "title": "どんなかんじ？",
+    "phrases": {
+        "hot-weather": {
+            "text": "暑い",
+            "readingText": "あつい",
+            "readingDistractors": ["あづい", "あすい", "しょい"],
+            "segments": [
+                {
+                    "text": "暑",
+                    "reading": "あつ"
+                },
+                {
+                    "text": "い"
+                }
+            ]
+        },
+        "cold-weather": {
+            "text": "寒い",
+            "readingText": "さむい",
+            "readingDistractors": ["ざむい", "さぬい", "かんい"],
+            "segments": [
+                {
+                    "text": "寒",
+                    "reading": "さむ"
+                },
+                {
+                    "text": "い"
+                }
+            ]
+        },
+        "noisy": {
+            "text": "うるさい",
+            "readingText": "うるさい"
+        },
+        "busy": {
+            "text": "忙しい",
+            "readingText": "いそがしい",
+            "readingDistractors": ["いそかしい", "いぞがしい", "ぼうしい"],
+            "segments": [
+                {
+                    "text": "忙",
+                    "reading": "いそが"
+                },
+                {
+                    "text": "しい"
+                }
+            ]
+        },
+        "dirty": {
+            "text": "汚い",
+            "readingText": "きたない",
+            "readingDistractors": ["きだない", "ぎたない", "きたなしい"],
+            "segments": [
+                {
+                    "text": "汚",
+                    "reading": "きたな"
+                },
+                {
+                    "text": "い"
+                }
+            ]
+        },
+        "white": {
+            "text": "白い",
+            "readingText": "しろい",
+            "readingDistractors": ["じろい", "しらい", "はくい"],
+            "segments": [
+                {
+                    "text": "白",
+                    "reading": "しろ"
+                },
+                {
+                    "text": "い"
+                }
+            ]
+        },
+        "black": {
+            "text": "黒い",
+            "readingText": "くろい",
+            "readingDistractors": ["ぐろい", "くらい", "こくい"],
+            "segments": [
+                {
+                    "text": "黒",
+                    "reading": "くろ"
+                },
+                {
+                    "text": "い"
+                }
+            ]
+        },
+        "near": {
+            "text": "近い",
+            "readingText": "ちかい",
+            "readingDistractors": ["ちがい", "じかい", "きんい"],
+            "segments": [
+                {
+                    "text": "近",
+                    "reading": "ちか"
+                },
+                {
+                    "text": "い"
+                }
+            ]
+        },
+        "eye": {
+            "text": "目",
+            "readingText": "め",
+            "readingDistractors": ["ぬ", "み", "も"],
+            "segments": [
+                {
+                    "text": "目",
+                    "reading": "め"
+                }
+            ]
+        }
+    }
+}

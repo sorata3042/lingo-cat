@@ -1,0 +1,123 @@
+{
+    "$schema": "../../schema/translation.schema.json",
+    "title": "しごと",
+    "phrases": {
+        "office-worker": {
+            "text": "会社員",
+            "readingText": "かいしゃいん",
+            "readingDistractors": ["かいしゃにん", "がいしゃいん", "かいしゃえん"],
+            "segments": [
+                {
+                    "text": "会",
+                    "reading": "かい"
+                },
+                {
+                    "text": "社",
+                    "reading": "しゃ"
+                },
+                {
+                    "text": "員",
+                    "reading": "いん"
+                }
+            ]
+        },
+        "doctor": {
+            "text": "医者",
+            "readingText": "いしゃ",
+            "readingDistractors": ["いじゃ", "いしや", "いっしゃ"],
+            "segments": [
+                {
+                    "text": "医",
+                    "reading": "い"
+                },
+                {
+                    "text": "者",
+                    "reading": "しゃ"
+                }
+            ]
+        },
+        "singer": {
+            "text": "歌手",
+            "readingText": "かしゅ",
+            "readingDistractors": ["かしゅう", "うたて", "がしゅ"],
+            "segments": [
+                {
+                    "text": "歌",
+                    "reading": "か"
+                },
+                {
+                    "text": "手",
+                    "reading": "しゅ"
+                }
+            ]
+        },
+        "police-officer": {
+            "text": "警察官",
+            "readingText": "けいさつかん",
+            "readingDistractors": ["けさつかん", "けいさっかん", "けいさつがん"],
+            "segments": [
+                {
+                    "text": "警",
+                    "reading": "けい"
+                },
+                {
+                    "text": "察",
+                    "reading": "さつ"
+                },
+                {
+                    "text": "官",
+                    "reading": "かん"
+                }
+            ]
+        },
+        "station-attendant": {
+            "text": "駅員",
+            "readingText": "えきいん",
+            "readingDistractors": ["えきにん", "えいきん", "えぎいん"],
+            "segments": [
+                {
+                    "text": "駅",
+                    "reading": "えき"
+                },
+                {
+                    "text": "員",
+                    "reading": "いん"
+                }
+            ]
+        },
+        "company-president": {
+            "text": "社長",
+            "readingText": "しゃちょう",
+            "readingDistractors": ["しゃちょ", "しゃっちょう", "しゃしょう"],
+            "segments": [
+                {
+                    "text": "社",
+                    "reading": "しゃ"
+                },
+                {
+                    "text": "長",
+                    "reading": "ちょう"
+                }
+            ]
+        },
+        "shop-manager": {
+            "text": "店長",
+            "readingText": "てんちょう",
+            "readingDistractors": ["てんちょ", "でんちょう", "みせちょう"],
+            "segments": [
+                {
+                    "text": "店",
+                    "reading": "てん"
+                },
+                {
+                    "text": "長",
+                    "reading": "ちょう"
+                }
+            ]
+        },
+        "police-officer-friendly": {
+            "text": "おまわりさん",
+            "readingText": "おまわりさん"
+        }
+    }
+}

@@ -1,0 +1,79 @@
+{
+    "$schema": "../schema/level.schema.json",
+    "title": "True or False",
+    "icon": "thinking-face",
+    "concepts": [
+        {
+            "slug": "really-true",
+            "text": "Is that true?",
+            "photo": {
+                "source": "thecatapi",
+                "id": "1bFFj7N5c"
+            }
+        },
+        {
+            "slug": "lie",
+            "text": "Lie",
+            "photo": {
+                "source": "thecatapi",
+                "id": "3lv"
+            }
+        },
+        {
+            "slug": "insult-bad-mouthing",
+            "text": "Insult, bad-mouthing",
+            "photo": {
+                "source": "thecatapi",
+                "id": "5cs"
+            }
+        },
+        {
+            "slug": "talking-to-oneself",
+            "text": "Talking to oneself",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MjA2MTUzNg"
+            }
+        },
+        {
+            "slug": "topic",
+            "text": "Cats are a popular topic",
+            "photo": {
+                "source": "thecatapi",
+                "id": "g7k-4pXAW"
+            }
+        },
+        {
+            "slug": "worry-trouble",
+            "text": "Worry, trouble",
+            "photo": {
+                "source": "thecatapi",
+                "id": "3ed"
+            }
+        },
+        {
+            "slug": "poor-thing",
+            "text": "Poor thing",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTg1NTQ1Nw"
+            }
+        },
+        {
+            "slug": "strict",
+            "text": "Strict",
+            "photo": {
+                "source": "thecatapi",
+                "id": "5qNv0jHXW"
+            }
+        },
+        {
+            "slug": "hold-back-politely",
+            "text": "I'll pass on the cake, thank you",
+            "photo": {
+                "source": "thecatapi",
+                "id": "_DFVS4T4I"
+            }
+        }
+    ]
+}

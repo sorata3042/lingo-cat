@@ -1,0 +1,60 @@
+{
+    "$schema": "../schema/level.schema.json",
+    "title": "Snacks & Drinks",
+    "icon": "shortcake",
+    "concepts": [
+        {
+            "slug": "bread",
+            "text": "Bread",
+            "photo": {
+                "source": "thecatapi",
+                "id": "cgq",
+                "note": "bread around its face"
+            }
+        },
+        {
+            "slug": "cake",
+            "text": "Cake",
+            "photo": {
+                "source": "thecatapi",
+                "id": "jl",
+                "note": "sniffing a cake"
+            }
+        },
+        {
+            "slug": "tea",
+            "text": "Tea",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTkyMjg3MQ"
+            }
+        },
+        {
+            "slug": "alcohol",
+            "text": "Alcohol",
+            "photo": {
+                "source": "thecatapi",
+                "id": "cfq",
+                "note": "sake cups on the table"
+            }
+        },
+        {
+            "slug": "cup",
+            "text": "Cup",
+            "photo": {
+                "source": "thecatapi",
+                "id": "bt4",
+                "note": "looking into a cup"
+            }
+        },
+        {
+            "slug": "glass-for-drinking",
+            "text": "Glass (for drinking)",
+            "photo": {
+                "source": "thecatapi",
+                "id": "bek",
+                "note": "glass of spilled milk"
+            }
+        }
+    ]
+}

@@ -1,0 +1,80 @@
+{
+    "$schema": "../schema/level.schema.json",
+    "title": "Describing More",
+    "icon": "artist-palette",
+    "concepts": [
+        {
+            "slug": "same",
+            "text": "The same color",
+            "photo": {
+                "source": "thecatapi",
+                "id": "3ql"
+            }
+        },
+        {
+            "slug": "be-different",
+            "text": "The eye colors are different",
+            "photo": {
+                "source": "thecatapi",
+                "id": "iyFN2mF8l"
+            }
+        },
+        {
+            "slug": "thick-round-things",
+            "text": "Thick (round things)",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTU0NzgwMA",
+                "note": "thick blankets"
+            }
+        },
+        {
+            "slug": "thin-slender",
+            "text": "Thin, slender",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTUzMjkzMg"
+            }
+        },
+        {
+            "slug": "slow-late",
+            "text": "Slow, late",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTg0MzU1MA"
+            }
+        },
+        {
+            "slug": "bad-at",
+            "text": "Bad at",
+            "photo": {
+                "source": "thecatapi",
+                "id": "1R_sq6SyF"
+            }
+        },
+        {
+            "slug": "sturdy",
+            "text": "A sturdy box",
+            "photo": {
+                "source": "thecatapi",
+                "id": "5jl"
+            }
+        },
+        {
+            "slug": "cute",
+            "text": "Cute",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTcxMDU1Ng"
+            }
+        },
+        {
+            "slug": "splendid",
+            "text": "Splendid",
+            "photo": {
+                "source": "thecatapi",
+                "id": "PoZIVJ124"
+            }
+        }
+    ]
+}

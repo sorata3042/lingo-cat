@@ -1,0 +1,157 @@
+{
+    "$schema": "../../schema/translation.schema.json",
+    "title": "みちと たてもの",
+    "phrases": {
+        "building-any-kind": {
+            "text": "建物",
+            "readingText": "たてもの",
+            "readingDistractors": ["だてもの", "たてぶつ", "けんもの"],
+            "segments": [
+                {
+                    "text": "建",
+                    "reading": "たて"
+                },
+                {
+                    "text": "物",
+                    "reading": "もの"
+                }
+            ]
+        },
+        "intersection": {
+            "text": "交差点",
+            "readingText": "こうさてん",
+            "readingDistractors": ["こさてん", "こうざてん", "こうさでん"],
+            "segments": [
+                {
+                    "text": "交",
+                    "reading": "こう"
+                },
+                {
+                    "text": "差",
+                    "reading": "さ"
+                },
+                {
+                    "text": "点",
+                    "reading": "てん"
+                }
+            ]
+        },
+        "police-box": {
+            "text": "交番",
+            "readingText": "こうばん",
+            "readingDistractors": ["こばん", "こうはん", "ごうばん"],
+            "segments": [
+                {
+                    "text": "交",
+                    "reading": "こう"
+                },
+                {
+                    "text": "番",
+                    "reading": "ばん"
+                }
+            ]
+        },
+        "movie-theater": {
+            "text": "映画館",
+            "readingText": "えいがかん",
+            "readingDistractors": ["えがかん", "えいかかん", "えいががん"],
+            "segments": [
+                {
+                    "text": "映",
+                    "reading": "えい"
+                },
+                {
+                    "text": "画",
+                    "reading": "が"
+                },
+                {
+                    "text": "館",
+                    "reading": "かん"
+                }
+            ]
+        },
+        "elevator": {
+            "text": "エレベーター",
+            "readingText": "エレベーター"
+        },
+        "swimming-pool": {
+            "text": "プール",
+            "readingText": "プール"
+        },
+        "dining-hall": {
+            "text": "食堂",
+            "readingText": "しょくどう",
+            "readingDistractors": ["しょくとう", "しょくど", "しょうくどう"],
+            "segments": [
+                {
+                    "text": "食",
+                    "reading": "しょく"
+                },
+                {
+                    "text": "堂",
+                    "reading": "どう"
+                }
+            ]
+        },
+        "mailbox": {
+            "text": "ポスト",
+            "readingText": "ポスト"
+        },
+        "hallway": {
+            "text": "廊下",
+            "readingText": "ろうか",
+            "readingDistractors": ["ろか", "ろうげ", "ろうした"],
+            "segments": [
+                {
+                    "text": "廊",
+                    "reading": "ろう"
+                },
+                {
+                    "text": "下",
+                    "reading": "か"
+                }
+            ]
+        },
+        "greengrocer": {
+            "text": "八百屋",
+            "readingText": "やおや",
+            "readingDistractors": ["はっぴゃくや", "やおうや", "やや"],
+            "segments": [
+                {
+                    "text": "八百屋",
+                    "reading": "やおや"
+                }
+            ]
+        },
+        "embassy": {
+            "text": "大使館",
+            "readingText": "たいしかん",
+            "readingDistractors": ["だいしかん", "たいじかん", "たいしがん"],
+            "segments": [
+                {
+                    "text": "大",
+                    "reading": "たい"
+                },
+                {
+                    "text": "使",
+                    "reading": "し"
+                },
+                {
+                    "text": "館",
+                    "reading": "かん"
+                }
+            ]
+        },
+        "corner": {
+            "text": "角",
+            "readingText": "かど",
+            "readingDistractors": ["かと", "がど", "かどう"],
+            "segments": [
+                {
+                    "text": "角",
+                    "reading": "かど"
+                }
+            ]
+        }
+    }
+}

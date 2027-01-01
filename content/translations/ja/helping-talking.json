@@ -1,0 +1,161 @@
+{
+    "$schema": "../../schema/translation.schema.json",
+    "title": "てつだいます・いいます",
+    "phrases": {
+        "wait": {
+            "text": "待ちます",
+            "readingText": "まちます",
+            "readingDistractors": ["もちます", "まつます", "たいちます"],
+            "segments": [
+                {
+                    "text": "待",
+                    "reading": "ま"
+                },
+                {
+                    "text": "ちます"
+                }
+            ]
+        },
+        "call-someone": {
+            "text": "呼びます",
+            "readingText": "よびます",
+            "readingDistractors": ["よみます", "ようびます", "こびます"],
+            "segments": [
+                {
+                    "text": "呼",
+                    "reading": "よ"
+                },
+                {
+                    "text": "びます"
+                }
+            ]
+        },
+        "help-word": {
+            "text": "手伝います",
+            "readingText": "てつだいます",
+            "readingDistractors": ["てつたいます", "てづだいます", "てつないます"],
+            "segments": [
+                {
+                    "text": "手",
+                    "reading": "て"
+                },
+                {
+                    "text": "伝",
+                    "reading": "つだ"
+                },
+                {
+                    "text": "います"
+                }
+            ]
+        },
+        "lend": {
+            "text": "傘を貸します",
+            "readingText": "かさをかします",
+            "readingDistractors": ["かさをがします", "かさをかじます", "かさをたいします"],
+            "segments": [
+                {
+                    "text": "傘",
+                    "reading": "かさ"
+                },
+                {
+                    "text": "を"
+                },
+                {
+                    "text": "貸",
+                    "reading": "か"
+                },
+                {
+                    "text": "します"
+                }
+            ]
+        },
+        "borrow": {
+            "text": "本を借ります",
+            "readingText": "ほんをかります",
+            "readingDistractors": ["ほんをがります", "ほんをかえります", "ほんをしゃくります"],
+            "segments": [
+                {
+                    "text": "本",
+                    "reading": "ほん"
+                },
+                {
+                    "text": "を"
+                },
+                {
+                    "text": "借",
+                    "reading": "か"
+                },
+                {
+                    "text": "ります"
+                }
+            ]
+        },
+        "say": {
+            "text": "言います",
+            "readingText": "いいます",
+            "readingDistractors": ["いえます", "げんいます", "ういます"],
+            "segments": [
+                {
+                    "text": "言",
+                    "reading": "い"
+                },
+                {
+                    "text": "います"
+                }
+            ]
+        },
+        "teach": {
+            "text": "教えます",
+            "readingText": "おしえます",
+            "readingDistractors": ["おじえます", "おさえます", "きょうえます"],
+            "segments": [
+                {
+                    "text": "教",
+                    "reading": "おし"
+                },
+                {
+                    "text": "えます"
+                }
+            ]
+        },
+        "show": {
+            "text": "見せます",
+            "readingText": "みせます",
+            "readingDistractors": ["みぜます", "めせます", "けんせます"],
+            "segments": [
+                {
+                    "text": "見",
+                    "reading": "み"
+                },
+                {
+                    "text": "せます"
+                }
+            ]
+        },
+        "forget": {
+            "text": "宿題を忘れます",
+            "readingText": "しゅくだいをわすれます",
+            "readingDistractors": ["しゅくだいをわずれます", "しゅくだいをわされます", "しゅくだいをぼうれます"],
+            "segments": [
+                {
+                    "text": "宿",
+                    "reading": "しゅく"
+                },
+                {
+                    "text": "題",
+                    "reading": "だい"
+                },
+                {
+                    "text": "を"
+                },
+                {
+                    "text": "忘",
+                    "reading": "わす"
+                },
+                {
+                    "text": "れます"
+                }
+            ]
+        }
+    }
+}

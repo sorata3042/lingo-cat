@@ -1,0 +1,157 @@
+{
+    "$schema": "../../schema/translation.schema.json",
+    "title": "かいしゃで",
+    "phrases": {
+        "meeting": {
+            "text": "会議",
+            "readingText": "かいぎ",
+            "readingDistractors": ["かいき", "がいぎ", "あいぎ"],
+            "segments": [
+                {
+                    "text": "会",
+                    "reading": "かい"
+                },
+                {
+                    "text": "議",
+                    "reading": "ぎ"
+                }
+            ]
+        },
+        "reception-desk": {
+            "text": "受付",
+            "readingText": "うけつけ",
+            "readingDistractors": ["うけづけ", "うけつき", "じゅつけ"],
+            "segments": [
+                {
+                    "text": "受",
+                    "reading": "うけ"
+                },
+                {
+                    "text": "付",
+                    "reading": "つけ"
+                }
+            ]
+        },
+        "office-room": {
+            "text": "事務室",
+            "readingText": "じむしつ",
+            "readingDistractors": ["じむじつ", "じむうしつ", "ことむしつ"],
+            "segments": [
+                {
+                    "text": "事",
+                    "reading": "じ"
+                },
+                {
+                    "text": "務",
+                    "reading": "む"
+                },
+                {
+                    "text": "室",
+                    "reading": "しつ"
+                }
+            ]
+        },
+        "documents": {
+            "text": "書類",
+            "readingText": "しょるい",
+            "readingDistractors": ["しょうるい", "じょるい", "かきるい"],
+            "segments": [
+                {
+                    "text": "書",
+                    "reading": "しょ"
+                },
+                {
+                    "text": "類",
+                    "reading": "るい"
+                }
+            ]
+        },
+        "business-trip": {
+            "text": "出張",
+            "readingText": "しゅっちょう",
+            "readingDistractors": ["しゅちょう", "しゅっちょ", "でちょう"],
+            "segments": [
+                {
+                    "text": "出",
+                    "reading": "しゅっ"
+                },
+                {
+                    "text": "張",
+                    "reading": "ちょう"
+                }
+            ]
+        },
+        "get-in-touch": {
+            "text": "連絡します",
+            "readingText": "れんらくします",
+            "readingDistractors": ["れんなくします", "れらくします", "つれらくします"],
+            "segments": [
+                {
+                    "text": "連",
+                    "reading": "れん"
+                },
+                {
+                    "text": "絡",
+                    "reading": "らく"
+                },
+                {
+                    "text": "します"
+                }
+            ]
+        },
+        "errand": {
+            "text": "今日は用事があります",
+            "readingText": "きょうはようじがあります",
+            "readingDistractors": ["きょうはよじがあります", "きょうはようごとがあります", "きょうはようしがあります"],
+            "segments": [
+                {
+                    "text": "今日",
+                    "reading": "きょう"
+                },
+                {
+                    "text": "は"
+                },
+                {
+                    "text": "用",
+                    "reading": "よう"
+                },
+                {
+                    "text": "事",
+                    "reading": "じ"
+                },
+                {
+                    "text": "があります"
+                }
+            ]
+        },
+        "be-finished": {
+            "text": "済みます",
+            "readingText": "すみます",
+            "readingDistractors": ["ずみます", "さいみます", "すうみます"],
+            "segments": [
+                {
+                    "text": "済",
+                    "reading": "す"
+                },
+                {
+                    "text": "みます"
+                }
+            ]
+        },
+        "reply": {
+            "text": "返事",
+            "readingText": "へんじ",
+            "readingDistractors": ["へんし", "べんじ", "かえじ"],
+            "segments": [
+                {
+                    "text": "返",
+                    "reading": "へん"
+                },
+                {
+                    "text": "事",
+                    "reading": "じ"
+                }
+            ]
+        }
+    }
+}

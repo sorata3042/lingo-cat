@@ -1,0 +1,103 @@
+{
+    "$schema": "../schema/level.schema.json",
+    "title": "Food & Cooking",
+    "icon": "meat-on-bone",
+    "concepts": [
+        {
+            "slug": "beef",
+            "text": "Beef",
+            "photo": {
+                "source": "thecatapi",
+                "id": "5di"
+            }
+        },
+        {
+            "slug": "pork",
+            "text": "Pork",
+            "photo": {
+                "source": "thecatapi",
+                "id": "2dt"
+            }
+        },
+        {
+            "slug": "beef-bowl",
+            "text": "Beef bowl",
+            "photo": {
+                "source": "thecatapi",
+                "id": "5as"
+            }
+        },
+        {
+            "slug": "udon-noodles",
+            "text": "Udon noodles",
+            "photo": {
+                "source": "thecatapi",
+                "id": "3u7"
+            }
+        },
+        {
+            "slug": "sukiyaki",
+            "text": "Sukiyaki",
+            "photo": {
+                "source": "thecatapi",
+                "id": "5sg"
+            }
+        },
+        {
+            "slug": "sugar",
+            "text": "Sugar",
+            "photo": {
+                "source": "thecatapi",
+                "id": "6rc"
+            }
+        },
+        {
+            "slug": "soy-sauce",
+            "text": "Soy sauce",
+            "photo": {
+                "source": "thecatapi",
+                "id": "6rj"
+            }
+        },
+        {
+            "slug": "snacks-sweets",
+            "text": "Snacks, sweets",
+            "photo": {
+                "source": "thecatapi",
+                "id": "9i4"
+            }
+        },
+        {
+            "slug": "sweet",
+            "text": "Sweet",
+            "photo": {
+                "source": "thecatapi",
+                "id": "2a3"
+            }
+        },
+        {
+            "slug": "healthy-food",
+            "text": "Healthy (food)",
+            "photo": {
+                "source": "thecatapi",
+                "id": "4o0"
+            }
+        },
+        {
+            "slug": "diet",
+            "text": "Diet",
+            "photo": {
+                "source": "thecatapi",
+                "id": "3bn"
+            }
+        },
+        {
+            "slug": "western-liquor",
+            "text": "Western liquor",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTg3NTg2OA"
+            }
+        }
+    ]
+}

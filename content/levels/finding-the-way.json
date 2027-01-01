@@ -1,0 +1,79 @@
+{
+    "$schema": "../schema/level.schema.json",
+    "title": "Finding the Way",
+    "icon": "compass",
+    "concepts": [
+        {
+            "slug": "traffic-light",
+            "text": "Traffic light",
+            "photo": {
+                "source": "thecatapi",
+                "id": "OUZlUVIco"
+            }
+        },
+        {
+            "slug": "pedestrian-crossing",
+            "text": "Pedestrian crossing",
+            "photo": {
+                "source": "thecatapi",
+                "id": "4sh"
+            }
+        },
+        {
+            "slug": "turn-a-corner",
+            "text": "Turn (a corner)",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MjA5MDM3OQ"
+            }
+        },
+        {
+            "slug": "right-hand-side",
+            "text": "Right-hand side",
+            "photo": {
+                "source": "thecatapi",
+                "id": "7d4"
+            }
+        },
+        {
+            "slug": "end-of-the-street",
+            "text": "End of the street",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTgzOTMyNQ"
+            }
+        },
+        {
+            "slug": "ordinal-the-2nd-corner",
+            "text": "The cat is at the second window",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTk2OTMyNw"
+            }
+        },
+        {
+            "slug": "around-here",
+            "text": "It's quiet around here",
+            "photo": {
+                "source": "thecatapi",
+                "id": "k71ULYfRr"
+            }
+        },
+        {
+            "slug": "middle",
+            "text": "Middle",
+            "photo": {
+                "source": "thecatapi",
+                "id": "9bf"
+            }
+        },
+        {
+            "slug": "center",
+            "text": "There is a cat in the center",
+            "photo": {
+                "source": "thecatapi",
+                "id": "7ad"
+            }
+        }
+    ]
+}

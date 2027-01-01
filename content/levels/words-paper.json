@@ -1,0 +1,87 @@
+{
+    "$schema": "../schema/level.schema.json",
+    "title": "Words & Paper",
+    "icon": "newspaper",
+    "concepts": [
+        {
+            "slug": "word-language",
+            "text": "A new word",
+            "photo": {
+                "source": "thecatapi",
+                "id": "3dh"
+            }
+        },
+        {
+            "slug": "meaning",
+            "text": "The meaning of the word",
+            "photo": {
+                "source": "thecatapi",
+                "id": "8er"
+            }
+        },
+        {
+            "slug": "problem-question",
+            "text": "A difficult problem",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MjA2NTcxNA"
+            }
+        },
+        {
+            "slug": "practice",
+            "text": "Practice",
+            "photo": {
+                "source": "thecatapi",
+                "id": "25r"
+            }
+        },
+        {
+            "slug": "number",
+            "text": "The room number",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTk3MDcwNA"
+            }
+        },
+        {
+            "slug": "page",
+            "text": "Page",
+            "photo": {
+                "source": "thecatapi",
+                "id": "HW1MGAuGL"
+            }
+        },
+        {
+            "slug": "calendar",
+            "text": "Calendar",
+            "photo": {
+                "source": "thecatapi",
+                "id": "1v8"
+            }
+        },
+        {
+            "slug": "news",
+            "text": "News",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTkyMDQxNg"
+            }
+        },
+        {
+            "slug": "marriage",
+            "text": "Marriage",
+            "photo": {
+                "source": "thecatapi",
+                "id": "ku"
+            }
+        },
+        {
+            "slug": "piece-of-writing",
+            "text": "Piece of writing",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTYxMjc1OQ"
+            }
+        }
+    ]
+}

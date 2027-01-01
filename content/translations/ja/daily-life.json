@@ -1,0 +1,206 @@
+{
+    "$schema": "../../schema/translation.schema.json",
+    "title": "まいにちの せいかつ",
+    "phrases": {
+        "daily-life": {
+            "text": "猫の生活",
+            "readingText": "ねこのせいかつ",
+            "readingDistractors": ["ねこのせいがつ", "ねこのせかつ", "ねこのしょうかつ"],
+            "segments": [
+                {
+                    "text": "猫",
+                    "reading": "ねこ"
+                },
+                {
+                    "text": "の"
+                },
+                {
+                    "text": "生",
+                    "reading": "せい"
+                },
+                {
+                    "text": "活",
+                    "reading": "かつ"
+                }
+            ]
+        },
+        "kitchen-western-style": {
+            "text": "キッチン",
+            "readingText": "キッチン"
+        },
+        "tidy-up": {
+            "text": "片付けます",
+            "readingText": "かたづけます",
+            "readingDistractors": ["かたつけます", "がたづけます", "かたずきます"],
+            "segments": [
+                {
+                    "text": "片",
+                    "reading": "かた"
+                },
+                {
+                    "text": "付",
+                    "reading": "づ"
+                },
+                {
+                    "text": "けます"
+                }
+            ]
+        },
+        "put-in": {
+            "text": "入れます",
+            "readingText": "いれます",
+            "readingDistractors": ["いります", "にゅれます", "いいれます"],
+            "segments": [
+                {
+                    "text": "入",
+                    "reading": "い"
+                },
+                {
+                    "text": "れます"
+                }
+            ]
+        },
+        "throw-away": {
+            "text": "捨てます",
+            "readingText": "すてます",
+            "readingDistractors": ["すでます", "しゃてます", "すべます"],
+            "segments": [
+                {
+                    "text": "捨",
+                    "reading": "す"
+                },
+                {
+                    "text": "てます"
+                }
+            ]
+        },
+        "sit-down": {
+            "text": "座ります",
+            "readingText": "すわります",
+            "readingDistractors": ["ずわります", "ざわります", "すります"],
+            "segments": [
+                {
+                    "text": "座",
+                    "reading": "すわ"
+                },
+                {
+                    "text": "ります"
+                }
+            ]
+        },
+        "touch": {
+            "text": "触ります",
+            "readingText": "さわります",
+            "readingDistractors": ["ざわります", "さります", "さやります"],
+            "segments": [
+                {
+                    "text": "触",
+                    "reading": "さわ"
+                },
+                {
+                    "text": "ります"
+                }
+            ]
+        },
+        "live-somewhere": {
+            "text": "住みます",
+            "readingText": "すみます",
+            "readingDistractors": ["ずみます", "じゅみます", "すいます"],
+            "segments": [
+                {
+                    "text": "住",
+                    "reading": "す"
+                },
+                {
+                    "text": "みます"
+                }
+            ]
+        },
+        "go-out-outing": {
+            "text": "出かけます",
+            "readingText": "でかけます",
+            "readingDistractors": ["てかけます", "だかけます", "でがけます"],
+            "segments": [
+                {
+                    "text": "出",
+                    "reading": "で"
+                },
+                {
+                    "text": "かけます"
+                }
+            ]
+        },
+        "phone-bill": {
+            "text": "電話代が高いです",
+            "readingText": "でんわだいがたかいです",
+            "readingDistractors": ["でんわたいがたかいです", "でんわよがたかいです", "でんわしろがたかいです"],
+            "segments": [
+                {
+                    "text": "電",
+                    "reading": "でん"
+                },
+                {
+                    "text": "話",
+                    "reading": "わ"
+                },
+                {
+                    "text": "代",
+                    "reading": "だい"
+                },
+                {
+                    "text": "が"
+                },
+                {
+                    "text": "高",
+                    "reading": "たか"
+                },
+                {
+                    "text": "いです"
+                }
+            ]
+        },
+        "train-fare": {
+            "text": "電車代が安いです",
+            "readingText": "でんしゃだいがやすいです",
+            "readingDistractors": ["でんしゃたいがやすいです", "でんしゃよがやすいです", "でんしゃしろがやすいです"],
+            "segments": [
+                {
+                    "text": "電",
+                    "reading": "でん"
+                },
+                {
+                    "text": "車",
+                    "reading": "しゃ"
+                },
+                {
+                    "text": "代",
+                    "reading": "だい"
+                },
+                {
+                    "text": "が"
+                },
+                {
+                    "text": "安",
+                    "reading": "やす"
+                },
+                {
+                    "text": "いです"
+                }
+            ]
+        },
+        "hangover": {
+            "text": "二日よい",
+            "readingText": "ふつかよい",
+            "readingDistractors": ["ににちよい", "ふたかよい", "ふづかよい"],
+            "segments": [
+                {
+                    "text": "二日",
+                    "reading": "ふつか"
+                },
+                {
+                    "text": "よい"
+                }
+            ]
+        }
+    }
+}

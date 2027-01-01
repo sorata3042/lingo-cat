@@ -1,0 +1,132 @@
+{
+    "$schema": "../../schema/translation.schema.json",
+    "title": "たべものと りょうり",
+    "phrases": {
+        "beef": {
+            "text": "牛肉",
+            "readingText": "ぎゅうにく",
+            "readingDistractors": ["ぎゅにく", "きゅうにく", "ごにく"],
+            "segments": [
+                {
+                    "text": "牛",
+                    "reading": "ぎゅう"
+                },
+                {
+                    "text": "肉",
+                    "reading": "にく"
+                }
+            ]
+        },
+        "pork": {
+            "text": "ぶた肉",
+            "readingText": "ぶたにく",
+            "readingDistractors": ["ぶたじく", "ぶたにぐ", "ぶたにっく"],
+            "segments": [
+                {
+                    "text": "ぶた"
+                },
+                {
+                    "text": "肉",
+                    "reading": "にく"
+                }
+            ]
+        },
+        "beef-bowl": {
+            "text": "牛丼",
+            "readingText": "ぎゅうどん",
+            "readingDistractors": ["ぎゅうとん", "ぎゅどん", "うしどん"],
+            "segments": [
+                {
+                    "text": "牛",
+                    "reading": "ぎゅう"
+                },
+                {
+                    "text": "丼",
+                    "reading": "どん"
+                }
+            ]
+        },
+        "udon-noodles": {
+            "text": "うどん",
+            "readingText": "うどん"
+        },
+        "sukiyaki": {
+            "text": "すきやき",
+            "readingText": "すきやき"
+        },
+        "sugar": {
+            "text": "砂糖",
+            "readingText": "さとう",
+            "readingDistractors": ["さと", "ざとう", "すなとう"],
+            "segments": [
+                {
+                    "text": "砂",
+                    "reading": "さ"
+                },
+                {
+                    "text": "糖",
+                    "reading": "とう"
+                }
+            ]
+        },
+        "soy-sauce": {
+            "text": "しょうゆ",
+            "readingText": "しょうゆ"
+        },
+        "snacks-sweets": {
+            "text": "お菓子",
+            "readingText": "おかし",
+            "readingDistractors": ["おがし", "おかこ", "おかしい"],
+            "segments": [
+                {
+                    "text": "お"
+                },
+                {
+                    "text": "菓",
+                    "reading": "か"
+                },
+                {
+                    "text": "子",
+                    "reading": "し"
+                }
+            ]
+        },
+        "sweet": {
+            "text": "甘い",
+            "readingText": "あまい",
+            "readingDistractors": ["あばい", "あもい", "あまえ"],
+            "segments": [
+                {
+                    "text": "甘",
+                    "reading": "あま"
+                },
+                {
+                    "text": "い"
+                }
+            ]
+        },
+        "healthy-food": {
+            "text": "ヘルシー",
+            "readingText": "ヘルシー"
+        },
+        "diet": {
+            "text": "ダイエット",
+            "readingText": "ダイエット"
+        },
+        "western-liquor": {
+            "text": "洋酒",
+            "readingText": "ようしゅ",
+            "readingDistractors": ["ようさけ", "よしゅ", "ようしゅう"],
+            "segments": [
+                {
+                    "text": "洋",
+                    "reading": "よう"
+                },
+                {
+                    "text": "酒",
+                    "reading": "しゅ"
+                }
+            ]
+        }
+    }
+}

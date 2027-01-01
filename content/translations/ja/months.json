@@ -1,0 +1,364 @@
+{
+    "$schema": "../../schema/translation.schema.json",
+    "title": "いちがつから じゅうにがつ",
+    "phrases": {
+        "january": {
+            "text": "一月は寒いです",
+            "readingText": "いちがつはさむいです",
+            "readingDistractors": ["いちげつはさむいです", "いちかつはさむいです", "いっがつはさむいです"],
+            "segments": [
+                {
+                    "text": "一",
+                    "reading": "いち"
+                },
+                {
+                    "text": "月",
+                    "reading": "がつ"
+                },
+                {
+                    "text": "は"
+                },
+                {
+                    "text": "寒",
+                    "reading": "さむ"
+                },
+                {
+                    "text": "いです"
+                }
+            ]
+        },
+        "february": {
+            "text": "二月にスキーをします",
+            "readingText": "にがつにスキーをします",
+            "readingDistractors": ["にげつにスキーをします", "にかつにスキーをします", "ふたがつにスキーをします"],
+            "segments": [
+                {
+                    "text": "二",
+                    "reading": "に"
+                },
+                {
+                    "text": "月",
+                    "reading": "がつ"
+                },
+                {
+                    "text": "にスキーをします"
+                }
+            ]
+        },
+        "march": {
+            "text": "誕生日は三月です",
+            "readingText": "たんじょうびはさんがつです",
+            "readingDistractors": [
+                "たんじょうびはさんげつです",
+                "たんじょうびはさんかつです",
+                "たんじょうびはみがつです"
+            ],
+            "segments": [
+                {
+                    "text": "誕",
+                    "reading": "たん"
+                },
+                {
+                    "text": "生",
+                    "reading": "じょう"
+                },
+                {
+                    "text": "日",
+                    "reading": "び"
+                },
+                {
+                    "text": "は"
+                },
+                {
+                    "text": "三",
+                    "reading": "さん"
+                },
+                {
+                    "text": "月",
+                    "reading": "がつ"
+                },
+                {
+                    "text": "です"
+                }
+            ]
+        },
+        "april": {
+            "text": "四月に花見をします",
+            "readingText": "しがつにはなみをします",
+            "readingDistractors": ["よんがつにはなみをします", "しげつにはなみをします", "よがつにはなみをします"],
+            "segments": [
+                {
+                    "text": "四",
+                    "reading": "し"
+                },
+                {
+                    "text": "月",
+                    "reading": "がつ"
+                },
+                {
+                    "text": "に"
+                },
+                {
+                    "text": "花",
+                    "reading": "はな"
+                },
+                {
+                    "text": "見",
+                    "reading": "み"
+                },
+                {
+                    "text": "をします"
+                }
+            ]
+        },
+        "may": {
+            "text": "五月は暖かいです",
+            "readingText": "ごがつはあたたかいです",
+            "readingDistractors": ["ごげつはあたたかいです", "ごかつはあたたかいです", "いつがつはあたたかいです"],
+            "segments": [
+                {
+                    "text": "五",
+                    "reading": "ご"
+                },
+                {
+                    "text": "月",
+                    "reading": "がつ"
+                },
+                {
+                    "text": "は"
+                },
+                {
+                    "text": "暖",
+                    "reading": "あたた"
+                },
+                {
+                    "text": "かいです"
+                }
+            ]
+        },
+        "june": {
+            "text": "六月は忙しいです",
+            "readingText": "ろくがつはいそがしいです",
+            "readingDistractors": ["ろくげつはいそがしいです", "ろっがつはいそがしいです", "むがつはいそがしいです"],
+            "segments": [
+                {
+                    "text": "六",
+                    "reading": "ろく"
+                },
+                {
+                    "text": "月",
+                    "reading": "がつ"
+                },
+                {
+                    "text": "は"
+                },
+                {
+                    "text": "忙",
+                    "reading": "いそが"
+                },
+                {
+                    "text": "しいです"
+                }
+            ]
+        },
+        "july": {
+            "text": "七月に海で泳ぎます",
+            "readingText": "しちがつにうみでおよぎます",
+            "readingDistractors": [
+                "しちげつにうみでおよぎます",
+                "しちかつにうみでおよぎます",
+                "しつがつにうみでおよぎます"
+            ],
+            "segments": [
+                {
+                    "text": "七",
+                    "reading": "しち"
+                },
+                {
+                    "text": "月",
+                    "reading": "がつ"
+                },
+                {
+                    "text": "に"
+                },
+                {
+                    "text": "海",
+                    "reading": "うみ"
+                },
+                {
+                    "text": "で"
+                },
+                {
+                    "text": "泳",
+                    "reading": "およ"
+                },
+                {
+                    "text": "ぎます"
+                }
+            ]
+        },
+        "august": {
+            "text": "八月は夏休みです",
+            "readingText": "はちがつはなつやすみです",
+            "readingDistractors": ["はちげつはなつやすみです", "はちかつはなつやすみです", "はつがつはなつやすみです"],
+            "segments": [
+                {
+                    "text": "八",
+                    "reading": "はち"
+                },
+                {
+                    "text": "月",
+                    "reading": "がつ"
+                },
+                {
+                    "text": "は"
+                },
+                {
+                    "text": "夏",
+                    "reading": "なつ"
+                },
+                {
+                    "text": "休",
+                    "reading": "やす"
+                },
+                {
+                    "text": "みです"
+                }
+            ]
+        },
+        "september": {
+            "text": "テストは九月です",
+            "readingText": "テストはくがつです",
+            "readingDistractors": ["テストはきゅうがつです", "テストはくげつです", "テストはくうがつです"],
+            "segments": [
+                {
+                    "text": "テストは"
+                },
+                {
+                    "text": "九",
+                    "reading": "く"
+                },
+                {
+                    "text": "月",
+                    "reading": "がつ"
+                },
+                {
+                    "text": "です"
+                }
+            ]
+        },
+        "october": {
+            "text": "十月に山へ行きます",
+            "readingText": "じゅうがつにやまへいきます",
+            "readingDistractors": [
+                "じゅうげつにやまへいきます",
+                "じゅがつにやまへいきます",
+                "とおがつにやまへいきます"
+            ],
+            "segments": [
+                {
+                    "text": "十",
+                    "reading": "じゅう"
+                },
+                {
+                    "text": "月",
+                    "reading": "がつ"
+                },
+                {
+                    "text": "に"
+                },
+                {
+                    "text": "山",
+                    "reading": "やま"
+                },
+                {
+                    "text": "へ"
+                },
+                {
+                    "text": "行",
+                    "reading": "い"
+                },
+                {
+                    "text": "きます"
+                }
+            ]
+        },
+        "november": {
+            "text": "十一月に旅館に泊まります",
+            "readingText": "じゅういちがつにりょかんにとまります",
+            "readingDistractors": [
+                "じゅういちげつにりょかんにとまります",
+                "じゅういがつにりょかんにとまります",
+                "じゅいちがつにりょかんにとまります"
+            ],
+            "segments": [
+                {
+                    "text": "十",
+                    "reading": "じゅう"
+                },
+                {
+                    "text": "一",
+                    "reading": "いち"
+                },
+                {
+                    "text": "月",
+                    "reading": "がつ"
+                },
+                {
+                    "text": "に"
+                },
+                {
+                    "text": "旅",
+                    "reading": "りょ"
+                },
+                {
+                    "text": "館",
+                    "reading": "かん"
+                },
+                {
+                    "text": "に"
+                },
+                {
+                    "text": "泊",
+                    "reading": "と"
+                },
+                {
+                    "text": "まります"
+                }
+            ]
+        },
+        "december": {
+            "text": "十二月にケーキを作ります",
+            "readingText": "じゅうにがつにケーキをつくります",
+            "readingDistractors": [
+                "じゅうにげつにケーキをつくります",
+                "じゅにがつにケーキをつくります",
+                "じゅうにかつにケーキをつくります"
+            ],
+            "segments": [
+                {
+                    "text": "十",
+                    "reading": "じゅう"
+                },
+                {
+                    "text": "二",
+                    "reading": "に"
+                },
+                {
+                    "text": "月",
+                    "reading": "がつ"
+                },
+                {
+                    "text": "にケーキを"
+                },
+                {
+                    "text": "作",
+                    "reading": "つく"
+                },
+                {
+                    "text": "ります"
+                }
+            ]
+        }
+    }
+}

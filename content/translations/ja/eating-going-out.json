@@ -1,0 +1,72 @@
+{
+    "$schema": "../../schema/translation.schema.json",
+    "title": "しょくじ・あそび",
+    "phrases": {
+        "restaurant": {
+            "text": "レストラン",
+            "readingText": "レストラン"
+        },
+        "cafe": {
+            "text": "カフェ",
+            "readingText": "カフェ"
+        },
+        "coffee-shop-old-style": {
+            "text": "喫茶店",
+            "readingText": "きっさてん",
+            "readingDistractors": ["きさてん", "きっさでん", "きっさみせ"],
+            "segments": [
+                {
+                    "text": "喫",
+                    "reading": "きっ"
+                },
+                {
+                    "text": "茶",
+                    "reading": "さ"
+                },
+                {
+                    "text": "店",
+                    "reading": "てん"
+                }
+            ]
+        },
+        "convenience-store": {
+            "text": "コンビニ",
+            "readingText": "コンビニ"
+        },
+        "department-store": {
+            "text": "デパート",
+            "readingText": "デパート"
+        },
+        "movie": {
+            "text": "映画",
+            "readingText": "えいが",
+            "readingDistractors": ["えが", "えいか", "えいかく"],
+            "segments": [
+                {
+                    "text": "映",
+                    "reading": "えい"
+                },
+                {
+                    "text": "画",
+                    "reading": "が"
+                }
+            ]
+        },
+        "concert": {
+            "text": "コンサート",
+            "readingText": "コンサート"
+        },
+        "date-romantic": {
+            "text": "デート",
+            "readingText": "デート"
+        },
+        "party": {
+            "text": "パーティ",
+            "readingText": "パーティ"
+        },
+        "picnic": {
+            "text": "ピクニック",
+            "readingText": "ピクニック"
+        }
+    }
+}

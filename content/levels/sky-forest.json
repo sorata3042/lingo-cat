@@ -1,0 +1,79 @@
+{
+    "$schema": "../schema/level.schema.json",
+    "title": "Sky & Forest",
+    "icon": "milky-way",
+    "concepts": [
+        {
+            "slug": "woods",
+            "text": "Woods",
+            "photo": {
+                "source": "thecatapi",
+                "id": "gmD8CM7eZ"
+            }
+        },
+        {
+            "slug": "forest",
+            "text": "Forest",
+            "photo": {
+                "source": "thecatapi",
+                "id": "7cl"
+            }
+        },
+        {
+            "slug": "mountain-path",
+            "text": "Mountain path",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTUyMjU2OA"
+            }
+        },
+        {
+            "slug": "mt-fuji",
+            "text": "Mt. Fuji",
+            "photo": {
+                "source": "thecatapi",
+                "id": "60q"
+            }
+        },
+        {
+            "slug": "star",
+            "text": "Star",
+            "photo": {
+                "source": "thecatapi",
+                "id": "5j7"
+            }
+        },
+        {
+            "slug": "light-blue",
+            "text": "Light blue",
+            "photo": {
+                "source": "thecatapi",
+                "id": "dK0max215"
+            }
+        },
+        {
+            "slug": "blue-sky",
+            "text": "Blue sky",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTk0NzMxNw"
+            }
+        },
+        {
+            "slug": "fireworks",
+            "text": "Fireworks",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTcxNjg3OA"
+            }
+        },
+        {
+            "slug": "bloom",
+            "text": "Bloom",
+            "photo": {
+                "source": "thecatapi",
+                "id": "8lc"
+            }
+        }
+    ]
+}

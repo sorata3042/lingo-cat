@@ -1,0 +1,71 @@
+{
+    "$schema": "../schema/level.schema.json",
+    "title": "Press & Media",
+    "icon": "television",
+    "concepts": [
+        {
+            "slug": "comic-manga",
+            "text": "Comic, manga",
+            "photo": {
+                "source": "thecatapi",
+                "id": "SpioNJPsd"
+            }
+        },
+        {
+            "slug": "tv-program",
+            "text": "TV program",
+            "photo": {
+                "source": "thecatapi",
+                "id": "5ao"
+            }
+        },
+        {
+            "slug": "weather-forecast",
+            "text": "Weather forecast",
+            "photo": {
+                "source": "thecatapi",
+                "id": "1rq"
+            }
+        },
+        {
+            "slug": "broadcast",
+            "text": "Broadcast",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTYxNzk3Ng"
+            }
+        },
+        {
+            "slug": "report",
+            "text": "Report",
+            "photo": {
+                "source": "thecatapi",
+                "id": "258"
+            }
+        },
+        {
+            "slug": "translate",
+            "text": "Translate",
+            "photo": {
+                "source": "thecatapi",
+                "id": "6sq"
+            }
+        },
+        {
+            "slug": "law",
+            "text": "Cat law is strict",
+            "photo": {
+                "source": "thecatapi",
+                "id": "FZpeiLi4n"
+            }
+        },
+        {
+            "slug": "politics",
+            "text": "I watch the political news",
+            "photo": {
+                "source": "thecatapi",
+                "id": "63j"
+            }
+        }
+    ]
+}

@@ -1,0 +1,203 @@
+{
+    "$schema": "../../schema/translation.schema.json",
+    "title": "乗って行きます",
+    "phrases": {
+        "airport": {
+            "text": "空港",
+            "readingText": "くうこう",
+            "readingDistractors": ["くうこ", "くこう", "そらこう"],
+            "segments": [
+                {
+                    "text": "空",
+                    "reading": "くう"
+                },
+                {
+                    "text": "港",
+                    "reading": "こう"
+                }
+            ]
+        },
+        "bullet-train": {
+            "text": "新幹線",
+            "readingText": "しんかんせん",
+            "readingDistractors": ["しんがんせん", "しんかせん", "しんけんせん"],
+            "segments": [
+                {
+                    "text": "新",
+                    "reading": "しん"
+                },
+                {
+                    "text": "幹",
+                    "reading": "かん"
+                },
+                {
+                    "text": "線",
+                    "reading": "せん"
+                }
+            ]
+        },
+        "packed-train": {
+            "text": "満員電車",
+            "readingText": "まんいんでんしゃ",
+            "readingDistractors": ["まいんでんしゃ", "まんにんでんしゃ", "まんいんてんしゃ"],
+            "segments": [
+                {
+                    "text": "満",
+                    "reading": "まん"
+                },
+                {
+                    "text": "員",
+                    "reading": "いん"
+                },
+                {
+                    "text": "電",
+                    "reading": "でん"
+                },
+                {
+                    "text": "車",
+                    "reading": "しゃ"
+                }
+            ]
+        },
+        "passenger": {
+            "text": "乗客",
+            "readingText": "じょうきゃく",
+            "readingDistractors": ["じょうかく", "じょきゃく", "しょうきゃく"],
+            "segments": [
+                {
+                    "text": "乗",
+                    "reading": "じょう"
+                },
+                {
+                    "text": "客",
+                    "reading": "きゃく"
+                }
+            ]
+        },
+        "drive": {
+            "text": "運転します",
+            "readingText": "うんてんします",
+            "readingDistractors": ["うんでんします", "うんどうします", "うてんします"],
+            "segments": [
+                {
+                    "text": "運",
+                    "reading": "うん"
+                },
+                {
+                    "text": "転",
+                    "reading": "てん"
+                },
+                {
+                    "text": "します"
+                }
+            ]
+        },
+        "stop-moving": {
+            "text": "止まります",
+            "readingText": "とまります",
+            "readingDistractors": ["しまります", "どまります", "たまります"],
+            "segments": [
+                {
+                    "text": "止",
+                    "reading": "と"
+                },
+                {
+                    "text": "まります"
+                }
+            ]
+        },
+        "arrive": {
+            "text": "着きます",
+            "readingText": "つきます",
+            "readingDistractors": ["ききます", "ちゃくきます", "ついきます"],
+            "segments": [
+                {
+                    "text": "着",
+                    "reading": "つ"
+                },
+                {
+                    "text": "きます"
+                }
+            ]
+        },
+        "arrival": {
+            "text": "電車の到着を待ちます",
+            "readingText": "でんしゃのとうちゃくをまちます",
+            "readingDistractors": [
+                "でんしゃのとちゃくをまちます",
+                "でんしゃのとうつきをまちます",
+                "でんしゃのどうちゃくをまちます"
+            ],
+            "segments": [
+                {
+                    "text": "電",
+                    "reading": "でん"
+                },
+                {
+                    "text": "車",
+                    "reading": "しゃ"
+                },
+                {
+                    "text": "の"
+                },
+                {
+                    "text": "到",
+                    "reading": "とう"
+                },
+                {
+                    "text": "着",
+                    "reading": "ちゃく"
+                },
+                {
+                    "text": "を"
+                },
+                {
+                    "text": "待",
+                    "reading": "ま"
+                },
+                {
+                    "text": "ちます"
+                }
+            ]
+        },
+        "get-crowded": {
+            "text": "混みます",
+            "readingText": "こみます",
+            "readingDistractors": ["こんみます", "まじみます", "かみます"],
+            "segments": [
+                {
+                    "text": "混",
+                    "reading": "こ"
+                },
+                {
+                    "text": "みます"
+                }
+            ]
+        },
+        "become-less-crowded": {
+            "text": "電車が空きます",
+            "readingText": "でんしゃがすきます",
+            "readingDistractors": ["でんしゃがそらきます", "でんしゃがくうきます", "でんしゃがからきます"],
+            "segments": [
+                {
+                    "text": "電",
+                    "reading": "でん"
+                },
+                {
+                    "text": "車",
+                    "reading": "しゃ"
+                },
+                {
+                    "text": "が"
+                },
+                {
+                    "text": "空",
+                    "reading": "す"
+                },
+                {
+                    "text": "きます"
+                }
+            ]
+        }
+    }
+}

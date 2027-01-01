@@ -1,0 +1,55 @@
+{
+    "$schema": "../schema/level.schema.json",
+    "title": "Changing",
+    "icon": "counterclockwise-arrows-button",
+    "concepts": [
+        {
+            "slug": "change-by-itself",
+            "text": "Change (by itself)",
+            "photo": {
+                "source": "thecatapi",
+                "id": "24d"
+            }
+        },
+        {
+            "slug": "change-something",
+            "text": "Change (something)",
+            "photo": {
+                "source": "thecatapi",
+                "id": "1e8"
+            }
+        },
+        {
+            "slug": "replace",
+            "text": "I replace the battery",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTU1Nzc3MQ"
+            }
+        },
+        {
+            "slug": "gradually",
+            "text": "The color of the sky gradually changes",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTY4NTkzNA"
+            }
+        },
+        {
+            "slug": "rapidly-more-and-more",
+            "text": "The cat eats more and more",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTU1NTE4Mw"
+            }
+        },
+        {
+            "slug": "add",
+            "text": "Add",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTgyOTY1MQ"
+            }
+        }
+    ]
+}

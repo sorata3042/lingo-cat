@@ -3,6 +3,7 @@ import type { Locator, Page } from '@playwright/test';
 import {
     BEGINNER_1,
     BEGINNER_1_UNITS,
+    SECTION_COUNT,
     captureState,
     expect,
     gotoHome,
@@ -231,8 +232,8 @@ test.describe('skill tree', () => {
         const selector = page.getByRole('button', { name: BEGINNER_1 });
         await selector.click();
         const sections = page.getByRole('list', { name: 'Sections' });
-        await expect(sections.getByRole('button')).toHaveCount(1);
-        await expect(sections.getByRole('button')).toContainText('1 learned');
+        await expect(sections.getByRole('button')).toHaveCount(SECTION_COUNT);
+        await expect(sections.getByRole('button').first()).toContainText('1 learned');
         await captureState(page, '27-section-selector');
         await page.keyboard.press('Escape');
         await expect(sections).toHaveCount(0);

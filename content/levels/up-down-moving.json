@@ -1,0 +1,71 @@
+{
+    "$schema": "../schema/level.schema.json",
+    "title": "Up, Down & Moving",
+    "icon": "running-shoe",
+    "concepts": [
+        {
+            "slug": "move",
+            "text": "Move",
+            "photo": {
+                "source": "thecatapi",
+                "id": "1kp"
+            }
+        },
+        {
+            "slug": "carry",
+            "text": "Carry",
+            "photo": {
+                "source": "thecatapi",
+                "id": "9pr"
+            }
+        },
+        {
+            "slug": "go-up",
+            "text": "Go up",
+            "photo": {
+                "source": "thecatapi",
+                "id": "NHiuHD4Ax"
+            }
+        },
+        {
+            "slug": "go-down",
+            "text": "Go down",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTc1NDM3NQ"
+            }
+        },
+        {
+            "slug": "increase",
+            "text": "Increase",
+            "photo": {
+                "source": "thecatapi",
+                "id": "752"
+            }
+        },
+        {
+            "slug": "decrease",
+            "text": "Decrease",
+            "photo": {
+                "source": "thecatapi",
+                "id": "8vs"
+            }
+        },
+        {
+            "slug": "automatic-door",
+            "text": "Automatic door",
+            "photo": {
+                "source": "thecatapi",
+                "id": "3vu"
+            }
+        },
+        {
+            "slug": "arrow-sign",
+            "text": "Arrow (sign)",
+            "photo": {
+                "source": "thecatapi",
+                "id": "5lg"
+            }
+        }
+    ]
+}

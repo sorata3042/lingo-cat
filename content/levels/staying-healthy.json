@@ -1,0 +1,71 @@
+{
+    "$schema": "../schema/level.schema.json",
+    "title": "Staying Healthy",
+    "icon": "pill",
+    "concepts": [
+        {
+            "slug": "cavity-tooth",
+            "text": "Cavity (tooth)",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTUwNTA1Mw"
+            }
+        },
+        {
+            "slug": "powdered-medicine",
+            "text": "Powdered medicine",
+            "photo": {
+                "source": "thecatapi",
+                "id": "lD_5DCKB3"
+            }
+        },
+        {
+            "slug": "patient",
+            "text": "Patient",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTgwODA3MA"
+            }
+        },
+        {
+            "slug": "nurse",
+            "text": "Nurse",
+            "photo": {
+                "source": "thecatapi",
+                "id": "6gc"
+            }
+        },
+        {
+            "slug": "gain-weight",
+            "text": "Gain weight",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTU2MjA1OA"
+            }
+        },
+        {
+            "slug": "lose-weight",
+            "text": "Lose weight",
+            "photo": {
+                "source": "thecatapi",
+                "id": "XcoqcsVzT"
+            }
+        },
+        {
+            "slug": "fall-over",
+            "text": "Fall over",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MjA3Mzg4OQ"
+            }
+        },
+        {
+            "slug": "be-careful",
+            "text": "Be careful",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTY3MjI1Ng"
+            }
+        }
+    ]
+}

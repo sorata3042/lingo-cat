@@ -1,0 +1,63 @@
+{
+    "$schema": "../schema/level.schema.json",
+    "title": "Love & Marriage",
+    "icon": "wedding",
+    "concepts": [
+        {
+            "slug": "go-out-with",
+            "text": "Go out with",
+            "photo": {
+                "source": "thecatapi",
+                "id": "qwYvuuMxz"
+            }
+        },
+        {
+            "slug": "propose",
+            "text": "Propose",
+            "photo": {
+                "source": "thecatapi",
+                "id": "ILx2VfmiR"
+            }
+        },
+        {
+            "slug": "wedding",
+            "text": "Wedding",
+            "photo": {
+                "source": "thecatapi",
+                "id": "533"
+            }
+        },
+        {
+            "slug": "get-divorced",
+            "text": "Get divorced",
+            "photo": {
+                "source": "thecatapi",
+                "id": "m4"
+            }
+        },
+        {
+            "slug": "partner-the-other-person",
+            "text": "Who is your date?",
+            "photo": {
+                "source": "thecatapi",
+                "id": "4mi"
+            }
+        },
+        {
+            "slug": "find-a-girlfriend-or-boyfriend",
+            "text": "Find a girlfriend or boyfriend",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTcwMTczMg"
+            }
+        },
+        {
+            "slug": "suit-look-good-on",
+            "text": "Suit, look good on",
+            "photo": {
+                "source": "thecatapi",
+                "id": "132"
+            }
+        }
+    ]
+}

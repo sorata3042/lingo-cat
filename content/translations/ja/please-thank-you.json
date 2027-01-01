@@ -1,0 +1,53 @@
+{
+    "$schema": "../../schema/translation.schema.json",
+    "title": "どうぞと どうも",
+    "phrases": {
+        "how-about": {
+            "text": "ケーキはいかがですか",
+            "readingText": "ケーキはいかがですか"
+        },
+        "no-thank-you": {
+            "text": "もう結構です",
+            "readingText": "もうけっこうです",
+            "readingDistractors": ["もうけこうです", "もうけっこです", "もうけつこうです"],
+            "segments": [
+                {
+                    "text": "もう"
+                },
+                {
+                    "text": "結",
+                    "reading": "けっ"
+                },
+                {
+                    "text": "構",
+                    "reading": "こう"
+                },
+                {
+                    "text": "です"
+                }
+            ]
+        },
+        "here-you-go": {
+            "text": "はい、どうぞ",
+            "readingText": "はい、どうぞ"
+        },
+        "thanks-casual": {
+            "text": "どうもありがとう",
+            "readingText": "どうもありがとう"
+        },
+        "ask-for": {
+            "text": "頼みます",
+            "readingText": "たのみます",
+            "readingDistractors": ["だのみます", "たのしみます", "たなみます"],
+            "segments": [
+                {
+                    "text": "頼",
+                    "reading": "たの"
+                },
+                {
+                    "text": "みます"
+                }
+            ]
+        }
+    }
+}

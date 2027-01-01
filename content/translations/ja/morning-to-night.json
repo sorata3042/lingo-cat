@@ -1,0 +1,150 @@
+{
+    "$schema": "../../schema/translation.schema.json",
+    "title": "あさから よるまで",
+    "phrases": {
+        "wake-up": {
+            "text": "起きます",
+            "readingText": "おきます",
+            "readingDistractors": ["おぎます", "おちます", "おいます"],
+            "segments": [
+                {
+                    "text": "起",
+                    "reading": "お"
+                },
+                {
+                    "text": "きます"
+                }
+            ]
+        },
+        "teeth": {
+            "text": "歯",
+            "readingText": "は",
+            "readingDistractors": ["ば", "はあ", "わ"],
+            "segments": [
+                {
+                    "text": "歯",
+                    "reading": "は"
+                }
+            ]
+        },
+        "brush-polish": {
+            "text": "磨きます",
+            "readingText": "みがきます",
+            "readingDistractors": ["みかきます", "みがぎます", "まきます"],
+            "segments": [
+                {
+                    "text": "磨",
+                    "reading": "みが"
+                },
+                {
+                    "text": "きます"
+                }
+            ]
+        },
+        "bath": {
+            "text": "お風呂",
+            "readingText": "おふろ",
+            "readingDistractors": ["おふうろ", "おぶろ", "おふろう"],
+            "segments": [
+                {
+                    "text": "お"
+                },
+                {
+                    "text": "風",
+                    "reading": "ふ"
+                },
+                {
+                    "text": "呂",
+                    "reading": "ろ"
+                }
+            ]
+        },
+        "enter": {
+            "text": "入ります",
+            "readingText": "はいります",
+            "readingDistractors": ["はえります", "ばいります", "にゅうります"],
+            "segments": [
+                {
+                    "text": "入",
+                    "reading": "はい"
+                },
+                {
+                    "text": "ります"
+                }
+            ]
+        },
+        "sleep": {
+            "text": "寝ます",
+            "readingText": "ねます",
+            "readingDistractors": ["ねいます", "ねります", "しんます"],
+            "segments": [
+                {
+                    "text": "寝",
+                    "reading": "ね"
+                },
+                {
+                    "text": "ます"
+                }
+            ]
+        },
+        "night": {
+            "text": "夜",
+            "readingText": "よる",
+            "readingDistractors": ["よろ", "やる", "よう"],
+            "segments": [
+                {
+                    "text": "夜",
+                    "reading": "よる"
+                }
+            ]
+        },
+        "smoke": {
+            "text": "吸います",
+            "readingText": "すいます",
+            "readingDistractors": ["すえます", "ずいます", "すみます"],
+            "segments": [
+                {
+                    "text": "吸",
+                    "reading": "す"
+                },
+                {
+                    "text": "います"
+                }
+            ]
+        },
+        "laundry": {
+            "text": "洗濯",
+            "readingText": "せんたく",
+            "readingDistractors": ["せんだく", "せんたっく", "せんたき"],
+            "segments": [
+                {
+                    "text": "洗",
+                    "reading": "せん"
+                },
+                {
+                    "text": "濯",
+                    "reading": "たく"
+                }
+            ]
+        },
+        "cleaning": {
+            "text": "掃除",
+            "readingText": "そうじ",
+            "readingDistractors": ["そじ", "そうじょ", "しょうじ"],
+            "segments": [
+                {
+                    "text": "掃",
+                    "reading": "そう"
+                },
+                {
+                    "text": "除",
+                    "reading": "じ"
+                }
+            ]
+        },
+        "to-clean": {
+            "text": "そうじをします",
+            "readingText": "そうじをします"
+        }
+    }
+}

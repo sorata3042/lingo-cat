@@ -1,0 +1,127 @@
+{
+    "$schema": "../../schema/translation.schema.json",
+    "title": "しょくじ",
+    "phrases": {
+        "breakfast": {
+            "text": "朝ごはん",
+            "readingText": "あさごはん",
+            "readingDistractors": ["あさこはん", "あざごはん", "ちょうごはん"],
+            "segments": [
+                {
+                    "text": "朝",
+                    "reading": "あさ"
+                },
+                {
+                    "text": "ごはん"
+                }
+            ]
+        },
+        "lunch": {
+            "text": "昼ごはん",
+            "readingText": "ひるごはん",
+            "readingDistractors": ["ちゅうごはん", "びるごはん", "ひろごはん"],
+            "segments": [
+                {
+                    "text": "昼",
+                    "reading": "ひる"
+                },
+                {
+                    "text": "ごはん"
+                }
+            ]
+        },
+        "dinner": {
+            "text": "晩ごはん",
+            "readingText": "ばんごはん",
+            "readingDistractors": ["はんごはん", "ばごはん", "ばんごうはん"],
+            "segments": [
+                {
+                    "text": "晩",
+                    "reading": "ばん"
+                },
+                {
+                    "text": "ごはん"
+                }
+            ]
+        },
+        "food": {
+            "text": "食べ物",
+            "readingText": "たべもの",
+            "readingDistractors": ["たべぶつ", "しょくべもの", "たべのも"],
+            "segments": [
+                {
+                    "text": "食",
+                    "reading": "た"
+                },
+                {
+                    "text": "べ"
+                },
+                {
+                    "text": "物",
+                    "reading": "もの"
+                }
+            ]
+        },
+        "cooking": {
+            "text": "料理",
+            "readingText": "りょうり",
+            "readingDistractors": ["りょり", "りょうい", "りゅうり"],
+            "segments": [
+                {
+                    "text": "料",
+                    "reading": "りょう"
+                },
+                {
+                    "text": "理",
+                    "reading": "り"
+                }
+            ]
+        },
+        "boxed-lunch": {
+            "text": "お弁当",
+            "readingText": "おべんとう",
+            "readingDistractors": ["おべんどう", "おへんとう", "おべとう"],
+            "segments": [
+                {
+                    "text": "お"
+                },
+                {
+                    "text": "弁",
+                    "reading": "べん"
+                },
+                {
+                    "text": "当",
+                    "reading": "とう"
+                }
+            ]
+        },
+        "eat": {
+            "text": "食べます",
+            "readingText": "たべます",
+            "readingDistractors": ["だべます", "たびます", "しょくべます"],
+            "segments": [
+                {
+                    "text": "食",
+                    "reading": "た"
+                },
+                {
+                    "text": "べます"
+                }
+            ]
+        },
+        "make": {
+            "text": "作ります",
+            "readingText": "つくります",
+            "readingDistractors": ["つぐります", "つくいます", "さくります"],
+            "segments": [
+                {
+                    "text": "作",
+                    "reading": "つく"
+                },
+                {
+                    "text": "ります"
+                }
+            ]
+        }
+    }
+}

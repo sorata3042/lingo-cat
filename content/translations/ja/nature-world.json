@@ -1,0 +1,177 @@
+{
+    "$schema": "../../schema/translation.schema.json",
+    "title": "しぜんと せかい",
+    "phrases": {
+        "air": {
+            "text": "空気が冷たいです",
+            "readingText": "くうきがつめたいです",
+            "readingDistractors": ["くきがつめたいです", "そらきがつめたいです", "くうぎがつめたいです"],
+            "segments": [
+                {
+                    "text": "空",
+                    "reading": "くう"
+                },
+                {
+                    "text": "気",
+                    "reading": "き"
+                },
+                {
+                    "text": "が"
+                },
+                {
+                    "text": "冷",
+                    "reading": "つめ"
+                },
+                {
+                    "text": "たいです"
+                }
+            ]
+        },
+        "nature": {
+            "text": "自然",
+            "readingText": "しぜん",
+            "readingDistractors": ["じぜん", "しせん", "しねん"],
+            "segments": [
+                {
+                    "text": "自",
+                    "reading": "し"
+                },
+                {
+                    "text": "然",
+                    "reading": "ぜん"
+                }
+            ]
+        },
+        "typhoon": {
+            "text": "台風",
+            "readingText": "たいふう",
+            "readingDistractors": ["だいふう", "たいふ", "たいかぜ"],
+            "segments": [
+                {
+                    "text": "台",
+                    "reading": "たい"
+                },
+                {
+                    "text": "風",
+                    "reading": "ふう"
+                }
+            ]
+        },
+        "lawn": {
+            "text": "芝生",
+            "readingText": "しばふ",
+            "readingDistractors": ["しばせい", "しはふ", "しばふう"],
+            "segments": [
+                {
+                    "text": "芝",
+                    "reading": "しば"
+                },
+                {
+                    "text": "生",
+                    "reading": "ふ"
+                }
+            ]
+        },
+        "population": {
+            "text": "村の人口は少ないです",
+            "readingText": "むらのじんこうはすくないです",
+            "readingDistractors": [
+                "むらのにんこうはすくないです",
+                "むらのじんこはすくないです",
+                "むらのじんくちはすくないです"
+            ],
+            "segments": [
+                {
+                    "text": "村",
+                    "reading": "むら"
+                },
+                {
+                    "text": "の"
+                },
+                {
+                    "text": "人",
+                    "reading": "じん"
+                },
+                {
+                    "text": "口",
+                    "reading": "こう"
+                },
+                {
+                    "text": "は"
+                },
+                {
+                    "text": "少",
+                    "reading": "すく"
+                },
+                {
+                    "text": "ないです"
+                }
+            ]
+        },
+        "foreign-country": {
+            "text": "外国",
+            "readingText": "がいこく",
+            "readingDistractors": ["かいこく", "がいごく", "そとくに"],
+            "segments": [
+                {
+                    "text": "外",
+                    "reading": "がい"
+                },
+                {
+                    "text": "国",
+                    "reading": "こく"
+                }
+            ]
+        },
+        "snow": {
+            "text": "雪",
+            "readingText": "ゆき",
+            "readingDistractors": ["ゆぎ", "くも", "よき"],
+            "segments": [
+                {
+                    "text": "雪",
+                    "reading": "ゆき"
+                }
+            ]
+        },
+        "wind": {
+            "text": "風",
+            "readingText": "かぜ",
+            "readingDistractors": ["かせ", "がぜ", "かじぇ"],
+            "segments": [
+                {
+                    "text": "風",
+                    "reading": "かぜ"
+                }
+            ]
+        },
+        "cool-weather": {
+            "text": "涼しい",
+            "readingText": "すずしい",
+            "readingDistractors": ["すすしい", "ずすしい", "すずい"],
+            "segments": [
+                {
+                    "text": "涼",
+                    "reading": "すず"
+                },
+                {
+                    "text": "しい"
+                }
+            ]
+        },
+        "cloud-over": {
+            "text": "曇ります",
+            "readingText": "くもります",
+            "readingDistractors": ["ぐもります", "くまります", "こもります"],
+            "segments": [
+                {
+                    "text": "曇",
+                    "reading": "くも"
+                },
+                {
+                    "text": "ります"
+                }
+            ]
+        }
+    }
+}

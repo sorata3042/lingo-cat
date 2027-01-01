@@ -1,0 +1,126 @@
+{
+    "$schema": "../../schema/translation.schema.json",
+    "title": "変わります",
+    "phrases": {
+        "change-by-itself": {
+            "text": "変わります",
+            "readingText": "かわります",
+            "readingDistractors": ["へんわります", "がわります", "こわります"],
+            "segments": [
+                {
+                    "text": "変",
+                    "reading": "か"
+                },
+                {
+                    "text": "わります"
+                }
+            ]
+        },
+        "change-something": {
+            "text": "変えます",
+            "readingText": "かえます",
+            "readingDistractors": ["へんえます", "がえます", "こえます"],
+            "segments": [
+                {
+                    "text": "変",
+                    "reading": "か"
+                },
+                {
+                    "text": "えます"
+                }
+            ]
+        },
+        "replace": {
+            "text": "電池を替えます",
+            "readingText": "でんちをかえます",
+            "readingDistractors": ["でんちをがえます", "でんちをたいえます", "でんちをこえます"],
+            "segments": [
+                {
+                    "text": "電",
+                    "reading": "でん"
+                },
+                {
+                    "text": "池",
+                    "reading": "ち"
+                },
+                {
+                    "text": "を"
+                },
+                {
+                    "text": "替",
+                    "reading": "か"
+                },
+                {
+                    "text": "えます"
+                }
+            ]
+        },
+        "gradually": {
+            "text": "空の色がだんだん変わります",
+            "readingText": "そらのいろがだんだんかわります",
+            "readingDistractors": [
+                "ぞらのいろがだんだんかわります",
+                "そらのしょくがだんだんかわります",
+                "そらのいろがだんだんへんわります"
+            ],
+            "segments": [
+                {
+                    "text": "空",
+                    "reading": "そら"
+                },
+                {
+                    "text": "の"
+                },
+                {
+                    "text": "色",
+                    "reading": "いろ"
+                },
+                {
+                    "text": "がだんだん"
+                },
+                {
+                    "text": "変",
+                    "reading": "か"
+                },
+                {
+                    "text": "わります"
+                }
+            ]
+        },
+        "rapidly-more-and-more": {
+            "text": "猫がどんどん食べます",
+            "readingText": "ねこがどんどんたべます",
+            "readingDistractors": ["ねこがどんどんしょくべます", "ねこがどんどんとべます", "ねこがどんどんなべます"],
+            "segments": [
+                {
+                    "text": "猫",
+                    "reading": "ねこ"
+                },
+                {
+                    "text": "がどんどん"
+                },
+                {
+                    "text": "食",
+                    "reading": "た"
+                },
+                {
+                    "text": "べます"
+                }
+            ]
+        },
+        "add": {
+            "text": "足します",
+            "readingText": "たします",
+            "readingDistractors": ["あしします", "そくします", "だします"],
+            "segments": [
+                {
+                    "text": "足",
+                    "reading": "た"
+                },
+                {
+                    "text": "します"
+                }
+            ]
+        }
+    }
+}

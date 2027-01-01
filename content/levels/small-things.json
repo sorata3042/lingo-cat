@@ -1,0 +1,63 @@
+{
+    "$schema": "../schema/level.schema.json",
+    "title": "Small Things",
+    "icon": "package",
+    "concepts": [
+        {
+            "slug": "beans",
+            "text": "Beans",
+            "photo": {
+                "source": "thecatapi",
+                "id": "9h7"
+            }
+        },
+        {
+            "slug": "feather-wing",
+            "text": "Feather, wing",
+            "photo": {
+                "source": "thecatapi",
+                "id": "284"
+            }
+        },
+        {
+            "slug": "thread",
+            "text": "Thread",
+            "photo": {
+                "source": "thecatapi",
+                "id": "K4WzCAYWm"
+            }
+        },
+        {
+            "slug": "try-a-sample",
+            "text": "Try a sample",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTczMzcxNA"
+            }
+        },
+        {
+            "slug": "staple-food",
+            "text": "Japan's staple food is rice",
+            "photo": {
+                "source": "thecatapi",
+                "id": "741"
+            }
+        },
+        {
+            "slug": "detergent",
+            "text": "Detergent",
+            "photo": {
+                "source": "thecatapi",
+                "id": "8mf"
+            }
+        },
+        {
+            "slug": "shipping-fee",
+            "text": "Shipping is free",
+            "photo": {
+                "source": "thecatapi",
+                "id": "h5"
+            }
+        }
+    ]
+}

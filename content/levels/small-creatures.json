@@ -1,0 +1,39 @@
+{
+    "$schema": "../schema/level.schema.json",
+    "title": "Small Creatures",
+    "icon": "frog",
+    "concepts": [
+        {
+            "slug": "frog",
+            "text": "Frog",
+            "photo": {
+                "source": "thecatapi",
+                "id": "5pd"
+            }
+        },
+        {
+            "slug": "mouse",
+            "text": "Mouse",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTkwODcxNw"
+            }
+        },
+        {
+            "slug": "cockroach",
+            "text": "Cockroach",
+            "photo": {
+                "source": "thecatapi",
+                "id": "1vs"
+            }
+        },
+        {
+            "slug": "pond",
+            "text": "Pond",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTk2NTA3Nw"
+            }
+        }
+    ]
+}

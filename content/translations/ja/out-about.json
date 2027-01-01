@@ -1,0 +1,156 @@
+{
+    "$schema": "../../schema/translation.schema.json",
+    "title": "おでかけ",
+    "phrases": {
+        "park": {
+            "text": "公園",
+            "readingText": "こうえん",
+            "readingDistractors": ["こえん", "こうげん", "こうねん"],
+            "segments": [
+                {
+                    "text": "公",
+                    "reading": "こう"
+                },
+                {
+                    "text": "園",
+                    "reading": "えん"
+                }
+            ]
+        },
+        "subway": {
+            "text": "地下鉄",
+            "readingText": "ちかてつ",
+            "readingDistractors": ["ちかでつ", "じかてつ", "ちがてつ"],
+            "segments": [
+                {
+                    "text": "地",
+                    "reading": "ち"
+                },
+                {
+                    "text": "下",
+                    "reading": "か"
+                },
+                {
+                    "text": "鉄",
+                    "reading": "てつ"
+                }
+            ]
+        },
+        "airplane": {
+            "text": "飛行機",
+            "readingText": "ひこうき",
+            "readingDistractors": ["ひこき", "びこうき", "ひごうき"],
+            "segments": [
+                {
+                    "text": "飛",
+                    "reading": "ひ"
+                },
+                {
+                    "text": "行",
+                    "reading": "こう"
+                },
+                {
+                    "text": "機",
+                    "reading": "き"
+                }
+            ]
+        },
+        "bird": {
+            "text": "鳥",
+            "readingText": "とり",
+            "readingDistractors": ["どり", "とおり", "とに"],
+            "segments": [
+                {
+                    "text": "鳥",
+                    "reading": "とり"
+                }
+            ]
+        },
+        "school": {
+            "text": "学校",
+            "readingText": "がっこう",
+            "readingDistractors": ["がこう", "がくこう", "かっこう"],
+            "segments": [
+                {
+                    "text": "学",
+                    "reading": "がっ"
+                },
+                {
+                    "text": "校",
+                    "reading": "こう"
+                }
+            ]
+        },
+        "university": {
+            "text": "大学",
+            "readingText": "だいがく",
+            "readingDistractors": ["たいがく", "だいかく", "だいがっく"],
+            "segments": [
+                {
+                    "text": "大",
+                    "reading": "だい"
+                },
+                {
+                    "text": "学",
+                    "reading": "がく"
+                }
+            ]
+        },
+        "high-school": {
+            "text": "高校",
+            "readingText": "こうこう",
+            "readingDistractors": ["ここう", "こうこ", "ごうこう"],
+            "segments": [
+                {
+                    "text": "高",
+                    "reading": "こう"
+                },
+                {
+                    "text": "校",
+                    "reading": "こう"
+                }
+            ]
+        },
+        "elementary-school": {
+            "text": "小学校",
+            "readingText": "しょうがっこう",
+            "readingDistractors": ["しょがっこう", "しょうがくこう", "しょうかっこう"],
+            "segments": [
+                {
+                    "text": "小",
+                    "reading": "しょう"
+                },
+                {
+                    "text": "学",
+                    "reading": "がっ"
+                },
+                {
+                    "text": "校",
+                    "reading": "こう"
+                }
+            ]
+        },
+        "town": {
+            "text": "町",
+            "readingText": "まち",
+            "readingDistractors": ["まし", "まじ", "まっち"],
+            "segments": [
+                {
+                    "text": "町",
+                    "reading": "まち"
+                }
+            ]
+        },
+        "village": {
+            "text": "村",
+            "readingText": "むら",
+            "readingDistractors": ["むな", "むうら", "むれ"],
+            "segments": [
+                {
+                    "text": "村",
+                    "reading": "むら"
+                }
+            ]
+        }
+    }
+}

@@ -1,0 +1,183 @@
+{
+    "$schema": "../../schema/translation.schema.json",
+    "title": "道はどこですか",
+    "phrases": {
+        "traffic-light": {
+            "text": "信号",
+            "readingText": "しんごう",
+            "readingDistractors": ["しんこう", "しんご", "じんごう"],
+            "segments": [
+                {
+                    "text": "信",
+                    "reading": "しん"
+                },
+                {
+                    "text": "号",
+                    "reading": "ごう"
+                }
+            ]
+        },
+        "pedestrian-crossing": {
+            "text": "横断歩道",
+            "readingText": "おうだんほどう",
+            "readingDistractors": ["おだんほどう", "よこだんほどう", "おうだんほうどう"],
+            "segments": [
+                {
+                    "text": "横",
+                    "reading": "おう"
+                },
+                {
+                    "text": "断",
+                    "reading": "だん"
+                },
+                {
+                    "text": "歩",
+                    "reading": "ほ"
+                },
+                {
+                    "text": "道",
+                    "reading": "どう"
+                }
+            ]
+        },
+        "turn-a-corner": {
+            "text": "曲がります",
+            "readingText": "まがります",
+            "readingDistractors": ["きょくがります", "もがります", "まわがります"],
+            "segments": [
+                {
+                    "text": "曲",
+                    "reading": "ま"
+                },
+                {
+                    "text": "がります"
+                }
+            ]
+        },
+        "right-hand-side": {
+            "text": "右側",
+            "readingText": "みぎがわ",
+            "readingDistractors": ["ひだりがわ", "みぎそく", "うがわ"],
+            "segments": [
+                {
+                    "text": "右",
+                    "reading": "みぎ"
+                },
+                {
+                    "text": "側",
+                    "reading": "がわ"
+                }
+            ]
+        },
+        "end-of-the-street": {
+            "text": "つきあたり",
+            "readingText": "つきあたり"
+        },
+        "ordinal-the-2nd-corner": {
+            "text": "猫は二つ目の窓にいます",
+            "readingText": "ねこはふたつめのまどにいます",
+            "readingDistractors": [
+                "ねこはふたつもくのまどにいます",
+                "ねこはふたつまのまどにいます",
+                "ねこはふたつみのまどにいます"
+            ],
+            "segments": [
+                {
+                    "text": "猫",
+                    "reading": "ねこ"
+                },
+                {
+                    "text": "は"
+                },
+                {
+                    "text": "二",
+                    "reading": "ふた"
+                },
+                {
+                    "text": "つ"
+                },
+                {
+                    "text": "目",
+                    "reading": "め"
+                },
+                {
+                    "text": "の"
+                },
+                {
+                    "text": "窓",
+                    "reading": "まど"
+                },
+                {
+                    "text": "にいます"
+                }
+            ]
+        },
+        "around-here": {
+            "text": "この辺は静かです",
+            "readingText": "このへんはしずかです",
+            "readingDistractors": ["このべんはしずかです", "このへいはしずかです", "このはんはしずかです"],
+            "segments": [
+                {
+                    "text": "この"
+                },
+                {
+                    "text": "辺",
+                    "reading": "へん"
+                },
+                {
+                    "text": "は"
+                },
+                {
+                    "text": "静",
+                    "reading": "しず"
+                },
+                {
+                    "text": "かです"
+                }
+            ]
+        },
+        "middle": {
+            "text": "真ん中",
+            "readingText": "まんなか",
+            "readingDistractors": ["まなか", "まんちゅう", "まんなが"],
+            "segments": [
+                {
+                    "text": "真",
+                    "reading": "ま"
+                },
+                {
+                    "text": "ん"
+                },
+                {
+                    "text": "中",
+                    "reading": "なか"
+                }
+            ]
+        },
+        "center": {
+            "text": "中央に猫がいます",
+            "readingText": "ちゅうおうにねこがいます",
+            "readingDistractors": ["ちゅおうにねこがいます", "なかおうにねこがいます", "ちゅうようにねこがいます"],
+            "segments": [
+                {
+                    "text": "中",
+                    "reading": "ちゅう"
+                },
+                {
+                    "text": "央",
+                    "reading": "おう"
+                },
+                {
+                    "text": "に"
+                },
+                {
+                    "text": "猫",
+                    "reading": "ねこ"
+                },
+                {
+                    "text": "がいます"
+                }
+            ]
+        }
+    }
+}

@@ -1,0 +1,71 @@
+{
+    "$schema": "../schema/level.schema.json",
+    "title": "Starting Out",
+    "icon": "handshake",
+    "concepts": [
+        {
+            "slug": "enter-a-school",
+            "text": "Enter a school",
+            "photo": {
+                "source": "thecatapi",
+                "id": "8jb"
+            }
+        },
+        {
+            "slug": "get-a-job",
+            "text": "Get a job",
+            "photo": {
+                "source": "thecatapi",
+                "id": "115"
+            }
+        },
+        {
+            "slug": "work-for-a-company",
+            "text": "Work for (a company)",
+            "photo": {
+                "source": "thecatapi",
+                "id": "28j"
+            }
+        },
+        {
+            "slug": "living-alone",
+            "text": "Living alone",
+            "photo": {
+                "source": "thecatapi",
+                "id": "6IEx-RnLH"
+            }
+        },
+        {
+            "slug": "begin-something",
+            "text": "Begin (something)",
+            "photo": {
+                "source": "thecatapi",
+                "id": "n6iJQcVtD"
+            }
+        },
+        {
+            "slug": "ask-for-advice",
+            "text": "Ask for advice",
+            "photo": {
+                "source": "thecatapi",
+                "id": "28r"
+            }
+        },
+        {
+            "slug": "invite",
+            "text": "Invite",
+            "photo": {
+                "source": "thecatapi",
+                "id": "UrYSVFQZo"
+            }
+        },
+        {
+            "slug": "go-to-pick-up",
+            "text": "Go to pick up",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTkyNDg3Mg"
+            }
+        }
+    ]
+}

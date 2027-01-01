@@ -1,0 +1,252 @@
+{
+    "$schema": "../../schema/translation.schema.json",
+    "title": "ことば",
+    "phrases": {
+        "english": {
+            "text": "英語の本です",
+            "readingText": "えいごのほんです",
+            "readingDistractors": ["えいこのほんです", "えごのほんです", "ええごのほんです"],
+            "segments": [
+                {
+                    "text": "英",
+                    "reading": "えい"
+                },
+                {
+                    "text": "語",
+                    "reading": "ご"
+                },
+                {
+                    "text": "の"
+                },
+                {
+                    "text": "本",
+                    "reading": "ほん"
+                },
+                {
+                    "text": "です"
+                }
+            ]
+        },
+        "german-language": {
+            "text": "ドイツ語の辞書です",
+            "readingText": "ドイツごのじしょです",
+            "readingDistractors": ["ドイツこのじしょです", "ドイツごうのじしょです", "ドイツこうのじしょです"],
+            "segments": [
+                {
+                    "text": "ドイツ"
+                },
+                {
+                    "text": "語",
+                    "reading": "ご"
+                },
+                {
+                    "text": "の"
+                },
+                {
+                    "text": "辞",
+                    "reading": "じ"
+                },
+                {
+                    "text": "書",
+                    "reading": "しょ"
+                },
+                {
+                    "text": "です"
+                }
+            ]
+        },
+        "french-language": {
+            "text": "メニューはフランス語です",
+            "readingText": "メニューはフランスごです",
+            "readingDistractors": [
+                "メニューはフランスこです",
+                "メニューはフランスごうです",
+                "メニューはフランスこうです"
+            ],
+            "segments": [
+                {
+                    "text": "メニューはフランス"
+                },
+                {
+                    "text": "語",
+                    "reading": "ご"
+                },
+                {
+                    "text": "です"
+                }
+            ]
+        },
+        "korean-language": {
+            "text": "雑誌は韓国語です",
+            "readingText": "ざっしはかんこくごです",
+            "readingDistractors": ["ざっしはかんごくごです", "ざっしはがんこくごです", "ざっしはかんこくこです"],
+            "segments": [
+                {
+                    "text": "雑",
+                    "reading": "ざっ"
+                },
+                {
+                    "text": "誌",
+                    "reading": "し"
+                },
+                {
+                    "text": "は"
+                },
+                {
+                    "text": "韓",
+                    "reading": "かん"
+                },
+                {
+                    "text": "国",
+                    "reading": "こく"
+                },
+                {
+                    "text": "語",
+                    "reading": "ご"
+                },
+                {
+                    "text": "です"
+                }
+            ]
+        },
+        "japanese-language": {
+            "text": "日本語の宿題です",
+            "readingText": "にほんごのしゅくだいです",
+            "readingDistractors": [
+                "にほんこのしゅくだいです",
+                "にほんごうのしゅくだいです",
+                "にちほんごのしゅくだいです"
+            ],
+            "segments": [
+                {
+                    "text": "日",
+                    "reading": "に"
+                },
+                {
+                    "text": "本",
+                    "reading": "ほん"
+                },
+                {
+                    "text": "語",
+                    "reading": "ご"
+                },
+                {
+                    "text": "の"
+                },
+                {
+                    "text": "宿",
+                    "reading": "しゅく"
+                },
+                {
+                    "text": "題",
+                    "reading": "だい"
+                },
+                {
+                    "text": "です"
+                }
+            ]
+        },
+        "chinese-language": {
+            "text": "中国語の新聞です",
+            "readingText": "ちゅうごくごのしんぶんです",
+            "readingDistractors": [
+                "ちゅごくごのしんぶんです",
+                "ちゅうこくごのしんぶんです",
+                "なかくにごのしんぶんです"
+            ],
+            "segments": [
+                {
+                    "text": "中",
+                    "reading": "ちゅう"
+                },
+                {
+                    "text": "国",
+                    "reading": "ごく"
+                },
+                {
+                    "text": "語",
+                    "reading": "ご"
+                },
+                {
+                    "text": "の"
+                },
+                {
+                    "text": "新",
+                    "reading": "しん"
+                },
+                {
+                    "text": "聞",
+                    "reading": "ぶん"
+                },
+                {
+                    "text": "です"
+                }
+            ]
+        },
+        "foreigner": {
+            "text": "先生は外国人です",
+            "readingText": "せんせいはがいこくじんです",
+            "readingDistractors": [
+                "せんせいはがいこくにんです",
+                "せんせいはがいごくじんです",
+                "せんせいはそとくにじんです"
+            ],
+            "segments": [
+                {
+                    "text": "先",
+                    "reading": "せん"
+                },
+                {
+                    "text": "生",
+                    "reading": "せい"
+                },
+                {
+                    "text": "は"
+                },
+                {
+                    "text": "外",
+                    "reading": "がい"
+                },
+                {
+                    "text": "国",
+                    "reading": "こく"
+                },
+                {
+                    "text": "人",
+                    "reading": "じん"
+                },
+                {
+                    "text": "です"
+                }
+            ]
+        },
+        "speak": {
+            "text": "話します",
+            "readingText": "はなします",
+            "readingDistractors": ["はなじます", "わします", "ばなします"],
+            "segments": [
+                {
+                    "text": "話",
+                    "reading": "はな"
+                },
+                {
+                    "text": "します"
+                }
+            ]
+        },
+        "listen": {
+            "text": "聞きます",
+            "readingText": "ききます",
+            "readingDistractors": ["ぎきます", "きいます", "ぶんきます"],
+            "segments": [
+                {
+                    "text": "聞",
+                    "reading": "き"
+                },
+                {
+                    "text": "きます"
+                }
+            ]
+        }
+    }
+}

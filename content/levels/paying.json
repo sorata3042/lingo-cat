@@ -1,0 +1,63 @@
+{
+    "$schema": "../schema/level.schema.json",
+    "title": "Paying",
+    "icon": "money-bag",
+    "concepts": [
+        {
+            "slug": "exchange-money",
+            "text": "Exchange money",
+            "photo": {
+                "source": "thecatapi",
+                "id": "90b"
+            }
+        },
+        {
+            "slug": "cash-card",
+            "text": "Cash card",
+            "photo": {
+                "source": "thecatapi",
+                "id": "h8"
+            }
+        },
+        {
+            "slug": "pin",
+            "text": "PIN",
+            "photo": {
+                "source": "thecatapi",
+                "id": "6mq"
+            }
+        },
+        {
+            "slug": "pay",
+            "text": "Pay",
+            "photo": {
+                "source": "thecatapi",
+                "id": "5rp"
+            }
+        },
+        {
+            "slug": "tax",
+            "text": "Tax",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTkzMzc1NA"
+            }
+        },
+        {
+            "slug": "fee",
+            "text": "Fee",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MjA1NjAyNw"
+            }
+        },
+        {
+            "slug": "free-of-charge",
+            "text": "Free of charge",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTY0MzUxMw"
+            }
+        }
+    ]
+}

@@ -1,0 +1,142 @@
+{
+    "$schema": "../../schema/translation.schema.json",
+    "title": "どんな ようす？",
+    "phrases": {
+        "fast": {
+            "text": "速い",
+            "readingText": "はやい",
+            "readingDistractors": ["ばやい", "はあい", "はよい"],
+            "segments": [
+                {
+                    "text": "速",
+                    "reading": "はや"
+                },
+                {
+                    "text": "い"
+                }
+            ]
+        },
+        "dangerous": {
+            "text": "危ない",
+            "readingText": "あぶない",
+            "readingDistractors": ["あむない", "あふない", "あぶらい"],
+            "segments": [
+                {
+                    "text": "危",
+                    "reading": "あぶ"
+                },
+                {
+                    "text": "ない"
+                }
+            ]
+        },
+        "embarrassed": {
+            "text": "はずかしい",
+            "readingText": "はずかしい"
+        },
+        "strange": {
+            "text": "変な顔",
+            "readingText": "へんなかお",
+            "readingDistractors": ["べんなかお", "へいなかお", "こいなかお"],
+            "segments": [
+                {
+                    "text": "変",
+                    "reading": "へん"
+                },
+                {
+                    "text": "な"
+                },
+                {
+                    "text": "顔",
+                    "reading": "かお"
+                }
+            ]
+        },
+        "rare-unusual": {
+            "text": "めずらしい",
+            "readingText": "めずらしい"
+        },
+        "be-enough": {
+            "text": "食べ物が足りません",
+            "readingText": "たべものがたりません",
+            "readingDistractors": ["たべものがあしりません", "たべものがだりません", "たべものがたれません"],
+            "segments": [
+                {
+                    "text": "食",
+                    "reading": "た"
+                },
+                {
+                    "text": "べ"
+                },
+                {
+                    "text": "物",
+                    "reading": "もの"
+                },
+                {
+                    "text": "が"
+                },
+                {
+                    "text": "足",
+                    "reading": "た"
+                },
+                {
+                    "text": "りません"
+                }
+            ]
+        },
+        "be-late": {
+            "text": "学校に遅れます",
+            "readingText": "がっこうにおくれます",
+            "readingDistractors": ["がっこうにおぐれます", "がっこうにおそれます", "がっこうにおこれます"],
+            "segments": [
+                {
+                    "text": "学",
+                    "reading": "がっ"
+                },
+                {
+                    "text": "校",
+                    "reading": "こう"
+                },
+                {
+                    "text": "に"
+                },
+                {
+                    "text": "遅",
+                    "reading": "おく"
+                },
+                {
+                    "text": "れます"
+                }
+            ]
+        },
+        "decide": {
+            "text": "名前を決めます",
+            "readingText": "なまえをきめます",
+            "readingDistractors": ["なまえをぎめます", "なまえをけめます", "なまえをきまます"],
+            "segments": [
+                {
+                    "text": "名",
+                    "reading": "な"
+                },
+                {
+                    "text": "前",
+                    "reading": "まえ"
+                },
+                {
+                    "text": "を"
+                },
+                {
+                    "text": "決",
+                    "reading": "き"
+                },
+                {
+                    "text": "めます"
+                }
+            ]
+        },
+        "give": {
+            "text": "あげます",
+            "readingText": "あげます"
+        }
+    }
+}

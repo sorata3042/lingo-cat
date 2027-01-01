@@ -1,0 +1,59 @@
+{
+    "$schema": "../../schema/translation.schema.json",
+    "title": "ふく・アクセサリー",
+    "phrases": {
+        "ring": {
+            "text": "指輪",
+            "readingText": "ゆびわ",
+            "readingDistractors": ["ゆひわ", "ゆびりん", "しわ"],
+            "segments": [
+                {
+                    "text": "指",
+                    "reading": "ゆび"
+                },
+                {
+                    "text": "輪",
+                    "reading": "わ"
+                }
+            ]
+        },
+        "shirt": {
+            "text": "シャツ",
+            "readingText": "シャツ"
+        },
+        "clothes": {
+            "text": "服",
+            "readingText": "ふく",
+            "readingDistractors": ["ふぐ", "ふうく", "ぶく"],
+            "segments": [
+                {
+                    "text": "服",
+                    "reading": "ふく"
+                }
+            ]
+        },
+        "socks": {
+            "text": "靴下",
+            "readingText": "くつした",
+            "readingDistractors": ["くっした", "くつじた", "ぐつした"],
+            "segments": [
+                {
+                    "text": "靴",
+                    "reading": "くつ"
+                },
+                {
+                    "text": "下",
+                    "reading": "した"
+                }
+            ]
+        },
+        "necktie": {
+            "text": "ネクタイ",
+            "readingText": "ネクタイ"
+        },
+        "handkerchief": {
+            "text": "ハンカチ",
+            "readingText": "ハンカチ"
+        }
+    }
+}

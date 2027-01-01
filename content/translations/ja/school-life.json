@@ -1,0 +1,204 @@
+{
+    "$schema": "../../schema/translation.schema.json",
+    "title": "がっこうのせいかつ",
+    "phrases": {
+        "math": {
+            "text": "数学",
+            "readingText": "すうがく",
+            "readingDistractors": ["すがく", "すうかく", "すうがっく"],
+            "segments": [
+                {
+                    "text": "数",
+                    "reading": "すう"
+                },
+                {
+                    "text": "学",
+                    "reading": "がく"
+                }
+            ]
+        },
+        "kanji": {
+            "text": "漢字",
+            "readingText": "かんじ",
+            "readingDistractors": ["かんし", "がんじ", "かんじい"],
+            "segments": [
+                {
+                    "text": "漢",
+                    "reading": "かん"
+                },
+                {
+                    "text": "字",
+                    "reading": "じ"
+                }
+            ]
+        },
+        "pronunciation": {
+            "text": "日本語の発音は難しいです",
+            "readingText": "にほんごのはつおんはむずかしいです",
+            "readingDistractors": [
+                "にほんごのはついんはむずかしいです",
+                "にほんごのはつおとはむずかしいです",
+                "にほんごのばつおんはむずかしいです"
+            ],
+            "segments": [
+                {
+                    "text": "日",
+                    "reading": "に"
+                },
+                {
+                    "text": "本",
+                    "reading": "ほん"
+                },
+                {
+                    "text": "語",
+                    "reading": "ご"
+                },
+                {
+                    "text": "の"
+                },
+                {
+                    "text": "発",
+                    "reading": "はつ"
+                },
+                {
+                    "text": "音",
+                    "reading": "おん"
+                },
+                {
+                    "text": "は"
+                },
+                {
+                    "text": "難",
+                    "reading": "むずか"
+                },
+                {
+                    "text": "しいです"
+                }
+            ]
+        },
+        "high-school-student": {
+            "text": "高校生",
+            "readingText": "こうこうせい",
+            "readingDistractors": ["ここうせい", "こうこせい", "こうこうしょう"],
+            "segments": [
+                {
+                    "text": "高",
+                    "reading": "こう"
+                },
+                {
+                    "text": "校",
+                    "reading": "こう"
+                },
+                {
+                    "text": "生",
+                    "reading": "せい"
+                }
+            ]
+        },
+        "self-introduction": {
+            "text": "自己紹介",
+            "readingText": "じこしょうかい",
+            "readingDistractors": ["じこしょかい", "じごしょうかい", "しこしょうかい"],
+            "segments": [
+                {
+                    "text": "自",
+                    "reading": "じ"
+                },
+                {
+                    "text": "己",
+                    "reading": "こ"
+                },
+                {
+                    "text": "紹",
+                    "reading": "しょう"
+                },
+                {
+                    "text": "介",
+                    "reading": "かい"
+                }
+            ]
+        },
+        "cheating-on-a-test": {
+            "text": "カンニング",
+            "readingText": "カンニング"
+        },
+        "rule": {
+            "text": "ルール",
+            "readingText": "ルール"
+        },
+        "during-a-test": {
+            "text": "今はテスト中です",
+            "readingText": "いまはテストちゅうです",
+            "readingDistractors": ["いまはテストじゅうです", "いまはテストなかです", "いまはテストちゅです"],
+            "segments": [
+                {
+                    "text": "今",
+                    "reading": "いま"
+                },
+                {
+                    "text": "はテスト"
+                },
+                {
+                    "text": "中",
+                    "reading": "ちゅう"
+                },
+                {
+                    "text": "です"
+                }
+            ]
+        },
+        "take-a-test": {
+            "text": "明日テストを受けます",
+            "readingText": "あしたテストをうけます",
+            "readingDistractors": ["あしたテストをうげます", "あしたテストをあけます", "あしたテストをじゅけます"],
+            "segments": [
+                {
+                    "text": "明日",
+                    "reading": "あした"
+                },
+                {
+                    "text": "テストを"
+                },
+                {
+                    "text": "受",
+                    "reading": "う"
+                },
+                {
+                    "text": "けます"
+                }
+            ]
+        },
+        "one-more-time": {
+            "text": "もう一度お願いします",
+            "readingText": "もういちどおねがいします",
+            "readingDistractors": [
+                "もういっどおねがいします",
+                "もういちとおねがいします",
+                "もういちどうおねがいします"
+            ],
+            "segments": [
+                {
+                    "text": "もう"
+                },
+                {
+                    "text": "一",
+                    "reading": "いち"
+                },
+                {
+                    "text": "度",
+                    "reading": "ど"
+                },
+                {
+                    "text": "お"
+                },
+                {
+                    "text": "願",
+                    "reading": "ねが"
+                },
+                {
+                    "text": "いします"
+                }
+            ]
+        }
+    }
+}

@@ -1,0 +1,84 @@
+{
+    "$schema": "../../schema/translation.schema.json",
+    "title": "します",
+    "phrases": {
+        "cut": {
+            "text": "切ります",
+            "readingText": "きります",
+            "readingDistractors": ["ぎります", "せつります", "ちります"],
+            "segments": [
+                {
+                    "text": "切",
+                    "reading": "き"
+                },
+                {
+                    "text": "ります"
+                }
+            ]
+        },
+        "hit-tap": {
+            "text": "叩きます",
+            "readingText": "たたきます",
+            "readingDistractors": ["ただきます", "こうきます", "たきます"],
+            "segments": [
+                {
+                    "text": "叩",
+                    "reading": "たた"
+                },
+                {
+                    "text": "きます"
+                }
+            ]
+        },
+        "blow-play-a-flute": {
+            "text": "吹きます",
+            "readingText": "ふきます",
+            "readingDistractors": ["ぶきます", "すいきます", "うきます"],
+            "segments": [
+                {
+                    "text": "吹",
+                    "reading": "ふ"
+                },
+                {
+                    "text": "きます"
+                }
+            ]
+        },
+        "put-in-between": {
+            "text": "はさみます",
+            "readingText": "はさみます"
+        },
+        "copy": {
+            "text": "写します",
+            "readingText": "うつします",
+            "readingDistractors": ["しゃします", "うづします", "うすします"],
+            "segments": [
+                {
+                    "text": "写",
+                    "reading": "うつ"
+                },
+                {
+                    "text": "します"
+                }
+            ]
+        },
+        "send": {
+            "text": "送ります",
+            "readingText": "おくります",
+            "readingDistractors": ["おぐります", "そうります", "おうります"],
+            "segments": [
+                {
+                    "text": "送",
+                    "reading": "おく"
+                },
+                {
+                    "text": "ります"
+                }
+            ]
+        },
+        "take-notes": {
+            "text": "とります",
+            "readingText": "とります"
+        }
+    }
+}

@@ -1,0 +1,241 @@
+{
+    "$schema": "../../schema/translation.schema.json",
+    "title": "チケットと りょこう",
+    "phrases": {
+        "plane-ticket": {
+            "text": "航空券",
+            "readingText": "こうくうけん",
+            "readingDistractors": ["こくうけん", "こうくけん", "こうくうげん"],
+            "segments": [
+                {
+                    "text": "航",
+                    "reading": "こう"
+                },
+                {
+                    "text": "空",
+                    "reading": "くう"
+                },
+                {
+                    "text": "券",
+                    "reading": "けん"
+                }
+            ]
+        },
+        "traffic-transport": {
+            "text": "この町は交通が便利です",
+            "readingText": "このまちはこうつうがべんりです",
+            "readingDistractors": [
+                "このまちはこつうがべんりです",
+                "このまちはこうつがべんりです",
+                "このまちはこうとうがべんりです"
+            ],
+            "segments": [
+                {
+                    "text": "この"
+                },
+                {
+                    "text": "町",
+                    "reading": "まち"
+                },
+                {
+                    "text": "は"
+                },
+                {
+                    "text": "交",
+                    "reading": "こう"
+                },
+                {
+                    "text": "通",
+                    "reading": "つう"
+                },
+                {
+                    "text": "が"
+                },
+                {
+                    "text": "便",
+                    "reading": "べん"
+                },
+                {
+                    "text": "利",
+                    "reading": "り"
+                },
+                {
+                    "text": "です"
+                }
+            ]
+        },
+        "means-way": {
+            "text": "大切な交通手段です",
+            "readingText": "たいせつなこうつうしゅだんです",
+            "readingDistractors": [
+                "たいせつなこうつうしゅたんです",
+                "たいせつなこうつうてだんです",
+                "たいせつなこうつうしゅうだんです"
+            ],
+            "segments": [
+                {
+                    "text": "大",
+                    "reading": "たい"
+                },
+                {
+                    "text": "切",
+                    "reading": "せつ"
+                },
+                {
+                    "text": "な"
+                },
+                {
+                    "text": "交",
+                    "reading": "こう"
+                },
+                {
+                    "text": "通",
+                    "reading": "つう"
+                },
+                {
+                    "text": "手",
+                    "reading": "しゅ"
+                },
+                {
+                    "text": "段",
+                    "reading": "だん"
+                },
+                {
+                    "text": "です"
+                }
+            ]
+        },
+        "drivers-license": {
+            "text": "運転免許",
+            "readingText": "うんてんめんきょ",
+            "readingDistractors": ["うんてんめんきょう", "うんでんめんきょ", "うんてんめきょ"],
+            "segments": [
+                {
+                    "text": "運",
+                    "reading": "うん"
+                },
+                {
+                    "text": "転",
+                    "reading": "てん"
+                },
+                {
+                    "text": "免",
+                    "reading": "めん"
+                },
+                {
+                    "text": "許",
+                    "reading": "きょ"
+                }
+            ]
+        },
+        "admission-fee": {
+            "text": "入場料",
+            "readingText": "にゅうじょうりょう",
+            "readingDistractors": ["にゅうじょりょう", "にゅじょうりょう", "にゅうばりょう"],
+            "segments": [
+                {
+                    "text": "入",
+                    "reading": "にゅう"
+                },
+                {
+                    "text": "場",
+                    "reading": "じょう"
+                },
+                {
+                    "text": "料",
+                    "reading": "りょう"
+                }
+            ]
+        },
+        "first-train": {
+            "text": "始発に乗ります",
+            "readingText": "しはつにのります",
+            "readingDistractors": ["しはっつにのります", "じはつにのります", "しばつにのります"],
+            "segments": [
+                {
+                    "text": "始",
+                    "reading": "し"
+                },
+                {
+                    "text": "発",
+                    "reading": "はつ"
+                },
+                {
+                    "text": "に"
+                },
+                {
+                    "text": "乗",
+                    "reading": "の"
+                },
+                {
+                    "text": "ります"
+                }
+            ]
+        },
+        "last-train": {
+            "text": "終電に遅れました",
+            "readingText": "しゅうでんにおくれました",
+            "readingDistractors": ["しゅでんにおくれました", "しゅうてんにおくれました", "じゅうでんにおくれました"],
+            "segments": [
+                {
+                    "text": "終",
+                    "reading": "しゅう"
+                },
+                {
+                    "text": "電",
+                    "reading": "でん"
+                },
+                {
+                    "text": "に"
+                },
+                {
+                    "text": "遅",
+                    "reading": "おく"
+                },
+                {
+                    "text": "れました"
+                }
+            ]
+        },
+        "underground-basement": {
+            "text": "地下",
+            "readingText": "ちか",
+            "readingDistractors": ["じか", "ちが", "ちした"],
+            "segments": [
+                {
+                    "text": "地",
+                    "reading": "ち"
+                },
+                {
+                    "text": "下",
+                    "reading": "か"
+                }
+            ]
+        },
+        "on-the-way": {
+            "text": "途中で寝ました",
+            "readingText": "とちゅうでねました",
+            "readingDistractors": ["とちゅでねました", "どちゅうでねました", "とじゅうでねました"],
+            "segments": [
+                {
+                    "text": "途",
+                    "reading": "と"
+                },
+                {
+                    "text": "中",
+                    "reading": "ちゅう"
+                },
+                {
+                    "text": "で"
+                },
+                {
+                    "text": "寝",
+                    "reading": "ね"
+                },
+                {
+                    "text": "ました"
+                }
+            ]
+        }
+    }
+}

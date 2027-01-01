@@ -1,0 +1,217 @@
+{
+    "$schema": "../../schema/translation.schema.json",
+    "title": "どのくらい？",
+    "phrases": {
+        "one-time-once": {
+            "text": "一度だけ会いました",
+            "readingText": "いちどだけあいました",
+            "readingDistractors": ["いっどだけあいました", "いちとだけあいました", "いちどうだけあいました"],
+            "segments": [
+                {
+                    "text": "一",
+                    "reading": "いち"
+                },
+                {
+                    "text": "度",
+                    "reading": "ど"
+                },
+                {
+                    "text": "だけ"
+                },
+                {
+                    "text": "会",
+                    "reading": "あ"
+                },
+                {
+                    "text": "いました"
+                }
+            ]
+        },
+        "once-one-round": {
+            "text": "毎日一回遊びます",
+            "readingText": "まいにちいっかいあそびます",
+            "readingDistractors": [
+                "まいにちいちかいあそびます",
+                "まいにちいかいあそびます",
+                "まいにちいっがいあそびます"
+            ],
+            "segments": [
+                {
+                    "text": "毎",
+                    "reading": "まい"
+                },
+                {
+                    "text": "日",
+                    "reading": "にち"
+                },
+                {
+                    "text": "一",
+                    "reading": "いっ"
+                },
+                {
+                    "text": "回",
+                    "reading": "かい"
+                },
+                {
+                    "text": "遊",
+                    "reading": "あそ"
+                },
+                {
+                    "text": "びます"
+                }
+            ]
+        },
+        "how-many-times": {
+            "text": "毎日何回食べますか",
+            "readingText": "まいにちなんかいたべますか",
+            "readingDistractors": [
+                "まいにちなにかいたべますか",
+                "まいにちなんがいたべますか",
+                "まいにちなかいたべますか"
+            ],
+            "segments": [
+                {
+                    "text": "毎",
+                    "reading": "まい"
+                },
+                {
+                    "text": "日",
+                    "reading": "にち"
+                },
+                {
+                    "text": "何",
+                    "reading": "なん"
+                },
+                {
+                    "text": "回",
+                    "reading": "かい"
+                },
+                {
+                    "text": "食",
+                    "reading": "た"
+                },
+                {
+                    "text": "べますか"
+                }
+            ]
+        },
+        "the-week-after-next": {
+            "text": "休みは再来週です",
+            "readingText": "やすみはさらいしゅうです",
+            "readingDistractors": ["やすみはさいらいしゅうです", "やすみはさらいしゅです", "やすみはざらいしゅうです"],
+            "segments": [
+                {
+                    "text": "休",
+                    "reading": "やす"
+                },
+                {
+                    "text": "みは"
+                },
+                {
+                    "text": "再",
+                    "reading": "さ"
+                },
+                {
+                    "text": "来",
+                    "reading": "らい"
+                },
+                {
+                    "text": "週",
+                    "reading": "しゅう"
+                },
+                {
+                    "text": "です"
+                }
+            ]
+        },
+        "short-term": {
+            "text": "短期のアルバイトをします",
+            "readingText": "たんきのアルバイトをします",
+            "readingDistractors": [
+                "だんきのアルバイトをします",
+                "たんぎのアルバイトをします",
+                "たんごのアルバイトをします"
+            ],
+            "segments": [
+                {
+                    "text": "短",
+                    "reading": "たん"
+                },
+                {
+                    "text": "期",
+                    "reading": "き"
+                },
+                {
+                    "text": "のアルバイトをします"
+                }
+            ]
+        },
+        "era": {
+            "text": "猫の時代が来ました",
+            "readingText": "ねこのじだいがきました",
+            "readingDistractors": ["ねこのしだいがきました", "ねこのじたいがきました", "ねこのときだいがきました"],
+            "segments": [
+                {
+                    "text": "猫",
+                    "reading": "ねこ"
+                },
+                {
+                    "text": "の"
+                },
+                {
+                    "text": "時",
+                    "reading": "じ"
+                },
+                {
+                    "text": "代",
+                    "reading": "だい"
+                },
+                {
+                    "text": "が"
+                },
+                {
+                    "text": "来",
+                    "reading": "き"
+                },
+                {
+                    "text": "ました"
+                }
+            ]
+        },
+        "go-around-spin": {
+            "text": "回ります",
+            "readingText": "まわります",
+            "readingDistractors": ["まはります", "まあります", "かいります"],
+            "segments": [
+                {
+                    "text": "回",
+                    "reading": "まわ"
+                },
+                {
+                    "text": "ります"
+                }
+            ]
+        },
+        "limit": {
+            "text": "もう限界です",
+            "readingText": "もうげんかいです",
+            "readingDistractors": ["もうけんかいです", "もうげんがいです", "もうげかいです"],
+            "segments": [
+                {
+                    "text": "もう"
+                },
+                {
+                    "text": "限",
+                    "reading": "げん"
+                },
+                {
+                    "text": "界",
+                    "reading": "かい"
+                },
+                {
+                    "text": "です"
+                }
+            ]
+        }
+    }
+}

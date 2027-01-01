@@ -1,0 +1,87 @@
+{
+    "$schema": "../schema/level.schema.json",
+    "title": "Going Places",
+    "icon": "bicycle",
+    "concepts": [
+        {
+            "slug": "go",
+            "text": "Go",
+            "photo": {
+                "source": "thecatapi",
+                "id": "9kd"
+            }
+        },
+        {
+            "slug": "come",
+            "text": "Come",
+            "photo": {
+                "source": "thecatapi",
+                "id": "mi"
+            }
+        },
+        {
+            "slug": "go-home",
+            "text": "Go home",
+            "photo": {
+                "source": "thecatapi",
+                "id": "2og"
+            }
+        },
+        {
+            "slug": "meet",
+            "text": "Meet",
+            "photo": {
+                "source": "thecatapi",
+                "id": "72e"
+            }
+        },
+        {
+            "slug": "friend",
+            "text": "Friend",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTU0MjQ4NA"
+            }
+        },
+        {
+            "slug": "together",
+            "text": "We go home together",
+            "photo": {
+                "source": "thecatapi",
+                "id": "6pk"
+            }
+        },
+        {
+            "slug": "bicycle",
+            "text": "Bicycle",
+            "photo": {
+                "source": "thecatapi",
+                "id": "cbh"
+            }
+        },
+        {
+            "slug": "parking-lot",
+            "text": "Parking lot",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTk1ODY2Mw"
+            }
+        },
+        {
+            "slug": "map",
+            "text": "Map",
+            "photo": {
+                "source": "thecatapi",
+                "id": "3c5"
+            }
+        },
+        {
+            "slug": "building",
+            "text": "Building",
+            "photo": {
+                "source": "thecatapi",
+                "id": "686"
+            }
+        }
+    ]
+}

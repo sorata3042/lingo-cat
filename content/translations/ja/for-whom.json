@@ -1,0 +1,165 @@
+{
+    "$schema": "../../schema/translation.schema.json",
+    "title": "だれの ため？",
+    "phrases": {
+        "for-children": {
+            "text": "子供用",
+            "readingText": "こどもよう",
+            "readingDistractors": ["こどもゆう", "こどもよ", "こともよう"],
+            "segments": [
+                {
+                    "text": "子",
+                    "reading": "こ"
+                },
+                {
+                    "text": "供",
+                    "reading": "ども"
+                },
+                {
+                    "text": "用",
+                    "reading": "よう"
+                }
+            ]
+        },
+        "for-adults": {
+            "text": "大人用",
+            "readingText": "おとなよう",
+            "readingDistractors": ["おとなよ", "おどなよう", "だいにんよう"],
+            "segments": [
+                {
+                    "text": "大人",
+                    "reading": "おとな"
+                },
+                {
+                    "text": "用",
+                    "reading": "よう"
+                }
+            ]
+        },
+        "city-resident": {
+            "text": "この猫も市民です",
+            "readingText": "このねこもしみんです",
+            "readingDistractors": ["このねこもじみんです", "このねこもしいみんです", "このねこもいちみんです"],
+            "segments": [
+                {
+                    "text": "この"
+                },
+                {
+                    "text": "猫",
+                    "reading": "ねこ"
+                },
+                {
+                    "text": "も"
+                },
+                {
+                    "text": "市",
+                    "reading": "し"
+                },
+                {
+                    "text": "民",
+                    "reading": "みん"
+                },
+                {
+                    "text": "です"
+                }
+            ]
+        },
+        "join-a-club": {
+            "text": "無料で入会します",
+            "readingText": "むりょうでにゅうかいします",
+            "readingDistractors": [
+                "むりょうでにゅかいします",
+                "むりょうでにゅうがいします",
+                "むりょうでいりかいします"
+            ],
+            "segments": [
+                {
+                    "text": "無",
+                    "reading": "む"
+                },
+                {
+                    "text": "料",
+                    "reading": "りょう"
+                },
+                {
+                    "text": "で"
+                },
+                {
+                    "text": "入",
+                    "reading": "にゅう"
+                },
+                {
+                    "text": "会",
+                    "reading": "かい"
+                },
+                {
+                    "text": "します"
+                }
+            ]
+        },
+        "instead": {
+            "text": "私の代わりに猫が働きます",
+            "readingText": "わたしのかわりにねこがはたらきます",
+            "readingDistractors": [
+                "わたしのがわりにねこがはたらきます",
+                "わたしのかありにねこがはたらきます",
+                "わたしのだいわりにねこがはたらきます"
+            ],
+            "segments": [
+                {
+                    "text": "私",
+                    "reading": "わたし"
+                },
+                {
+                    "text": "の"
+                },
+                {
+                    "text": "代",
+                    "reading": "か"
+                },
+                {
+                    "text": "わりに"
+                },
+                {
+                    "text": "猫",
+                    "reading": "ねこ"
+                },
+                {
+                    "text": "が"
+                },
+                {
+                    "text": "働",
+                    "reading": "はたら"
+                },
+                {
+                    "text": "きます"
+                }
+            ]
+        },
+        "made-in": {
+            "text": "これは日本製です",
+            "readingText": "これはにほんせいです",
+            "readingDistractors": ["これはにほんせです", "これはにほんぜいです", "これはにほんさいです"],
+            "segments": [
+                {
+                    "text": "これは"
+                },
+                {
+                    "text": "日",
+                    "reading": "に"
+                },
+                {
+                    "text": "本",
+                    "reading": "ほん"
+                },
+                {
+                    "text": "製",
+                    "reading": "せい"
+                },
+                {
+                    "text": "です"
+                }
+            ]
+        }
+    }
+}

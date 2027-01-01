@@ -1,0 +1,219 @@
+{
+    "$schema": "../../schema/translation.schema.json",
+    "title": "うんどうかい",
+    "phrases": {
+        "exercise": {
+            "text": "運動",
+            "readingText": "うんどう",
+            "readingDistractors": ["うんど", "うんとう", "うどう"],
+            "segments": [
+                {
+                    "text": "運",
+                    "reading": "うん"
+                },
+                {
+                    "text": "動",
+                    "reading": "どう"
+                }
+            ]
+        },
+        "match-game": {
+            "text": "試合",
+            "readingText": "しあい",
+            "readingDistractors": ["しごう", "じあい", "しわい"],
+            "segments": [
+                {
+                    "text": "試",
+                    "reading": "し"
+                },
+                {
+                    "text": "合",
+                    "reading": "あい"
+                }
+            ]
+        },
+        "win-the-championship": {
+            "text": "優勝します",
+            "readingText": "ゆうしょうします",
+            "readingDistractors": ["ゆしょうします", "ゆうしょします", "ゆうじょうします"],
+            "segments": [
+                {
+                    "text": "優",
+                    "reading": "ゆう"
+                },
+                {
+                    "text": "勝",
+                    "reading": "しょう"
+                },
+                {
+                    "text": "します"
+                }
+            ]
+        },
+        "strong-at": {
+            "text": "昼寝が得意です",
+            "readingText": "ひるねがとくいです",
+            "readingDistractors": ["ひるねがどくいです", "ひるねがとくぎです", "ひるねがとっくいです"],
+            "segments": [
+                {
+                    "text": "昼",
+                    "reading": "ひる"
+                },
+                {
+                    "text": "寝",
+                    "reading": "ね"
+                },
+                {
+                    "text": "が"
+                },
+                {
+                    "text": "得",
+                    "reading": "とく"
+                },
+                {
+                    "text": "意",
+                    "reading": "い"
+                },
+                {
+                    "text": "です"
+                }
+            ]
+        },
+        "not-good-at-not-fond-of": {
+            "text": "猫は水が苦手です",
+            "readingText": "ねこはみずがにがてです",
+            "readingDistractors": ["ねこはみずがくしゅです", "ねこはみずがにがでです", "ねこはみずがにかてです"],
+            "segments": [
+                {
+                    "text": "猫",
+                    "reading": "ねこ"
+                },
+                {
+                    "text": "は"
+                },
+                {
+                    "text": "水",
+                    "reading": "みず"
+                },
+                {
+                    "text": "が"
+                },
+                {
+                    "text": "苦",
+                    "reading": "にが"
+                },
+                {
+                    "text": "手",
+                    "reading": "て"
+                },
+                {
+                    "text": "です"
+                }
+            ]
+        },
+        "strong-point": {
+            "text": "この猫の長所は優しいところです",
+            "readingText": "このねこのちょうしょはやさしいところです",
+            "readingDistractors": [
+                "このねこのちょしょはやさしいところです",
+                "このねこのちょうじょはやさしいところです",
+                "このねこのながしょはやさしいところです"
+            ],
+            "segments": [
+                {
+                    "text": "この"
+                },
+                {
+                    "text": "猫",
+                    "reading": "ねこ"
+                },
+                {
+                    "text": "の"
+                },
+                {
+                    "text": "長",
+                    "reading": "ちょう"
+                },
+                {
+                    "text": "所",
+                    "reading": "しょ"
+                },
+                {
+                    "text": "は"
+                },
+                {
+                    "text": "優",
+                    "reading": "やさ"
+                },
+                {
+                    "text": "しいところです"
+                }
+            ]
+        },
+        "weak-point-of-character": {
+            "text": "彼の短所はうるさいところです",
+            "readingText": "かれのたんしょはうるさいところです",
+            "readingDistractors": [
+                "かれのたんじょはうるさいところです",
+                "かれのだんしょはうるさいところです",
+                "かれのたんしょうはうるさいところです"
+            ],
+            "segments": [
+                {
+                    "text": "彼",
+                    "reading": "かれ"
+                },
+                {
+                    "text": "の"
+                },
+                {
+                    "text": "短",
+                    "reading": "たん"
+                },
+                {
+                    "text": "所",
+                    "reading": "しょ"
+                },
+                {
+                    "text": "はうるさいところです"
+                }
+            ]
+        },
+        "weakness": {
+            "text": "強い猫にも弱点があります",
+            "readingText": "つよいねこにもじゃくてんがあります",
+            "readingDistractors": [
+                "つよいねこにもじゃくでんがあります",
+                "つよいねこにもよわてんがあります",
+                "つよいねこにもしゃくてんがあります"
+            ],
+            "segments": [
+                {
+                    "text": "強",
+                    "reading": "つよ"
+                },
+                {
+                    "text": "い"
+                },
+                {
+                    "text": "猫",
+                    "reading": "ねこ"
+                },
+                {
+                    "text": "にも"
+                },
+                {
+                    "text": "弱",
+                    "reading": "じゃく"
+                },
+                {
+                    "text": "点",
+                    "reading": "てん"
+                },
+                {
+                    "text": "があります"
+                }
+            ]
+        }
+    }
+}

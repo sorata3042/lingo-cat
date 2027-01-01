@@ -1,0 +1,55 @@
+{
+    "$schema": "../schema/level.schema.json",
+    "title": "For Whom",
+    "icon": "busts-in-silhouette",
+    "concepts": [
+        {
+            "slug": "for-children",
+            "text": "For children",
+            "photo": {
+                "source": "thecatapi",
+                "id": "70b"
+            }
+        },
+        {
+            "slug": "for-adults",
+            "text": "For adults",
+            "photo": {
+                "source": "thecatapi",
+                "id": "1pk"
+            }
+        },
+        {
+            "slug": "city-resident",
+            "text": "This cat is a city resident, too",
+            "photo": {
+                "source": "thecatapi",
+                "id": "6lg"
+            }
+        },
+        {
+            "slug": "join-a-club",
+            "text": "I join the club for free",
+            "photo": {
+                "source": "thecatapi",
+                "id": "74h"
+            }
+        },
+        {
+            "slug": "instead",
+            "text": "The cat works instead of me",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTg3MzgwMA"
+            }
+        },
+        {
+            "slug": "made-in",
+            "text": "This is made in Japan",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTgxODExMQ"
+            }
+        }
+    ]
+}
