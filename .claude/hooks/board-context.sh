@@ -16,3 +16,10 @@ if [ -f "$state" ]; then
     cat "$state"
     echo
 fi
+queue="${CLAUDE_PROJECT_DIR:-.}/.ai/.run-queue.json"
+if [ -f "$queue" ]; then
+    echo "=== run-story --merge queue (.ai/.run-queue.json): only if you are running it, finish the first \"remaining\" Story,"
+    echo "    merge it, then start the next one (see Unattended merge mode in run-story) ==="
+    cat "$queue"
+    echo
+fi

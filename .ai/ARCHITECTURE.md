@@ -360,7 +360,8 @@ All of these run on the single `/` route; `LingoCatApp` switches between the `ho
   then the `implementer` agent per Task, loops its own checks (`tsc`, lint, Vitest, format, + local
   `db:reset`/`db:verify` for sync SQL), then `code-reviewer` (Opus for sync/DB diffs) (+ `ui-verifier` when UI files change) up to 3 times with its round saved
   in git-ignored `.ai/.run-state.json`, stops for approval of any `supabase/migrations/` change, commits, and asks
-  before opening a PR into `dev`. Agents live in `.claude/agents/`; the full write-up is `.ai/WORKFLOW.md`.
+  before opening a PR into `dev`. `--auto` opens the PR without asking; `/run-story <n> <n> --merge` also merges each
+  Story into `dev` once CI is green and starts the next (queue in git-ignored `.ai/.run-queue.json`). Agents live in `.claude/agents/`; the full write-up is `.ai/WORKFLOW.md`.
 - `.ai/` and `.claude/` are committed (`.claude/settings.local.json` is ignored by the repo's `.gitignore`).
 
 ### Leftovers
