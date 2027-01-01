@@ -189,8 +189,8 @@ docs/superpowers/        design spec + plan for the CatSpanish look (implemented
   Learn → Quiz, Quiz again and the next Review or Tough Cats round replace. Card or question changes don't touch history. Exit calls `history.back()`.
 - `sessionStorage` `lingocat:session` (`src/lib/sessionState.ts`, per tab, never synced) holds the active
   session: id, url, pairKey, kind, status (`active`/`done`) and the Learn index or the quiz queue, index,
-  selected answer, results, the used hint (`hint.eliminated`) and the grade given (`graded`: the card
-  before it, and its review time), the last two only while their question is current.
+  selected answer (or recall grade), whether a recall answer is shown (`revealed`), results, the used hint (`hint.eliminated`) and the grade given (`graded`: the card
+  before it, and its review time), all but the queue, index and results only while their question is current.
   - It is written in the same handler that grades, so a reload never re-grades.
   - A restored quiz is re-bound to current content (`refreshQuizState`). Stale or tampered data goes Home silently.
   - A quiz that reaches its summary is marked `done`. A `done`, missing or mismatched session on reload or
@@ -247,7 +247,14 @@ All of these run on the single `/` route; `LingoCatApp` switches between the `ho
 - **Quiz:** a level quiz or a review of all due cards. It mixes three games: Cat-to-Phrase; Reading Recognition
   (only for cards whose reading differs from the text); and Phrase-to-Meaning. A correct answer grades the card
   FSRS `Good` and a wrong one `Again`. A level quiz ends with "Quiz again".
-- **Cat Paw hint (Story 08):** on graded first tries in all three games, the band's **Cat Paw hint** button (or `H`) removes two
+- **Recall, "Think, Then Reveal" (Story 29):** in Review sessions, cards in `review` schedule status (`getRecallCardIds`, passed to
+  `buildQuiz` by `createSessionView`) become `'recall'` questions: `QuizQuestion` is a union by `mode`, and this member has no
+  options. `RecallCard` shows **Show answer**, then the phrase and Again/Hard/Good/Easy with the interval each schedules.
+  `previewDueDates` shares its scheduler step with `reviewProgress`, so the two agree; in every mode a review is never timed before the card's last one (`reviewTime`), since the scheduler throws on negative elapsed time. `selected` holds the grade's index in
+  `GRADES`. After the reveal focus goes to the grade group, never to a grade, so the revealing key press can't grade; a reveal
+  within 400 ms of an advance, or a grade within 400 ms of a reveal, is ignored as a double press. `Again`
+  queues an ungraded Cat-to-Phrase "Second chance" (`buildRetry`). Other sessions and cards keep the three games.
+- **Cat Paw hint (Story 08):** on graded first tries in the three multiple-choice games, the band's **Cat Paw hint** button (or `H`) removes two
   random wrong options (`pickEliminatedOptions` in `quiz.ts`; always leaving the answer and one distractor). A correct
   answer is then graded FSRS `Hard` and shows "Claw-sisted! (Marked as Hard)" with the next interval; a wrong one is still
   `Again`. Not offered on retries, in Tough Cats, in test-outs, in the inspector's practice, or when only two options exist.
@@ -255,7 +262,7 @@ All of these run on the single `/` route; `LingoCatApp` switches between the `ho
   result and the re-ask it queued. It never touches the store: the first grade stands until the next answer replaces it with
   `LingoCatStore.replaceReview`, computed from the card as it was before (`graded.before`) and timed strictly later, so it wins the
   merge even if the undone grade was already pushed. If the stored entry is no longer the undone grade (a newer review was synced in, or
-  a reset), it is graded normally on top of what is there. Ungraded questions only reset the answer. The exception is a
+  a reset), it is graded normally on top of what is there. A recall question reopens with its answer still shown. Ungraded questions only reset the answer. The exception is a
   miss in a test-out (level or section): it has shown the answer, so it offers no Undo and counts against the pass mark.
 - **Review rounds (Story 17):** Review takes at most `REVIEW_BATCH_SIZE` (10) due cards per round, most overdue
   first (`takeReviewBatch` in `srs.ts`). Its summary offers **Keep going · Review next n (N remaining)** while cards
@@ -296,7 +303,7 @@ All of these run on the single `/` route; `LingoCatApp` switches between the `ho
   hydration `ThemeSync` applies changes, follows the OS live while `'system'`, and picks up other tabs via the
   store's `storage` reload. Styling uses the class-based `dark:` variant and flipping tokens in `globals.css`:
   `ink` (text), `canvas` (page) and `surface` (cards).
-- **Keyboard:** `1`–`4` answer, `H` uses the hint, `Z` undoes an answer, `Enter` advances, `←`/`→` move through Learn, `Esc` exits a session.
+- **Keyboard:** `1`–`4` answer or grade a recall question, `Space`/`Enter` show its answer, `H` uses the hint, `Z` undoes an answer, `Enter` advances, `←`/`→` move through Learn, `Esc` exits a session.
 - **Reset progress:** asks for confirmation first. While signed in it also clears the account through the
   reset epoch; a reset made offline is kept as `resetPending` and sent before any other sync step.
 - **Account (optional):** sign in with Google or an emailed link (PKCE, client-only) from the header's account
@@ -354,7 +361,7 @@ All of these run on the single `/` route; `LingoCatApp` switches between the `ho
 
 ### Agent workflow
 - The `run-story` skill (it replaced `next-story`; `/run-story <n>` runs Story n, otherwise the highest-priority
-  unchecked one by its `Priority` field) works from `.ai/BOARD.md` (open Stories 09, 19, 21–24, 29, 30, 34 and 38; Stories 18 and 37 sit
+  unchecked one by its `Priority` field) works from `.ai/BOARD.md` (open Stories 09, 19, 21–24, 30, 34 and 38; Stories 18 and 37 sit
   without checkboxes under "Owner-driven & On Hold" so it never picks them on its own; shipped ones are archived in
   `.ai/SHIPPED.md`). It branches `story/<slug>` from `dev`, runs a contract Task first when Tasks share types,
   then the `implementer` agent per Task, loops its own checks (`tsc`, lint, Vitest, format, + local

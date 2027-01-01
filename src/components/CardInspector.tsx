@@ -5,7 +5,7 @@ import { useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react';
 
 import { getLanguage } from '@/data/languages';
 import type { PairCard } from '@/lib/pair';
-import { buildQuestion, type QuizMode, type QuizQuestion } from '@/lib/quiz';
+import { buildQuestion, type ChoiceMode, type ChoiceQuestion } from '@/lib/quiz';
 import { CARD_STAGE_LABELS, describeCardProgress, type CardProgressDetails, type CardStage } from '@/lib/srs';
 import type { UserPairProgress } from '@/types/card';
 
@@ -24,7 +24,7 @@ const STAGE_TONES: Record<CardStage, string> = {
         'bg-green-100 text-green-800 ring-green-300 dark:bg-green-950/60 dark:text-green-300 dark:ring-green-400/30',
 };
 
-const PRACTICE_MODES: readonly QuizMode[] = ['match', 'reading', 'meaning'];
+const PRACTICE_MODES: readonly ChoiceMode[] = ['match', 'reading', 'meaning'];
 
 const WRAP = 'min-w-0 break-words [overflow-wrap:anywhere]';
 const PRIMARY =
@@ -149,7 +149,7 @@ function MemoryStats({ details }: { details: CardProgressDetails }) {
 
 interface PracticeState {
     round: number;
-    question: QuizQuestion;
+    question: ChoiceQuestion;
     selected: number | null;
 }
 
@@ -161,7 +161,7 @@ interface Practice {
     choose: (optionIndex: number) => void;
 }
 
-function randomMode(): QuizMode {
+function randomMode(): ChoiceMode {
     return PRACTICE_MODES[Math.floor(Math.random() * PRACTICE_MODES.length)] ?? 'match';
 }
 
@@ -287,7 +287,7 @@ function PracticeCard({
     );
 }
 
-function PracticePrompt({ question, showReading }: { question: QuizQuestion; showReading: boolean }) {
+function PracticePrompt({ question, showReading }: { question: ChoiceQuestion; showReading: boolean }) {
     const { card } = question;
 
     if (question.mode === 'reading') {

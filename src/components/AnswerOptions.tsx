@@ -2,7 +2,7 @@ import { Check, X } from 'lucide-react';
 import type { Ref } from 'react';
 
 import { getLanguage } from '@/data/languages';
-import type { QuizOption, QuizQuestion } from '@/lib/quiz';
+import type { ChoiceQuestion, QuizOption } from '@/lib/quiz';
 
 import { CatImage } from './CatImage';
 import { PhraseText } from './PhraseText';
@@ -15,7 +15,7 @@ const ANSWER_CORRECT = 'border-green-900 bg-green-700';
 const ANSWER_WRONG = 'animate-wiggle border-rose-800 bg-rose-600';
 
 interface AnswerOptionsProps {
-    question: QuizQuestion;
+    question: ChoiceQuestion;
     selected: number | null;
     onChoose: (optionIndex: number) => void;
     showReading: boolean;

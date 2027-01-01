@@ -1,13 +1,16 @@
 import type { LanguageCode, PhraseSegment } from '@/types/card';
 
 import { readingAid, readingSegments, type PairCard } from './pair';
+import { Grade, GRADES } from './srs';
 
-export type QuizMode = 'match' | 'reading' | 'meaning';
+export type ChoiceMode = 'match' | 'reading' | 'meaning';
+export type QuizMode = ChoiceMode | 'recall';
 
 export const QUIZ_MODE_LABELS: Record<QuizMode, string> = {
     match: 'Cat-to-Phrase Match',
     reading: 'Reading Recognition',
     meaning: 'Phrase-to-Meaning Match',
+    recall: 'Think, Then Reveal',
 };
 
 export interface QuizOption {
@@ -19,14 +22,23 @@ export interface QuizOption {
     imageUrl: string | null;
 }
 
-export interface QuizQuestion {
+export interface ChoiceQuestion {
     key: string;
-    mode: QuizMode;
+    mode: ChoiceMode;
     card: PairCard;
     options: QuizOption[];
     correctIndex: number;
     isRetry: boolean;
 }
+
+interface RecallQuestion {
+    key: string;
+    mode: 'recall';
+    card: PairCard;
+    isRetry: false;
+}
+
+export type QuizQuestion = ChoiceQuestion | RecallQuestion;
 
 export type Rng = () => number;
 
@@ -96,12 +108,12 @@ function* mapLazily<T, U>(items: Iterable<T>, transform: (item: T) => U): Genera
 
 function assemble(
     card: PairCard,
-    mode: QuizMode,
+    mode: ChoiceMode,
     correct: QuizOption,
     candidates: Iterable<QuizOption>,
     rng: Rng,
     isRetry: boolean,
-): QuizQuestion {
+): ChoiceQuestion {
     const seen = new Set([correct.text]);
     const distractors: QuizOption[] = [];
     for (const option of candidates) {
@@ -124,11 +136,11 @@ function assemble(
 
 export function buildQuestion(
     card: PairCard,
-    mode: QuizMode,
+    mode: ChoiceMode,
     pool: readonly PairCard[],
     rng: Rng,
     isRetry = false,
-): QuizQuestion {
+): ChoiceQuestion {
     const others = neighbours(card, pool, rng);
     const reading = readingAid(card.target);
 
@@ -146,22 +158,46 @@ export function buildQuestion(
     return assemble(card, 'match', targetOption(card), mapLazily(others, targetOption), rng, isRetry);
 }
 
-export function hintEliminationCount(question: QuizQuestion): number {
+function buildRecallQuestion(card: PairCard): RecallQuestion {
+    return { key: `recall:${card.id}:first`, mode: 'recall', card, isRetry: false };
+}
+
+/** The re-ask of a missed question; a recall card is asked in the same direction, with options. */
+export function buildRetry({ card, mode }: QuizQuestion, pool: readonly PairCard[], rng: Rng): ChoiceQuestion {
+    return buildQuestion(card, mode === 'recall' ? 'match' : mode, pool, rng, true);
+}
+
+/** How many answers can be picked: the options, or the grades of a recall question (in `GRADES` order). */
+export function answerCount(question: QuizQuestion): number {
+    return question.mode === 'recall' ? GRADES.length : question.options.length;
+}
+
+export function isRightAnswer(question: QuizQuestion, selected: number): boolean {
+    return question.mode === 'recall' ? GRADES[selected] !== Grade.Again : selected === question.correctIndex;
+}
+
+export function hintEliminationCount(question: ChoiceQuestion): number {
     return Math.min(MAX_HINT_ELIMINATIONS, Math.max(0, question.options.length - 2));
 }
 
-export function pickEliminatedOptions(question: QuizQuestion, rng: Rng): number[] {
+export function pickEliminatedOptions(question: ChoiceQuestion, rng: Rng): number[] {
     const wrong = question.options.map((_, i) => i).filter((i) => i !== question.correctIndex);
     return shuffle(wrong, rng)
         .slice(0, hintEliminationCount(question))
         .sort((a, b) => a - b);
 }
 
-export function buildQuiz(cards: readonly PairCard[], pool: readonly PairCard[], rng: Rng): QuizQuestion[] {
-    const rotation: QuizMode[] = ['match', 'reading', 'meaning'];
+export function buildQuiz(
+    cards: readonly PairCard[],
+    pool: readonly PairCard[],
+    rng: Rng,
+    recallIds?: ReadonlySet<string>,
+): QuizQuestion[] {
+    const rotation: ChoiceMode[] = ['match', 'reading', 'meaning'];
     let cursor = Math.floor(rng() * rotation.length);
 
     return shuffle(cards, rng).map((card) => {
+        if (recallIds?.has(card.id)) return buildRecallQuestion(card);
         const mode = rotation[cursor];
         cursor = (cursor + 1) % rotation.length;
         return buildQuestion(card, mode, pool, rng);

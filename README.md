@@ -71,7 +71,8 @@ set of checks again. Before changes go to production, I try them myself on the d
 
 | Key                        | Action                               |
 | -------------------------- | ------------------------------------ |
-| `1` – `4`                  | Choose a quiz answer                 |
+| `1` – `4`                  | Choose a quiz answer, or grade recall |
+| `Space` or `Enter`         | Show the answer (recall)             |
 | `H`                        | Cat Paw hint (quiz)                  |
 | `Z`, or `Ctrl`/`Cmd` + `Z` | Undo a quiz answer                   |
 | `Enter`                    | Next card / continue                 |

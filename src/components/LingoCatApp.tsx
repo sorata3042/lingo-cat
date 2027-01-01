@@ -53,6 +53,7 @@ import { parseSessionUrl, sessionUrl, type SessionRoute } from '@/lib/sessionUrl
 import {
     getDueCardIds,
     getPairProgress,
+    getRecallCardIds,
     getToughCardIds,
     isNewlyMastered,
     REVIEW_BATCH_SIZE,
@@ -216,12 +217,20 @@ function createSessionView(
             .map((cardId) => byId.get(cardId))
             .filter((c): c is PairCard => c !== undefined);
         if (cards.length === 0) return null;
+        const recallIds =
+            route.view === 'review'
+                ? getRecallCardIds(
+                      progress,
+                      syllabus.pairKey,
+                      cards.map((c) => c.id),
+                  )
+                : undefined;
         return {
             kind: 'quiz',
             session,
             pool: syllabus.cards,
             ...roundHeading(route.view, cards.length),
-            questions: buildQuiz(cards, syllabus.cards, random),
+            questions: buildQuiz(cards, syllabus.cards, random, recallIds),
         };
     }
 
@@ -608,6 +617,11 @@ export function LingoCatApp({
                     readingLabel={session.readingLabel}
                     onToggleReading={store.toggleShowReading}
                     soundEffects={settings.soundEffects}
+                    progressBefore={(cardId, undone) => {
+                        const stored = getPairProgress(progress, session.pairKey, cardId);
+                        const replaces = undone !== undefined && stored?.lastReviewedAt === undone.reviewedAt;
+                        return (replaces ? undone.before : stored) ?? undefined;
+                    }}
                     onGrade={(cardId, grade, undone) => {
                         let before: UserPairProgress | null;
                         let progress: UserPairProgress;

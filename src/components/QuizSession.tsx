@@ -1,7 +1,7 @@
 'use client';
 
 import { CircleCheck, CircleX, PawPrint, RotateCcw, Sparkles } from 'lucide-react';
-import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
+import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 
 import { getLanguage } from '@/data/languages';
 import { useHotkeys } from '@/hooks/useHotkeys';
@@ -9,8 +9,10 @@ import { useScrollToTop } from '@/hooks/useScrollToTop';
 import { useSessionFeedback } from '@/hooks/useSessionFeedback';
 import { readingAid, readingSegments, type PairCard } from '@/lib/pair';
 import {
-    buildQuestion,
+    answerCount,
+    buildRetry,
     hintEliminationCount,
+    isRightAnswer,
     pickEliminatedOptions,
     QUIZ_MODE_LABELS,
     type QuizQuestion,
@@ -23,7 +25,15 @@ import {
     type QuizProgressState,
     type QuizResult,
 } from '@/lib/sessionState';
-import { formatInterval, gradeAnswer, REVIEW_BATCH_SIZE, type Grade } from '@/lib/srs';
+import {
+    formatInterval,
+    gradeAnswer,
+    GRADES,
+    previewDueDates,
+    REVIEW_BATCH_SIZE,
+    reviewTime,
+    type Grade,
+} from '@/lib/srs';
 import type { UserPairProgress } from '@/types/card';
 
 import { AnswerOptions } from './AnswerOptions';
@@ -32,11 +42,13 @@ import { Kbd } from './Kbd';
 import { PawCelebration } from './PawCelebration';
 import { PhraseDisplay } from './PhraseDisplay';
 import { PhraseText } from './PhraseText';
+import { RecallCard } from './RecallCard';
 import { SessionHeader } from './SessionHeader';
 import { SessionStatsGrid } from './SessionStatsGrid';
 
 const GOT_IT =
     'inline-flex items-center gap-2 rounded-md border-b-4 border-green-800 bg-green-600 px-8 py-3 text-xl font-bold text-white transition hover:bg-green-700 active:translate-y-px focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-green-200 dark:focus-visible:ring-green-400/50';
+const DOUBLE_PRESS_MS = 400;
 const CRAM_BADGE = 'Cram Mode · Ungraded';
 const HINT_BUTTON =
     'inline-flex items-center gap-1.5 min-h-8 rounded-full border px-3 py-1 text-xs font-bold uppercase tracking-wide transition pointer-coarse:min-h-11 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-white/60';
@@ -53,6 +65,8 @@ interface QuizSessionProps {
     showReading: boolean;
     readingLabel: string | null;
     onToggleReading: () => void;
+    /** The card's progress that the next grade builds on, given the grade it replaces after an Undo. */
+    progressBefore: (cardId: string, undone?: GradedAnswer) => UserPairProgress | undefined;
     onGrade: (
         cardId: string,
         grade: Grade,
@@ -76,6 +90,7 @@ export function QuizSession({
     showReading,
     readingLabel,
     onToggleReading,
+    progressBefore,
     onGrade,
     soundEffects,
     onRestart,
@@ -90,6 +105,9 @@ export function QuizSession({
     const [queue, setQueue] = useState(() => initialState?.queue ?? initialQuestions);
     const [index, setIndex] = useState(() => initialState?.index ?? 0);
     const [selected, setSelected] = useState<number | null>(() => initialState?.selected ?? null);
+    const [revealed, setRevealed] = useState(() => initialState?.revealed ?? false);
+    // When the recall answer was last opened for grading: the shown intervals count from then.
+    const [previewedAt, setPreviewedAt] = useState(() => new Date());
     const [results, setResults] = useState<QuizResult[]>(() => initialState?.results ?? []);
     // Index of the answered question (null once undone or advanced), updated synchronously so a double tap or key
     // press that lands before the re-render can never grade twice, advance an undone question or undo an advanced one.
@@ -105,6 +123,8 @@ export function QuizSession({
     // The open question's grade in the store: kept through an Undo, so the next answer replaces it.
     const [graded, setGraded] = useState(() => initialState?.graded);
     const gradedRef = useRef<GradedAnswer | undefined>(graded);
+
+    const doublePress = useDoublePressGuard();
 
     const [undone, setUndone] = useState(false);
     const optionsRef = useRef<HTMLDivElement>(null);
@@ -122,8 +142,9 @@ export function QuizSession({
     const finished = index >= queue.length;
     const question = finished ? null : queue[index];
     const answered = selected !== null;
+    const isCorrect = question !== null && answered && isRightAnswer(question, selected);
     // The miss has shown the right answer, so redoing it would fake a first-try pass.
-    const testOutMiss = testOut !== undefined && answered && selected !== question?.correctIndex;
+    const testOutMiss = testOut !== undefined && answered && !isCorrect;
     const canUndo =
         question !== null && answered && !testOutMiss && (ungraded || question.isRetry || graded !== undefined);
     const firstTryTotal = quizFirstTryTotal({ queue, index, selected, results });
@@ -131,14 +152,23 @@ export function QuizSession({
         testOut !== undefined && passesTestOut(results.filter((r) => r.correct).length, firstTryTotal);
     const summaryPrimary = reviewRemaining === 0 || testOutPassed ? onExit : onRestart;
 
+    const reveal = () => {
+        if (question?.mode !== 'recall' || revealed || doublePress.isSecond()) return;
+        doublePress.start();
+        setRevealed(true);
+        setPreviewedAt(new Date());
+        onStateChange?.({ queue, index, selected: null, revealed: true, results });
+    };
+
     const choose = (optionIndex: number) => {
-        if (!question || answered || answeredIndex.current === index || optionIndex >= question.options.length) {
+        if (!question || answered || answeredIndex.current === index || optionIndex >= answerCount(question)) {
             return;
         }
+        if (question.mode === 'recall' && (!revealed || doublePress.isSecond())) return;
         if (hintRef.current?.eliminated.includes(optionIndex)) return;
         answeredIndex.current = index;
         const usedHint = hintRef.current;
-        const correct = optionIndex === question.correctIndex;
+        const correct = isRightAnswer(question, optionIndex);
         if (correct) feedback.correct();
         let nextQueue = queue;
         let nextResults = results;
@@ -148,12 +178,12 @@ export function QuizSession({
                 nextResults = [...results, { card: question.card, correct, nextDue: null, reviewedAt: null }];
             }
             if (cram && !correct) {
-                nextQueue = [...queue, buildQuestion(question.card, question.mode, pool, Math.random, true)];
+                nextQueue = [...queue, buildRetry(question, pool, Math.random)];
             }
         } else if (!question.isRetry) {
             const { progress, before, newlyMastered } = onGrade(
                 question.card.id,
-                gradeAnswer(correct, usedHint !== undefined),
+                question.mode === 'recall' ? GRADES[optionIndex] : gradeAnswer(correct, usedHint !== undefined),
                 gradedRef.current,
             );
             gradedRef.current = { before, reviewedAt: progress.lastReviewedAt };
@@ -169,7 +199,7 @@ export function QuizSession({
                 },
             ];
             if (!correct) {
-                nextQueue = [...queue, buildQuestion(question.card, question.mode, pool, Math.random, true)];
+                nextQueue = [...queue, buildRetry(question, pool, Math.random)];
             }
         }
 
@@ -181,6 +211,7 @@ export function QuizSession({
             queue: nextQueue,
             index,
             selected: optionIndex,
+            ...(revealed && { revealed }),
             results: nextResults,
             ...(usedHint && { hint: usedHint }),
             ...(gradedRef.current && { graded: gradedRef.current }),
@@ -193,10 +224,11 @@ export function QuizSession({
         if (!question || !canUndo || answeredIndex.current !== index) return;
         answeredIndex.current = null;
         const nextResults = question.isRetry ? results : results.slice(0, -1);
-        const requeued = selected !== question.correctIndex && (cram !== undefined || !question.isRetry);
+        const requeued = !isCorrect && (cram !== undefined || !question.isRetry);
         const nextQueue = requeued ? queue.slice(0, -1) : queue;
 
         setUndone(true);
+        setPreviewedAt(new Date());
         setSelected(null);
         setResults(nextResults);
         setQueue(nextQueue);
@@ -204,13 +236,14 @@ export function QuizSession({
             queue: nextQueue,
             index,
             selected: null,
+            ...(revealed && { revealed }),
             results: nextResults,
             ...(hintRef.current && { hint: hintRef.current }),
             ...(gradedRef.current && { graded: gradedRef.current }),
         });
     };
 
-    // Enter on the focused Undo button presses it, instead of reaching the global "advance" shortcut.
+    // Enter on a focused button presses it, instead of reaching the session's Enter shortcut.
     const keepEnterOnButton = (event: KeyboardEvent) => {
         if (event.key === 'Enter') event.stopPropagation();
     };
@@ -218,6 +251,7 @@ export function QuizSession({
     const advance = () => {
         if (!answered || answeredIndex.current !== index) return;
         answeredIndex.current = null;
+        doublePress.start();
         if (index + 1 >= queue.length && !summaryOpened.current) {
             summaryOpened.current = true;
             const celebrate = shouldCelebrate(
@@ -242,12 +276,14 @@ export function QuizSession({
         setGraded(undefined);
         setUndone(false);
         setSelected(null);
+        setRevealed(false);
         setIndex(index + 1);
         onStateChange?.({ queue, index: index + 1, selected: null, results });
     };
 
     const applyHint = () => {
-        if (!question || ungraded || question.isRetry || answered || answeredIndex.current === index) return;
+        if (!question || question.mode === 'recall' || ungraded || question.isRetry) return;
+        if (answered || answeredIndex.current === index) return;
         if (hintRef.current) return;
         const eliminated = pickEliminatedOptions(question, Math.random);
         if (eliminated.length === 0) return;
@@ -270,7 +306,13 @@ export function QuizSession({
         '2': () => choose(1),
         '3': () => choose(2),
         '4': () => choose(3),
-        Enter: () => (finished ? summaryPrimary() : advance()),
+        Enter: () => {
+            if (finished) summaryPrimary();
+            else if (answered) advance();
+            else reveal();
+        },
+        // While a recall answer waits for its grade Space does nothing, rather than scroll the page.
+        ...(question?.mode === 'recall' && !answered && { Space: reveal }),
         Escape: onExit,
         // Bound only while there is something to undo, so the browser keeps Ctrl/Cmd+Z otherwise.
         ...(canUndo && {
@@ -284,26 +326,28 @@ export function QuizSession({
     useScrollToTop(index);
 
     const renderHeader = (children?: ReactNode, overlap = true) => (
-        <SessionHeader
-            title={title}
-            subtitle={subtitle}
-            current={finished ? queue.length : index}
-            total={queue.length}
-            showReading={showReading}
-            readingLabel={readingLabel}
-            onToggleReading={onToggleReading}
-            onExit={onExit}
-            overlap={overlap}
-            badge={
-                testOut
-                    ? `Test out · ${testOutPassMark(firstTryTotal)} of ${firstTryTotal} to pass`
-                    : cram
-                      ? CRAM_BADGE
-                      : undefined
-            }
-        >
-            {children}
-        </SessionHeader>
+        <div className="contents" onKeyDown={question?.mode === 'recall' && !answered ? keepEnterOnButton : undefined}>
+            <SessionHeader
+                title={title}
+                subtitle={subtitle}
+                current={finished ? queue.length : index}
+                total={queue.length}
+                showReading={showReading}
+                readingLabel={readingLabel}
+                onToggleReading={onToggleReading}
+                onExit={onExit}
+                overlap={overlap}
+                badge={
+                    testOut
+                        ? `Test out · ${testOutPassMark(firstTryTotal)} of ${firstTryTotal} to pass`
+                        : cram
+                          ? CRAM_BADGE
+                          : undefined
+                }
+            >
+                {children}
+            </SessionHeader>
+        </div>
     );
 
     if (finished || !question) {
@@ -327,18 +371,25 @@ export function QuizSession({
     }
 
     const { card } = question;
-    const isCorrect = answered && selected === question.correctIndex;
     const isImageGrid = question.mode === 'meaning';
 
-    const hintOffered = !ungraded && !question.isRetry && hintEliminationCount(question) > 0;
+    const removedCount = question.mode === 'recall' ? 0 : hintEliminationCount(question);
+    const hintOffered = !ungraded && !question.isRetry && removedCount > 0;
     const removedLabel = hint ? describeRemoved(hint.eliminated) : '';
-    const removedCount = hintEliminationCount(question);
     const clawsisted = isCorrect && hint !== undefined && !question.isRetry;
     const lastResult = results.at(-1);
     const nextReview =
         clawsisted && lastResult?.nextDue && lastResult.reviewedAt
             ? formatInterval(lastResult.nextDue, new Date(lastResult.reviewedAt))
             : null;
+
+    const recallIntervals = () => {
+        const given = answered ? graded : undefined;
+        const before = given ? (given.before ?? undefined) : progressBefore(card.id, graded);
+        const at = reviewTime(before, given ? new Date(given.reviewedAt) : previewedAt);
+        const dueDates = previewDueDates(before, at);
+        return GRADES.map((grade) => formatInterval(dueDates[grade], at));
+    };
 
     const chips = (
         <div className="flex flex-wrap items-center justify-center gap-2 text-xs font-bold uppercase tracking-wide">
@@ -397,16 +448,28 @@ export function QuizSession({
                 key={`${index}:${question.key}`}
                 className={`animate-pop-in flex flex-col items-center gap-5 ${isImageGrid ? 'pt-6' : ''}`}
             >
-                {!isImageGrid && <QuestionPrompt question={question} />}
+                {!isImageGrid && <QuestionPrompt question={question} answerShown={revealed} />}
 
-                <AnswerOptions
-                    question={question}
-                    selected={selected}
-                    onChoose={choose}
-                    showReading={showReading}
-                    eliminated={hint?.eliminated}
-                    groupRef={optionsRef}
-                />
+                {question.mode === 'recall' ? (
+                    <RecallCard
+                        card={card}
+                        intervals={revealed ? recallIntervals() : null}
+                        selected={selected}
+                        onReveal={reveal}
+                        onGrade={choose}
+                        showReading={showReading}
+                        groupRef={optionsRef}
+                    />
+                ) : (
+                    <AnswerOptions
+                        question={question}
+                        selected={selected}
+                        onChoose={choose}
+                        showReading={showReading}
+                        eliminated={hint?.eliminated}
+                        groupRef={optionsRef}
+                    />
+                )}
 
                 {answered && (
                     <div role="status" className="animate-pop-in flex flex-col items-center gap-4 text-center">
@@ -424,7 +487,7 @@ export function QuizSession({
                                 {nextReview && <span>Next review {nextReview}</span>}
                             </p>
                         )}
-                        {!isCorrect && (
+                        {!isCorrect && question.mode !== 'recall' && (
                             <PhraseDisplay
                                 phrase={card.target}
                                 lang={card.targetLang}
@@ -451,7 +514,7 @@ export function QuizSession({
                     </div>
                 )}
 
-                {!answered && (
+                {!answered && question.mode !== 'recall' && (
                     <p className="hidden text-center text-xs text-ink/50 sm:block dark:text-ink/60">
                         Press <Kbd>1</Kbd>–<Kbd>4</Kbd> to answer
                         {hintOffered && !hint && (
@@ -467,12 +530,29 @@ export function QuizSession({
     );
 }
 
+/**
+ * Spots the second half of a double tap or key press after a reveal or an advance: it must not grade the answer just
+ * revealed, nor reveal the next recall card before the learner has thought about it.
+ */
+function useDoublePressGuard(): { start: () => void; isSecond: () => boolean } {
+    const startedAt = useRef(-Infinity);
+    const start = useCallback(() => {
+        startedAt.current = performance.now();
+    }, []);
+    const isSecond = useCallback(() => performance.now() - startedAt.current < DOUBLE_PRESS_MS, []);
+    return { start, isSecond };
+}
+
 function describeRemoved(eliminated: readonly number[]): string {
     const numbers = eliminated.map((i) => i + 1);
     return numbers.length === 1 ? `option ${numbers[0]}` : `options ${numbers.join(' and ')}`;
 }
 
-function QuestionPrompt({ question }: { question: QuizQuestion }) {
+const PROMPT_PHOTO = 'w-64 sm:w-72';
+const REVEALED_PHOTO = 'w-44 [@media(min-height:741px)]:w-64 sm:[@media(min-height:821px)]:w-72';
+
+/** With `answerShown` (recall) only the photo is left: the answer below repeats the phrase as its translation. */
+function QuestionPrompt({ question, answerShown }: { question: QuizQuestion; answerShown: boolean }) {
     const { card } = question;
 
     // The reading aid is the answer in Reading Recognition, so it is never shown in the prompt.
@@ -509,9 +589,9 @@ function QuestionPrompt({ question }: { question: QuizQuestion }) {
                 shape="square"
                 framed
                 credit={card.photo}
-                className="w-64 text-white sm:w-72"
+                className={`${answerShown ? REVEALED_PHOTO : PROMPT_PHOTO} text-white`}
             />
-            {text}
+            {!answerShown && text}
         </div>
     );
 }

@@ -41,6 +41,15 @@ export const Grade = {
 } as const;
 export type Grade = (typeof Grade)[keyof typeof Grade];
 
+export const GRADES = [Grade.Again, Grade.Hard, Grade.Good, Grade.Easy] as const;
+
+export const GRADE_LABELS: Record<Grade, string> = {
+    [Grade.Again]: 'Again',
+    [Grade.Hard]: 'Hard',
+    [Grade.Good]: 'Good',
+    [Grade.Easy]: 'Easy',
+};
+
 export function serializeFsrsCard(card: SchedulerCard): SerializedFsrsCard {
     return {
         stability: card.stability,
@@ -93,6 +102,20 @@ export function createProgress(pairKey: PairKey, cardId: string, now: Date): Use
     return toProgress(pairKey, cardId, scheduler.newCard({ now }), now, 0, 0);
 }
 
+/**
+ * When a review made at `now` counts: never before the card's last review, which a synced or wrong clock can put ahead
+ * of this one (the scheduler throws on negative elapsed time).
+ */
+export function reviewTime(previous: UserPairProgress | undefined, now: Date): Date {
+    const lastReview = previous?.fsrs.lastReviewAt;
+    return lastReview ? new Date(Math.max(now.getTime(), Date.parse(lastReview))) : now;
+}
+
+function reviewCard(previous: UserPairProgress | undefined, grade: Grade, now: Date) {
+    const before = previous ? deserializeFsrsCard(previous.fsrs) : scheduler.newCard({ now });
+    return { before, card: scheduler.review({ card: before, grade, now: reviewTime(previous, now) }).card };
+}
+
 export function reviewProgress(
     pairKey: PairKey,
     cardId: string,
@@ -100,12 +123,22 @@ export function reviewProgress(
     grade: Grade,
     now: Date,
 ): UserPairProgress {
-    const before = previous ? deserializeFsrsCard(previous.fsrs) : scheduler.newCard({ now });
-    const { card } = scheduler.review({ card: before, grade, now });
+    const { before, card } = reviewCard(previous, grade, now);
 
     const wasLearned = before.scheduleStatus === 'review';
     const lapses = (previous?.lapses ?? 0) + (grade === Grade.Again && wasLearned ? 1 : 0);
     return toProgress(pairKey, cardId, card, now, (previous?.repetitions ?? 0) + 1, lapses);
+}
+
+/** The due date (ISO) each grade would give a card reviewed at `now`. */
+export function previewDueDates(previous: UserPairProgress | undefined, now: Date): Record<Grade, string> {
+    const dueAfter = (grade: Grade) => reviewCard(previous, grade, now).card.dueAt.toISOString();
+    return {
+        [Grade.Again]: dueAfter(Grade.Again),
+        [Grade.Hard]: dueAfter(Grade.Hard),
+        [Grade.Good]: dueAfter(Grade.Good),
+        [Grade.Easy]: dueAfter(Grade.Easy),
+    };
 }
 
 export function gradeAnswer(correct: boolean, usedHint = false): Grade {
@@ -140,6 +173,11 @@ export function getDueCardIds(
         .filter((p): p is UserPairProgress => p !== undefined && isDue(p, now))
         .sort((a, b) => a.dueDate.localeCompare(b.dueDate))
         .map((p) => p.cardId);
+}
+
+/** The cards past the learning stage, which Review asks to recall instead of pick from options. */
+export function getRecallCardIds(progress: ProgressMap, pairKey: PairKey, cardIds: readonly string[]): Set<string> {
+    return new Set(cardIds.filter((id) => getPairProgress(progress, pairKey, id)?.fsrs.scheduleStatus === 'review'));
 }
 
 export const REVIEW_BATCH_SIZE = 10;

@@ -5,8 +5,10 @@ import {
     expect,
     expectHome,
     gotoHome,
+    gradeRecall,
     LEVEL_1,
     quizSummary,
+    showAnswerButton,
     test,
     startLearn,
     startQuiz,
@@ -148,6 +150,7 @@ const COMPLETE_TONES = 3;
 
 interface StoredQuestion {
     card: { id: string };
+    mode: string;
     correctIndex: number;
     isRetry: boolean;
 }
@@ -163,15 +166,19 @@ async function storedQuiz(page: Page): Promise<{ queue: StoredQuestion[]; index:
 async function answer(page: Page, correct: boolean): Promise<void> {
     const { queue, index } = await storedQuiz(page);
     const question = queue[index];
-    const options = page.getByRole('group', { name: 'Answer options' }).getByRole('button');
-    const count = await options.count();
-    await options.nth(correct ? question.correctIndex : (question.correctIndex + 1) % count).click();
+    if (question.mode === 'recall') {
+        await gradeRecall(page, correct ? 'Good' : 'Again');
+    } else {
+        const options = page.getByRole('group', { name: 'Answer options' }).getByRole('button');
+        const count = await options.count();
+        await options.nth(correct ? question.correctIndex : (question.correctIndex + 1) % count).click();
+    }
     await expect(page.getByRole('button', { name: /^Got it/ })).toBeVisible();
 }
 
 async function playToSummary(page: Page, shouldMiss: (firstTry: number, cardId: string) => boolean = () => false) {
     const summary = quizSummary(page);
-    const options = page.getByRole('group', { name: 'Answer options' });
+    const options = page.getByRole('group', { name: 'Answer options' }).or(showAnswerButton(page));
     let firstTry = 0;
     for (let step = 0; step < 80; step++) {
         await expect(summary.or(options)).toBeVisible();
@@ -406,7 +413,7 @@ test.describe('Session celebrations', () => {
         );
         await gotoHome(page);
         await page.getByRole('button', { name: 'Review All Due (3)' }).click();
-        await expect(page.getByRole('group', { name: 'Answer options' })).toBeVisible();
+        await expect(showAnswerButton(page)).toBeVisible();
         await playToSummary(page);
         await expect(pawLayer(page)).toBeVisible();
         await expect(page.getByText('All caught up!')).toBeVisible();
@@ -422,7 +429,7 @@ test.describe('Session celebrations', () => {
         );
         await gotoHome(page);
         await page.getByRole('button', { name: 'Review next 10 (12 due)' }).click();
-        await expect(page.getByRole('group', { name: 'Answer options' })).toBeVisible();
+        await expect(showAnswerButton(page)).toBeVisible();
         await playToSummary(page);
         await expect(page.getByRole('button', { name: /^Keep going/ })).toBeVisible();
         await expect(badge(page)).toHaveCount(0);
