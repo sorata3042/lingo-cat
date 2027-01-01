@@ -1,0 +1,79 @@
+{
+    "$schema": "../schema/level.schema.json",
+    "title": "Open & Closed",
+    "icon": "door",
+    "concepts": [
+        {
+            "slug": "store-opening",
+            "text": "Store opening",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTk0NzU0OA"
+            }
+        },
+        {
+            "slug": "store-closing",
+            "text": "Store closing",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTg1NTgyMA"
+            }
+        },
+        {
+            "slug": "paid-not-free",
+            "text": "You have to pay for this parking lot",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTU5Mzk3Nw"
+            }
+        },
+        {
+            "slug": "cancellation",
+            "text": "The picnic is cancelled",
+            "photo": {
+                "source": "thecatapi",
+                "id": "3kk"
+            }
+        },
+        {
+            "slug": "the-end",
+            "text": "The end",
+            "photo": {
+                "source": "thecatapi",
+                "id": "A2Wrn8uNj"
+            }
+        },
+        {
+            "slug": "continue",
+            "text": "Continue",
+            "photo": {
+                "source": "thecatapi",
+                "id": "252"
+            }
+        },
+        {
+            "slug": "hurry",
+            "text": "Hurry",
+            "photo": {
+                "source": "thecatapi",
+                "id": "2g6"
+            }
+        },
+        {
+            "slug": "win-a-match",
+            "text": "Win (a match)",
+            "photo": {
+                "source": "thecatapi",
+                "id": "ln"
+            }
+        },
+        {
+            "slug": "pull",
+            "text": "Pull",
+            "photo": {
+                "source": "thecatapi",
+                "id": "gVzbbInLF"
+            }
+        }
+    ]
+}

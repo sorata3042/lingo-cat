@@ -1,0 +1,96 @@
+{
+    "$schema": "../schema/level.schema.json",
+    "title": "Eating & Going Out",
+    "icon": "fork-and-knife",
+    "concepts": [
+        {
+            "slug": "restaurant",
+            "text": "Restaurant",
+            "photo": {
+                "source": "thecatapi",
+                "id": "dct",
+                "note": "in a restaurant window"
+            }
+        },
+        {
+            "slug": "cafe",
+            "text": "Cafe",
+            "photo": {
+                "source": "thecatapi",
+                "id": "2v0",
+                "note": "iced drink"
+            }
+        },
+        {
+            "slug": "coffee-shop-old-style",
+            "text": "Coffee shop (old-style)",
+            "photo": {
+                "source": "thecatapi",
+                "id": "bcl",
+                "note": "tea set"
+            }
+        },
+        {
+            "slug": "convenience-store",
+            "text": "Convenience store",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTg2MTE5Nw"
+            }
+        },
+        {
+            "slug": "department-store",
+            "text": "Department store",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTkzNDI0Mw",
+                "note": "weak: shopping cart"
+            }
+        },
+        {
+            "slug": "movie",
+            "text": "Movie",
+            "photo": {
+                "source": "thecatapi",
+                "id": "dub",
+                "note": "3D glasses"
+            }
+        },
+        {
+            "slug": "concert",
+            "text": "Concert",
+            "photo": {
+                "source": "thecatapi",
+                "id": "qLPz9prjF",
+                "note": "on an amplifier"
+            }
+        },
+        {
+            "slug": "date-romantic",
+            "text": "Date (romantic)",
+            "photo": {
+                "source": "thecatapi",
+                "id": "79l",
+                "note": "nose to nose"
+            }
+        },
+        {
+            "slug": "party",
+            "text": "Party",
+            "photo": {
+                "source": "thecatapi",
+                "id": "aua",
+                "note": "confetti"
+            }
+        },
+        {
+            "slug": "picnic",
+            "text": "Picnic",
+            "photo": {
+                "source": "thecatapi",
+                "id": "QAWwhRFCG",
+                "note": "in a picnic basket"
+            }
+        }
+    ]
+}

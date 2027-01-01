@@ -1,0 +1,55 @@
+{
+    "$schema": "../schema/level.schema.json",
+    "title": "Tired & Sleepy",
+    "icon": "sleeping-face",
+    "concepts": [
+        {
+            "slug": "nap",
+            "text": "Nap",
+            "photo": {
+                "source": "thecatapi",
+                "id": "vcoER21JV"
+            }
+        },
+        {
+            "slug": "sleepy",
+            "text": "Sleepy",
+            "photo": {
+                "source": "thecatapi",
+                "id": "2kh"
+            }
+        },
+        {
+            "slug": "oversleep",
+            "text": "Oversleep",
+            "photo": {
+                "source": "thecatapi",
+                "id": "3s2"
+            }
+        },
+        {
+            "slug": "take-it-easy",
+            "text": "Take it easy",
+            "photo": {
+                "source": "thecatapi",
+                "id": "TnwHiS7nO"
+            }
+        },
+        {
+            "slug": "habit-custom",
+            "text": "A walk every morning is my habit",
+            "photo": {
+                "source": "thecatapi",
+                "id": "rEcqVVVto"
+            }
+        },
+        {
+            "slug": "bad-habit",
+            "text": "(Bad) habit",
+            "photo": {
+                "source": "thecatapi",
+                "id": "6dg"
+            }
+        }
+    ]
+}

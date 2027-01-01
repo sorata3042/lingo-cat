@@ -1,0 +1,117 @@
+{
+    "$schema": "../../schema/translation.schema.json",
+    "title": "けんこう",
+    "phrases": {
+        "fever": {
+            "text": "熱",
+            "readingText": "ねつ",
+            "readingDistractors": ["ねっつ", "ねづ", "なつ"],
+            "segments": [
+                {
+                    "text": "熱",
+                    "reading": "ねつ"
+                }
+            ]
+        },
+        "medicine": {
+            "text": "薬",
+            "readingText": "くすり",
+            "readingDistractors": ["くずり", "くすい", "くつり"],
+            "segments": [
+                {
+                    "text": "薬",
+                    "reading": "くすり"
+                }
+            ]
+        },
+        "eye-drops": {
+            "text": "目薬",
+            "readingText": "めぐすり",
+            "readingDistractors": ["めくすり", "めぐずり", "もくやく"],
+            "segments": [
+                {
+                    "text": "目",
+                    "reading": "め"
+                },
+                {
+                    "text": "薬",
+                    "reading": "ぐすり"
+                }
+            ]
+        },
+        "pharmacy": {
+            "text": "薬屋",
+            "readingText": "くすりや",
+            "readingDistractors": ["くずりや", "くすりおく", "やくや"],
+            "segments": [
+                {
+                    "text": "薬",
+                    "reading": "くすり"
+                },
+                {
+                    "text": "屋",
+                    "reading": "や"
+                }
+            ]
+        },
+        "sickness": {
+            "text": "病気",
+            "readingText": "びょうき",
+            "readingDistractors": ["びょき", "びようき", "びょうぎ"],
+            "segments": [
+                {
+                    "text": "病",
+                    "reading": "びょう"
+                },
+                {
+                    "text": "気",
+                    "reading": "き"
+                }
+            ]
+        },
+        "die": {
+            "text": "死にます",
+            "readingText": "しにます",
+            "readingDistractors": ["じにます", "しみます", "しいにます"],
+            "segments": [
+                {
+                    "text": "死",
+                    "reading": "し"
+                },
+                {
+                    "text": "にます"
+                }
+            ]
+        },
+        "all-right-ok": {
+            "text": "大丈夫",
+            "readingText": "だいじょうぶ",
+            "readingDistractors": ["だいじょぶう", "だいじょうふ", "たいじょうぶ"],
+            "segments": [
+                {
+                    "text": "大",
+                    "reading": "だい"
+                },
+                {
+                    "text": "丈",
+                    "reading": "じょう"
+                },
+                {
+                    "text": "夫",
+                    "reading": "ぶ"
+                }
+            ]
+        },
+        "cold-illness": {
+            "text": "風邪",
+            "readingText": "かぜ",
+            "readingDistractors": ["がぜ", "かせ", "かぜい"],
+            "segments": [
+                {
+                    "text": "風邪",
+                    "reading": "かぜ"
+                }
+            ]
+        }
+    }
+}

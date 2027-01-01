@@ -1,0 +1,71 @@
+{
+    "$schema": "../schema/level.schema.json",
+    "title": "Sports Day",
+    "icon": "baseball",
+    "concepts": [
+        {
+            "slug": "exercise",
+            "text": "Exercise",
+            "photo": {
+                "source": "thecatapi",
+                "id": "1mj"
+            }
+        },
+        {
+            "slug": "match-game",
+            "text": "Match, game",
+            "photo": {
+                "source": "thecatapi",
+                "id": "7mi"
+            }
+        },
+        {
+            "slug": "win-the-championship",
+            "text": "Win the championship",
+            "photo": {
+                "source": "thecatapi",
+                "id": "l-LrP1VY4"
+            }
+        },
+        {
+            "slug": "strong-at",
+            "text": "I'm great at napping",
+            "photo": {
+                "source": "thecatapi",
+                "id": "6d0"
+            }
+        },
+        {
+            "slug": "not-good-at-not-fond-of",
+            "text": "Cats are not good with water",
+            "photo": {
+                "source": "thecatapi",
+                "id": "6r8"
+            }
+        },
+        {
+            "slug": "strong-point",
+            "text": "This cat's strong point is its gentleness",
+            "photo": {
+                "source": "thecatapi",
+                "id": "3lp"
+            }
+        },
+        {
+            "slug": "weak-point-of-character",
+            "text": "His weak point is that he's noisy",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTg2MDc3OA"
+            }
+        },
+        {
+            "slug": "weakness",
+            "text": "Even a strong cat has a weakness",
+            "photo": {
+                "source": "thecatapi",
+                "id": "9q7"
+            }
+        }
+    ]
+}

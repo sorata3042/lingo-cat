@@ -1,0 +1,79 @@
+{
+    "$schema": "../schema/level.schema.json",
+    "title": "Time of Day",
+    "icon": "sun",
+    "concepts": [
+        {
+            "slug": "noon-daytime",
+            "text": "Cats sleep in the daytime",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTY5NDY5OA"
+            }
+        },
+        {
+            "slug": "during-the-day",
+            "text": "I play outside during the day",
+            "photo": {
+                "source": "thecatapi",
+                "id": "8bf"
+            }
+        },
+        {
+            "slug": "lunch-break",
+            "text": "Lunch break",
+            "photo": {
+                "source": "thecatapi",
+                "id": "1l8"
+            }
+        },
+        {
+            "slug": "evening-night",
+            "text": "A friend is coming in the evening",
+            "photo": {
+                "source": "thecatapi",
+                "id": "TOozwr2OD"
+            }
+        },
+        {
+            "slug": "tonight-casual",
+            "text": "The moon is beautiful tonight",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MjA4NTU1Ng"
+            }
+        },
+        {
+            "slug": "middle-of-the-night",
+            "text": "Middle of the night",
+            "photo": {
+                "source": "thecatapi",
+                "id": "3g4"
+            }
+        },
+        {
+            "slug": "the-dead-of-night",
+            "text": "I wake up in the dead of night",
+            "photo": {
+                "source": "thecatapi",
+                "id": "47k"
+            }
+        },
+        {
+            "slug": "long-ago",
+            "text": "It's a photo from long ago",
+            "photo": {
+                "source": "thecatapi",
+                "id": "38i"
+            }
+        },
+        {
+            "slug": "the-future",
+            "text": "The future is bright",
+            "photo": {
+                "source": "thecatapi",
+                "id": "2nn"
+            }
+        }
+    ]
+}

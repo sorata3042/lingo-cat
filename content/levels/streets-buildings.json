@@ -1,0 +1,103 @@
+{
+    "$schema": "../schema/level.schema.json",
+    "title": "Streets & Buildings",
+    "icon": "vertical-traffic-light",
+    "concepts": [
+        {
+            "slug": "building-any-kind",
+            "text": "Building (any kind)",
+            "photo": {
+                "source": "thecatapi",
+                "id": "3m3"
+            }
+        },
+        {
+            "slug": "intersection",
+            "text": "Intersection",
+            "photo": {
+                "source": "thecatapi",
+                "id": "8d5"
+            }
+        },
+        {
+            "slug": "police-box",
+            "text": "Police box",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MjAzNzA4Mg"
+            }
+        },
+        {
+            "slug": "movie-theater",
+            "text": "Movie theater",
+            "photo": {
+                "source": "thecatapi",
+                "id": "4ep"
+            }
+        },
+        {
+            "slug": "elevator",
+            "text": "Elevator",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTg4MjM4Mg"
+            }
+        },
+        {
+            "slug": "swimming-pool",
+            "text": "Swimming pool",
+            "photo": {
+                "source": "thecatapi",
+                "id": "59l"
+            }
+        },
+        {
+            "slug": "dining-hall",
+            "text": "Dining hall",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTc0Njg1MQ"
+            }
+        },
+        {
+            "slug": "mailbox",
+            "text": "Mailbox",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTkxOTc3NQ"
+            }
+        },
+        {
+            "slug": "hallway",
+            "text": "Hallway",
+            "photo": {
+                "source": "thecatapi",
+                "id": "B1ERTmgph"
+            }
+        },
+        {
+            "slug": "greengrocer",
+            "text": "Greengrocer",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTYyOTk2NQ"
+            }
+        },
+        {
+            "slug": "embassy",
+            "text": "Embassy",
+            "photo": {
+                "source": "thecatapi",
+                "id": "7gs"
+            }
+        },
+        {
+            "slug": "corner",
+            "text": "Corner",
+            "photo": {
+                "source": "thecatapi",
+                "id": "6r6"
+            }
+        }
+    ]
+}

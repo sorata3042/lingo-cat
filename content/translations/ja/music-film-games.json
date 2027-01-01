@@ -1,0 +1,95 @@
+{
+    "$schema": "../../schema/translation.schema.json",
+    "title": "おんがく・えいが・ゲーム",
+    "phrases": {
+        "music": {
+            "text": "音楽",
+            "readingText": "おんがく",
+            "readingDistractors": ["おんらく", "おとがく", "おんかく"],
+            "segments": [
+                {
+                    "text": "音",
+                    "reading": "おん"
+                },
+                {
+                    "text": "楽",
+                    "reading": "がく"
+                }
+            ]
+        },
+        "song": {
+            "text": "歌",
+            "readingText": "うた",
+            "readingDistractors": ["うだ", "うった", "うとう"],
+            "segments": [
+                {
+                    "text": "歌",
+                    "reading": "うた"
+                }
+            ]
+        },
+        "jazz": {
+            "text": "ジャズ",
+            "readingText": "ジャズ"
+        },
+        "classical-music": {
+            "text": "クラシック",
+            "readingText": "クラシック"
+        },
+        "video": {
+            "text": "ビデオ",
+            "readingText": "ビデオ"
+        },
+        "anime": {
+            "text": "アニメ",
+            "readingText": "アニメ"
+        },
+        "tv-drama": {
+            "text": "ドラマ",
+            "readingText": "ドラマ"
+        },
+        "role-playing-game": {
+            "text": "RPGゲーム",
+            "readingText": "アールピージーゲーム",
+            "readingDistractors": ["アールビージーゲーム", "アールピーシーゲーム", "アーピージーゲーム"],
+            "segments": [
+                {
+                    "text": "RPG",
+                    "reading": "アールピージー"
+                },
+                {
+                    "text": "ゲーム"
+                }
+            ]
+        },
+        "action-game": {
+            "text": "アクションゲーム",
+            "readingText": "アクションゲーム"
+        },
+        "picture-painting": {
+            "text": "絵",
+            "readingText": "え",
+            "readingDistractors": ["えい", "かい", "へ"],
+            "segments": [
+                {
+                    "text": "絵",
+                    "reading": "え"
+                }
+            ]
+        },
+        "watch-look": {
+            "text": "見ます",
+            "readingText": "みます",
+            "readingDistractors": ["みいます", "けんます", "めます"],
+            "segments": [
+                {
+                    "text": "見",
+                    "reading": "み"
+                },
+                {
+                    "text": "ます"
+                }
+            ]
+        }
+    }
+}

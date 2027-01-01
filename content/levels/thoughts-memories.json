@@ -1,0 +1,63 @@
+{
+    "$schema": "../schema/level.schema.json",
+    "title": "Thoughts & Memories",
+    "icon": "light-bulb",
+    "concepts": [
+        {
+            "slug": "think",
+            "text": "I think it's a cat",
+            "photo": {
+                "source": "thecatapi",
+                "id": "3ur"
+            }
+        },
+        {
+            "slug": "remember-recall",
+            "text": "Remember, recall",
+            "photo": {
+                "source": "thecatapi",
+                "id": "9ch"
+            }
+        },
+        {
+            "slug": "memory",
+            "text": "Memory",
+            "photo": {
+                "source": "thecatapi",
+                "id": "83l"
+            }
+        },
+        {
+            "slug": "idea-thought",
+            "text": "I have a good idea",
+            "photo": {
+                "source": "thecatapi",
+                "id": "WMWR4S1ns"
+            }
+        },
+        {
+            "slug": "believe",
+            "text": "Believe",
+            "photo": {
+                "source": "thecatapi",
+                "id": "G-zFLupdX"
+            }
+        },
+        {
+            "slug": "let-someone-know",
+            "text": "Let someone know",
+            "photo": {
+                "source": "thecatapi",
+                "id": "9db"
+            }
+        },
+        {
+            "slug": "dead-word-no-longer-used",
+            "text": "That word is dead now",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MjA2NDgyMA"
+            }
+        }
+    ]
+}

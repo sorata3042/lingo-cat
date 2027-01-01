@@ -1,0 +1,105 @@
+{
+    "$schema": "../schema/level.schema.json",
+    "title": "People",
+    "icon": "busts-in-silhouette",
+    "concepts": [
+        {
+            "slug": "you",
+            "text": "You",
+            "photo": {
+                "source": "thecatapi",
+                "id": "9dl",
+                "note": "paw pointing at you"
+            }
+        },
+        {
+            "slug": "he",
+            "text": "He",
+            "photo": {
+                "source": "thecatapi",
+                "id": "417",
+                "note": "top hat and monocle"
+            }
+        },
+        {
+            "slug": "she",
+            "text": "She",
+            "photo": {
+                "source": "thecatapi",
+                "id": "373",
+                "note": "big polka-dot bow"
+            }
+        },
+        {
+            "slug": "person",
+            "text": "Person",
+            "photo": {
+                "source": "thecatapi",
+                "id": "9tk",
+                "note": "person holding a cat"
+            }
+        },
+        {
+            "slug": "classmate",
+            "text": "Classmate",
+            "photo": {
+                "source": "thecatapi",
+                "id": "ali",
+                "note": "three friends in wigs"
+            }
+        },
+        {
+            "slug": "landlord",
+            "text": "Landlord",
+            "photo": {
+                "source": "thecatapi",
+                "id": "514"
+            }
+        },
+        {
+            "slug": "adult",
+            "text": "Adult",
+            "photo": {
+                "source": "thecatapi",
+                "id": "709",
+                "note": "grown-up next to a kitten"
+            }
+        },
+        {
+            "slug": "man",
+            "text": "Man",
+            "photo": {
+                "source": "thecatapi",
+                "id": "mg",
+                "note": "man holding a cat"
+            }
+        },
+        {
+            "slug": "woman",
+            "text": "Woman",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTU5MDA2Nw",
+                "note": "woman holding a cat"
+            }
+        },
+        {
+            "slug": "boy",
+            "text": "Boy",
+            "photo": {
+                "source": "thecatapi",
+                "id": "e7k",
+                "note": "boy playing the flute"
+            }
+        },
+        {
+            "slug": "girl",
+            "text": "Girl",
+            "photo": {
+                "source": "thecatapi",
+                "id": "atf",
+                "note": "girl hugging a cat"
+            }
+        }
+    ]
+}

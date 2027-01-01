@@ -1,0 +1,117 @@
+{
+    "$schema": "../../schema/translation.schema.json",
+    "title": "肉と味",
+    "phrases": {
+        "grilled-chicken-skewers": {
+            "text": "焼き鳥",
+            "readingText": "やきとり",
+            "readingDistractors": ["やきどり", "しょうきとり", "やきちょう"],
+            "segments": [
+                {
+                    "text": "焼",
+                    "reading": "や"
+                },
+                {
+                    "text": "き"
+                },
+                {
+                    "text": "鳥",
+                    "reading": "とり"
+                }
+            ]
+        },
+        "pork-cutlet": {
+            "text": "豚カツ",
+            "readingText": "とんカツ",
+            "readingDistractors": ["ぶたカツ", "どんカツ", "とうカツ"],
+            "segments": [
+                {
+                    "text": "豚",
+                    "reading": "とん"
+                },
+                {
+                    "text": "カツ"
+                }
+            ]
+        },
+        "conveyor-belt-sushi": {
+            "text": "回転ずし",
+            "readingText": "かいてんずし",
+            "readingDistractors": ["かいでんずし", "まわてんずし", "かいとんずし"],
+            "segments": [
+                {
+                    "text": "回",
+                    "reading": "かい"
+                },
+                {
+                    "text": "転",
+                    "reading": "てん"
+                },
+                {
+                    "text": "ずし"
+                }
+            ]
+        },
+        "butcher": {
+            "text": "肉屋",
+            "readingText": "にくや",
+            "readingDistractors": ["にくおく", "にぐや", "にくいえ"],
+            "segments": [
+                {
+                    "text": "肉",
+                    "reading": "にく"
+                },
+                {
+                    "text": "屋",
+                    "reading": "や"
+                }
+            ]
+        },
+        "taste": {
+            "text": "変な味です",
+            "readingText": "へんなあじです",
+            "readingDistractors": ["へんなあちです", "へんなみです", "へんなあしです"],
+            "segments": [
+                {
+                    "text": "変",
+                    "reading": "へん"
+                },
+                {
+                    "text": "な"
+                },
+                {
+                    "text": "味",
+                    "reading": "あじ"
+                },
+                {
+                    "text": "です"
+                }
+            ]
+        },
+        "weak-flavor-thin": {
+            "text": "薄い",
+            "readingText": "うすい",
+            "readingDistractors": ["うつい", "はくい", "うずい"],
+            "segments": [
+                {
+                    "text": "薄",
+                    "reading": "うす"
+                },
+                {
+                    "text": "い"
+                }
+            ]
+        },
+        "raw": {
+            "text": "生",
+            "readingText": "なま",
+            "readingDistractors": ["なみ", "なめ", "うま"],
+            "segments": [
+                {
+                    "text": "生",
+                    "reading": "なま"
+                }
+            ]
+        }
+    }
+}

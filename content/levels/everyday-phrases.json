@@ -1,0 +1,63 @@
+{
+    "$schema": "../schema/level.schema.json",
+    "title": "Everyday Phrases",
+    "icon": "waving-hand",
+    "concepts": [
+        {
+            "slug": "lets-eat",
+            "text": "Let's eat!",
+            "photo": {
+                "source": "thecatapi",
+                "id": "k8bHZo-Bj"
+            }
+        },
+        {
+            "slug": "im-off",
+            "text": "I'm off!",
+            "photo": {
+                "source": "thecatapi",
+                "id": "46l"
+            }
+        },
+        {
+            "slug": "excuse-me-for-coming-in",
+            "text": "Excuse me for coming in",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTg4MjgxNA"
+            }
+        },
+        {
+            "slug": "im-leaving-before-you",
+            "text": "I'm leaving before you",
+            "photo": {
+                "source": "thecatapi",
+                "id": "9r8"
+            }
+        },
+        {
+            "slug": "too-bad",
+            "text": "Too bad",
+            "photo": {
+                "source": "thecatapi",
+                "id": "yrHcv5v6h"
+            }
+        },
+        {
+            "slug": "by-oneself",
+            "text": "The cat plays by itself",
+            "photo": {
+                "source": "thecatapi",
+                "id": "5nu"
+            }
+        },
+        {
+            "slug": "both",
+            "text": "I like both fish and meat",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTg4MDU1Ng"
+            }
+        }
+    ]
+}

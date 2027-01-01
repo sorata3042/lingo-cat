@@ -1,0 +1,87 @@
+{
+    "$schema": "../schema/level.schema.json",
+    "title": "People Around You",
+    "icon": "house",
+    "concepts": [
+        {
+            "slug": "son",
+            "text": "Son",
+            "photo": {
+                "source": "thecatapi",
+                "id": "7ac"
+            }
+        },
+        {
+            "slug": "daughter",
+            "text": "Daughter",
+            "photo": {
+                "source": "thecatapi",
+                "id": "6fk"
+            }
+        },
+        {
+            "slug": "my-grandfather",
+            "text": "My grandfather",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MjA1NjQxMg"
+            }
+        },
+        {
+            "slug": "my-grandmother",
+            "text": "My grandmother",
+            "photo": {
+                "source": "thecatapi",
+                "id": "7ht"
+            }
+        },
+        {
+            "slug": "senior-at-school-or-work",
+            "text": "Senior (at school or work)",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MjAyOTQ0OA"
+            }
+        },
+        {
+            "slug": "customer-guest",
+            "text": "Customer, guest",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MjAzODE2Nw"
+            }
+        },
+        {
+            "slug": "department-manager",
+            "text": "Department manager",
+            "photo": {
+                "source": "thecatapi",
+                "id": "60i"
+            }
+        },
+        {
+            "slug": "announcer",
+            "text": "Announcer",
+            "photo": {
+                "source": "thecatapi",
+                "id": "137"
+            }
+        },
+        {
+            "slug": "civil-servant",
+            "text": "Civil servant",
+            "photo": {
+                "source": "thecatapi",
+                "id": "v104en-YP"
+            }
+        },
+        {
+            "slug": "they",
+            "text": "They",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTY3OTg4Nw"
+            }
+        }
+    ]
+}

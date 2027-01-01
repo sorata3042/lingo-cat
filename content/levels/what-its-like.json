@@ -1,0 +1,103 @@
+{
+    "$schema": "../schema/level.schema.json",
+    "title": "What It's Like",
+    "icon": "sparkles",
+    "concepts": [
+        {
+            "slug": "kind",
+            "text": "Kind",
+            "photo": {
+                "source": "thecatapi",
+                "id": "3b8",
+                "note": "dog looking after a kitten"
+            }
+        },
+        {
+            "slug": "convenient",
+            "text": "Convenient",
+            "photo": {
+                "source": "thecatapi",
+                "id": "b98",
+                "note": "with a robot vacuum"
+            }
+        },
+        {
+            "slug": "pretty-clean",
+            "text": "Pretty, clean",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTc2OTgxOQ"
+            }
+        },
+        {
+            "slug": "quiet",
+            "text": "Quiet",
+            "photo": {
+                "source": "thecatapi",
+                "id": "2ft",
+                "note": "asleep"
+            }
+        },
+        {
+            "slug": "lively-well",
+            "text": "Lively, well",
+            "photo": {
+                "source": "thecatapi",
+                "id": "bev",
+                "note": "leaping through the grass"
+            }
+        },
+        {
+            "slug": "important",
+            "text": "Important",
+            "photo": {
+                "source": "thecatapi",
+                "id": "m2",
+                "note": "held tight"
+            }
+        },
+        {
+            "slug": "handsome",
+            "text": "Handsome",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTc4OTE4NQ",
+                "note": "tuxedo and sunglasses"
+            }
+        },
+        {
+            "slug": "free-not-busy",
+            "text": "Free, not busy",
+            "photo": {
+                "source": "thecatapi",
+                "id": "bn9",
+                "note": "slumped on the sofa"
+            }
+        },
+        {
+            "slug": "tough-hard-work",
+            "text": "Tough, hard work",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTU3NDY0MA",
+                "note": "tangled in yarn"
+            }
+        },
+        {
+            "slug": "very",
+            "text": "It's a very big cat",
+            "photo": {
+                "source": "thecatapi",
+                "id": "Wq_eTQalE"
+            }
+        },
+        {
+            "slug": "but",
+            "text": "It's small. But it's lively",
+            "photo": {
+                "source": "thecatapi",
+                "id": "20k"
+            }
+        }
+    ]
+}

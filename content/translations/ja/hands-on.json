@@ -1,0 +1,174 @@
+{
+    "$schema": "../../schema/translation.schema.json",
+    "title": "てで する",
+    "phrases": {
+        "throw": {
+            "text": "投げます",
+            "readingText": "なげます",
+            "readingDistractors": ["なけます", "とうげます", "にげます"],
+            "segments": [
+                {
+                    "text": "投",
+                    "reading": "な"
+                },
+                {
+                    "text": "げます"
+                }
+            ]
+        },
+        "pick-up-off-the-ground": {
+            "text": "拾います",
+            "readingText": "ひろいます",
+            "readingDistractors": ["ひらいます", "びろいます", "しろいます"],
+            "segments": [
+                {
+                    "text": "拾",
+                    "reading": "ひろ"
+                },
+                {
+                    "text": "います"
+                }
+            ]
+        },
+        "catch": {
+            "text": "捕まえます",
+            "readingText": "つかまえます",
+            "readingDistractors": ["つがまえます", "つまかえます", "ほまえます"],
+            "segments": [
+                {
+                    "text": "捕",
+                    "reading": "つか"
+                },
+                {
+                    "text": "まえます"
+                }
+            ]
+        },
+        "wrap": {
+            "text": "包みます",
+            "readingText": "つつみます",
+            "readingDistractors": ["つづみます", "つみます", "ほうみます"],
+            "segments": [
+                {
+                    "text": "包",
+                    "reading": "つつ"
+                },
+                {
+                    "text": "みます"
+                }
+            ]
+        },
+        "paint-spread": {
+            "text": "塗ります",
+            "readingText": "ぬります",
+            "readingDistractors": ["のります", "とります", "ぬれます"],
+            "segments": [
+                {
+                    "text": "塗",
+                    "reading": "ぬ"
+                },
+                {
+                    "text": "ります"
+                }
+            ]
+        },
+        "step-on": {
+            "text": "踏みます",
+            "readingText": "ふみます",
+            "readingDistractors": ["ぶみます", "とうみます", "ふめます"],
+            "segments": [
+                {
+                    "text": "踏",
+                    "reading": "ふ"
+                },
+                {
+                    "text": "みます"
+                }
+            ]
+        },
+        "bite-chew": {
+            "text": "噛みます",
+            "readingText": "かみます",
+            "readingDistractors": ["がみます", "かめます", "こみます"],
+            "segments": [
+                {
+                    "text": "噛",
+                    "reading": "か"
+                },
+                {
+                    "text": "みます"
+                }
+            ]
+        },
+        "plant": {
+            "text": "植えます",
+            "readingText": "うえます",
+            "readingDistractors": ["うわえます", "ゆえます", "しょくえます"],
+            "segments": [
+                {
+                    "text": "植",
+                    "reading": "う"
+                },
+                {
+                    "text": "えます"
+                }
+            ]
+        },
+        "decorate": {
+            "text": "飾ります",
+            "readingText": "かざります",
+            "readingDistractors": ["かさります", "がざります", "しょくります"],
+            "segments": [
+                {
+                    "text": "飾",
+                    "reading": "かざ"
+                },
+                {
+                    "text": "ります"
+                }
+            ]
+        },
+        "collect": {
+            "text": "集めます",
+            "readingText": "あつめます",
+            "readingDistractors": ["あづめます", "あつまます", "しゅうめます"],
+            "segments": [
+                {
+                    "text": "集",
+                    "reading": "あつ"
+                },
+                {
+                    "text": "めます"
+                }
+            ]
+        },
+        "choose": {
+            "text": "選びます",
+            "readingText": "えらびます",
+            "readingDistractors": ["えらみます", "いらびます", "せんびます"],
+            "segments": [
+                {
+                    "text": "選",
+                    "reading": "えら"
+                },
+                {
+                    "text": "びます"
+                }
+            ]
+        },
+        "find": {
+            "text": "見つけます",
+            "readingText": "みつけます",
+            "readingDistractors": ["みづけます", "けんつけます", "みっけます"],
+            "segments": [
+                {
+                    "text": "見",
+                    "reading": "み"
+                },
+                {
+                    "text": "つけます"
+                }
+            ]
+        }
+    }
+}

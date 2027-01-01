@@ -1,0 +1,163 @@
+{
+    "$schema": "../../schema/translation.schema.json",
+    "title": "きを つけて",
+    "phrases": {
+        "pay-attention-warn": {
+            "text": "注意します",
+            "readingText": "ちゅういします",
+            "readingDistractors": ["ちゅいします", "ちゅうぎします", "じゅういします"],
+            "segments": [
+                {
+                    "text": "注",
+                    "reading": "ちゅう"
+                },
+                {
+                    "text": "意",
+                    "reading": "い"
+                },
+                {
+                    "text": "します"
+                }
+            ]
+        },
+        "get-well": {
+            "text": "治ります",
+            "readingText": "なおります",
+            "readingDistractors": ["なうります", "のおります", "じります"],
+            "segments": [
+                {
+                    "text": "治",
+                    "reading": "なお"
+                },
+                {
+                    "text": "ります"
+                }
+            ]
+        },
+        "give-birth": {
+            "text": "産みます",
+            "readingText": "うみます",
+            "readingDistractors": ["ふみます", "うびます", "さんみます"],
+            "segments": [
+                {
+                    "text": "産",
+                    "reading": "う"
+                },
+                {
+                    "text": "みます"
+                }
+            ]
+        },
+        "be-delivered": {
+            "text": "届きます",
+            "readingText": "とどきます",
+            "readingDistractors": ["とときます", "どときます", "とうどきます"],
+            "segments": [
+                {
+                    "text": "届",
+                    "reading": "とど"
+                },
+                {
+                    "text": "きます"
+                }
+            ]
+        },
+        "be-found": {
+            "text": "見つかります",
+            "readingText": "みつかります",
+            "readingDistractors": ["みづかります", "みつがります", "けんつかります"],
+            "segments": [
+                {
+                    "text": "見",
+                    "reading": "み"
+                },
+                {
+                    "text": "つかります"
+                }
+            ]
+        },
+        "need": {
+            "text": "要ります",
+            "readingText": "いります",
+            "readingDistractors": ["いいります", "ようります", "えります"],
+            "segments": [
+                {
+                    "text": "要",
+                    "reading": "い"
+                },
+                {
+                    "text": "ります"
+                }
+            ]
+        },
+        "use-formal": {
+            "text": "猫はこの箱を使用します",
+            "readingText": "ねこはこのはこをしようします",
+            "readingDistractors": [
+                "ねこはこのはこをしよします",
+                "ねこはこのはこをじようします",
+                "ねこはこのはこをつかようします"
+            ],
+            "segments": [
+                {
+                    "text": "猫",
+                    "reading": "ねこ"
+                },
+                {
+                    "text": "はこの"
+                },
+                {
+                    "text": "箱",
+                    "reading": "はこ"
+                },
+                {
+                    "text": "を"
+                },
+                {
+                    "text": "使",
+                    "reading": "し"
+                },
+                {
+                    "text": "用",
+                    "reading": "よう"
+                },
+                {
+                    "text": "します"
+                }
+            ]
+        },
+        "make-use-of": {
+            "text": "図書館を利用します",
+            "readingText": "としょかんをりようします",
+            "readingDistractors": ["としょかんをりよします", "としょかんをりゆうします", "としょかんをりょうします"],
+            "segments": [
+                {
+                    "text": "図",
+                    "reading": "と"
+                },
+                {
+                    "text": "書",
+                    "reading": "しょ"
+                },
+                {
+                    "text": "館",
+                    "reading": "かん"
+                },
+                {
+                    "text": "を"
+                },
+                {
+                    "text": "利",
+                    "reading": "り"
+                },
+                {
+                    "text": "用",
+                    "reading": "よう"
+                },
+                {
+                    "text": "します"
+                }
+            ]
+        }
+    }
+}

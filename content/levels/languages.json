@@ -1,0 +1,79 @@
+{
+    "$schema": "../schema/level.schema.json",
+    "title": "Languages",
+    "icon": "speech-balloon",
+    "concepts": [
+        {
+            "slug": "english",
+            "text": "It's an English book",
+            "photo": {
+                "source": "thecatapi",
+                "id": "1dn"
+            }
+        },
+        {
+            "slug": "german-language",
+            "text": "It's a German dictionary",
+            "photo": {
+                "source": "thecatapi",
+                "id": "302"
+            }
+        },
+        {
+            "slug": "french-language",
+            "text": "The menu is in French",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTY2MjkyOQ"
+            }
+        },
+        {
+            "slug": "korean-language",
+            "text": "The magazine is in Korean",
+            "photo": {
+                "source": "thecatapi",
+                "id": "9pn"
+            }
+        },
+        {
+            "slug": "japanese-language",
+            "text": "It's Japanese homework",
+            "photo": {
+                "source": "thecatapi",
+                "id": "3ka"
+            }
+        },
+        {
+            "slug": "chinese-language",
+            "text": "It's a Chinese newspaper",
+            "photo": {
+                "source": "thecatapi",
+                "id": "6ho"
+            }
+        },
+        {
+            "slug": "foreigner",
+            "text": "The teacher is a foreigner",
+            "photo": {
+                "source": "thecatapi",
+                "id": "4fc"
+            }
+        },
+        {
+            "slug": "speak",
+            "text": "Speak",
+            "photo": {
+                "source": "thecatapi",
+                "id": "bs1vvq8XG"
+            }
+        },
+        {
+            "slug": "listen",
+            "text": "Listen",
+            "photo": {
+                "source": "thecatapi",
+                "id": "9FEol9vDh"
+            }
+        }
+    ]
+}

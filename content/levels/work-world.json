@@ -1,0 +1,71 @@
+{
+    "$schema": "../schema/level.schema.json",
+    "title": "Work & World",
+    "icon": "briefcase",
+    "concepts": [
+        {
+            "slug": "new-employee",
+            "text": "New employee",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTkyOTY5OA"
+            }
+        },
+        {
+            "slug": "president-of-a-country",
+            "text": "President (of a country)",
+            "photo": {
+                "source": "thecatapi",
+                "id": "125"
+            }
+        },
+        {
+            "slug": "scholar",
+            "text": "Scholar",
+            "photo": {
+                "source": "thecatapi",
+                "id": "Z9zxhFVdw"
+            }
+        },
+        {
+            "slug": "introduce",
+            "text": "Introduce",
+            "photo": {
+                "source": "thecatapi",
+                "id": "k3"
+            }
+        },
+        {
+            "slug": "experience",
+            "text": "It's my first experience",
+            "photo": {
+                "source": "thecatapi",
+                "id": "29i"
+            }
+        },
+        {
+            "slug": "english-conversation",
+            "text": "English conversation",
+            "photo": {
+                "source": "thecatapi",
+                "id": "7nu"
+            }
+        },
+        {
+            "slug": "environment",
+            "text": "This town has a good environment",
+            "photo": {
+                "source": "thecatapi",
+                "id": "EYtB_5RrB"
+            }
+        },
+        {
+            "slug": "after-later",
+            "text": "I'll wake up in one hour",
+            "photo": {
+                "source": "thecatapi",
+                "id": "4u9"
+            }
+        }
+    ]
+}

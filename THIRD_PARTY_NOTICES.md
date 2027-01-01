@@ -32,3 +32,7 @@ SOFTWARE
 ## Unsplash
 
 Some cat photos in `public/cats/` come from [Unsplash](https://unsplash.com) under the [Unsplash License](https://unsplash.com/license). Each one's photographer (`by`) and photo id are in its `photo` entry in `content/levels/`.
+
+## JLPT vocabulary lists
+
+Some words were chosen from the N5 and N4 lists of [Jonathan Waller's JLPT Resources](https://www.tanos.co.uk/jlpt/) (Creative Commons BY), in the form published by [Bluskyo/JLPT_Vocabulary](https://github.com/Bluskyo/JLPT_Vocabulary). The words were regrouped by subject and given new English texts and phrases.

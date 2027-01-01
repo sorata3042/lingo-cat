@@ -1,0 +1,132 @@
+{
+    "$schema": "../../schema/translation.schema.json",
+    "title": "かんがえと おもいで",
+    "phrases": {
+        "think": {
+            "text": "猫だと思います",
+            "readingText": "ねこだとおもいます",
+            "readingDistractors": ["ねこだとおむいます", "ねこだともいます", "ねこだとしいます"],
+            "segments": [
+                {
+                    "text": "猫",
+                    "reading": "ねこ"
+                },
+                {
+                    "text": "だと"
+                },
+                {
+                    "text": "思",
+                    "reading": "おも"
+                },
+                {
+                    "text": "います"
+                }
+            ]
+        },
+        "remember-recall": {
+            "text": "思い出します",
+            "readingText": "おもいだします",
+            "readingDistractors": ["おもいでします", "おもいたします", "おむいだします"],
+            "segments": [
+                {
+                    "text": "思",
+                    "reading": "おも"
+                },
+                {
+                    "text": "い"
+                },
+                {
+                    "text": "出",
+                    "reading": "だ"
+                },
+                {
+                    "text": "します"
+                }
+            ]
+        },
+        "memory": {
+            "text": "思い出",
+            "readingText": "おもいで",
+            "readingDistractors": ["おもいて", "おもいだ", "おむいで"],
+            "segments": [
+                {
+                    "text": "思",
+                    "reading": "おも"
+                },
+                {
+                    "text": "い"
+                },
+                {
+                    "text": "出",
+                    "reading": "で"
+                }
+            ]
+        },
+        "idea-thought": {
+            "text": "いい考えがあります",
+            "readingText": "いいかんがえがあります",
+            "readingDistractors": ["いいかんかえがあります", "いいかがえがあります", "いいこうえがあります"],
+            "segments": [
+                {
+                    "text": "いい"
+                },
+                {
+                    "text": "考",
+                    "reading": "かんが"
+                },
+                {
+                    "text": "えがあります"
+                }
+            ]
+        },
+        "believe": {
+            "text": "信じます",
+            "readingText": "しんじます",
+            "readingDistractors": ["しんします", "じんじます", "しじます"],
+            "segments": [
+                {
+                    "text": "信",
+                    "reading": "しん"
+                },
+                {
+                    "text": "じます"
+                }
+            ]
+        },
+        "let-someone-know": {
+            "text": "知らせます",
+            "readingText": "しらせます",
+            "readingDistractors": ["じらせます", "ちらせます", "しいらせます"],
+            "segments": [
+                {
+                    "text": "知",
+                    "reading": "し"
+                },
+                {
+                    "text": "らせます"
+                }
+            ]
+        },
+        "dead-word-no-longer-used": {
+            "text": "それはもう死語です",
+            "readingText": "それはもうしごです",
+            "readingDistractors": ["それはもうじごです", "それはもうしいごです", "それはもうしこです"],
+            "segments": [
+                {
+                    "text": "それはもう"
+                },
+                {
+                    "text": "死",
+                    "reading": "し"
+                },
+                {
+                    "text": "語",
+                    "reading": "ご"
+                },
+                {
+                    "text": "です"
+                }
+            ]
+        }
+    }
+}

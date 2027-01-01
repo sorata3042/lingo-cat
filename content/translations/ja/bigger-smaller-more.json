@@ -1,0 +1,133 @@
+{
+    "$schema": "../../schema/translation.schema.json",
+    "title": "くらべることば",
+    "phrases": {
+        "many": {
+            "text": "多い",
+            "readingText": "おおい",
+            "readingDistractors": ["おい", "おうい", "たい"],
+            "segments": [
+                {
+                    "text": "多",
+                    "reading": "おお"
+                },
+                {
+                    "text": "い"
+                }
+            ]
+        },
+        "few": {
+            "text": "少ない",
+            "readingText": "すくない",
+            "readingDistractors": ["すこない", "すぐない", "しょうない"],
+            "segments": [
+                {
+                    "text": "少",
+                    "reading": "すく"
+                },
+                {
+                    "text": "ない"
+                }
+            ]
+        },
+        "spacious": {
+            "text": "広い",
+            "readingText": "ひろい",
+            "readingDistractors": ["ひるい", "びろい", "こうい"],
+            "segments": [
+                {
+                    "text": "広",
+                    "reading": "ひろ"
+                },
+                {
+                    "text": "い"
+                }
+            ]
+        },
+        "narrow-cramped": {
+            "text": "狭い",
+            "readingText": "せまい",
+            "readingDistractors": ["さまい", "せばい", "せめい"],
+            "segments": [
+                {
+                    "text": "狭",
+                    "reading": "せま"
+                },
+                {
+                    "text": "い"
+                }
+            ]
+        },
+        "strong": {
+            "text": "強い",
+            "readingText": "つよい",
+            "readingDistractors": ["つおい", "きょうい", "つゆい"],
+            "segments": [
+                {
+                    "text": "強",
+                    "reading": "つよ"
+                },
+                {
+                    "text": "い"
+                }
+            ]
+        },
+        "weak": {
+            "text": "弱い",
+            "readingText": "よわい",
+            "readingDistractors": ["ようわい", "じゃくい", "よあい"],
+            "segments": [
+                {
+                    "text": "弱",
+                    "reading": "よわ"
+                },
+                {
+                    "text": "い"
+                }
+            ]
+        },
+        "dark": {
+            "text": "暗い",
+            "readingText": "くらい",
+            "readingDistractors": ["ぐらい", "くろい", "あんい"],
+            "segments": [
+                {
+                    "text": "暗",
+                    "reading": "くら"
+                },
+                {
+                    "text": "い"
+                }
+            ]
+        },
+        "bright": {
+            "text": "明るい",
+            "readingText": "あかるい",
+            "readingDistractors": ["あがるい", "あきるい", "めいるい"],
+            "segments": [
+                {
+                    "text": "明",
+                    "reading": "あか"
+                },
+                {
+                    "text": "るい"
+                }
+            ]
+        },
+        "fresh": {
+            "text": "新鮮",
+            "readingText": "しんせん",
+            "readingDistractors": ["しんぜん", "じんせん", "しんさん"],
+            "segments": [
+                {
+                    "text": "新",
+                    "reading": "しん"
+                },
+                {
+                    "text": "鮮",
+                    "reading": "せん"
+                }
+            ]
+        }
+    }
+}

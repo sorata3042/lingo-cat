@@ -1,0 +1,71 @@
+{
+    "$schema": "../schema/level.schema.json",
+    "title": "Polite Family & People",
+    "icon": "busts-in-silhouette",
+    "concepts": [
+        {
+            "slug": "older-brother-polite",
+            "text": "Older brother (polite)",
+            "photo": {
+                "source": "thecatapi",
+                "id": "5m1"
+            }
+        },
+        {
+            "slug": "older-sister-polite",
+            "text": "Older sister (polite)",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTYzMzQ3NQ"
+            }
+        },
+        {
+            "slug": "uncle-older-man",
+            "text": "Uncle, older man",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MjAzNzU5Mg"
+            }
+        },
+        {
+            "slug": "aunt-older-woman",
+            "text": "Aunt, older woman",
+            "photo": {
+                "source": "thecatapi",
+                "id": "1mh"
+            }
+        },
+        {
+            "slug": "wife-someone-elses",
+            "text": "Wife (someone else's)",
+            "photo": {
+                "source": "thecatapi",
+                "id": "8vg"
+            }
+        },
+        {
+            "slug": "pupil",
+            "text": "Pupil",
+            "photo": {
+                "source": "thecatapi",
+                "id": "9ao"
+            }
+        },
+        {
+            "slug": "international-student",
+            "text": "International student",
+            "photo": {
+                "source": "thecatapi",
+                "id": "4ok"
+            }
+        },
+        {
+            "slug": "everyone",
+            "text": "Everyone",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTgyMTg3Mw"
+            }
+        }
+    ]
+}

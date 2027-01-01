@@ -1,0 +1,55 @@
+{
+    "$schema": "../schema/level.schema.json",
+    "title": "Numbers, Weather & Alarms",
+    "icon": "input-numbers",
+    "concepts": [
+        {
+            "slug": "earthquake",
+            "text": "Earthquake",
+            "photo": {
+                "source": "thecatapi",
+                "id": "3kl"
+            }
+        },
+        {
+            "slug": "fire-disaster",
+            "text": "Fire (disaster)",
+            "photo": {
+                "source": "thecatapi",
+                "id": "pB_IDnwMf"
+            }
+        },
+        {
+            "slug": "air-temperature",
+            "text": "The temperature is high today",
+            "photo": {
+                "source": "thecatapi",
+                "id": "99v"
+            }
+        },
+        {
+            "slug": "degrees",
+            "text": "It's five degrees this morning",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTczMzU0OQ"
+            }
+        },
+        {
+            "slug": "seconds",
+            "text": "I'll wait just ten seconds",
+            "photo": {
+                "source": "thecatapi",
+                "id": "qtgE7qRvw"
+            }
+        },
+        {
+            "slug": "or-more",
+            "text": "I sleep ten hours or more",
+            "photo": {
+                "source": "thecatapi",
+                "id": "1ha"
+            }
+        }
+    ]
+}

@@ -1,0 +1,143 @@
+{
+    "$schema": "../../schema/translation.schema.json",
+    "title": "ほんとう？ うそ？",
+    "phrases": {
+        "really-true": {
+            "text": "それは本当ですか",
+            "readingText": "それはほんとうですか",
+            "readingDistractors": ["それはほんどうですか", "それはぼんとうですか", "それはほうとうですか"],
+            "segments": [
+                {
+                    "text": "それは"
+                },
+                {
+                    "text": "本",
+                    "reading": "ほん"
+                },
+                {
+                    "text": "当",
+                    "reading": "とう"
+                },
+                {
+                    "text": "ですか"
+                }
+            ]
+        },
+        "lie": {
+            "text": "うそ",
+            "readingText": "うそ"
+        },
+        "insult-bad-mouthing": {
+            "text": "悪口",
+            "readingText": "わるぐち",
+            "readingDistractors": ["あくぐち", "わるこう", "あくこう"],
+            "segments": [
+                {
+                    "text": "悪",
+                    "reading": "わる"
+                },
+                {
+                    "text": "口",
+                    "reading": "ぐち"
+                }
+            ]
+        },
+        "talking-to-oneself": {
+            "text": "ひとりごと",
+            "readingText": "ひとりごと"
+        },
+        "topic": {
+            "text": "猫は人気の話題です",
+            "readingText": "ねこはにんきのわだいです",
+            "readingDistractors": [
+                "ねこはにんきのはだいです",
+                "ねこはにんきのわたいです",
+                "ねこはにんきのはなしだいです"
+            ],
+            "segments": [
+                {
+                    "text": "猫",
+                    "reading": "ねこ"
+                },
+                {
+                    "text": "は"
+                },
+                {
+                    "text": "人",
+                    "reading": "にん"
+                },
+                {
+                    "text": "気",
+                    "reading": "き"
+                },
+                {
+                    "text": "の"
+                },
+                {
+                    "text": "話",
+                    "reading": "わ"
+                },
+                {
+                    "text": "題",
+                    "reading": "だい"
+                },
+                {
+                    "text": "です"
+                }
+            ]
+        },
+        "worry-trouble": {
+            "text": "悩み",
+            "readingText": "なやみ",
+            "readingDistractors": ["なよみ", "のうみ", "なまみ"],
+            "segments": [
+                {
+                    "text": "悩",
+                    "reading": "なや"
+                },
+                {
+                    "text": "み"
+                }
+            ]
+        },
+        "poor-thing": {
+            "text": "かわいそう",
+            "readingText": "かわいそう"
+        },
+        "strict": {
+            "text": "厳しい",
+            "readingText": "きびしい",
+            "readingDistractors": ["きひしい", "ぎびしい", "きびいし"],
+            "segments": [
+                {
+                    "text": "厳",
+                    "reading": "きび"
+                },
+                {
+                    "text": "しい"
+                }
+            ]
+        },
+        "hold-back-politely": {
+            "text": "ケーキは遠慮します",
+            "readingText": "ケーキはえんりょします",
+            "readingDistractors": ["ケーキはえんりょうします", "ケーキはえりょします", "ケーキはとおりょします"],
+            "segments": [
+                {
+                    "text": "ケーキは"
+                },
+                {
+                    "text": "遠",
+                    "reading": "えん"
+                },
+                {
+                    "text": "慮",
+                    "reading": "りょ"
+                },
+                {
+                    "text": "します"
+                }
+            ]
+        }
+    }
+}

@@ -1,0 +1,71 @@
+{
+    "$schema": "../schema/level.schema.json",
+    "title": "North, South, East, West",
+    "icon": "compass",
+    "concepts": [
+        {
+            "slug": "north",
+            "text": "The north is cold",
+            "photo": {
+                "source": "thecatapi",
+                "id": "88c"
+            }
+        },
+        {
+            "slug": "south",
+            "text": "The south is warm",
+            "photo": {
+                "source": "thecatapi",
+                "id": "aB3eTwbRQ"
+            }
+        },
+        {
+            "slug": "east",
+            "text": "The eastern sky is pretty",
+            "photo": {
+                "source": "thecatapi",
+                "id": "3ec"
+            }
+        },
+        {
+            "slug": "west",
+            "text": "There's a mountain to the west",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTkwODU2NA"
+            }
+        },
+        {
+            "slug": "north-exit",
+            "text": "Where is the north exit?",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTY5OTc5NQ"
+            }
+        },
+        {
+            "slug": "south-exit",
+            "text": "We meet at the south exit",
+            "photo": {
+                "source": "thecatapi",
+                "id": "3k0"
+            }
+        },
+        {
+            "slug": "east-exit",
+            "text": "There's a convenience store at the east exit",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTkwMjc4Mw"
+            }
+        },
+        {
+            "slug": "west-exit",
+            "text": "The west exit is on the left",
+            "photo": {
+                "source": "thecatapi",
+                "id": "mCbyxNhMR"
+            }
+        }
+    ]
+}

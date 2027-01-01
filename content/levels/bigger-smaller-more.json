@@ -1,0 +1,79 @@
+{
+    "$schema": "../schema/level.schema.json",
+    "title": "Bigger, Smaller, More",
+    "icon": "straight-ruler",
+    "concepts": [
+        {
+            "slug": "many",
+            "text": "Many",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTgzNjE1MA"
+            }
+        },
+        {
+            "slug": "few",
+            "text": "Few",
+            "photo": {
+                "source": "thecatapi",
+                "id": "3ep"
+            }
+        },
+        {
+            "slug": "spacious",
+            "text": "Spacious",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTg1ODAwMg"
+            }
+        },
+        {
+            "slug": "narrow-cramped",
+            "text": "Narrow, cramped",
+            "photo": {
+                "source": "thecatapi",
+                "id": "98i"
+            }
+        },
+        {
+            "slug": "strong",
+            "text": "Strong",
+            "photo": {
+                "source": "thecatapi",
+                "id": "LIQSvUemz"
+            }
+        },
+        {
+            "slug": "weak",
+            "text": "Weak",
+            "photo": {
+                "source": "thecatapi",
+                "id": "1gd"
+            }
+        },
+        {
+            "slug": "dark",
+            "text": "Dark",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTUxMjE3MA"
+            }
+        },
+        {
+            "slug": "bright",
+            "text": "Bright",
+            "photo": {
+                "source": "thecatapi",
+                "id": "1r2"
+            }
+        },
+        {
+            "slug": "fresh",
+            "text": "Fresh",
+            "photo": {
+                "source": "thecatapi",
+                "id": "60m"
+            }
+        }
+    ]
+}

@@ -1,0 +1,103 @@
+{
+    "$schema": "../schema/level.schema.json",
+    "title": "Describing It All",
+    "icon": "sparkles",
+    "concepts": [
+        {
+            "slug": "scary",
+            "text": "Scary",
+            "photo": {
+                "source": "thecatapi",
+                "id": "IHSVL8pZB"
+            }
+        },
+        {
+            "slug": "deep",
+            "text": "Deep",
+            "photo": {
+                "source": "thecatapi",
+                "id": "hd-zs3918"
+            }
+        },
+        {
+            "slug": "shallow",
+            "text": "Shallow",
+            "photo": {
+                "source": "thecatapi",
+                "id": "2rd"
+            }
+        },
+        {
+            "slug": "soft",
+            "text": "Soft",
+            "photo": {
+                "source": "thecatapi",
+                "id": "ftmw29QPb"
+            }
+        },
+        {
+            "slug": "hard-firm",
+            "text": "Hard (firm)",
+            "photo": {
+                "source": "thecatapi",
+                "id": "6ff"
+            }
+        },
+        {
+            "slug": "fine-detailed",
+            "text": "Fine, detailed",
+            "photo": {
+                "source": "thecatapi",
+                "id": "7l3"
+            }
+        },
+        {
+            "slug": "wonderful",
+            "text": "Wonderful",
+            "photo": {
+                "source": "thecatapi",
+                "id": "vnX_FS-F_"
+            }
+        },
+        {
+            "slug": "funny-odd",
+            "text": "Funny, odd",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTUwMTUwNQ"
+            }
+        },
+        {
+            "slug": "simple",
+            "text": "Simple",
+            "photo": {
+                "source": "thecatapi",
+                "id": "EzYYrmFp7"
+            }
+        },
+        {
+            "slug": "complicated",
+            "text": "Complicated",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTkxNTU2MA"
+            }
+        },
+        {
+            "slug": "inconvenient",
+            "text": "Inconvenient",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTg3Mzk5Mw"
+            }
+        },
+        {
+            "slug": "special",
+            "text": "Special",
+            "photo": {
+                "source": "thecatapi",
+                "id": "DYOqsRy9f"
+            }
+        }
+    ]
+}

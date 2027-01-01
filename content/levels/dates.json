@@ -1,0 +1,95 @@
+{
+    "$schema": "../schema/level.schema.json",
+    "title": "Dates",
+    "icon": "input-numbers",
+    "concepts": [
+        {
+            "slug": "the-1st",
+            "text": "Today is the 1st",
+            "photo": {
+                "source": "thecatapi",
+                "id": "6CrQ8UhPT"
+            }
+        },
+        {
+            "slug": "the-2nd",
+            "text": "The test is on the 2nd",
+            "photo": {
+                "source": "thecatapi",
+                "id": "309"
+            }
+        },
+        {
+            "slug": "the-3rd",
+            "text": "The 3rd is a day off",
+            "photo": {
+                "source": "thecatapi",
+                "id": "5r5"
+            }
+        },
+        {
+            "slug": "the-4th",
+            "text": "My birthday is the 4th",
+            "photo": {
+                "source": "thecatapi",
+                "id": "93p"
+            }
+        },
+        {
+            "slug": "the-5th",
+            "text": "I'm meeting a friend on the 5th",
+            "photo": {
+                "source": "thecatapi",
+                "id": "2ob"
+            }
+        },
+        {
+            "slug": "the-6th",
+            "text": "I'm watching a movie on the 6th",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTUyODQzNg"
+            }
+        },
+        {
+            "slug": "the-7th",
+            "text": "The date is on the 7th",
+            "photo": {
+                "source": "thecatapi",
+                "id": "7ps"
+            }
+        },
+        {
+            "slug": "the-8th",
+            "text": "I clean on the 8th",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MjAzNzg1Nw"
+            }
+        },
+        {
+            "slug": "the-9th",
+            "text": "The concert is on the 9th",
+            "photo": {
+                "source": "thecatapi",
+                "id": "598"
+            }
+        },
+        {
+            "slug": "the-10th",
+            "text": "The party is on the 10th",
+            "photo": {
+                "source": "thecatapi",
+                "id": "8tq"
+            }
+        },
+        {
+            "slug": "the-20th",
+            "text": "I'm going on a trip on the 20th",
+            "photo": {
+                "source": "thecatapi",
+                "id": "6po"
+            }
+        }
+    ]
+}

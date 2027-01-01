@@ -1,0 +1,206 @@
+{
+    "$schema": "../../schema/translation.schema.json",
+    "title": "きせつと てんき",
+    "phrases": {
+        "season": {
+            "text": "いい季節です",
+            "readingText": "いいきせつです",
+            "readingDistractors": ["いいきぜつです", "いいきせいです", "いいぎせつです"],
+            "segments": [
+                {
+                    "text": "いい"
+                },
+                {
+                    "text": "季",
+                    "reading": "き"
+                },
+                {
+                    "text": "節",
+                    "reading": "せつ"
+                },
+                {
+                    "text": "です"
+                }
+            ]
+        },
+        "spring": {
+            "text": "春の公園です",
+            "readingText": "はるのこうえんです",
+            "readingDistractors": ["ばるのこうえんです", "はろのこうえんです", "しゅんのこうえんです"],
+            "segments": [
+                {
+                    "text": "春",
+                    "reading": "はる"
+                },
+                {
+                    "text": "の"
+                },
+                {
+                    "text": "公",
+                    "reading": "こう"
+                },
+                {
+                    "text": "園",
+                    "reading": "えん"
+                },
+                {
+                    "text": "です"
+                }
+            ]
+        },
+        "summer": {
+            "text": "夏は暑いです",
+            "readingText": "なつはあついです",
+            "readingDistractors": ["なづはあついです", "かはあついです", "なっつはあついです"],
+            "segments": [
+                {
+                    "text": "夏",
+                    "reading": "なつ"
+                },
+                {
+                    "text": "は"
+                },
+                {
+                    "text": "暑",
+                    "reading": "あつ"
+                },
+                {
+                    "text": "いです"
+                }
+            ]
+        },
+        "autumn": {
+            "text": "秋の山はきれいです",
+            "readingText": "あきのやまはきれいです",
+            "readingDistractors": ["あぎのやまはきれいです", "しゅうのやまはきれいです", "あかのやまはきれいです"],
+            "segments": [
+                {
+                    "text": "秋",
+                    "reading": "あき"
+                },
+                {
+                    "text": "の"
+                },
+                {
+                    "text": "山",
+                    "reading": "やま"
+                },
+                {
+                    "text": "はきれいです"
+                }
+            ]
+        },
+        "winter": {
+            "text": "冬は寒いです",
+            "readingText": "ふゆはさむいです",
+            "readingDistractors": ["ふうはさむいです", "ぶゆはさむいです", "とうはさむいです"],
+            "segments": [
+                {
+                    "text": "冬",
+                    "reading": "ふゆ"
+                },
+                {
+                    "text": "は"
+                },
+                {
+                    "text": "寒",
+                    "reading": "さむ"
+                },
+                {
+                    "text": "いです"
+                }
+            ]
+        },
+        "weather": {
+            "text": "天気",
+            "readingText": "てんき",
+            "readingDistractors": ["でんき", "てんぎ", "てんけ"],
+            "segments": [
+                {
+                    "text": "天",
+                    "reading": "てん"
+                },
+                {
+                    "text": "気",
+                    "reading": "き"
+                }
+            ]
+        },
+        "warm": {
+            "text": "暖かい",
+            "readingText": "あたたかい",
+            "readingDistractors": ["あたかい", "あだたかい", "あたたがい"],
+            "segments": [
+                {
+                    "text": "暖",
+                    "reading": "あたた"
+                },
+                {
+                    "text": "かい"
+                }
+            ]
+        },
+        "cherry-blossom-viewing": {
+            "text": "花見",
+            "readingText": "はなみ",
+            "readingDistractors": ["はなび", "はなけん", "かみ"],
+            "segments": [
+                {
+                    "text": "花",
+                    "reading": "はな"
+                },
+                {
+                    "text": "見",
+                    "reading": "み"
+                }
+            ]
+        },
+        "cherry-blossom": {
+            "text": "桜",
+            "readingText": "さくら",
+            "readingDistractors": ["ざくら", "さぐら", "さくな"],
+            "segments": [
+                {
+                    "text": "桜",
+                    "reading": "さくら"
+                }
+            ]
+        },
+        "flower": {
+            "text": "花",
+            "readingText": "はな",
+            "readingDistractors": ["ばな", "はら", "はね"],
+            "segments": [
+                {
+                    "text": "花",
+                    "reading": "はな"
+                }
+            ]
+        },
+        "sky": {
+            "text": "空",
+            "readingText": "そら",
+            "readingDistractors": ["ぞら", "そろ", "そな"],
+            "segments": [
+                {
+                    "text": "空",
+                    "reading": "そら"
+                }
+            ]
+        },
+        "sunny-weather": {
+            "text": "晴れ",
+            "readingText": "はれ",
+            "readingDistractors": ["ばれ", "あれ", "せいれ"],
+            "segments": [
+                {
+                    "text": "晴",
+                    "reading": "は"
+                },
+                {
+                    "text": "れ"
+                }
+            ]
+        }
+    }
+}

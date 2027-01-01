@@ -1,0 +1,114 @@
+{
+    "$schema": "../../schema/translation.schema.json",
+    "title": "いえの なか",
+    "phrases": {
+        "garden": {
+            "text": "庭",
+            "readingText": "にわ",
+            "readingDistractors": ["にば", "みわ", "にえ"],
+            "segments": [
+                {
+                    "text": "庭",
+                    "reading": "にわ"
+                }
+            ]
+        },
+        "kitchen": {
+            "text": "台所",
+            "readingText": "だいどころ",
+            "readingDistractors": ["だいところ", "たいどころ", "だいしょ"],
+            "segments": [
+                {
+                    "text": "台",
+                    "reading": "だい"
+                },
+                {
+                    "text": "所",
+                    "reading": "どころ"
+                }
+            ]
+        },
+        "living-room": {
+            "text": "居間",
+            "readingText": "いま",
+            "readingDistractors": ["いかん", "いあいだ", "きょま"],
+            "segments": [
+                {
+                    "text": "居",
+                    "reading": "い"
+                },
+                {
+                    "text": "間",
+                    "reading": "ま"
+                }
+            ]
+        },
+        "childs-room": {
+            "text": "子ども部屋",
+            "readingText": "こどもべや",
+            "readingDistractors": ["こどもへや", "こどもべいや", "こどもぶや"],
+            "segments": [
+                {
+                    "text": "子",
+                    "reading": "こ"
+                },
+                {
+                    "text": "ども"
+                },
+                {
+                    "text": "部",
+                    "reading": "べ"
+                },
+                {
+                    "text": "屋",
+                    "reading": "や"
+                }
+            ]
+        },
+        "table": {
+            "text": "テーブル",
+            "readingText": "テーブル"
+        },
+        "sofa": {
+            "text": "ソファー",
+            "readingText": "ソファー"
+        },
+        "bed": {
+            "text": "ベッド",
+            "readingText": "ベッド"
+        },
+        "bookshelf": {
+            "text": "本だな",
+            "readingText": "ほんだな",
+            "readingDistractors": ["ぼんだな", "もとだな", "ほんだんな"],
+            "segments": [
+                {
+                    "text": "本",
+                    "reading": "ほん"
+                },
+                {
+                    "text": "だな"
+                }
+            ]
+        },
+        "refrigerator": {
+            "text": "れいぞうこ",
+            "readingText": "れいぞうこ"
+        },
+        "safe": {
+            "text": "金庫",
+            "readingText": "きんこ",
+            "readingDistractors": ["ぎんこ", "きんこう", "かねこ"],
+            "segments": [
+                {
+                    "text": "金",
+                    "reading": "きん"
+                },
+                {
+                    "text": "庫",
+                    "reading": "こ"
+                }
+            ]
+        }
+    }
+}

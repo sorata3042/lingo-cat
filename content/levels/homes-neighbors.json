@@ -1,0 +1,87 @@
+{
+    "$schema": "../schema/level.schema.json",
+    "title": "Homes & Neighbors",
+    "icon": "house-with-garden",
+    "concepts": [
+        {
+            "slug": "house",
+            "text": "House",
+            "photo": {
+                "source": "thecatapi",
+                "id": "BjIppqbNI"
+            }
+        },
+        {
+            "slug": "japanese-style-room",
+            "text": "Japanese-style room",
+            "photo": {
+                "source": "thecatapi",
+                "id": "9hn"
+            }
+        },
+        {
+            "slug": "neighborhood",
+            "text": "Neighborhood",
+            "photo": {
+                "source": "thecatapi",
+                "id": "9mj"
+            }
+        },
+        {
+            "slug": "nearby",
+            "text": "There is a cat near the station",
+            "photo": {
+                "source": "thecatapi",
+                "id": "9l1"
+            }
+        },
+        {
+            "slug": "far-away",
+            "text": "There is a cat in the distance",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTg4MjIwNg"
+            }
+        },
+        {
+            "slug": "address",
+            "text": "Address",
+            "photo": {
+                "source": "thecatapi",
+                "id": "O094iZPHN"
+            }
+        },
+        {
+            "slug": "resident",
+            "text": "Resident",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTkwMTc1MA"
+            }
+        },
+        {
+            "slug": "housework",
+            "text": "Housework",
+            "photo": {
+                "source": "thecatapi",
+                "id": "IFLjrNmc3"
+            }
+        },
+        {
+            "slug": "put-place",
+            "text": "Put, place",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTgzMzEyNQ"
+            }
+        },
+        {
+            "slug": "stack",
+            "text": "Stack",
+            "photo": {
+                "source": "thecatapi",
+                "id": "ii"
+            }
+        }
+    ]
+}

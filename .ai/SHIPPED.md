@@ -338,6 +338,26 @@ the current design: for how the app works today, read [`ARCHITECTURE.md`](ARCHIT
     - [x] T1: Review batch size & pure batching helper. **Scope:** `src/lib/srs.ts`, `src/lib/srs.test.ts`. Export `REVIEW_BATCH_SIZE = 10` and a pure `takeReviewBatch(dueCardIds, size = REVIEW_BATCH_SIZE)` that returns the first `size` ids in order (the input is already most-overdue-first from `getDueCardIds`). Non-positive or non-integer `size` falls back to `REVIEW_BATCH_SIZE`, and the input is never mutated. **Done when:** Vitest covers 0, fewer than 10, exactly 10 and more than 10 due ids (order kept, most overdue first), a custom size, invalid sizes, and no input mutation.
     - [x] T2: Batched Review rounds: session start, summary actions & Home label. **Scope:** `src/components/LingoCatApp.tsx`, `src/components/QuizSession.tsx`, `tests/e2e/session.spec.ts`, `tests/e2e/fixtures.ts`. (a) `createSessionView` caps `view=review` sessions with `takeReviewBatch` (most overdue first); deep links and reload restore keep working unchanged. (b) Home button: `Review All Due (N)` when `N <= 10`, `Review next 10 (N due)` when `N > 10`, unchanged `Nothing due right now` at 0. (c) `QuizSession` gets an optional `reviewRemaining?: number` prop (undefined = level quiz, summary unchanged with `Quiz again`). `LingoCatApp` computes it for review sessions from the store snapshot (`getDueCardIds(progress, session.pairKey, pool ids, clock).length`, never reading the clock during render). On the summary: when `> 0`, the primary green button reads `Keep going · Review next {min(10, n)} ({n} remaining)` (Enter) and calls `onRestart` (`continueWith(review route)`, which **replaces** the finished entry); when `0`, show `All caught up!` and make `Back to path` the green primary (Enter → `onExit`) with no `Quiz again`. `Back to path` stays as the text link otherwise. **Done when:** E2E (after learning all 3 levels, 24 cards due) shows `Review next 10 (24 due)`. The round has 10 first-try questions, and the summary offers `Keep going · Review next 10 (14 remaining)`. Pressing it starts round 2 without growing `history.length`, and Back from round 2 lands on Home. A review with ≤ 10 due shows `Review All Due (N)` and ends with `All caught up!`. Existing specs and `tsc`/lint pass.
 
+- [x] **Story 20: Japanese Vocabulary from School Lessons**
+  - **Owner-driven**: agents put photos on the words and draft the content; the owner reviews the words and the Japanese one section at a time.
+  - **Status**: Beginner 1–8 hold 1,441 cards in 164 units. At the owner's request, Beginner 2–8 skipped the per-section checkpoints below; that review is now Story 37.
+  - **User Goal**: As a learner who has finished the opening 24 cards, I want the vocabulary from my language school, grouped by subject and topped up with JLPT N5 words, so that the app supports my classes and keeps giving me reviews.
+  - **Acceptance Criteria**:
+    - Beginner 1 is the Warm-up. Beginner 2–5 follow Nihongo1 (Lessons 1–4, 5–7, 8–10, 11–12). Beginner 6–8 follow Nihongo2 with Genki 2, in lesson order. Each unit covers one subject (fruit with fruit) and holds 4–12 cards. A section may ship a few units at a time.
+    - Sources, drafts and the word list stay in `.vocab/`, which is git-ignored because the repo is public. School example sentences and illustrations are never copied.
+    - A word a cat photo can't show is taught in a short phrase with at most one new word. There are no written mnemonics.
+    - A word may come back in a later unit inside a new phrase, with its own photo.
+    - Checkpoints: the owner approves the word list, then the Japanese one section at a time.
+    - The agent puts its best photo on every word it can and lists weak matches and words without one. It never replaces a photo the owner chose; the owner swaps any photo later with `npm run photos -- curate`.
+    - When drafting a section, move its saved photos from `.vocab/photos.json` (keyed `planned:<word>:<reading>`) into the new concepts, and Unsplash JPEGs from `.vocab/photos/` into `public/cats/` with their `sources.json` entries.
+    - Each concept has English, Japanese, reading, three `readingDistractors`, per-kanji `segments` and a photo. Other languages may lag ("Coming soon").
+    - First release: the Warm-up words.
+    - E2E specs stop assuming three units or 24 cards.
+    - If the N5 list is used, credit Jonathan Waller's JLPT Resources (tanos.co.uk, CC BY) in `THIRD_PARTY_NOTICES.md`.
+  - **Edge Cases**:
+    - Existing `cardId` keys (`<slug>-cat-01`) never change, so current progress keeps working.
+    - Words with the same English need distinct wording ("Hot (weather)", "Hot (to touch)"), since a text can't repeat within a language.
+
 - [x] **Story 25: Japanese Content Checks & Reading Distractor Fix**
   - **Priority**: P1 (#1)
   - **User Goal**: As the owner writing Japanese content by hand, I want the build to catch content mistakes that silently weaken quizzes, so that a growing syllabus stays trustworthy without manual re-checking.

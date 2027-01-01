@@ -1,0 +1,71 @@
+{
+    "$schema": "../schema/level.schema.json",
+    "title": "At the Table",
+    "icon": "fork-and-knife",
+    "concepts": [
+        {
+            "slug": "plate",
+            "text": "Plate",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MjA4ODM4NA"
+            }
+        },
+        {
+            "slug": "rice-bowl",
+            "text": "Rice bowl",
+            "photo": {
+                "source": "thecatapi",
+                "id": "2mj"
+            }
+        },
+        {
+            "slug": "spoon",
+            "text": "Spoon",
+            "photo": {
+                "source": "thecatapi",
+                "id": "438"
+            }
+        },
+        {
+            "slug": "fork",
+            "text": "Fork",
+            "photo": {
+                "source": "thecatapi",
+                "id": "7TcOPE3SC"
+            }
+        },
+        {
+            "slug": "knife",
+            "text": "Knife",
+            "photo": {
+                "source": "thecatapi",
+                "id": "1f1"
+            }
+        },
+        {
+            "slug": "cold-to-touch",
+            "text": "Cold (to touch)",
+            "photo": {
+                "source": "thecatapi",
+                "id": "27v"
+            }
+        },
+        {
+            "slug": "lukewarm",
+            "text": "Lukewarm",
+            "photo": {
+                "source": "thecatapi",
+                "id": "93i"
+            }
+        },
+        {
+            "slug": "set-out-line-up",
+            "text": "Set out, line up",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTU5OTYwMQ"
+            }
+        }
+    ]
+}

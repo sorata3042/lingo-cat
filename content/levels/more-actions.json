@@ -1,0 +1,103 @@
+{
+    "$schema": "../schema/level.schema.json",
+    "title": "More Actions",
+    "icon": "counterclockwise-arrows-button",
+    "concepts": [
+        {
+            "slug": "work-do-a-job",
+            "text": "Work (do a job)",
+            "photo": {
+                "source": "thecatapi",
+                "id": "5cq"
+            }
+        },
+        {
+            "slug": "take-lessons",
+            "text": "Take piano lessons",
+            "photo": {
+                "source": "thecatapi",
+                "id": "4o9"
+            }
+        },
+        {
+            "slug": "start",
+            "text": "The movie starts",
+            "photo": {
+                "source": "thecatapi",
+                "id": "3ef"
+            }
+        },
+        {
+            "slug": "end",
+            "text": "Work ends",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTg5MzE4Ng"
+            }
+        },
+        {
+            "slug": "open-by-itself",
+            "text": "The door opens",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTYwMzUxNg"
+            }
+        },
+        {
+            "slug": "close-by-itself",
+            "text": "The shop closes",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MjA2NjY4MQ"
+            }
+        },
+        {
+            "slug": "cross",
+            "text": "Cross",
+            "photo": {
+                "source": "thecatapi",
+                "id": "t4f-Ov8YD"
+            }
+        },
+        {
+            "slug": "hand-over",
+            "text": "Hand over",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTY4MDEyOA"
+            }
+        },
+        {
+            "slug": "give-back",
+            "text": "Give back",
+            "photo": {
+                "source": "thecatapi",
+                "id": "30e"
+            }
+        },
+        {
+            "slug": "line-up",
+            "text": "Line up",
+            "photo": {
+                "source": "thecatapi",
+                "id": "592"
+            }
+        },
+        {
+            "slug": "be-in-trouble",
+            "text": "Be in trouble",
+            "photo": {
+                "source": "thecatapi",
+                "id": "3hi"
+            }
+        },
+        {
+            "slug": "climb",
+            "text": "Climb",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTY0NTk1MQ"
+            }
+        }
+    ]
+}

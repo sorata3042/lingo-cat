@@ -1,0 +1,196 @@
+{
+    "$schema": "../../schema/translation.schema.json",
+    "title": "どのくらい",
+    "phrases": {
+        "sometimes": {
+            "text": "ときどきピクニックをします",
+            "readingText": "ときどきピクニックをします"
+        },
+        "often": {
+            "text": "よくカフェに行きます",
+            "readingText": "よくカフェにいきます",
+            "readingDistractors": ["よくカフェにいぎます", "よくカフェにいります", "よくカフェにこうきます"],
+            "segments": [
+                {
+                    "text": "よくカフェに"
+                },
+                {
+                    "text": "行",
+                    "reading": "い"
+                },
+                {
+                    "text": "きます"
+                }
+            ]
+        },
+        "not-very": {
+            "text": "今日はあまり寒くないです",
+            "readingText": "きょうはあまりさむくないです",
+            "readingDistractors": [
+                "きょうはあまりざむくないです",
+                "きょうはあまりさもくないです",
+                "きょうはあまりかんくないです"
+            ],
+            "segments": [
+                {
+                    "text": "今日",
+                    "reading": "きょう"
+                },
+                {
+                    "text": "はあまり"
+                },
+                {
+                    "text": "寒",
+                    "reading": "さむ"
+                },
+                {
+                    "text": "くないです"
+                }
+            ]
+        },
+        "not-at-all": {
+            "text": "全然分かりません",
+            "readingText": "ぜんぜんわかりません",
+            "readingDistractors": ["せんぜんわかりません", "ぜんせんわかりません", "ぜんねんわかりません"],
+            "segments": [
+                {
+                    "text": "全",
+                    "reading": "ぜん"
+                },
+                {
+                    "text": "然",
+                    "reading": "ぜん"
+                },
+                {
+                    "text": "分",
+                    "reading": "わ"
+                },
+                {
+                    "text": "かりません"
+                }
+            ]
+        },
+        "always": {
+            "text": "猫はいつも元気です",
+            "readingText": "ねこはいつもげんきです",
+            "readingDistractors": ["ねこはいつもけんきです", "ねこはいつもげんぎです", "ねこはいつももとけです"],
+            "segments": [
+                {
+                    "text": "猫",
+                    "reading": "ねこ"
+                },
+                {
+                    "text": "はいつも"
+                },
+                {
+                    "text": "元",
+                    "reading": "げん"
+                },
+                {
+                    "text": "気",
+                    "reading": "き"
+                },
+                {
+                    "text": "です"
+                }
+            ]
+        },
+        "a-little": {
+            "text": "水を少し飲みます",
+            "readingText": "みずをすこしのみます",
+            "readingDistractors": ["みずをすごしのみます", "みずをすくしのみます", "みずをしょうしのみます"],
+            "segments": [
+                {
+                    "text": "水",
+                    "reading": "みず"
+                },
+                {
+                    "text": "を"
+                },
+                {
+                    "text": "少",
+                    "reading": "すこ"
+                },
+                {
+                    "text": "し"
+                },
+                {
+                    "text": "飲",
+                    "reading": "の"
+                },
+                {
+                    "text": "みます"
+                }
+            ]
+        },
+        "a-lot": {
+            "text": "たくさん",
+            "readingText": "たくさん"
+        },
+        "all": {
+            "text": "全部",
+            "readingText": "ぜんぶ",
+            "readingDistractors": ["せんぶ", "ぜんふ", "ぜんべ"],
+            "segments": [
+                {
+                    "text": "全",
+                    "reading": "ぜん"
+                },
+                {
+                    "text": "部",
+                    "reading": "ぶ"
+                }
+            ]
+        },
+        "only": {
+            "text": "魚だけ食べます",
+            "readingText": "さかなだけたべます",
+            "readingDistractors": ["さがなだけたべます", "さかなだけだべます", "ぎょだけたべます"],
+            "segments": [
+                {
+                    "text": "魚",
+                    "reading": "さかな"
+                },
+                {
+                    "text": "だけ"
+                },
+                {
+                    "text": "食",
+                    "reading": "た"
+                },
+                {
+                    "text": "べます"
+                }
+            ]
+        },
+        "around-a-time": {
+            "text": "八時頃に起きます",
+            "readingText": "はちじごろにおきます",
+            "readingDistractors": ["はちじこるにおきます", "はちじごろうにおきます", "はちじこうにおきます"],
+            "segments": [
+                {
+                    "text": "八",
+                    "reading": "はち"
+                },
+                {
+                    "text": "時",
+                    "reading": "じ"
+                },
+                {
+                    "text": "頃",
+                    "reading": "ごろ"
+                },
+                {
+                    "text": "に"
+                },
+                {
+                    "text": "起",
+                    "reading": "お"
+                },
+                {
+                    "text": "きます"
+                }
+            ]
+        }
+    }
+}

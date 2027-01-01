@@ -1,0 +1,178 @@
+{
+    "$schema": "../../schema/translation.schema.json",
+    "title": "いくつ？",
+    "phrases": {
+        "one-thing": {
+            "text": "これを一つください",
+            "readingText": "これをひとつください",
+            "readingDistractors": ["これをひどつください", "これをひとづください", "これをいちつください"],
+            "segments": [
+                {
+                    "text": "これを"
+                },
+                {
+                    "text": "一",
+                    "reading": "ひと"
+                },
+                {
+                    "text": "つください"
+                }
+            ]
+        },
+        "two-things": {
+            "text": "ご飯を二つください",
+            "readingText": "ごはんをふたつください",
+            "readingDistractors": ["ごはんをふだつください", "ごはんをぶたつください", "ごはんをにつください"],
+            "segments": [
+                {
+                    "text": "ご"
+                },
+                {
+                    "text": "飯",
+                    "reading": "はん"
+                },
+                {
+                    "text": "を"
+                },
+                {
+                    "text": "二",
+                    "reading": "ふた"
+                },
+                {
+                    "text": "つください"
+                }
+            ]
+        },
+        "three-things": {
+            "text": "みかんは三つです",
+            "readingText": "みかんはみっつです",
+            "readingDistractors": ["みかんはさんつです", "みかんはみっづです", "みかんはむっつです"],
+            "segments": [
+                {
+                    "text": "みかんは"
+                },
+                {
+                    "text": "三",
+                    "reading": "みっ"
+                },
+                {
+                    "text": "つです"
+                }
+            ]
+        },
+        "four-things": {
+            "text": "荷物は四つです",
+            "readingText": "にもつはよっつです",
+            "readingDistractors": ["にもつはよんつです", "にもつはよっづです", "にもつはやっつです"],
+            "segments": [
+                {
+                    "text": "荷",
+                    "reading": "に"
+                },
+                {
+                    "text": "物",
+                    "reading": "もつ"
+                },
+                {
+                    "text": "は"
+                },
+                {
+                    "text": "四",
+                    "reading": "よっ"
+                },
+                {
+                    "text": "つです"
+                }
+            ]
+        },
+        "five-things": {
+            "text": "ケーキを五つください",
+            "readingText": "ケーキをいつつください",
+            "readingDistractors": ["ケーキをいっつください", "ケーキをごつください", "ケーキをいづつください"],
+            "segments": [
+                {
+                    "text": "ケーキを"
+                },
+                {
+                    "text": "五",
+                    "reading": "いつ"
+                },
+                {
+                    "text": "つください"
+                }
+            ]
+        },
+        "six-things": {
+            "text": "レモンは六つです",
+            "readingText": "レモンはむっつです",
+            "readingDistractors": ["レモンはろくつです", "レモンはむっづです", "レモンはもっつです"],
+            "segments": [
+                {
+                    "text": "レモンは"
+                },
+                {
+                    "text": "六",
+                    "reading": "むっ"
+                },
+                {
+                    "text": "つです"
+                }
+            ]
+        },
+        "seven-things": {
+            "text": "部屋は七つです",
+            "readingText": "へやはななつです",
+            "readingDistractors": ["へやはしちつです", "へやはななづです", "へやはなのつです"],
+            "segments": [
+                {
+                    "text": "部屋",
+                    "reading": "へや"
+                },
+                {
+                    "text": "は"
+                },
+                {
+                    "text": "七",
+                    "reading": "なな"
+                },
+                {
+                    "text": "つです"
+                }
+            ]
+        },
+        "eight-things": {
+            "text": "りんごを八つください",
+            "readingText": "りんごをやっつください",
+            "readingDistractors": ["りんごをはちつください", "りんごをやっづください", "りんごをよっつください"],
+            "segments": [
+                {
+                    "text": "りんごを"
+                },
+                {
+                    "text": "八",
+                    "reading": "やっ"
+                },
+                {
+                    "text": "つください"
+                }
+            ]
+        },
+        "nine-things": {
+            "text": "カップは九つです",
+            "readingText": "カップはここのつです",
+            "readingDistractors": ["カップはきゅうつです", "カップはこごのつです", "カップはここのづです"],
+            "segments": [
+                {
+                    "text": "カップは"
+                },
+                {
+                    "text": "九",
+                    "reading": "ここの"
+                },
+                {
+                    "text": "つです"
+                }
+            ]
+        }
+    }
+}

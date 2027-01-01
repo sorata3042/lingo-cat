@@ -1,0 +1,166 @@
+{
+    "$schema": "../../schema/translation.schema.json",
+    "title": "いえとひっこし",
+    "phrases": {
+        "window": {
+            "text": "窓",
+            "readingText": "まど",
+            "readingDistractors": ["まと", "まどう", "もど"],
+            "segments": [
+                {
+                    "text": "窓",
+                    "reading": "まど"
+                }
+            ]
+        },
+        "futon": {
+            "text": "ふとん",
+            "readingText": "ふとん"
+        },
+        "rent": {
+            "text": "家賃が高いです",
+            "readingText": "やちんがたかいです",
+            "readingDistractors": ["かちんがたかいです", "いえちんがたかいです", "やじんがたかいです"],
+            "segments": [
+                {
+                    "text": "家",
+                    "reading": "や"
+                },
+                {
+                    "text": "賃",
+                    "reading": "ちん"
+                },
+                {
+                    "text": "が"
+                },
+                {
+                    "text": "高",
+                    "reading": "たか"
+                },
+                {
+                    "text": "いです"
+                }
+            ]
+        },
+        "moving-house": {
+            "text": "引っ越し",
+            "readingText": "ひっこし",
+            "readingDistractors": ["ひこし", "ひっごし", "ひっこうし"],
+            "segments": [
+                {
+                    "text": "引",
+                    "reading": "ひ"
+                },
+                {
+                    "text": "っ"
+                },
+                {
+                    "text": "越",
+                    "reading": "こ"
+                },
+                {
+                    "text": "し"
+                }
+            ]
+        },
+        "move-house": {
+            "text": "引っ越します",
+            "readingText": "ひっこします",
+            "readingDistractors": ["ひこします", "ひっごします", "ひっこうします"],
+            "segments": [
+                {
+                    "text": "引",
+                    "reading": "ひ"
+                },
+                {
+                    "text": "っ"
+                },
+                {
+                    "text": "越",
+                    "reading": "こ"
+                },
+                {
+                    "text": "します"
+                }
+            ]
+        },
+        "lobby": {
+            "text": "ロビー",
+            "readingText": "ロビー"
+        },
+        "light-electricity": {
+            "text": "電気",
+            "readingText": "でんき",
+            "readingDistractors": ["てんき", "でんぎ", "でんけ"],
+            "segments": [
+                {
+                    "text": "電",
+                    "reading": "でん"
+                },
+                {
+                    "text": "気",
+                    "reading": "き"
+                }
+            ]
+        },
+        "air-conditioner": {
+            "text": "エアコン",
+            "readingText": "エアコン"
+        },
+        "radio": {
+            "text": "ラジオ",
+            "readingText": "ラジオ"
+        },
+        "your-home-polite": {
+            "text": "ここは大家さんのお宅ですか",
+            "readingText": "ここはおおやさんのおたくですか",
+            "readingDistractors": [
+                "ここはおおやさんのおだくですか",
+                "ここはおおやさんのおとくですか",
+                "ここはおおやさんのおたっくですか"
+            ],
+            "segments": [
+                {
+                    "text": "ここは"
+                },
+                {
+                    "text": "大",
+                    "reading": "おお"
+                },
+                {
+                    "text": "家",
+                    "reading": "や"
+                },
+                {
+                    "text": "さんのお"
+                },
+                {
+                    "text": "宅",
+                    "reading": "たく"
+                },
+                {
+                    "text": "ですか"
+                }
+            ]
+        },
+        "heater": {
+            "text": "ストーブ",
+            "readingText": "ストーブ"
+        },
+        "ashtray": {
+            "text": "灰皿",
+            "readingText": "はいざら",
+            "readingDistractors": ["はいさら", "かいざら", "ばいざら"],
+            "segments": [
+                {
+                    "text": "灰",
+                    "reading": "はい"
+                },
+                {
+                    "text": "皿",
+                    "reading": "ざら"
+                }
+            ]
+        }
+    }
+}

@@ -1,0 +1,95 @@
+{
+    "$schema": "../schema/level.schema.json",
+    "title": "Crash, Slip, Run",
+    "icon": "collision",
+    "concepts": [
+        {
+            "slug": "break-down",
+            "text": "Break down",
+            "photo": {
+                "source": "thecatapi",
+                "id": "2q9"
+            }
+        },
+        {
+            "slug": "shatter",
+            "text": "Shatter",
+            "photo": {
+                "source": "thecatapi",
+                "id": "9l7"
+            }
+        },
+        {
+            "slug": "collapse",
+            "text": "Collapse",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTgzNTcxMQ"
+            }
+        },
+        {
+            "slug": "fall-off",
+            "text": "Fall off",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTg1MDA0Nw"
+            }
+        },
+        {
+            "slug": "get-wet",
+            "text": "Get wet",
+            "photo": {
+                "source": "thecatapi",
+                "id": "9r4"
+            }
+        },
+        {
+            "slug": "shake-sway",
+            "text": "Shake, sway",
+            "photo": {
+                "source": "thecatapi",
+                "id": "nd9FDCrLY"
+            }
+        },
+        {
+            "slug": "slip-slide",
+            "text": "Slip, slide",
+            "photo": {
+                "source": "thecatapi",
+                "id": "yZE2JpeXz"
+            }
+        },
+        {
+            "slug": "run-away",
+            "text": "Run away",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MjA0NTYwOA"
+            }
+        },
+        {
+            "slug": "be-surprised",
+            "text": "Be surprised",
+            "photo": {
+                "source": "thecatapi",
+                "id": "gZiG70w_u"
+            }
+        },
+        {
+            "slug": "make-a-racket",
+            "text": "Make a racket",
+            "photo": {
+                "source": "thecatapi",
+                "id": "4u8"
+            }
+        },
+        {
+            "slug": "steal",
+            "text": "Steal",
+            "photo": {
+                "source": "thecatapi",
+                "id": "2rl"
+            }
+        }
+    ]
+}

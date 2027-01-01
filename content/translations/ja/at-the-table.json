@@ -1,0 +1,78 @@
+{
+    "$schema": "../../schema/translation.schema.json",
+    "title": "テーブルのうえ",
+    "phrases": {
+        "plate": {
+            "text": "お皿",
+            "readingText": "おさら",
+            "readingDistractors": ["おざら", "おさな", "おさあら"],
+            "segments": [
+                {
+                    "text": "お"
+                },
+                {
+                    "text": "皿",
+                    "reading": "さら"
+                }
+            ]
+        },
+        "rice-bowl": {
+            "text": "茶わん",
+            "readingText": "ちゃわん",
+            "readingDistractors": ["ちゃばん", "さわん", "ちゃうわん"],
+            "segments": [
+                {
+                    "text": "茶",
+                    "reading": "ちゃ"
+                },
+                {
+                    "text": "わん"
+                }
+            ]
+        },
+        "spoon": {
+            "text": "スプーン",
+            "readingText": "スプーン"
+        },
+        "fork": {
+            "text": "フォーク",
+            "readingText": "フォーク"
+        },
+        "knife": {
+            "text": "ナイフ",
+            "readingText": "ナイフ"
+        },
+        "cold-to-touch": {
+            "text": "冷たい",
+            "readingText": "つめたい",
+            "readingDistractors": ["つめだい", "れいたい", "つねたい"],
+            "segments": [
+                {
+                    "text": "冷",
+                    "reading": "つめ"
+                },
+                {
+                    "text": "たい"
+                }
+            ]
+        },
+        "lukewarm": {
+            "text": "ぬるい",
+            "readingText": "ぬるい"
+        },
+        "set-out-line-up": {
+            "text": "並べます",
+            "readingText": "ならべます",
+            "readingDistractors": ["ならへます", "なれべます", "へいべます"],
+            "segments": [
+                {
+                    "text": "並",
+                    "reading": "なら"
+                },
+                {
+                    "text": "べます"
+                }
+            ]
+        }
+    }
+}

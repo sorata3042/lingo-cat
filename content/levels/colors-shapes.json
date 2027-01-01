@@ -1,0 +1,63 @@
+{
+    "$schema": "../schema/level.schema.json",
+    "title": "Colors & Shapes",
+    "icon": "artist-palette",
+    "concepts": [
+        {
+            "slug": "red",
+            "text": "Red",
+            "photo": {
+                "source": "thecatapi",
+                "id": "76e"
+            }
+        },
+        {
+            "slug": "blue",
+            "text": "Blue",
+            "photo": {
+                "source": "thecatapi",
+                "id": "hYG6uIRWL"
+            }
+        },
+        {
+            "slug": "yellow",
+            "text": "Yellow",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTg0MDk2Mw"
+            }
+        },
+        {
+            "slug": "brown",
+            "text": "Brown",
+            "photo": {
+                "source": "thecatapi",
+                "id": "4lXnnfxac"
+            }
+        },
+        {
+            "slug": "green",
+            "text": "Green",
+            "photo": {
+                "source": "thecatapi",
+                "id": "3Pem6K30P"
+            }
+        },
+        {
+            "slug": "square",
+            "text": "Square",
+            "photo": {
+                "source": "thecatapi",
+                "id": "5mc"
+            }
+        },
+        {
+            "slug": "round",
+            "text": "Round",
+            "photo": {
+                "source": "thecatapi",
+                "id": "2bu"
+            }
+        }
+    ]
+}

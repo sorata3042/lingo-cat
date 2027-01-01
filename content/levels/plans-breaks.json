@@ -1,0 +1,79 @@
+{
+    "$schema": "../schema/level.schema.json",
+    "title": "Plans & Breaks",
+    "icon": "calendar",
+    "concepts": [
+        {
+            "slug": "spring-break",
+            "text": "Spring break",
+            "photo": {
+                "source": "thecatapi",
+                "id": "3it"
+            }
+        },
+        {
+            "slug": "winter-break",
+            "text": "Winter break",
+            "photo": {
+                "source": "thecatapi",
+                "id": "tnxX4IOst"
+            }
+        },
+        {
+            "slug": "long-weekend",
+            "text": "Long weekends are fun",
+            "photo": {
+                "source": "thecatapi",
+                "id": "7ph"
+            }
+        },
+        {
+            "slug": "plans",
+            "text": "I have lots of plans this weekend",
+            "photo": {
+                "source": "thecatapi",
+                "id": "3cr"
+            }
+        },
+        {
+            "slug": "make-a-reservation",
+            "text": "Make a reservation",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTk4OTQ5OQ"
+            }
+        },
+        {
+            "slug": "project-plan",
+            "text": "I make a plan for the trip",
+            "photo": {
+                "source": "thecatapi",
+                "id": "6sj"
+            }
+        },
+        {
+            "slug": "something-to-look-forward-to",
+            "text": "Something to look forward to",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTU2MDcwMw"
+            }
+        },
+        {
+            "slug": "overseas",
+            "text": "Overseas",
+            "photo": {
+                "source": "thecatapi",
+                "id": "ks5wRxZmP"
+            }
+        },
+        {
+            "slug": "next-time",
+            "text": "Let's play together next time",
+            "photo": {
+                "source": "thecatapi",
+                "id": "m1"
+            }
+        }
+    ]
+}

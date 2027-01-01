@@ -1,0 +1,42 @@
+{
+    "$schema": "../schema/level.schema.json",
+    "title": "Fruit",
+    "icon": "red-apple",
+    "concepts": [
+        {
+            "slug": "pineapple",
+            "text": "Pineapple",
+            "photo": {
+                "source": "thecatapi",
+                "id": "381"
+            }
+        },
+        {
+            "slug": "mandarin-orange",
+            "text": "Mandarin orange",
+            "photo": {
+                "source": "thecatapi",
+                "id": "cog",
+                "note": "wearing a mandarin orange"
+            }
+        },
+        {
+            "slug": "banana",
+            "text": "Banana",
+            "photo": {
+                "source": "thecatapi",
+                "id": "a5o",
+                "note": "in a bowl of bananas"
+            }
+        },
+        {
+            "slug": "lemon",
+            "text": "Lemon",
+            "photo": {
+                "source": "thecatapi",
+                "id": "acn",
+                "note": "lemon on its head"
+            }
+        }
+    ]
+}

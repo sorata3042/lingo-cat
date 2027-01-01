@@ -1,0 +1,156 @@
+{
+    "$schema": "../../schema/translation.schema.json",
+    "title": "いつ？ もっと？",
+    "phrases": {
+        "every-morning": {
+            "text": "毎朝牛乳を飲みます",
+            "readingText": "まいあさぎゅうにゅうをのみます",
+            "readingDistractors": [
+                "まいあざぎゅうにゅうをのみます",
+                "まえあさぎゅうにゅうをのみます",
+                "まいばんぎゅうにゅうをのみます"
+            ],
+            "segments": [
+                {
+                    "text": "毎",
+                    "reading": "まい"
+                },
+                {
+                    "text": "朝",
+                    "reading": "あさ"
+                },
+                {
+                    "text": "牛",
+                    "reading": "ぎゅう"
+                },
+                {
+                    "text": "乳",
+                    "reading": "にゅう"
+                },
+                {
+                    "text": "を"
+                },
+                {
+                    "text": "飲",
+                    "reading": "の"
+                },
+                {
+                    "text": "みます"
+                }
+            ]
+        },
+        "every-night": {
+            "text": "毎晩外に出ます",
+            "readingText": "まいばんそとにでます",
+            "readingDistractors": ["まいはんそとにでます", "まえばんそとにでます", "まいよるそとにでます"],
+            "segments": [
+                {
+                    "text": "毎",
+                    "reading": "まい"
+                },
+                {
+                    "text": "晩",
+                    "reading": "ばん"
+                },
+                {
+                    "text": "外",
+                    "reading": "そと"
+                },
+                {
+                    "text": "に"
+                },
+                {
+                    "text": "出",
+                    "reading": "で"
+                },
+                {
+                    "text": "ます"
+                }
+            ]
+        },
+        "early-evening": {
+            "text": "夕方に歩きます",
+            "readingText": "ゆうがたにあるきます",
+            "readingDistractors": ["ゆうかたにあるきます", "ゆがたにあるきます", "ゆうほうにあるきます"],
+            "segments": [
+                {
+                    "text": "夕",
+                    "reading": "ゆう"
+                },
+                {
+                    "text": "方",
+                    "reading": "がた"
+                },
+                {
+                    "text": "に"
+                },
+                {
+                    "text": "歩",
+                    "reading": "ある"
+                },
+                {
+                    "text": "きます"
+                }
+            ]
+        },
+        "right-away": {
+            "text": "すぐに来ます",
+            "readingText": "すぐにきます",
+            "readingDistractors": ["すぐにこます", "すぐにぎます", "すぐにらいます"],
+            "segments": [
+                {
+                    "text": "すぐに"
+                },
+                {
+                    "text": "来",
+                    "reading": "き"
+                },
+                {
+                    "text": "ます"
+                }
+            ]
+        },
+        "more": {
+            "text": "もっとほしいです",
+            "readingText": "もっとほしいです"
+        },
+        "the-most": {
+            "text": "猫がいちばん好きです",
+            "readingText": "ねこがいちばんすきです",
+            "readingDistractors": ["ねこがいちばんずきです", "ねごがいちばんすきです", "ねこがいちばんこのきです"],
+            "segments": [
+                {
+                    "text": "猫",
+                    "reading": "ねこ"
+                },
+                {
+                    "text": "がいちばん"
+                },
+                {
+                    "text": "好",
+                    "reading": "す"
+                },
+                {
+                    "text": "きです"
+                }
+            ]
+        },
+        "straight-ahead": {
+            "text": "まっすぐ歩きます",
+            "readingText": "まっすぐあるきます",
+            "readingDistractors": ["まっすぐあろきます", "まっすぐほきます", "まっすぐあるぎます"],
+            "segments": [
+                {
+                    "text": "まっすぐ"
+                },
+                {
+                    "text": "歩",
+                    "reading": "ある"
+                },
+                {
+                    "text": "きます"
+                }
+            ]
+        }
+    }
+}

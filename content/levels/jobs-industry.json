@@ -1,0 +1,79 @@
+{
+    "$schema": "../schema/level.schema.json",
+    "title": "Jobs & Industry",
+    "icon": "factory",
+    "concepts": [
+        {
+            "slug": "occupation",
+            "text": "The cat's occupation is company president",
+            "photo": {
+                "source": "thecatapi",
+                "id": "TKKtEJZVl"
+            }
+        },
+        {
+            "slug": "bank-clerk",
+            "text": "Bank clerk",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTcxNzk5Ng"
+            }
+        },
+        {
+            "slug": "police-officer-short-form",
+            "text": "Police officer (short form)",
+            "photo": {
+                "source": "thecatapi",
+                "id": "15o"
+            }
+        },
+        {
+            "slug": "researcher",
+            "text": "Researcher",
+            "photo": {
+                "source": "thecatapi",
+                "id": "au"
+            }
+        },
+        {
+            "slug": "samurai",
+            "text": "Samurai",
+            "photo": {
+                "source": "thecatapi",
+                "id": "43p"
+            }
+        },
+        {
+            "slug": "manufacturing",
+            "text": "This is a manufacturing town",
+            "photo": {
+                "source": "thecatapi",
+                "id": "2kc"
+            }
+        },
+        {
+            "slug": "industry",
+            "text": "Tourism is an important industry",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTgyODc3NQ"
+            }
+        },
+        {
+            "slug": "produce",
+            "text": "Produce",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTg3MDk3Ng"
+            }
+        },
+        {
+            "slug": "machine",
+            "text": "Machine",
+            "photo": {
+                "source": "thecatapi",
+                "id": "2sc"
+            }
+        }
+    ]
+}

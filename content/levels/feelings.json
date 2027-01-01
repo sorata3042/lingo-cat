@@ -1,0 +1,95 @@
+{
+    "$schema": "../schema/level.schema.json",
+    "title": "Feelings",
+    "icon": "red-heart",
+    "concepts": [
+        {
+            "slug": "like",
+            "text": "Like",
+            "photo": {
+                "source": "thecatapi",
+                "id": "3gv"
+            }
+        },
+        {
+            "slug": "dislike",
+            "text": "Dislike",
+            "photo": {
+                "source": "thecatapi",
+                "id": "uo"
+            }
+        },
+        {
+            "slug": "love",
+            "text": "Love",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MjA4MTM0OA"
+            }
+        },
+        {
+            "slug": "want",
+            "text": "Want",
+            "photo": {
+                "source": "thecatapi",
+                "id": "pb"
+            }
+        },
+        {
+            "slug": "lonely",
+            "text": "Lonely",
+            "photo": {
+                "source": "thecatapi",
+                "id": "1om"
+            }
+        },
+        {
+            "slug": "sad",
+            "text": "Sad",
+            "photo": {
+                "source": "thecatapi",
+                "id": "2lk"
+            }
+        },
+        {
+            "slug": "happy",
+            "text": "Happy",
+            "photo": {
+                "source": "thecatapi",
+                "id": "_I3nlhPtP"
+            }
+        },
+        {
+            "slug": "painful-hard-to-bear",
+            "text": "Painful, hard to bear",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MjAyNjU5MQ"
+            }
+        },
+        {
+            "slug": "hurts",
+            "text": "Hurts",
+            "photo": {
+                "source": "thecatapi",
+                "id": "6hj"
+            }
+        },
+        {
+            "slug": "feels-good",
+            "text": "Feels good",
+            "photo": {
+                "source": "thecatapi",
+                "id": "3hh"
+            }
+        },
+        {
+            "slug": "laugh",
+            "text": "Laugh",
+            "photo": {
+                "source": "thecatapi",
+                "id": "1kl"
+            }
+        }
+    ]
+}

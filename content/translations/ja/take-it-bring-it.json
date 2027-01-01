@@ -1,0 +1,269 @@
+{
+    "$schema": "../../schema/translation.schema.json",
+    "title": "もっていきます・もってきます",
+    "phrases": {
+        "take-something-along": {
+            "text": "傘を持って行きます",
+            "readingText": "かさをもっていきます",
+            "readingDistractors": ["かさをまっていきます", "かさをもていきます", "かさをもってこうきます"],
+            "segments": [
+                {
+                    "text": "傘",
+                    "reading": "かさ"
+                },
+                {
+                    "text": "を"
+                },
+                {
+                    "text": "持",
+                    "reading": "も"
+                },
+                {
+                    "text": "って"
+                },
+                {
+                    "text": "行",
+                    "reading": "い"
+                },
+                {
+                    "text": "きます"
+                }
+            ]
+        },
+        "bring-something": {
+            "text": "猫が虫を持って来ます",
+            "readingText": "ねこがむしをもってきます",
+            "readingDistractors": ["ねこがむしをもってくます", "ねこがむしをもてきます", "ねこがむしをまってきます"],
+            "segments": [
+                {
+                    "text": "猫",
+                    "reading": "ねこ"
+                },
+                {
+                    "text": "が"
+                },
+                {
+                    "text": "虫",
+                    "reading": "むし"
+                },
+                {
+                    "text": "を"
+                },
+                {
+                    "text": "持",
+                    "reading": "も"
+                },
+                {
+                    "text": "って"
+                },
+                {
+                    "text": "来",
+                    "reading": "き"
+                },
+                {
+                    "text": "ます"
+                }
+            ]
+        },
+        "take-home": {
+            "text": "魚を持って帰ります",
+            "readingText": "さかなをもってかえります",
+            "readingDistractors": ["さかなをもってがえります", "さかなをまってかえります", "さかなをもってきります"],
+            "segments": [
+                {
+                    "text": "魚",
+                    "reading": "さかな"
+                },
+                {
+                    "text": "を"
+                },
+                {
+                    "text": "持",
+                    "reading": "も"
+                },
+                {
+                    "text": "って"
+                },
+                {
+                    "text": "帰",
+                    "reading": "かえ"
+                },
+                {
+                    "text": "ります"
+                }
+            ]
+        },
+        "take-someone-along": {
+            "text": "猫をつれて行きます",
+            "readingText": "ねこをつれていきます",
+            "readingDistractors": ["ねこをつれてこうきます", "ねこをつれておきます", "ねこをつれていぎます"],
+            "segments": [
+                {
+                    "text": "猫",
+                    "reading": "ねこ"
+                },
+                {
+                    "text": "をつれて"
+                },
+                {
+                    "text": "行",
+                    "reading": "い"
+                },
+                {
+                    "text": "きます"
+                }
+            ]
+        },
+        "buy-and-take": {
+            "text": "お土産を買って行きます",
+            "readingText": "おみやげをかっていきます",
+            "readingDistractors": ["おみやげをがっていきます", "おみやげをかていきます", "おみやげをかってこうきます"],
+            "segments": [
+                {
+                    "text": "お"
+                },
+                {
+                    "text": "土産",
+                    "reading": "みやげ"
+                },
+                {
+                    "text": "を"
+                },
+                {
+                    "text": "買",
+                    "reading": "か"
+                },
+                {
+                    "text": "って"
+                },
+                {
+                    "text": "行",
+                    "reading": "い"
+                },
+                {
+                    "text": "きます"
+                }
+            ]
+        },
+        "go-and-buy": {
+            "text": "牛乳を買って来ます",
+            "readingText": "ぎゅうにゅうをかってきます",
+            "readingDistractors": [
+                "ぎゅうにゅうをかってくます",
+                "ぎゅうにゅうをかてきます",
+                "ぎゅうにゅうをがってきます"
+            ],
+            "segments": [
+                {
+                    "text": "牛",
+                    "reading": "ぎゅう"
+                },
+                {
+                    "text": "乳",
+                    "reading": "にゅう"
+                },
+                {
+                    "text": "を"
+                },
+                {
+                    "text": "買",
+                    "reading": "か"
+                },
+                {
+                    "text": "って"
+                },
+                {
+                    "text": "来",
+                    "reading": "き"
+                },
+                {
+                    "text": "ます"
+                }
+            ]
+        },
+        "buy-and-take-home": {
+            "text": "ケーキを買って帰ります",
+            "readingText": "ケーキをかってかえります",
+            "readingDistractors": ["ケーキをかってがえります", "ケーキをかてかえります", "ケーキをかってきります"],
+            "segments": [
+                {
+                    "text": "ケーキを"
+                },
+                {
+                    "text": "買",
+                    "reading": "か"
+                },
+                {
+                    "text": "って"
+                },
+                {
+                    "text": "帰",
+                    "reading": "かえ"
+                },
+                {
+                    "text": "ります"
+                }
+            ]
+        },
+        "make-and-take": {
+            "text": "お弁当を作って行きます",
+            "readingText": "おべんとうをつくっていきます",
+            "readingDistractors": [
+                "おべんとうをつくていきます",
+                "おべんとうをづくっていきます",
+                "おべんとうをつくってこうきます"
+            ],
+            "segments": [
+                {
+                    "text": "お"
+                },
+                {
+                    "text": "弁",
+                    "reading": "べん"
+                },
+                {
+                    "text": "当",
+                    "reading": "とう"
+                },
+                {
+                    "text": "を"
+                },
+                {
+                    "text": "作",
+                    "reading": "つく"
+                },
+                {
+                    "text": "って"
+                },
+                {
+                    "text": "行",
+                    "reading": "い"
+                },
+                {
+                    "text": "きます"
+                }
+            ]
+        },
+        "go-and-come-back": {
+            "text": "行って来ます",
+            "readingText": "いってきます",
+            "readingDistractors": ["いてきます", "いってくます", "こうってきます"],
+            "segments": [
+                {
+                    "text": "行",
+                    "reading": "い"
+                },
+                {
+                    "text": "って"
+                },
+                {
+                    "text": "来",
+                    "reading": "き"
+                },
+                {
+                    "text": "ます"
+                }
+            ]
+        }
+    }
+}

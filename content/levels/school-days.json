@@ -1,0 +1,87 @@
+{
+    "$schema": "../schema/level.schema.json",
+    "title": "School Days",
+    "icon": "graduation-cap",
+    "concepts": [
+        {
+            "slug": "lesson",
+            "text": "Lesson",
+            "photo": {
+                "source": "thecatapi",
+                "id": "3me"
+            }
+        },
+        {
+            "slug": "exam",
+            "text": "Exam",
+            "photo": {
+                "source": "thecatapi",
+                "id": "skEbYIU1U"
+            }
+        },
+        {
+            "slug": "review-a-lesson",
+            "text": "Review (a lesson)",
+            "photo": {
+                "source": "thecatapi",
+                "id": "1bc"
+            }
+        },
+        {
+            "slug": "study-by-oneself",
+            "text": "Study by oneself",
+            "photo": {
+                "source": "thecatapi",
+                "id": "69t"
+            }
+        },
+        {
+            "slug": "learn-by-heart",
+            "text": "Learn by heart",
+            "photo": {
+                "source": "thecatapi",
+                "id": "20e"
+            }
+        },
+        {
+            "slug": "graduate",
+            "text": "Graduate",
+            "photo": {
+                "source": "thecatapi",
+                "id": "7je"
+            }
+        },
+        {
+            "slug": "school-entrance-ceremony",
+            "text": "School entrance ceremony",
+            "photo": {
+                "source": "thecatapi",
+                "id": "121"
+            }
+        },
+        {
+            "slug": "private-university",
+            "text": "Private university",
+            "photo": {
+                "source": "thecatapi",
+                "id": "BQMSld0A0"
+            }
+        },
+        {
+            "slug": "education",
+            "text": "Children's education is important",
+            "photo": {
+                "source": "thecatapi",
+                "id": "5pv"
+            }
+        },
+        {
+            "slug": "digit-number",
+            "text": "Digit, number",
+            "photo": {
+                "source": "thecatapi",
+                "id": "5jq"
+            }
+        }
+    ]
+}

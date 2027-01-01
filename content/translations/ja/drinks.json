@@ -1,0 +1,74 @@
+{
+    "$schema": "../../schema/translation.schema.json",
+    "title": "のみもの",
+    "phrases": {
+        "beer": {
+            "text": "ビール",
+            "readingText": "ビール"
+        },
+        "whisky": {
+            "text": "ウィスキー",
+            "readingText": "ウィスキー"
+        },
+        "sake": {
+            "text": "日本酒",
+            "readingText": "にほんしゅ",
+            "readingDistractors": ["にほんしゅう", "にほんじゅ", "にほんさけ"],
+            "segments": [
+                {
+                    "text": "日",
+                    "reading": "に"
+                },
+                {
+                    "text": "本",
+                    "reading": "ほん"
+                },
+                {
+                    "text": "酒",
+                    "reading": "しゅ"
+                }
+            ]
+        },
+        "black-tea": {
+            "text": "紅茶",
+            "readingText": "こうちゃ",
+            "readingDistractors": ["こちゃ", "こうじゃ", "べにちゃ"],
+            "segments": [
+                {
+                    "text": "紅",
+                    "reading": "こう"
+                },
+                {
+                    "text": "茶",
+                    "reading": "ちゃ"
+                }
+            ]
+        },
+        "juice": {
+            "text": "ジュース",
+            "readingText": "ジュース"
+        },
+        "orange-juice": {
+            "text": "オレンジジュース",
+            "readingText": "オレンジジュース"
+        },
+        "cola": {
+            "text": "コーラ",
+            "readingText": "コーラ"
+        },
+        "drink": {
+            "text": "飲みます",
+            "readingText": "のみます",
+            "readingDistractors": ["のびます", "のります", "いんみます"],
+            "segments": [
+                {
+                    "text": "飲",
+                    "reading": "の"
+                },
+                {
+                    "text": "みます"
+                }
+            ]
+        }
+    }
+}

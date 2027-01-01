@@ -1,0 +1,160 @@
+{
+    "$schema": "../../schema/translation.schema.json",
+    "title": "数と天気",
+    "phrases": {
+        "earthquake": {
+            "text": "地震",
+            "readingText": "じしん",
+            "readingDistractors": ["ちしん", "じじん", "ししん"],
+            "segments": [
+                {
+                    "text": "地",
+                    "reading": "じ"
+                },
+                {
+                    "text": "震",
+                    "reading": "しん"
+                }
+            ]
+        },
+        "fire-disaster": {
+            "text": "火事",
+            "readingText": "かじ",
+            "readingDistractors": ["ひじ", "がじ", "かごと"],
+            "segments": [
+                {
+                    "text": "火",
+                    "reading": "か"
+                },
+                {
+                    "text": "事",
+                    "reading": "じ"
+                }
+            ]
+        },
+        "air-temperature": {
+            "text": "今日は気温が高いです",
+            "readingText": "きょうはきおんがたかいです",
+            "readingDistractors": [
+                "きょうはけおんがたかいです",
+                "きょうはきおうがたかいです",
+                "きょうはきあんがたかいです"
+            ],
+            "segments": [
+                {
+                    "text": "今日",
+                    "reading": "きょう"
+                },
+                {
+                    "text": "は"
+                },
+                {
+                    "text": "気",
+                    "reading": "き"
+                },
+                {
+                    "text": "温",
+                    "reading": "おん"
+                },
+                {
+                    "text": "が"
+                },
+                {
+                    "text": "高",
+                    "reading": "たか"
+                },
+                {
+                    "text": "いです"
+                }
+            ]
+        },
+        "degrees": {
+            "text": "今朝は五度です",
+            "readingText": "けさはごどです",
+            "readingDistractors": ["けさはごとです", "けさはごたびです", "けさはごどうです"],
+            "segments": [
+                {
+                    "text": "今朝",
+                    "reading": "けさ"
+                },
+                {
+                    "text": "は"
+                },
+                {
+                    "text": "五",
+                    "reading": "ご"
+                },
+                {
+                    "text": "度",
+                    "reading": "ど"
+                },
+                {
+                    "text": "です"
+                }
+            ]
+        },
+        "seconds": {
+            "text": "十秒だけ待ちます",
+            "readingText": "じゅうびょうだけまちます",
+            "readingDistractors": ["じゅうひょうだけまちます", "じゅうびょだけまちます", "じゅうしょうだけまちます"],
+            "segments": [
+                {
+                    "text": "十",
+                    "reading": "じゅう"
+                },
+                {
+                    "text": "秒",
+                    "reading": "びょう"
+                },
+                {
+                    "text": "だけ"
+                },
+                {
+                    "text": "待",
+                    "reading": "ま"
+                },
+                {
+                    "text": "ちます"
+                }
+            ]
+        },
+        "or-more": {
+            "text": "十時間以上寝ます",
+            "readingText": "じゅうじかんいじょうねます",
+            "readingDistractors": [
+                "じゅうじかんいじょねます",
+                "じゅうじかんいしょうねます",
+                "じゅうじかんいうえねます"
+            ],
+            "segments": [
+                {
+                    "text": "十",
+                    "reading": "じゅう"
+                },
+                {
+                    "text": "時",
+                    "reading": "じ"
+                },
+                {
+                    "text": "間",
+                    "reading": "かん"
+                },
+                {
+                    "text": "以",
+                    "reading": "い"
+                },
+                {
+                    "text": "上",
+                    "reading": "じょう"
+                },
+                {
+                    "text": "寝",
+                    "reading": "ね"
+                },
+                {
+                    "text": "ます"
+                }
+            ]
+        }
+    }
+}

@@ -1,0 +1,96 @@
+{
+    "$schema": "../schema/level.schema.json",
+    "title": "Morning to Night",
+    "icon": "crescent-moon",
+    "concepts": [
+        {
+            "slug": "wake-up",
+            "text": "Wake up",
+            "photo": {
+                "source": "thecatapi",
+                "id": "27r"
+            }
+        },
+        {
+            "slug": "teeth",
+            "text": "Teeth",
+            "photo": {
+                "source": "thecatapi",
+                "id": "kh"
+            }
+        },
+        {
+            "slug": "brush-polish",
+            "text": "Brush, polish",
+            "photo": {
+                "source": "thecatapi",
+                "id": "8o6"
+            }
+        },
+        {
+            "slug": "bath",
+            "text": "Bath",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTc4Mjk2Ng",
+                "note": "bathing cat"
+            }
+        },
+        {
+            "slug": "enter",
+            "text": "Enter",
+            "photo": {
+                "source": "thecatapi",
+                "id": "1js"
+            }
+        },
+        {
+            "slug": "sleep",
+            "text": "Sleep",
+            "photo": {
+                "source": "thecatapi",
+                "id": "7k9"
+            }
+        },
+        {
+            "slug": "night",
+            "text": "Night",
+            "photo": {
+                "source": "thecatapi",
+                "id": "__tqyLW91"
+            }
+        },
+        {
+            "slug": "smoke",
+            "text": "Smoke",
+            "photo": {
+                "source": "thecatapi",
+                "id": "74o"
+            }
+        },
+        {
+            "slug": "laundry",
+            "text": "Laundry",
+            "photo": {
+                "source": "thecatapi",
+                "id": "6f0"
+            }
+        },
+        {
+            "slug": "cleaning",
+            "text": "Cleaning",
+            "photo": {
+                "source": "thecatapi",
+                "id": "57u"
+            }
+        },
+        {
+            "slug": "to-clean",
+            "text": "To clean",
+            "photo": {
+                "source": "thecatapi",
+                "id": "5bf"
+            }
+        }
+    ]
+}

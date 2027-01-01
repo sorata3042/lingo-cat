@@ -1,0 +1,84 @@
+{
+    "$schema": "../schema/level.schema.json",
+    "title": "Good, Bad & Tasty",
+    "icon": "thumbs-up",
+    "concepts": [
+        {
+            "slug": "tastes-bad",
+            "text": "Tastes bad",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTg5OTc0Mw"
+            }
+        },
+        {
+            "slug": "good",
+            "text": "Good",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTgzOTAwMg"
+            }
+        },
+        {
+            "slug": "bad",
+            "text": "Bad",
+            "photo": {
+                "source": "thecatapi",
+                "id": "dma",
+                "note": "devil horns"
+            }
+        },
+        {
+            "slug": "interesting-funny",
+            "text": "Interesting, funny",
+            "photo": {
+                "source": "thecatapi",
+                "id": "b81",
+                "note": "laughing"
+            }
+        },
+        {
+            "slug": "boring",
+            "text": "Boring",
+            "photo": {
+                "source": "thecatapi",
+                "id": "3ic",
+                "note": "bored face"
+            }
+        },
+        {
+            "slug": "difficult",
+            "text": "Difficult",
+            "photo": {
+                "source": "thecatapi",
+                "id": "996",
+                "note": "playing chess"
+            }
+        },
+        {
+            "slug": "easy",
+            "text": "Easy",
+            "photo": {
+                "source": "thecatapi",
+                "id": "12l"
+            }
+        },
+        {
+            "slug": "new",
+            "text": "New",
+            "photo": {
+                "source": "thecatapi",
+                "id": "43v"
+            }
+        },
+        {
+            "slug": "old-things",
+            "text": "Old (things)",
+            "photo": {
+                "source": "thecatapi",
+                "id": "c4s",
+                "note": "old wooden house"
+            }
+        }
+    ]
+}

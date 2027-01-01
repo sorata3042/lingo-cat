@@ -1,0 +1,93 @@
+{
+    "$schema": "../schema/level.schema.json",
+    "title": "Out & About",
+    "icon": "bus",
+    "concepts": [
+        {
+            "slug": "park",
+            "text": "Park",
+            "photo": {
+                "source": "thecatapi",
+                "id": "djn",
+                "note": "asleep on a park bench"
+            }
+        },
+        {
+            "slug": "subway",
+            "text": "Subway",
+            "photo": {
+                "source": "thecatapi",
+                "id": "9sf",
+                "note": "weak: platform above ground"
+            }
+        },
+        {
+            "slug": "airplane",
+            "text": "Airplane",
+            "photo": {
+                "source": "thecatapi",
+                "id": "5hq"
+            }
+        },
+        {
+            "slug": "bird",
+            "text": "Bird",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTgzMDcyMA"
+            }
+        },
+        {
+            "slug": "school",
+            "text": "School",
+            "photo": {
+                "source": "thecatapi",
+                "id": "9hl",
+                "note": "weak: chalk drawings"
+            }
+        },
+        {
+            "slug": "university",
+            "text": "University",
+            "photo": {
+                "source": "thecatapi",
+                "id": "dqp",
+                "note": "in a lecture"
+            }
+        },
+        {
+            "slug": "high-school",
+            "text": "High school",
+            "photo": {
+                "source": "thecatapi",
+                "id": "526"
+            }
+        },
+        {
+            "slug": "elementary-school",
+            "text": "Elementary school",
+            "photo": {
+                "source": "thecatapi",
+                "id": "1se"
+            }
+        },
+        {
+            "slug": "town",
+            "text": "Town",
+            "photo": {
+                "source": "thecatapi",
+                "id": "b4r",
+                "note": "city lights"
+            }
+        },
+        {
+            "slug": "village",
+            "text": "Village",
+            "photo": {
+                "source": "thecatapi",
+                "id": "bo2",
+                "note": "quiet village street"
+            }
+        }
+    ]
+}

@@ -1,0 +1,189 @@
+{
+    "$schema": "../../schema/translation.schema.json",
+    "title": "勉強と音",
+    "phrases": {
+        "foreign-book": {
+            "text": "洋書",
+            "readingText": "ようしょ",
+            "readingDistractors": ["よしょ", "ようしょう", "ようかき"],
+            "segments": [
+                {
+                    "text": "洋",
+                    "reading": "よう"
+                },
+                {
+                    "text": "書",
+                    "reading": "しょ"
+                }
+            ]
+        },
+        "chemistry": {
+            "text": "化学",
+            "readingText": "かがく",
+            "readingDistractors": ["けがく", "かかく", "がかく"],
+            "segments": [
+                {
+                    "text": "化",
+                    "reading": "か"
+                },
+                {
+                    "text": "学",
+                    "reading": "がく"
+                }
+            ]
+        },
+        "how-to-read-it": {
+            "text": "読み方",
+            "readingText": "よみかた",
+            "readingDistractors": ["よみがた", "よみほう", "どくみかた"],
+            "segments": [
+                {
+                    "text": "読",
+                    "reading": "よ"
+                },
+                {
+                    "text": "み"
+                },
+                {
+                    "text": "方",
+                    "reading": "かた"
+                }
+            ]
+        },
+        "kanji-radical": {
+            "text": "部首",
+            "readingText": "ぶしゅ",
+            "readingDistractors": ["ふしゅ", "ぶくび", "ぶしゅう"],
+            "segments": [
+                {
+                    "text": "部",
+                    "reading": "ぶ"
+                },
+                {
+                    "text": "首",
+                    "reading": "しゅ"
+                }
+            ]
+        },
+        "prepare-for-class": {
+            "text": "予習します",
+            "readingText": "よしゅうします",
+            "readingDistractors": ["よしゅします", "ようしゅうします", "よじゅうします"],
+            "segments": [
+                {
+                    "text": "予",
+                    "reading": "よ"
+                },
+                {
+                    "text": "習",
+                    "reading": "しゅう"
+                },
+                {
+                    "text": "します"
+                }
+            ]
+        },
+        "instruction-manual": {
+            "text": "説明書",
+            "readingText": "せつめいしょ",
+            "readingDistractors": ["せつめしょ", "せいめいしょ", "せつめいかき"],
+            "segments": [
+                {
+                    "text": "説",
+                    "reading": "せつ"
+                },
+                {
+                    "text": "明",
+                    "reading": "めい"
+                },
+                {
+                    "text": "書",
+                    "reading": "しょ"
+                }
+            ]
+        },
+        "reason": {
+            "text": "理由が分かりません",
+            "readingText": "りゆうがわかりません",
+            "readingDistractors": ["りゅうがわかりません", "りゆがわかりません", "りよしがわかりません"],
+            "segments": [
+                {
+                    "text": "理",
+                    "reading": "り"
+                },
+                {
+                    "text": "由",
+                    "reading": "ゆう"
+                },
+                {
+                    "text": "が"
+                },
+                {
+                    "text": "分",
+                    "reading": "わ"
+                },
+                {
+                    "text": "かりません"
+                }
+            ]
+        },
+        "oppose": {
+            "text": "反対します",
+            "readingText": "はんたいします",
+            "readingDistractors": ["はんだいします", "はたいします", "はんついします"],
+            "segments": [
+                {
+                    "text": "反",
+                    "reading": "はん"
+                },
+                {
+                    "text": "対",
+                    "reading": "たい"
+                },
+                {
+                    "text": "します"
+                }
+            ]
+        },
+        "get-to-know": {
+            "text": "知ります",
+            "readingText": "しります",
+            "readingDistractors": ["ちります", "じります", "しいります"],
+            "segments": [
+                {
+                    "text": "知",
+                    "reading": "し"
+                },
+                {
+                    "text": "ります"
+                }
+            ]
+        },
+        "musical-instrument": {
+            "text": "楽器",
+            "readingText": "がっき",
+            "readingDistractors": ["がくき", "らくき", "かっき"],
+            "segments": [
+                {
+                    "text": "楽",
+                    "reading": "がっ"
+                },
+                {
+                    "text": "器",
+                    "reading": "き"
+                }
+            ]
+        },
+        "sound": {
+            "text": "音",
+            "readingText": "おと",
+            "readingDistractors": ["おど", "おうと", "あと"],
+            "segments": [
+                {
+                    "text": "音",
+                    "reading": "おと"
+                }
+            ]
+        }
+    }
+}

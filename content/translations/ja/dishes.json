@@ -1,0 +1,64 @@
+{
+    "$schema": "../../schema/translation.schema.json",
+    "title": "いろいろな りょうり",
+    "phrases": {
+        "tempura": {
+            "text": "てんぷら",
+            "readingText": "てんぷら"
+        },
+        "spaghetti": {
+            "text": "スパゲティ",
+            "readingText": "スパゲティ"
+        },
+        "steak": {
+            "text": "ステーキ",
+            "readingText": "ステーキ"
+        },
+        "sashimi": {
+            "text": "さしみ",
+            "readingText": "さしみ"
+        },
+        "salad": {
+            "text": "サラダ",
+            "readingText": "サラダ"
+        },
+        "sandwich": {
+            "text": "サンドイッチ",
+            "readingText": "サンドイッチ"
+        },
+        "hamburger": {
+            "text": "ハンバーガー",
+            "readingText": "ハンバーガー"
+        },
+        "curry": {
+            "text": "カレー",
+            "readingText": "カレー"
+        },
+        "soba-noodles": {
+            "text": "そば",
+            "readingText": "そば"
+        },
+        "french-food": {
+            "text": "フランス料理",
+            "readingText": "フランスりょうり",
+            "readingDistractors": ["フランスりょり", "フランスりょうい", "フランスりゅうり"],
+            "segments": [
+                {
+                    "text": "フランス"
+                },
+                {
+                    "text": "料",
+                    "reading": "りょう"
+                },
+                {
+                    "text": "理",
+                    "reading": "り"
+                }
+            ]
+        },
+        "fast-food": {
+            "text": "ファーストフード",
+            "readingText": "ファーストフード"
+        }
+    }
+}

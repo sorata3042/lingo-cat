@@ -1,0 +1,79 @@
+{
+    "$schema": "../schema/level.schema.json",
+    "title": "Tickets & Travel",
+    "icon": "ticket",
+    "concepts": [
+        {
+            "slug": "plane-ticket",
+            "text": "Plane ticket",
+            "photo": {
+                "source": "thecatapi",
+                "id": "5dt"
+            }
+        },
+        {
+            "slug": "traffic-transport",
+            "text": "Transport is convenient in this town",
+            "photo": {
+                "source": "thecatapi",
+                "id": "Yx3nQTUHu"
+            }
+        },
+        {
+            "slug": "means-way",
+            "text": "It's an important means of transport",
+            "photo": {
+                "source": "thecatapi",
+                "id": "oe"
+            }
+        },
+        {
+            "slug": "drivers-license",
+            "text": "Driver's license",
+            "photo": {
+                "source": "thecatapi",
+                "id": "2a1"
+            }
+        },
+        {
+            "slug": "admission-fee",
+            "text": "Admission fee",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTY5MDM5MA"
+            }
+        },
+        {
+            "slug": "first-train",
+            "text": "I take the first train",
+            "photo": {
+                "source": "thecatapi",
+                "id": "6tr"
+            }
+        },
+        {
+            "slug": "last-train",
+            "text": "I was late for the last train",
+            "photo": {
+                "source": "thecatapi",
+                "id": "1uf"
+            }
+        },
+        {
+            "slug": "underground-basement",
+            "text": "Underground, basement",
+            "photo": {
+                "source": "thecatapi",
+                "id": "9o6"
+            }
+        },
+        {
+            "slug": "on-the-way",
+            "text": "I fell asleep on the way",
+            "photo": {
+                "source": "thecatapi",
+                "id": "5b5"
+            }
+        }
+    ]
+}

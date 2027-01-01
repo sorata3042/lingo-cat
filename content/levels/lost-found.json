@@ -1,0 +1,71 @@
+{
+    "$schema": "../schema/level.schema.json",
+    "title": "Lost & Found",
+    "icon": "magnifying-glass-tilted-left",
+    "concepts": [
+        {
+            "slug": "look-for",
+            "text": "Look for",
+            "photo": {
+                "source": "thecatapi",
+                "id": "fa"
+            }
+        },
+        {
+            "slug": "drop",
+            "text": "Drop",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MjAzMzQ0NA"
+            }
+        },
+        {
+            "slug": "notice",
+            "text": "Notice",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTY3MjU3OA"
+            }
+        },
+        {
+            "slug": "panic-rush",
+            "text": "Panic, rush",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTY3NzE4Mg"
+            }
+        },
+        {
+            "slug": "help-rescue",
+            "text": "Help, rescue",
+            "photo": {
+                "source": "thecatapi",
+                "id": "1tp"
+            }
+        },
+        {
+            "slug": "valuables",
+            "text": "Valuables",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MjA3ODY0NA"
+            }
+        },
+        {
+            "slug": "be-useful",
+            "text": "Cats are useful",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTYyOTYwNw"
+            }
+        },
+        {
+            "slug": "get-used-to",
+            "text": "I got used to my new house",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTk4NjE3NQ"
+            }
+        }
+    ]
+}

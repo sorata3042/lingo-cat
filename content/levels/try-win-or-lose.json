@@ -1,0 +1,95 @@
+{
+    "$schema": "../schema/level.schema.json",
+    "title": "Try, Win or Lose",
+    "icon": "crossed-fingers",
+    "concepts": [
+        {
+            "slug": "prepare",
+            "text": "Prepare",
+            "photo": {
+                "source": "thecatapi",
+                "id": "8h5"
+            }
+        },
+        {
+            "slug": "fail",
+            "text": "Fail",
+            "photo": {
+                "source": "thecatapi",
+                "id": "5sp"
+            }
+        },
+        {
+            "slug": "compete",
+            "text": "Compete",
+            "photo": {
+                "source": "thecatapi",
+                "id": "1lf"
+            }
+        },
+        {
+            "slug": "lose-a-match",
+            "text": "Lose (a match)",
+            "photo": {
+                "source": "thecatapi",
+                "id": "72p"
+            }
+        },
+        {
+            "slug": "build",
+            "text": "Build",
+            "photo": {
+                "source": "thecatapi",
+                "id": "1n1"
+            }
+        },
+        {
+            "slug": "grill-bake",
+            "text": "Grill, bake",
+            "photo": {
+                "source": "thecatapi",
+                "id": "1lh"
+            }
+        },
+        {
+            "slug": "dry-out",
+            "text": "Dry out",
+            "photo": {
+                "source": "thecatapi",
+                "id": "5n9"
+            }
+        },
+        {
+            "slug": "compare",
+            "text": "Compare",
+            "photo": {
+                "source": "thecatapi",
+                "id": "2ri"
+            }
+        },
+        {
+            "slug": "be-left-over",
+            "text": "Be left over",
+            "photo": {
+                "source": "thecatapi",
+                "id": "L7z8fLkoJ"
+            }
+        },
+        {
+            "slug": "be-in-time",
+            "text": "Be in time",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTg2ODgwOA"
+            }
+        },
+        {
+            "slug": "forgotten-item",
+            "text": "Forgotten item",
+            "photo": {
+                "source": "thecatapi",
+                "id": "kkBIQnncT"
+            }
+        }
+    ]
+}

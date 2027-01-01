@@ -1,0 +1,81 @@
+{
+    "$schema": "../../schema/translation.schema.json",
+    "title": "体とけが",
+    "phrases": {
+        "arm": {
+            "text": "腕",
+            "readingText": "うで",
+            "readingDistractors": ["うて", "ふで", "うね"],
+            "segments": [
+                {
+                    "text": "腕",
+                    "reading": "うで"
+                }
+            ]
+        },
+        "finger": {
+            "text": "指",
+            "readingText": "ゆび",
+            "readingDistractors": ["ゆひ", "ゆみ", "ゆうび"],
+            "segments": [
+                {
+                    "text": "指",
+                    "reading": "ゆび"
+                }
+            ]
+        },
+        "back-body": {
+            "text": "背中",
+            "readingText": "せなか",
+            "readingDistractors": ["せいなか", "せなが", "はいなか"],
+            "segments": [
+                {
+                    "text": "背",
+                    "reading": "せ"
+                },
+                {
+                    "text": "中",
+                    "reading": "なか"
+                }
+            ]
+        },
+        "throat": {
+            "text": "のど",
+            "readingText": "のど"
+        },
+        "beard-whiskers": {
+            "text": "ひげ",
+            "readingText": "ひげ"
+        },
+        "blood": {
+            "text": "血",
+            "readingText": "ち",
+            "readingDistractors": ["さら", "ちい", "し"],
+            "segments": [
+                {
+                    "text": "血",
+                    "reading": "ち"
+                }
+            ]
+        },
+        "injury": {
+            "text": "けが",
+            "readingText": "けが"
+        },
+        "injection": {
+            "text": "注射",
+            "readingText": "ちゅうしゃ",
+            "readingDistractors": ["ちゅしゃ", "じゅうしゃ", "ちゅうさ"],
+            "segments": [
+                {
+                    "text": "注",
+                    "reading": "ちゅう"
+                },
+                {
+                    "text": "射",
+                    "reading": "しゃ"
+                }
+            ]
+        }
+    }
+}

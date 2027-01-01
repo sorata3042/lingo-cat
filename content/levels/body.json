@@ -1,0 +1,71 @@
+{
+    "$schema": "../schema/level.schema.json",
+    "title": "Body",
+    "icon": "raised-hand",
+    "concepts": [
+        {
+            "slug": "nose",
+            "text": "Nose",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTUxMjI4NQ"
+            }
+        },
+        {
+            "slug": "neck",
+            "text": "Neck",
+            "photo": {
+                "source": "thecatapi",
+                "id": "5oe"
+            }
+        },
+        {
+            "slug": "leg-foot",
+            "text": "Leg, foot",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTUxMTI1Mg"
+            }
+        },
+        {
+            "slug": "ear",
+            "text": "Ear",
+            "photo": {
+                "source": "thecatapi",
+                "id": "jdccz3ngk"
+            }
+        },
+        {
+            "slug": "height-back",
+            "text": "Height, back",
+            "photo": {
+                "source": "thecatapi",
+                "id": "9cd"
+            }
+        },
+        {
+            "slug": "face",
+            "text": "Face",
+            "photo": {
+                "source": "thecatapi",
+                "id": "H1KwOvmqT"
+            }
+        },
+        {
+            "slug": "heart-mind",
+            "text": "Heart, mind",
+            "photo": {
+                "source": "thecatapi",
+                "id": "rs"
+            }
+        },
+        {
+            "slug": "strength-power",
+            "text": "Strength, power",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MjAyNTQ0OQ"
+            }
+        }
+    ]
+}

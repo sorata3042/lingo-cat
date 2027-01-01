@@ -1,0 +1,95 @@
+{
+    "$schema": "../schema/level.schema.json",
+    "title": "Music, Film & Games",
+    "icon": "musical-note",
+    "concepts": [
+        {
+            "slug": "music",
+            "text": "Music",
+            "photo": {
+                "source": "thecatapi",
+                "id": "42k"
+            }
+        },
+        {
+            "slug": "song",
+            "text": "Song",
+            "photo": {
+                "source": "thecatapi",
+                "id": "1kr"
+            }
+        },
+        {
+            "slug": "jazz",
+            "text": "Jazz",
+            "photo": {
+                "source": "thecatapi",
+                "id": "583"
+            }
+        },
+        {
+            "slug": "classical-music",
+            "text": "Classical music",
+            "photo": {
+                "source": "thecatapi",
+                "id": "2ke"
+            }
+        },
+        {
+            "slug": "video",
+            "text": "Video",
+            "photo": {
+                "source": "thecatapi",
+                "id": "2vd"
+            }
+        },
+        {
+            "slug": "anime",
+            "text": "Anime",
+            "photo": {
+                "source": "thecatapi",
+                "id": "9j5"
+            }
+        },
+        {
+            "slug": "tv-drama",
+            "text": "TV drama",
+            "photo": {
+                "source": "thecatapi",
+                "id": "2cd"
+            }
+        },
+        {
+            "slug": "role-playing-game",
+            "text": "Role-playing game",
+            "photo": {
+                "source": "thecatapi",
+                "id": "36e"
+            }
+        },
+        {
+            "slug": "action-game",
+            "text": "Action game",
+            "photo": {
+                "source": "thecatapi",
+                "id": "5rr"
+            }
+        },
+        {
+            "slug": "picture-painting",
+            "text": "Picture, painting",
+            "photo": {
+                "source": "thecatapi",
+                "id": "31h"
+            }
+        },
+        {
+            "slug": "watch-look",
+            "text": "Watch, look",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTU1MDA0NA"
+            }
+        }
+    ]
+}

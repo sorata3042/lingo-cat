@@ -1,0 +1,36 @@
+{
+    "$schema": "../../schema/translation.schema.json",
+    "title": "ちいさい いきもの",
+    "phrases": {
+        "frog": {
+            "text": "蛙",
+            "readingText": "かえる",
+            "readingDistractors": ["かいる", "がえる", "かえろ"],
+            "segments": [
+                {
+                    "text": "蛙",
+                    "reading": "かえる"
+                }
+            ]
+        },
+        "mouse": {
+            "text": "ネズミ",
+            "readingText": "ネズミ"
+        },
+        "cockroach": {
+            "text": "ゴキブリ",
+            "readingText": "ゴキブリ"
+        },
+        "pond": {
+            "text": "池",
+            "readingText": "いけ",
+            "readingDistractors": ["いげ", "いっけ", "ち"],
+            "segments": [
+                {
+                    "text": "池",
+                    "reading": "いけ"
+                }
+            ]
+        }
+    }
+}

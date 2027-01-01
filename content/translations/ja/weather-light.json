@@ -1,0 +1,114 @@
+{
+    "$schema": "../../schema/translation.schema.json",
+    "title": "てんきと ひかり",
+    "phrases": {
+        "sun": {
+            "text": "太陽",
+            "readingText": "たいよう",
+            "readingDistractors": ["たいよ", "だいよう", "ふとよう"],
+            "segments": [
+                {
+                    "text": "太",
+                    "reading": "たい"
+                },
+                {
+                    "text": "陽",
+                    "reading": "よう"
+                }
+            ]
+        },
+        "light": {
+            "text": "光",
+            "readingText": "ひかり",
+            "readingDistractors": ["ひがり", "ひかる", "こう"],
+            "segments": [
+                {
+                    "text": "光",
+                    "reading": "ひかり"
+                }
+            ]
+        },
+        "shine": {
+            "text": "光ります",
+            "readingText": "ひかります",
+            "readingDistractors": ["ひがります", "こうります", "ひからます"],
+            "segments": [
+                {
+                    "text": "光",
+                    "reading": "ひか"
+                },
+                {
+                    "text": "ります"
+                }
+            ]
+        },
+        "pitch-dark": {
+            "text": "真っ暗",
+            "readingText": "まっくら",
+            "readingDistractors": ["まくら", "まっぐら", "しんくら"],
+            "segments": [
+                {
+                    "text": "真",
+                    "reading": "ま"
+                },
+                {
+                    "text": "っ"
+                },
+                {
+                    "text": "暗",
+                    "reading": "くら"
+                }
+            ]
+        },
+        "cloudy": {
+            "text": "曇り",
+            "readingText": "くもり",
+            "readingDistractors": ["くまり", "ぐもり", "こもり"],
+            "segments": [
+                {
+                    "text": "曇",
+                    "reading": "くも"
+                },
+                {
+                    "text": "り"
+                }
+            ]
+        },
+        "temperature": {
+            "text": "お風呂の温度がちょうどいいです",
+            "readingText": "おふろのおんどがちょうどいいです",
+            "readingDistractors": [
+                "おふろのおんとがちょうどいいです",
+                "おふろのおんどうがちょうどいいです",
+                "おふろのうんどがちょうどいいです"
+            ],
+            "segments": [
+                {
+                    "text": "お"
+                },
+                {
+                    "text": "風",
+                    "reading": "ふ"
+                },
+                {
+                    "text": "呂",
+                    "reading": "ろ"
+                },
+                {
+                    "text": "の"
+                },
+                {
+                    "text": "温",
+                    "reading": "おん"
+                },
+                {
+                    "text": "度",
+                    "reading": "ど"
+                },
+                {
+                    "text": "がちょうどいいです"
+                }
+            ]
+        }
+    }
+}

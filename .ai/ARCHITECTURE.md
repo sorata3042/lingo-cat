@@ -336,7 +336,12 @@ All of these run on the single `/` route; `LingoCatApp` switches between the `ho
   in inside the installed iOS app needs Google.
 - iOS shows no custom splash image: that needs one `apple-touch-startup-image` per device size. Android builds its splash
   from the manifest.
-- Opening a section downloads all its cat photos in the background (about 5MB for Beginner 1), also on mobile data.
+- Opening a section downloads all its cat photos in the background (about 5–9MB each), also on mobile data.
+- `/` passes all 1,441 concepts to the client, so its HTML is about 940KB (138KB gzipped; it was about 107KB and 18KB with
+  Beginner 1 only). Loading sections on demand would fix it, but must keep the app working offline.
+- Every build resolves about 1,400 TheCatAPI fallback URLs in parallel (about 20 s). One failed lookup makes `/`
+  revalidate every few minutes and repeat them all.
+- `next.config.ts` lists every photo in batched header rules (about 10), because Next limits the length of one `source`.
 
 ### Data model
 - Two or more reviews of the same card on a device before it has pulled the account's progress can still replace an

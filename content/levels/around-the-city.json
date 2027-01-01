@@ -1,0 +1,95 @@
+{
+    "$schema": "../schema/level.schema.json",
+    "title": "Around the City",
+    "icon": "factory",
+    "concepts": [
+        {
+            "slug": "factory",
+            "text": "Factory",
+            "photo": {
+                "source": "thecatapi",
+                "id": "46b"
+            }
+        },
+        {
+            "slug": "police",
+            "text": "Police",
+            "photo": {
+                "source": "thecatapi",
+                "id": "96n"
+            }
+        },
+        {
+            "slug": "zoo",
+            "text": "Zoo",
+            "photo": {
+                "source": "thecatapi",
+                "id": "9ob"
+            }
+        },
+        {
+            "slug": "venue",
+            "text": "Venue",
+            "photo": {
+                "source": "thecatapi",
+                "id": "3FoFgV7R2"
+            }
+        },
+        {
+            "slug": "location",
+            "text": "Location",
+            "photo": {
+                "source": "thecatapi",
+                "id": "1ov"
+            }
+        },
+        {
+            "slug": "suburbs",
+            "text": "Suburbs",
+            "photo": {
+                "source": "thecatapi",
+                "id": "kjKxmn3Ob"
+            }
+        },
+        {
+            "slug": "exhibition",
+            "text": "Exhibition",
+            "photo": {
+                "source": "thecatapi",
+                "id": "5al"
+            }
+        },
+        {
+            "slug": "festival",
+            "text": "Festival",
+            "photo": {
+                "source": "thecatapi",
+                "id": "51j"
+            }
+        },
+        {
+            "slug": "junior-high-school",
+            "text": "Junior high school",
+            "photo": {
+                "source": "thecatapi",
+                "id": "6ns"
+            }
+        },
+        {
+            "slug": "escalator",
+            "text": "Escalator",
+            "photo": {
+                "source": "thecatapi",
+                "id": "10j"
+            }
+        },
+        {
+            "slug": "barber",
+            "text": "Barber",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MjAyMTcyNg"
+            }
+        }
+    ]
+}

@@ -1,0 +1,87 @@
+{
+    "$schema": "../schema/level.schema.json",
+    "title": "Surely & Finally",
+    "icon": "thumbs-up",
+    "concepts": [
+        {
+            "slug": "surely",
+            "text": "My friend will surely come",
+            "photo": {
+                "source": "thecatapi",
+                "id": "3u2"
+            }
+        },
+        {
+            "slug": "finally",
+            "text": "It finally fell asleep",
+            "photo": {
+                "source": "thecatapi",
+                "id": "2f5"
+            }
+        },
+        {
+            "slug": "without-fail",
+            "text": "I sleep every day without fail",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTcxNDI5Mg"
+            }
+        },
+        {
+            "slug": "especially",
+            "text": "I especially like fish",
+            "photo": {
+                "source": "thecatapi",
+                "id": "8RsP7Xt3h"
+            }
+        },
+        {
+            "slug": "of-course",
+            "text": "Of course I'll eat it",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTcyMDMzMg"
+            }
+        },
+        {
+            "slug": "soon",
+            "text": "It will be spring soon",
+            "photo": {
+                "source": "thecatapi",
+                "id": "31d"
+            }
+        },
+        {
+            "slug": "if",
+            "text": "If it rains, I won't go",
+            "photo": {
+                "source": "thecatapi",
+                "id": "2kr"
+            }
+        },
+        {
+            "slug": "almost-all",
+            "text": "I ate almost all of it",
+            "photo": {
+                "source": "thecatapi",
+                "id": "jvg3XfEdC"
+            }
+        },
+        {
+            "slug": "for-example",
+            "text": "This cat, for example",
+            "photo": {
+                "source": "thecatapi",
+                "id": "274"
+            }
+        },
+        {
+            "slug": "clearly",
+            "text": "I say it clearly",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTY4NTI1MQ"
+            }
+        }
+    ]
+}

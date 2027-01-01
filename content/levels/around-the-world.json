@@ -1,0 +1,63 @@
+{
+    "$schema": "../schema/level.schema.json",
+    "title": "Around the World",
+    "icon": "globe-with-meridians",
+    "concepts": [
+        {
+            "slug": "world",
+            "text": "World",
+            "photo": {
+                "source": "thecatapi",
+                "id": "5ev"
+            }
+        },
+        {
+            "slug": "the-west",
+            "text": "I look at Western paintings",
+            "photo": {
+                "source": "thecatapi",
+                "id": "sWvKIFxBM"
+            }
+        },
+        {
+            "slug": "the-east-asia",
+            "text": "I drink tea from the East",
+            "photo": {
+                "source": "thecatapi",
+                "id": "3pc"
+            }
+        },
+        {
+            "slug": "capital-city",
+            "text": "Capital city",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MjA0MDUxMA"
+            }
+        },
+        {
+            "slug": "culture",
+            "text": "Culture",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTc4MzM4MQ"
+            }
+        },
+        {
+            "slug": "economy",
+            "text": "I watch the economic news",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTY5ODYwOA"
+            }
+        },
+        {
+            "slug": "citizens-of-a-country",
+            "text": "I listen to the voices of the citizens",
+            "photo": {
+                "source": "thecatapi",
+                "id": "6e0"
+            }
+        }
+    ]
+}

@@ -1,0 +1,103 @@
+{
+    "$schema": "../schema/level.schema.json",
+    "title": "Seasons & Weather",
+    "icon": "cherry-blossom",
+    "concepts": [
+        {
+            "slug": "season",
+            "text": "It's a nice season",
+            "photo": {
+                "source": "thecatapi",
+                "id": "0KUWJZPjy"
+            }
+        },
+        {
+            "slug": "spring",
+            "text": "It's the park in spring",
+            "photo": {
+                "source": "thecatapi",
+                "id": "1v4"
+            }
+        },
+        {
+            "slug": "summer",
+            "text": "Summer is hot",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTgwNDU1Mw"
+            }
+        },
+        {
+            "slug": "autumn",
+            "text": "Mountains in autumn are pretty",
+            "photo": {
+                "source": "thecatapi",
+                "id": "neW1xzZv4"
+            }
+        },
+        {
+            "slug": "winter",
+            "text": "Winter is cold",
+            "photo": {
+                "source": "thecatapi",
+                "id": "QUdOiX2hP"
+            }
+        },
+        {
+            "slug": "weather",
+            "text": "Weather",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MjA2ODEyOA"
+            }
+        },
+        {
+            "slug": "warm",
+            "text": "Warm",
+            "photo": {
+                "source": "thecatapi",
+                "id": "29s"
+            }
+        },
+        {
+            "slug": "cherry-blossom-viewing",
+            "text": "Cherry-blossom viewing",
+            "photo": {
+                "source": "thecatapi",
+                "id": "9ab"
+            }
+        },
+        {
+            "slug": "cherry-blossom",
+            "text": "Cherry blossom",
+            "photo": {
+                "source": "thecatapi",
+                "id": "416"
+            }
+        },
+        {
+            "slug": "flower",
+            "text": "Flower",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTg2Mzk0Mg"
+            }
+        },
+        {
+            "slug": "sky",
+            "text": "Sky",
+            "photo": {
+                "source": "thecatapi",
+                "id": "4mksJzUgG"
+            }
+        },
+        {
+            "slug": "sunny-weather",
+            "text": "Sunny weather",
+            "photo": {
+                "source": "thecatapi",
+                "id": "2bi"
+            }
+        }
+    ]
+}

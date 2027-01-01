@@ -1,0 +1,82 @@
+{
+    "$schema": "../../schema/translation.schema.json",
+    "title": "服とアクセサリー",
+    "phrases": {
+        "kimono": {
+            "text": "着物",
+            "readingText": "きもの",
+            "readingDistractors": ["ぎもの", "きぶつ", "つきもの"],
+            "segments": [
+                {
+                    "text": "着",
+                    "reading": "き"
+                },
+                {
+                    "text": "物",
+                    "reading": "もの"
+                }
+            ]
+        },
+        "gloves": {
+            "text": "手袋",
+            "readingText": "てぶくろ",
+            "readingDistractors": ["てふくろ", "しゅぶくろ", "てぶころ"],
+            "segments": [
+                {
+                    "text": "手",
+                    "reading": "て"
+                },
+                {
+                    "text": "袋",
+                    "reading": "ぶくろ"
+                }
+            ]
+        },
+        "sandals": {
+            "text": "サンダル",
+            "readingText": "サンダル"
+        },
+        "suit": {
+            "text": "スーツ",
+            "readingText": "スーツ"
+        },
+        "accessory-jewelry": {
+            "text": "アクセサリー",
+            "readingText": "アクセサリー"
+        },
+        "handbag": {
+            "text": "ハンドバッグ",
+            "readingText": "ハンドバッグ"
+        },
+        "suitcase": {
+            "text": "スーツケース",
+            "readingText": "スーツケース"
+        },
+        "silk": {
+            "text": "絹",
+            "readingText": "きぬ",
+            "readingDistractors": ["ぎぬ", "きむ", "いぬ"],
+            "segments": [
+                {
+                    "text": "絹",
+                    "reading": "きぬ"
+                }
+            ]
+        },
+        "cotton": {
+            "text": "木綿",
+            "readingText": "もめん",
+            "readingDistractors": ["きめん", "もねん", "もうめん"],
+            "segments": [
+                {
+                    "text": "木",
+                    "reading": "も"
+                },
+                {
+                    "text": "綿",
+                    "reading": "めん"
+                }
+            ]
+        }
+    }
+}

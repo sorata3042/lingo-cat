@@ -1,0 +1,95 @@
+{
+    "$schema": "../schema/level.schema.json",
+    "title": "Where Is It?",
+    "icon": "magnifying-glass-tilted-left",
+    "concepts": [
+        {
+            "slug": "on-above",
+            "text": "On, above",
+            "photo": {
+                "source": "thecatapi",
+                "id": "lf"
+            }
+        },
+        {
+            "slug": "under",
+            "text": "Under",
+            "photo": {
+                "source": "thecatapi",
+                "id": "1rv"
+            }
+        },
+        {
+            "slug": "inside",
+            "text": "Inside",
+            "photo": {
+                "source": "thecatapi",
+                "id": "2kj"
+            }
+        },
+        {
+            "slug": "outside",
+            "text": "Outside",
+            "photo": {
+                "source": "thecatapi",
+                "id": "nS12H9od0"
+            }
+        },
+        {
+            "slug": "beside",
+            "text": "Beside",
+            "photo": {
+                "source": "thecatapi",
+                "id": "wiFvbArkQ"
+            }
+        },
+        {
+            "slug": "in-front",
+            "text": "In front",
+            "photo": {
+                "source": "thecatapi",
+                "id": "4u3"
+            }
+        },
+        {
+            "slug": "behind",
+            "text": "Behind",
+            "photo": {
+                "source": "thecatapi",
+                "id": "30t"
+            }
+        },
+        {
+            "slug": "between",
+            "text": "Between",
+            "photo": {
+                "source": "thecatapi",
+                "id": "8b8"
+            }
+        },
+        {
+            "slug": "here",
+            "text": "I sleep here",
+            "photo": {
+                "source": "thecatapi",
+                "id": "1it"
+            }
+        },
+        {
+            "slug": "there-near-you",
+            "text": "The key is there, near you",
+            "photo": {
+                "source": "thecatapi",
+                "id": "386"
+            }
+        },
+        {
+            "slug": "over-there",
+            "text": "There's a bird over there",
+            "photo": {
+                "source": "thecatapi",
+                "id": "2m4"
+            }
+        }
+    ]
+}

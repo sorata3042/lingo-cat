@@ -1,0 +1,141 @@
+{
+    "$schema": "../../schema/translation.schema.json",
+    "title": "新しい生活",
+    "phrases": {
+        "enter-a-school": {
+            "text": "入学します",
+            "readingText": "にゅうがくします",
+            "readingDistractors": ["にゅがくします", "にゅうかくします", "いりがくします"],
+            "segments": [
+                {
+                    "text": "入",
+                    "reading": "にゅう"
+                },
+                {
+                    "text": "学",
+                    "reading": "がく"
+                },
+                {
+                    "text": "します"
+                }
+            ]
+        },
+        "get-a-job": {
+            "text": "就職します",
+            "readingText": "しゅうしょくします",
+            "readingDistractors": ["しゅしょくします", "しゅうしきします", "じゅうしょくします"],
+            "segments": [
+                {
+                    "text": "就",
+                    "reading": "しゅう"
+                },
+                {
+                    "text": "職",
+                    "reading": "しょく"
+                },
+                {
+                    "text": "します"
+                }
+            ]
+        },
+        "work-for-a-company": {
+            "text": "勤めます",
+            "readingText": "つとめます",
+            "readingDistractors": ["きんめます", "つどめます", "つためます"],
+            "segments": [
+                {
+                    "text": "勤",
+                    "reading": "つと"
+                },
+                {
+                    "text": "めます"
+                }
+            ]
+        },
+        "living-alone": {
+            "text": "一人暮らし",
+            "readingText": "ひとりぐらし",
+            "readingDistractors": ["いちにんぐらし", "ひとりぼらし", "ひとりがらし"],
+            "segments": [
+                {
+                    "text": "一人",
+                    "reading": "ひとり"
+                },
+                {
+                    "text": "暮",
+                    "reading": "ぐ"
+                },
+                {
+                    "text": "らし"
+                }
+            ]
+        },
+        "begin-something": {
+            "text": "始めます",
+            "readingText": "はじめます",
+            "readingDistractors": ["はしめます", "しめます", "ほじめます"],
+            "segments": [
+                {
+                    "text": "始",
+                    "reading": "はじ"
+                },
+                {
+                    "text": "めます"
+                }
+            ]
+        },
+        "ask-for-advice": {
+            "text": "相談します",
+            "readingText": "そうだんします",
+            "readingDistractors": ["そうたんします", "そだんします", "あいだんします"],
+            "segments": [
+                {
+                    "text": "相",
+                    "reading": "そう"
+                },
+                {
+                    "text": "談",
+                    "reading": "だん"
+                },
+                {
+                    "text": "します"
+                }
+            ]
+        },
+        "invite": {
+            "text": "誘います",
+            "readingText": "さそいます",
+            "readingDistractors": ["さぞいます", "ゆういます", "さといます"],
+            "segments": [
+                {
+                    "text": "誘",
+                    "reading": "さそ"
+                },
+                {
+                    "text": "います"
+                }
+            ]
+        },
+        "go-to-pick-up": {
+            "text": "迎えに行きます",
+            "readingText": "むかえにいきます",
+            "readingDistractors": ["むがえにいきます", "げいえにいきます", "むこえにいきます"],
+            "segments": [
+                {
+                    "text": "迎",
+                    "reading": "むか"
+                },
+                {
+                    "text": "えに"
+                },
+                {
+                    "text": "行",
+                    "reading": "い"
+                },
+                {
+                    "text": "きます"
+                }
+            ]
+        }
+    }
+}

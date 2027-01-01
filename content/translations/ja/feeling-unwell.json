@@ -1,0 +1,159 @@
+{
+    "$schema": "../../schema/translation.schema.json",
+    "title": "ぐあいが わるい",
+    "phrases": {
+        "health": {
+            "text": "健康",
+            "readingText": "けんこう",
+            "readingDistractors": ["けんこ", "げんこう", "けんごう"],
+            "segments": [
+                {
+                    "text": "健",
+                    "reading": "けん"
+                },
+                {
+                    "text": "康",
+                    "reading": "こう"
+                }
+            ]
+        },
+        "feel-sick": {
+            "text": "気持ちが悪い",
+            "readingText": "きもちがわるい",
+            "readingDistractors": ["ぎもちがわるい", "きじちがわるい", "きもちがあくい"],
+            "segments": [
+                {
+                    "text": "気",
+                    "reading": "き"
+                },
+                {
+                    "text": "持",
+                    "reading": "も"
+                },
+                {
+                    "text": "ちが"
+                },
+                {
+                    "text": "悪",
+                    "reading": "わる"
+                },
+                {
+                    "text": "い"
+                }
+            ]
+        },
+        "feel-good": {
+            "text": "気分がいい",
+            "readingText": "きぶんがいい",
+            "readingDistractors": ["きふんがいい", "けぶんがいい", "きぷんがいい"],
+            "segments": [
+                {
+                    "text": "気",
+                    "reading": "き"
+                },
+                {
+                    "text": "分",
+                    "reading": "ぶん"
+                },
+                {
+                    "text": "がいい"
+                }
+            ]
+        },
+        "complexion": {
+            "text": "顔色が悪いです",
+            "readingText": "かおいろがわるいです",
+            "readingDistractors": ["かおしきがわるいです", "かおしょくがわるいです", "がおいろがわるいです"],
+            "segments": [
+                {
+                    "text": "顔",
+                    "reading": "かお"
+                },
+                {
+                    "text": "色",
+                    "reading": "いろ"
+                },
+                {
+                    "text": "が"
+                },
+                {
+                    "text": "悪",
+                    "reading": "わる"
+                },
+                {
+                    "text": "いです"
+                }
+            ]
+        },
+        "heart-organ": {
+            "text": "心臓",
+            "readingText": "しんぞう",
+            "readingDistractors": ["しんぞ", "しんそう", "こころぞう"],
+            "segments": [
+                {
+                    "text": "心",
+                    "reading": "しん"
+                },
+                {
+                    "text": "臓",
+                    "reading": "ぞう"
+                }
+            ]
+        },
+        "visit-to-a-sick-person": {
+            "text": "お見舞い",
+            "readingText": "おみまい",
+            "readingDistractors": ["おみあい", "おけんまい", "おみまえ"],
+            "segments": [
+                {
+                    "text": "お"
+                },
+                {
+                    "text": "見",
+                    "reading": "み"
+                },
+                {
+                    "text": "舞",
+                    "reading": "ま"
+                },
+                {
+                    "text": "い"
+                }
+            ]
+        },
+        "drugstore": {
+            "text": "薬局",
+            "readingText": "やっきょく",
+            "readingDistractors": ["やきょく", "くすりきょく", "やっきゃく"],
+            "segments": [
+                {
+                    "text": "薬",
+                    "reading": "やっ"
+                },
+                {
+                    "text": "局",
+                    "reading": "きょく"
+                }
+            ]
+        },
+        "dentist": {
+            "text": "歯医者",
+            "readingText": "はいしゃ",
+            "readingDistractors": ["しいしゃ", "はいしや", "ばいしゃ"],
+            "segments": [
+                {
+                    "text": "歯",
+                    "reading": "は"
+                },
+                {
+                    "text": "医",
+                    "reading": "い"
+                },
+                {
+                    "text": "者",
+                    "reading": "しゃ"
+                }
+            ]
+        }
+    }
+}

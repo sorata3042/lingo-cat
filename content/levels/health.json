@@ -1,0 +1,71 @@
+{
+    "$schema": "../schema/level.schema.json",
+    "title": "Health",
+    "icon": "pill",
+    "concepts": [
+        {
+            "slug": "fever",
+            "text": "Fever",
+            "photo": {
+                "source": "thecatapi",
+                "id": "7eu"
+            }
+        },
+        {
+            "slug": "medicine",
+            "text": "Medicine",
+            "photo": {
+                "source": "thecatapi",
+                "id": "74l"
+            }
+        },
+        {
+            "slug": "eye-drops",
+            "text": "Eye drops",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MjA4MTk4NA"
+            }
+        },
+        {
+            "slug": "pharmacy",
+            "text": "Pharmacy",
+            "photo": {
+                "source": "thecatapi",
+                "id": "6f1"
+            }
+        },
+        {
+            "slug": "sickness",
+            "text": "Sickness",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTg3NjIwNA"
+            }
+        },
+        {
+            "slug": "die",
+            "text": "Die",
+            "photo": {
+                "source": "thecatapi",
+                "id": "6kr"
+            }
+        },
+        {
+            "slug": "all-right-ok",
+            "text": "All right, OK",
+            "photo": {
+                "source": "thecatapi",
+                "id": "kj"
+            }
+        },
+        {
+            "slug": "cold-illness",
+            "text": "Cold (illness)",
+            "photo": {
+                "source": "thecatapi",
+                "id": "3h0"
+            }
+        }
+    ]
+}

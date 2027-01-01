@@ -1,0 +1,116 @@
+{
+    "$schema": "../../schema/translation.schema.json",
+    "title": "しまった！",
+    "phrases": {
+        "break-a-glass": {
+            "text": "割ります",
+            "readingText": "わります",
+            "readingDistractors": ["はります", "わいります", "かります"],
+            "segments": [
+                {
+                    "text": "割",
+                    "reading": "わ"
+                },
+                {
+                    "text": "ります"
+                }
+            ]
+        },
+        "break-a-machine": {
+            "text": "壊します",
+            "readingText": "こわします",
+            "readingDistractors": ["ごわします", "こうわします", "かいします"],
+            "segments": [
+                {
+                    "text": "壊",
+                    "reading": "こわ"
+                },
+                {
+                    "text": "します"
+                }
+            ]
+        },
+        "lose-something": {
+            "text": "なくします",
+            "readingText": "なくします"
+        },
+        "spill": {
+            "text": "こぼします",
+            "readingText": "こぼします"
+        },
+        "get-dirty": {
+            "text": "汚れます",
+            "readingText": "よごれます",
+            "readingDistractors": ["よこれます", "ようごれます", "きたなれます"],
+            "segments": [
+                {
+                    "text": "汚",
+                    "reading": "よご"
+                },
+                {
+                    "text": "れます"
+                }
+            ]
+        },
+        "stain": {
+            "text": "しみ",
+            "readingText": "しみ"
+        },
+        "fix": {
+            "text": "直します",
+            "readingText": "なおします",
+            "readingDistractors": ["なうします", "のおします", "ちょくします"],
+            "segments": [
+                {
+                    "text": "直",
+                    "reading": "なお"
+                },
+                {
+                    "text": "します"
+                }
+            ]
+        },
+        "scold": {
+            "text": "叱ります",
+            "readingText": "しかります",
+            "readingDistractors": ["しがります", "しっかります", "じかります"],
+            "segments": [
+                {
+                    "text": "叱",
+                    "reading": "しか"
+                },
+                {
+                    "text": "ります"
+                }
+            ]
+        },
+        "apologize": {
+            "text": "謝ります",
+            "readingText": "あやまります",
+            "readingDistractors": ["あやります", "あまやります", "しゃまります"],
+            "segments": [
+                {
+                    "text": "謝",
+                    "reading": "あやま"
+                },
+                {
+                    "text": "ります"
+                }
+            ]
+        },
+        "forgive": {
+            "text": "許します",
+            "readingText": "ゆるします",
+            "readingDistractors": ["ゆずします", "ゆうるします", "きょします"],
+            "segments": [
+                {
+                    "text": "許",
+                    "reading": "ゆる"
+                },
+                {
+                    "text": "します"
+                }
+            ]
+        }
+    }
+}

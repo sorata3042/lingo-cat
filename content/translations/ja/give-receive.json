@@ -1,0 +1,124 @@
+{
+    "$schema": "../../schema/translation.schema.json",
+    "title": "あげる・もらう",
+    "phrases": {
+        "receive": {
+            "text": "もらいます",
+            "readingText": "もらいます"
+        },
+        "give-to-me": {
+            "text": "くれます",
+            "readingText": "くれます"
+        },
+        "present": {
+            "text": "プレゼント",
+            "readingText": "プレゼント"
+        },
+        "celebration": {
+            "text": "お祝い",
+            "readingText": "おいわい",
+            "readingDistractors": ["おいあい", "おゆわい", "おしゅくい"],
+            "segments": [
+                {
+                    "text": "お"
+                },
+                {
+                    "text": "祝",
+                    "reading": "いわ"
+                },
+                {
+                    "text": "い"
+                }
+            ]
+        },
+        "token-of-thanks": {
+            "text": "お礼",
+            "readingText": "おれい",
+            "readingDistractors": ["おれえい", "おらい", "おれ"],
+            "segments": [
+                {
+                    "text": "お"
+                },
+                {
+                    "text": "礼",
+                    "reading": "れい"
+                }
+            ]
+        },
+        "promise": {
+            "text": "約束",
+            "readingText": "やくそく",
+            "readingDistractors": ["やくぞく", "やっそく", "よくそく"],
+            "segments": [
+                {
+                    "text": "約",
+                    "reading": "やく"
+                },
+                {
+                    "text": "束",
+                    "reading": "そく"
+                }
+            ]
+        },
+        "be-delighted": {
+            "text": "喜びます",
+            "readingText": "よろこびます",
+            "readingDistractors": ["よろごびます", "ようろこびます", "よろびます"],
+            "segments": [
+                {
+                    "text": "喜",
+                    "reading": "よろこ"
+                },
+                {
+                    "text": "びます"
+                }
+            ]
+        },
+        "praise": {
+            "text": "ほめます",
+            "readingText": "ほめます"
+        },
+        "part-break-up": {
+            "text": "別れます",
+            "readingText": "わかれます",
+            "readingDistractors": ["わがれます", "わけれます", "べつれます"],
+            "segments": [
+                {
+                    "text": "別",
+                    "reading": "わか"
+                },
+                {
+                    "text": "れます"
+                }
+            ]
+        },
+        "pass-on-a-message": {
+            "text": "伝えます",
+            "readingText": "つたえます",
+            "readingDistractors": ["つだえます", "つたいます", "でんえます"],
+            "segments": [
+                {
+                    "text": "伝",
+                    "reading": "つた"
+                },
+                {
+                    "text": "えます"
+                }
+            ]
+        },
+        "deliver": {
+            "text": "届けます",
+            "readingText": "とどけます",
+            "readingDistractors": ["とどげます", "ととけます", "どとけます"],
+            "segments": [
+                {
+                    "text": "届",
+                    "reading": "とど"
+                },
+                {
+                    "text": "けます"
+                }
+            ]
+        }
+    }
+}

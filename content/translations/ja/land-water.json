@@ -1,0 +1,113 @@
+{
+    "$schema": "../../schema/translation.schema.json",
+    "title": "山と海",
+    "phrases": {
+        "cloud": {
+            "text": "雲",
+            "readingText": "くも",
+            "readingDistractors": ["ゆき", "ぐも", "くむ"],
+            "segments": [
+                {
+                    "text": "雲",
+                    "reading": "くも"
+                }
+            ]
+        },
+        "grass": {
+            "text": "草",
+            "readingText": "くさ",
+            "readingDistractors": ["はな", "ぐさ", "くざ"],
+            "segments": [
+                {
+                    "text": "草",
+                    "reading": "くさ"
+                }
+            ]
+        },
+        "branch": {
+            "text": "枝",
+            "readingText": "えだ",
+            "readingDistractors": ["わざ", "えた", "いだ"],
+            "segments": [
+                {
+                    "text": "枝",
+                    "reading": "えだ"
+                }
+            ]
+        },
+        "island": {
+            "text": "島",
+            "readingText": "しま",
+            "readingDistractors": ["とり", "じま", "しめ"],
+            "segments": [
+                {
+                    "text": "島",
+                    "reading": "しま"
+                }
+            ]
+        },
+        "lake": {
+            "text": "湖",
+            "readingText": "みずうみ",
+            "readingDistractors": ["みすうみ", "みずみ", "うみ"],
+            "segments": [
+                {
+                    "text": "湖",
+                    "reading": "みずうみ"
+                }
+            ]
+        },
+        "coast": {
+            "text": "海岸",
+            "readingText": "かいがん",
+            "readingDistractors": ["かいかん", "うみがん", "かいがい"],
+            "segments": [
+                {
+                    "text": "海",
+                    "reading": "かい"
+                },
+                {
+                    "text": "岸",
+                    "reading": "がん"
+                }
+            ]
+        },
+        "harbor": {
+            "text": "港",
+            "readingText": "みなと",
+            "readingDistractors": ["みなど", "みのと", "みなとう"],
+            "segments": [
+                {
+                    "text": "港",
+                    "reading": "みなと"
+                }
+            ]
+        },
+        "sand": {
+            "text": "砂",
+            "readingText": "すな",
+            "readingDistractors": ["ずな", "すね", "つな"],
+            "segments": [
+                {
+                    "text": "砂",
+                    "reading": "すな"
+                }
+            ]
+        },
+        "scenery": {
+            "text": "景色",
+            "readingText": "けしき",
+            "readingDistractors": ["けいしき", "けしょく", "けいろ"],
+            "segments": [
+                {
+                    "text": "景",
+                    "reading": "け"
+                },
+                {
+                    "text": "色",
+                    "reading": "しき"
+                }
+            ]
+        }
+    }
+}

@@ -1,0 +1,55 @@
+{
+    "$schema": "../schema/level.schema.json",
+    "title": "At Work & in Shops",
+    "icon": "shopping-bags",
+    "concepts": [
+        {
+            "slug": "shop-clerk",
+            "text": "Shop clerk",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MjAzMjY3MQ"
+            }
+        },
+        {
+            "slug": "service-freebie",
+            "text": "The coffee is on the house",
+            "photo": {
+                "source": "thecatapi",
+                "id": "3qb"
+            }
+        },
+        {
+            "slug": "prices",
+            "text": "Prices are high in Switzerland",
+            "photo": {
+                "source": "thecatapi",
+                "id": "3gp"
+            }
+        },
+        {
+            "slug": "model",
+            "text": "Model",
+            "photo": {
+                "source": "thecatapi",
+                "id": "10c"
+            }
+        },
+        {
+            "slug": "photographer",
+            "text": "Photographer",
+            "photo": {
+                "source": "thecatapi",
+                "id": "9e7"
+            }
+        },
+        {
+            "slug": "app",
+            "text": "App",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTY0MjM2NQ"
+            }
+        }
+    ]
+}

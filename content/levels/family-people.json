@@ -1,0 +1,71 @@
+{
+    "$schema": "../schema/level.schema.json",
+    "title": "Family & People",
+    "icon": "busts-in-silhouette",
+    "concepts": [
+        {
+            "slug": "mother",
+            "text": "Mother",
+            "photo": {
+                "source": "thecatapi",
+                "id": "2lj"
+            }
+        },
+        {
+            "slug": "father",
+            "text": "Father",
+            "photo": {
+                "source": "thecatapi",
+                "id": "3da"
+            }
+        },
+        {
+            "slug": "child",
+            "text": "Child",
+            "photo": {
+                "source": "thecatapi",
+                "id": "3ra"
+            }
+        },
+        {
+            "slug": "male",
+            "text": "Male",
+            "photo": {
+                "source": "thecatapi",
+                "id": "HD4lZB6BI"
+            }
+        },
+        {
+            "slug": "female",
+            "text": "Female",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTc4NDUzMg"
+            }
+        },
+        {
+            "slug": "thief",
+            "text": "Thief",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTg0MzE4MQ"
+            }
+        },
+        {
+            "slug": "lively-bustling",
+            "text": "Lively, bustling",
+            "photo": {
+                "source": "thecatapi",
+                "id": "9b0"
+            }
+        },
+        {
+            "slug": "fun",
+            "text": "Fun",
+            "photo": {
+                "source": "thecatapi",
+                "id": "3pt"
+            }
+        }
+    ]
+}

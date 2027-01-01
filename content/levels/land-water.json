@@ -1,0 +1,79 @@
+{
+    "$schema": "../schema/level.schema.json",
+    "title": "Land & Water",
+    "icon": "anchor",
+    "concepts": [
+        {
+            "slug": "cloud",
+            "text": "Cloud",
+            "photo": {
+                "source": "thecatapi",
+                "id": "3dl"
+            }
+        },
+        {
+            "slug": "grass",
+            "text": "Grass",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTg0Mjg0OQ"
+            }
+        },
+        {
+            "slug": "branch",
+            "text": "Branch",
+            "photo": {
+                "source": "thecatapi",
+                "id": "aJAsEA8uU"
+            }
+        },
+        {
+            "slug": "island",
+            "text": "Island",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTYxNDIxMQ"
+            }
+        },
+        {
+            "slug": "lake",
+            "text": "Lake",
+            "photo": {
+                "source": "thecatapi",
+                "id": "Bc0CMLOjz"
+            }
+        },
+        {
+            "slug": "coast",
+            "text": "Coast",
+            "photo": {
+                "source": "thecatapi",
+                "id": "2re"
+            }
+        },
+        {
+            "slug": "harbor",
+            "text": "Harbor",
+            "photo": {
+                "source": "thecatapi",
+                "id": "7rf"
+            }
+        },
+        {
+            "slug": "sand",
+            "text": "Sand",
+            "photo": {
+                "source": "thecatapi",
+                "id": "zlpgGWqN7"
+            }
+        },
+        {
+            "slug": "scenery",
+            "text": "Scenery",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTg2NjkyMg"
+            }
+        }
+    ]
+}

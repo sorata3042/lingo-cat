@@ -1,0 +1,124 @@
+{
+    "$schema": "../../schema/translation.schema.json",
+    "title": "ふくと いろ",
+    "phrases": {
+        "skirt": {
+            "text": "スカート",
+            "readingText": "スカート"
+        },
+        "trousers": {
+            "text": "ズボン",
+            "readingText": "ズボン"
+        },
+        "design": {
+            "text": "デザイン",
+            "readingText": "デザイン"
+        },
+        "color": {
+            "text": "色",
+            "readingText": "いろ",
+            "readingDistractors": ["いら", "いろう", "いる"],
+            "segments": [
+                {
+                    "text": "色",
+                    "reading": "いろ"
+                }
+            ]
+        },
+        "flashy": {
+            "text": "派手",
+            "readingText": "はで",
+            "readingDistractors": ["はて", "はしゅ", "ばで"],
+            "segments": [
+                {
+                    "text": "派",
+                    "reading": "は"
+                },
+                {
+                    "text": "手",
+                    "reading": "で"
+                }
+            ]
+        },
+        "plain": {
+            "text": "地味",
+            "readingText": "じみ",
+            "readingDistractors": ["ちみ", "じあじ", "しみ"],
+            "segments": [
+                {
+                    "text": "地",
+                    "reading": "じ"
+                },
+                {
+                    "text": "味",
+                    "reading": "み"
+                }
+            ]
+        },
+        "lovely": {
+            "text": "すてき",
+            "readingText": "すてき"
+        },
+        "beautiful": {
+            "text": "美しい",
+            "readingText": "うつくしい",
+            "readingDistractors": ["うつくい", "うづくしい", "うつぐしい"],
+            "segments": [
+                {
+                    "text": "美",
+                    "reading": "うつく"
+                },
+                {
+                    "text": "しい"
+                }
+            ]
+        },
+        "wear-upper-body": {
+            "text": "着ます",
+            "readingText": "きます",
+            "readingDistractors": ["つきます", "きります", "ぎます"],
+            "segments": [
+                {
+                    "text": "着",
+                    "reading": "き"
+                },
+                {
+                    "text": "ます"
+                }
+            ]
+        },
+        "wear-shoes-trousers": {
+            "text": "履きます",
+            "readingText": "はきます",
+            "readingDistractors": ["はぎます", "ひきます", "ふきます"],
+            "segments": [
+                {
+                    "text": "履",
+                    "reading": "は"
+                },
+                {
+                    "text": "きます"
+                }
+            ]
+        },
+        "shoe-shop": {
+            "text": "靴屋",
+            "readingText": "くつや",
+            "readingDistractors": ["くづや", "くつおく", "くすや"],
+            "segments": [
+                {
+                    "text": "靴",
+                    "reading": "くつ"
+                },
+                {
+                    "text": "屋",
+                    "reading": "や"
+                }
+            ]
+        },
+        "dress-shirt": {
+            "text": "ワイシャツ",
+            "readingText": "ワイシャツ"
+        }
+    }
+}

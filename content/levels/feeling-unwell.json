@@ -1,0 +1,71 @@
+{
+    "$schema": "../schema/level.schema.json",
+    "title": "Feeling Unwell",
+    "icon": "pill",
+    "concepts": [
+        {
+            "slug": "health",
+            "text": "Health",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTUxODcxMQ"
+            }
+        },
+        {
+            "slug": "feel-sick",
+            "text": "Feel sick",
+            "photo": {
+                "source": "thecatapi",
+                "id": "qn"
+            }
+        },
+        {
+            "slug": "feel-good",
+            "text": "Feel good",
+            "photo": {
+                "source": "thecatapi",
+                "id": "mnD88Lsjd"
+            }
+        },
+        {
+            "slug": "complexion",
+            "text": "You look pale",
+            "photo": {
+                "source": "thecatapi",
+                "id": "rYChTf8ab"
+            }
+        },
+        {
+            "slug": "heart-organ",
+            "text": "Heart (organ)",
+            "photo": {
+                "source": "thecatapi",
+                "id": "9gp"
+            }
+        },
+        {
+            "slug": "visit-to-a-sick-person",
+            "text": "Visit to a sick person",
+            "photo": {
+                "source": "thecatapi",
+                "id": "4vg"
+            }
+        },
+        {
+            "slug": "drugstore",
+            "text": "Drugstore",
+            "photo": {
+                "source": "thecatapi",
+                "id": "8ng"
+            }
+        },
+        {
+            "slug": "dentist",
+            "text": "Dentist",
+            "photo": {
+                "source": "thecatapi",
+                "id": "181"
+            }
+        }
+    ]
+}

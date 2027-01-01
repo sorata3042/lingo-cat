@@ -1,0 +1,137 @@
+{
+    "$schema": "../../schema/translation.schema.json",
+    "title": "どんな人",
+    "phrases": {
+        "writer": {
+            "text": "作家",
+            "readingText": "さっか",
+            "readingDistractors": ["さくか", "さつか", "さか"],
+            "segments": [
+                {
+                    "text": "作",
+                    "reading": "さっ"
+                },
+                {
+                    "text": "家",
+                    "reading": "か"
+                }
+            ]
+        },
+        "painter": {
+            "text": "画家",
+            "readingText": "がか",
+            "readingDistractors": ["かか", "がっか", "がいえ"],
+            "segments": [
+                {
+                    "text": "画",
+                    "reading": "が"
+                },
+                {
+                    "text": "家",
+                    "reading": "か"
+                }
+            ]
+        },
+        "athlete": {
+            "text": "選手",
+            "readingText": "せんしゅ",
+            "readingDistractors": ["せんて", "せんしゅう", "ぜんしゅ"],
+            "segments": [
+                {
+                    "text": "選",
+                    "reading": "せん"
+                },
+                {
+                    "text": "手",
+                    "reading": "しゅ"
+                }
+            ]
+        },
+        "teacher-profession": {
+            "text": "教師",
+            "readingText": "きょうし",
+            "readingDistractors": ["きょし", "きょうじ", "こうし"],
+            "segments": [
+                {
+                    "text": "教",
+                    "reading": "きょう"
+                },
+                {
+                    "text": "師",
+                    "reading": "し"
+                }
+            ]
+        },
+        "prime-minister": {
+            "text": "首相",
+            "readingText": "しゅしょう",
+            "readingDistractors": ["しゅうしょう", "しゅそう", "くびしょう"],
+            "segments": [
+                {
+                    "text": "首",
+                    "reading": "しゅ"
+                },
+                {
+                    "text": "相",
+                    "reading": "しょう"
+                }
+            ]
+        },
+        "parent": {
+            "text": "親",
+            "readingText": "おや",
+            "readingDistractors": ["あや", "おゆ", "おいや"],
+            "segments": [
+                {
+                    "text": "親",
+                    "reading": "おや"
+                }
+            ]
+        },
+        "my-wife": {
+            "text": "妻",
+            "readingText": "つま",
+            "readingDistractors": ["つめ", "つば", "ずま"],
+            "segments": [
+                {
+                    "text": "妻",
+                    "reading": "つま"
+                }
+            ]
+        },
+        "i-casual-male": {
+            "text": "ぼく",
+            "readingText": "ぼく"
+        },
+        "oneself": {
+            "text": "自分",
+            "readingText": "じぶん",
+            "readingDistractors": ["じふん", "しぶん", "じぷん"],
+            "segments": [
+                {
+                    "text": "自",
+                    "reading": "じ"
+                },
+                {
+                    "text": "分",
+                    "reading": "ぶん"
+                }
+            ]
+        },
+        "human-being": {
+            "text": "人間",
+            "readingText": "にんげん",
+            "readingDistractors": ["にんかん", "じんげん", "ひとま"],
+            "segments": [
+                {
+                    "text": "人",
+                    "reading": "にん"
+                },
+                {
+                    "text": "間",
+                    "reading": "げん"
+                }
+            ]
+        }
+    }
+}

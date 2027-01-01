@@ -1,0 +1,131 @@
+{
+    "$schema": "../../schema/translation.schema.json",
+    "title": "カレンダー・やすみ",
+    "phrases": {
+        "day-of-the-week": {
+            "text": "何曜日がいいですか",
+            "readingText": "なんようびがいいですか",
+            "readingDistractors": ["なんようひがいいですか", "なんよびがいいですか", "なんようにちがいいですか"],
+            "segments": [
+                {
+                    "text": "何",
+                    "reading": "なん"
+                },
+                {
+                    "text": "曜",
+                    "reading": "よう"
+                },
+                {
+                    "text": "日",
+                    "reading": "び"
+                },
+                {
+                    "text": "がいいですか"
+                }
+            ]
+        },
+        "day-off": {
+            "text": "休み",
+            "readingText": "やすみ",
+            "readingDistractors": ["やずみ", "やつみ", "きゅうみ"],
+            "segments": [
+                {
+                    "text": "休",
+                    "reading": "やす"
+                },
+                {
+                    "text": "み"
+                }
+            ]
+        },
+        "trip": {
+            "text": "旅行",
+            "readingText": "りょこう",
+            "readingDistractors": ["りょうこう", "りょこ", "たびこう"],
+            "segments": [
+                {
+                    "text": "旅",
+                    "reading": "りょ"
+                },
+                {
+                    "text": "行",
+                    "reading": "こう"
+                }
+            ]
+        },
+        "birthday": {
+            "text": "誕生日",
+            "readingText": "たんじょうび",
+            "readingDistractors": ["たんじょび", "たんしょうび", "たんじょうにち"],
+            "segments": [
+                {
+                    "text": "誕",
+                    "reading": "たん"
+                },
+                {
+                    "text": "生",
+                    "reading": "じょう"
+                },
+                {
+                    "text": "日",
+                    "reading": "び"
+                }
+            ]
+        },
+        "summer-vacation": {
+            "text": "夏休み",
+            "readingText": "なつやすみ",
+            "readingDistractors": ["なつやずみ", "なづやすみ", "かやすみ"],
+            "segments": [
+                {
+                    "text": "夏",
+                    "reading": "なつ"
+                },
+                {
+                    "text": "休",
+                    "reading": "やす"
+                },
+                {
+                    "text": "み"
+                }
+            ]
+        },
+        "golden-week": {
+            "text": "ゴールデンウィークはいつですか",
+            "readingText": "ゴールデンウィークはいつですか"
+        },
+        "test": {
+            "text": "テスト",
+            "readingText": "テスト"
+        },
+        "class": {
+            "text": "クラス",
+            "readingText": "クラス"
+        },
+        "weekend": {
+            "text": "週末は暇です",
+            "readingText": "しゅうまつはひまです",
+            "readingDistractors": ["しゅまつはひまです", "しゅうばつはひまです", "しゅうすえはひまです"],
+            "segments": [
+                {
+                    "text": "週",
+                    "reading": "しゅう"
+                },
+                {
+                    "text": "末",
+                    "reading": "まつ"
+                },
+                {
+                    "text": "は"
+                },
+                {
+                    "text": "暇",
+                    "reading": "ひま"
+                },
+                {
+                    "text": "です"
+                }
+            ]
+        }
+    }
+}

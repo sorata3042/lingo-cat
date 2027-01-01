@@ -1,0 +1,224 @@
+{
+    "$schema": "../../schema/translation.schema.json",
+    "title": "予定と休み",
+    "phrases": {
+        "spring-break": {
+            "text": "春休み",
+            "readingText": "はるやすみ",
+            "readingDistractors": ["しゅんやすみ", "はるきゅうみ", "はろやすみ"],
+            "segments": [
+                {
+                    "text": "春",
+                    "reading": "はる"
+                },
+                {
+                    "text": "休",
+                    "reading": "やす"
+                },
+                {
+                    "text": "み"
+                }
+            ]
+        },
+        "winter-break": {
+            "text": "冬休み",
+            "readingText": "ふゆやすみ",
+            "readingDistractors": ["とうやすみ", "ふゆきゅうみ", "ふうやすみ"],
+            "segments": [
+                {
+                    "text": "冬",
+                    "reading": "ふゆ"
+                },
+                {
+                    "text": "休",
+                    "reading": "やす"
+                },
+                {
+                    "text": "み"
+                }
+            ]
+        },
+        "long-weekend": {
+            "text": "連休は楽しいです",
+            "readingText": "れんきゅうはたのしいです",
+            "readingDistractors": ["れんきゅはたのしいです", "れんやすはたのしいです", "れいきゅうはたのしいです"],
+            "segments": [
+                {
+                    "text": "連",
+                    "reading": "れん"
+                },
+                {
+                    "text": "休",
+                    "reading": "きゅう"
+                },
+                {
+                    "text": "は"
+                },
+                {
+                    "text": "楽",
+                    "reading": "たの"
+                },
+                {
+                    "text": "しいです"
+                }
+            ]
+        },
+        "plans": {
+            "text": "週末は予定がたくさんあります",
+            "readingText": "しゅうまつはよていがたくさんあります",
+            "readingDistractors": [
+                "しゅうまつはようていがたくさんあります",
+                "しゅうまつはよじょうがたくさんあります",
+                "しゅうまつはよでいがたくさんあります"
+            ],
+            "segments": [
+                {
+                    "text": "週",
+                    "reading": "しゅう"
+                },
+                {
+                    "text": "末",
+                    "reading": "まつ"
+                },
+                {
+                    "text": "は"
+                },
+                {
+                    "text": "予",
+                    "reading": "よ"
+                },
+                {
+                    "text": "定",
+                    "reading": "てい"
+                },
+                {
+                    "text": "がたくさんあります"
+                }
+            ]
+        },
+        "make-a-reservation": {
+            "text": "予約します",
+            "readingText": "よやくします",
+            "readingDistractors": ["ようやくします", "よらくします", "よあくします"],
+            "segments": [
+                {
+                    "text": "予",
+                    "reading": "よ"
+                },
+                {
+                    "text": "約",
+                    "reading": "やく"
+                },
+                {
+                    "text": "します"
+                }
+            ]
+        },
+        "project-plan": {
+            "text": "旅行の計画を作ります",
+            "readingText": "りょこうのけいかくをつくります",
+            "readingDistractors": [
+                "りょこうのけいがをつくります",
+                "りょこうのけかくをつくります",
+                "りょこうのかいかくをつくります"
+            ],
+            "segments": [
+                {
+                    "text": "旅",
+                    "reading": "りょ"
+                },
+                {
+                    "text": "行",
+                    "reading": "こう"
+                },
+                {
+                    "text": "の"
+                },
+                {
+                    "text": "計",
+                    "reading": "けい"
+                },
+                {
+                    "text": "画",
+                    "reading": "かく"
+                },
+                {
+                    "text": "を"
+                },
+                {
+                    "text": "作",
+                    "reading": "つく"
+                },
+                {
+                    "text": "ります"
+                }
+            ]
+        },
+        "something-to-look-forward-to": {
+            "text": "楽しみ",
+            "readingText": "たのしみ",
+            "readingDistractors": ["らくしみ", "だのしみ", "たんしみ"],
+            "segments": [
+                {
+                    "text": "楽",
+                    "reading": "たの"
+                },
+                {
+                    "text": "しみ"
+                }
+            ]
+        },
+        "overseas": {
+            "text": "海外",
+            "readingText": "かいがい",
+            "readingDistractors": ["かいそと", "うみそと", "かいかい"],
+            "segments": [
+                {
+                    "text": "海",
+                    "reading": "かい"
+                },
+                {
+                    "text": "外",
+                    "reading": "がい"
+                }
+            ]
+        },
+        "next-time": {
+            "text": "今度一緒に遊びましょう",
+            "readingText": "こんどいっしょにあそびましょう",
+            "readingDistractors": [
+                "こんといっしょにあそびましょう",
+                "こんどういっしょにあそびましょう",
+                "いまどいっしょにあそびましょう"
+            ],
+            "segments": [
+                {
+                    "text": "今",
+                    "reading": "こん"
+                },
+                {
+                    "text": "度",
+                    "reading": "ど"
+                },
+                {
+                    "text": "一",
+                    "reading": "いっ"
+                },
+                {
+                    "text": "緒",
+                    "reading": "しょ"
+                },
+                {
+                    "text": "に"
+                },
+                {
+                    "text": "遊",
+                    "reading": "あそ"
+                },
+                {
+                    "text": "びましょう"
+                }
+            ]
+        }
+    }
+}

@@ -1,0 +1,87 @@
+{
+    "$schema": "../schema/level.schema.json",
+    "title": "Nature & World",
+    "icon": "globe-with-meridians",
+    "concepts": [
+        {
+            "slug": "air",
+            "text": "The air is cold",
+            "photo": {
+                "source": "thecatapi",
+                "id": "wJyw82pIl"
+            }
+        },
+        {
+            "slug": "nature",
+            "text": "Nature",
+            "photo": {
+                "source": "thecatapi",
+                "id": "Ie-bcfoY8"
+            }
+        },
+        {
+            "slug": "typhoon",
+            "text": "Typhoon",
+            "photo": {
+                "source": "thecatapi",
+                "id": "8dh"
+            }
+        },
+        {
+            "slug": "lawn",
+            "text": "Lawn",
+            "photo": {
+                "source": "thecatapi",
+                "id": "1q4"
+            }
+        },
+        {
+            "slug": "population",
+            "text": "The village's population is small",
+            "photo": {
+                "source": "thecatapi",
+                "id": "9p3"
+            }
+        },
+        {
+            "slug": "foreign-country",
+            "text": "Foreign country",
+            "photo": {
+                "source": "thecatapi",
+                "id": "ozEvzdVM-"
+            }
+        },
+        {
+            "slug": "snow",
+            "text": "Snow",
+            "photo": {
+                "source": "thecatapi",
+                "id": "3i5"
+            }
+        },
+        {
+            "slug": "wind",
+            "text": "Wind",
+            "photo": {
+                "source": "thecatapi",
+                "id": "ujxcyomIQ"
+            }
+        },
+        {
+            "slug": "cool-weather",
+            "text": "Cool (weather)",
+            "photo": {
+                "source": "thecatapi",
+                "id": "8B1WVLAWH"
+            }
+        },
+        {
+            "slug": "cloud-over",
+            "text": "Cloud over",
+            "photo": {
+                "source": "thecatapi",
+                "id": "byQhFO7iV"
+            }
+        }
+    ]
+}

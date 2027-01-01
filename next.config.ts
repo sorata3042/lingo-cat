@@ -53,18 +53,27 @@ function contentSecurityPolicy(): string {
  */
 const CAT_PHOTO_CACHE_CONTROL = 'public, max-age=604800, stale-while-revalidate=2592000';
 
-// Vercel would also put a catch-all's Cache-Control on 404s, so browsers would keep a missing photo's 404
-// for weeks.
-function catPhotoSource(): string | null {
+const MAX_SOURCE_LENGTH = 4000; // Next's limit is 4096 for the compiled pattern, which is slightly longer
+
+// One rule per batch of existing files: Vercel would also put a catch-all's Cache-Control on 404s, so browsers would
+// keep a missing photo's 404 for weeks.
+function catPhotoSources(): string[] {
     let files: string[];
     try {
         files = readdirSync(join(process.cwd(), 'public', 'cats')).filter((file) => /^[a-z0-9-]+\.jpg$/.test(file));
     } catch {
-        return null;
+        return [];
     }
-    if (files.length === 0) return null;
     // e.g. `/cats/:file(hello-cat-01\\.jpg|yes-cat-01\\.jpg)`: escaped dots, ids are lowercase kebab-case.
-    return `/cats/:file(${files.map((file) => file.replace(/\.jpg$/, '\\.jpg')).join('|')})`;
+    const toSource = (names: string) => `/cats/:file(${names})`;
+    const batches: string[] = [];
+    for (const file of files) {
+        const name = file.replace(/\.jpg$/, '\\.jpg');
+        const extended = batches.length > 0 ? `${batches[batches.length - 1]}|${name}` : '';
+        if (extended && toSource(extended).length <= MAX_SOURCE_LENGTH) batches[batches.length - 1] = extended;
+        else batches.push(name);
+    }
+    return batches.map(toSource);
 }
 
 /**
@@ -87,9 +96,8 @@ const nextConfig: NextConfig = {
                 ],
             },
         ];
-        const photos = catPhotoSource();
-        if (photos) rules.push({ source: photos, headers: [{ key: 'Cache-Control', value: CAT_PHOTO_CACHE_CONTROL }] });
-        return rules;
+        const photoHeaders = [{ key: 'Cache-Control', value: CAT_PHOTO_CACHE_CONTROL }];
+        return [...rules, ...catPhotoSources().map((source) => ({ source, headers: photoHeaders }))];
     },
     cacheComponents: true,
     partialPrefetching: true,

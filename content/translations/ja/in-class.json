@@ -1,0 +1,213 @@
+{
+    "$schema": "../../schema/translation.schema.json",
+    "title": "クラスで",
+    "phrases": {
+        "letter-character": {
+            "text": "字",
+            "readingText": "じ",
+            "readingDistractors": ["し", "じい", "がく"],
+            "segments": [
+                {
+                    "text": "字",
+                    "reading": "じ"
+                }
+            ]
+        },
+        "explanation": {
+            "text": "説明が長いです",
+            "readingText": "せつめいがながいです",
+            "readingDistractors": ["せつめがながいです", "ぜつめいがながいです", "せつみょうがながいです"],
+            "segments": [
+                {
+                    "text": "説",
+                    "reading": "せつ"
+                },
+                {
+                    "text": "明",
+                    "reading": "めい"
+                },
+                {
+                    "text": "が"
+                },
+                {
+                    "text": "長",
+                    "reading": "なが"
+                },
+                {
+                    "text": "いです"
+                }
+            ]
+        },
+        "essay": {
+            "text": "作文",
+            "readingText": "さくぶん",
+            "readingDistractors": ["つくぶん", "さぶん", "ざくぶん"],
+            "segments": [
+                {
+                    "text": "作",
+                    "reading": "さく"
+                },
+                {
+                    "text": "文",
+                    "reading": "ぶん"
+                }
+            ]
+        },
+        "grammar": {
+            "text": "日本語の文法",
+            "readingText": "にほんごのぶんぽう",
+            "readingDistractors": ["にほんごのぶんほう", "にほんごのぶんぽ", "にほんごのもんぽう"],
+            "segments": [
+                {
+                    "text": "日",
+                    "reading": "に"
+                },
+                {
+                    "text": "本",
+                    "reading": "ほん"
+                },
+                {
+                    "text": "語",
+                    "reading": "ご"
+                },
+                {
+                    "text": "の"
+                },
+                {
+                    "text": "文",
+                    "reading": "ぶん"
+                },
+                {
+                    "text": "法",
+                    "reading": "ぽう"
+                }
+            ]
+        },
+        "during-class": {
+            "text": "今は授業中です",
+            "readingText": "いまはじゅぎょうちゅうです",
+            "readingDistractors": [
+                "いまはじゅぎょうじゅうです",
+                "いまはじゅぎょちゅうです",
+                "いまはじゅうぎょうちゅうです"
+            ],
+            "segments": [
+                {
+                    "text": "今",
+                    "reading": "いま"
+                },
+                {
+                    "text": "は"
+                },
+                {
+                    "text": "授",
+                    "reading": "じゅ"
+                },
+                {
+                    "text": "業",
+                    "reading": "ぎょう"
+                },
+                {
+                    "text": "中",
+                    "reading": "ちゅう"
+                },
+                {
+                    "text": "です"
+                }
+            ]
+        },
+        "easy-to-understand": {
+            "text": "分かりやすい本",
+            "readingText": "わかりやすいほん",
+            "readingDistractors": ["ぶかりやすいほん", "わがりやすいほん", "ふんかりやすいほん"],
+            "segments": [
+                {
+                    "text": "分",
+                    "reading": "わ"
+                },
+                {
+                    "text": "かりやすい"
+                },
+                {
+                    "text": "本",
+                    "reading": "ほん"
+                }
+            ]
+        },
+        "make-a-mistake": {
+            "text": "間違えます",
+            "readingText": "まちがえます",
+            "readingDistractors": ["まじがえます", "まちかえます", "あいちがえます"],
+            "segments": [
+                {
+                    "text": "間",
+                    "reading": "ま"
+                },
+                {
+                    "text": "違",
+                    "reading": "ちが"
+                },
+                {
+                    "text": "えます"
+                }
+            ]
+        },
+        "memorize": {
+            "text": "覚えます",
+            "readingText": "おぼえます",
+            "readingDistractors": ["おほえます", "おばえます", "かくえます"],
+            "segments": [
+                {
+                    "text": "覚",
+                    "reading": "おぼ"
+                },
+                {
+                    "text": "えます"
+                }
+            ]
+        },
+        "answer": {
+            "text": "答えます",
+            "readingText": "こたえます",
+            "readingDistractors": ["ごたえます", "こだえます", "とうえます"],
+            "segments": [
+                {
+                    "text": "答",
+                    "reading": "こた"
+                },
+                {
+                    "text": "えます"
+                }
+            ]
+        },
+        "question": {
+            "text": "先生に質問します",
+            "readingText": "せんせいにしつもんします",
+            "readingDistractors": ["せんせいにしちもんします", "せんせいにしつぶんします", "せんせいにじつもんします"],
+            "segments": [
+                {
+                    "text": "先",
+                    "reading": "せん"
+                },
+                {
+                    "text": "生",
+                    "reading": "せい"
+                },
+                {
+                    "text": "に"
+                },
+                {
+                    "text": "質",
+                    "reading": "しつ"
+                },
+                {
+                    "text": "問",
+                    "reading": "もん"
+                },
+                {
+                    "text": "します"
+                }
+            ]
+        }
+    }
+}

@@ -1,0 +1,103 @@
+{
+    "$schema": "../schema/level.schema.json",
+    "title": "Daily Life",
+    "icon": "broom",
+    "concepts": [
+        {
+            "slug": "daily-life",
+            "text": "A cat's daily life",
+            "photo": {
+                "source": "thecatapi",
+                "id": "g4vhUKcZX"
+            }
+        },
+        {
+            "slug": "kitchen-western-style",
+            "text": "Kitchen (Western-style)",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTU3ODY4MA"
+            }
+        },
+        {
+            "slug": "tidy-up",
+            "text": "Tidy up",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MjA0MjUzOA"
+            }
+        },
+        {
+            "slug": "put-in",
+            "text": "Put in",
+            "photo": {
+                "source": "thecatapi",
+                "id": "2s7"
+            }
+        },
+        {
+            "slug": "throw-away",
+            "text": "Throw away",
+            "photo": {
+                "source": "thecatapi",
+                "id": "42p"
+            }
+        },
+        {
+            "slug": "sit-down",
+            "text": "Sit down",
+            "photo": {
+                "source": "thecatapi",
+                "id": "aii"
+            }
+        },
+        {
+            "slug": "touch",
+            "text": "Touch",
+            "photo": {
+                "source": "thecatapi",
+                "id": "6ka"
+            }
+        },
+        {
+            "slug": "live-somewhere",
+            "text": "Live (somewhere)",
+            "photo": {
+                "source": "thecatapi",
+                "id": "213"
+            }
+        },
+        {
+            "slug": "go-out-outing",
+            "text": "Go out (outing)",
+            "photo": {
+                "source": "thecatapi",
+                "id": "HNNrk-UxN"
+            }
+        },
+        {
+            "slug": "phone-bill",
+            "text": "The phone bill is high",
+            "photo": {
+                "source": "thecatapi",
+                "id": "58d"
+            }
+        },
+        {
+            "slug": "train-fare",
+            "text": "The train fare is cheap",
+            "photo": {
+                "source": "thecatapi",
+                "id": "5rm"
+            }
+        },
+        {
+            "slug": "hangover",
+            "text": "Hangover",
+            "photo": {
+                "source": "thecatapi",
+                "id": "15f"
+            }
+        }
+    ]
+}

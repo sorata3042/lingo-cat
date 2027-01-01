@@ -1,0 +1,160 @@
+{
+    "$schema": "../../schema/translation.schema.json",
+    "title": "テレビと まんが",
+    "phrases": {
+        "comic-manga": {
+            "text": "漫画",
+            "readingText": "まんが",
+            "readingDistractors": ["まんか", "まんがく", "ばんが"],
+            "segments": [
+                {
+                    "text": "漫",
+                    "reading": "まん"
+                },
+                {
+                    "text": "画",
+                    "reading": "が"
+                }
+            ]
+        },
+        "tv-program": {
+            "text": "番組",
+            "readingText": "ばんぐみ",
+            "readingDistractors": ["ばんくみ", "はんぐみ", "ばんそ"],
+            "segments": [
+                {
+                    "text": "番",
+                    "reading": "ばん"
+                },
+                {
+                    "text": "組",
+                    "reading": "ぐみ"
+                }
+            ]
+        },
+        "weather-forecast": {
+            "text": "天気予報",
+            "readingText": "てんきよほう",
+            "readingDistractors": ["てんきよほ", "でんきよほう", "てんきようほう"],
+            "segments": [
+                {
+                    "text": "天",
+                    "reading": "てん"
+                },
+                {
+                    "text": "気",
+                    "reading": "き"
+                },
+                {
+                    "text": "予",
+                    "reading": "よ"
+                },
+                {
+                    "text": "報",
+                    "reading": "ほう"
+                }
+            ]
+        },
+        "broadcast": {
+            "text": "放送します",
+            "readingText": "ほうそうします",
+            "readingDistractors": ["ほそうします", "ほうそします", "ぼうそうします"],
+            "segments": [
+                {
+                    "text": "放",
+                    "reading": "ほう"
+                },
+                {
+                    "text": "送",
+                    "reading": "そう"
+                },
+                {
+                    "text": "します"
+                }
+            ]
+        },
+        "report": {
+            "text": "レポート",
+            "readingText": "レポート"
+        },
+        "translate": {
+            "text": "翻訳します",
+            "readingText": "ほんやくします",
+            "readingDistractors": ["ほやくします", "ほんわけします", "ぼんやくします"],
+            "segments": [
+                {
+                    "text": "翻",
+                    "reading": "ほん"
+                },
+                {
+                    "text": "訳",
+                    "reading": "やく"
+                },
+                {
+                    "text": "します"
+                }
+            ]
+        },
+        "law": {
+            "text": "猫の法律は厳しいです",
+            "readingText": "ねこのほうりつはきびしいです",
+            "readingDistractors": [
+                "ねこのほりつはきびしいです",
+                "ねこのほうりちはきびしいです",
+                "ねこのぼうりつはきびしいです"
+            ],
+            "segments": [
+                {
+                    "text": "猫",
+                    "reading": "ねこ"
+                },
+                {
+                    "text": "の"
+                },
+                {
+                    "text": "法",
+                    "reading": "ほう"
+                },
+                {
+                    "text": "律",
+                    "reading": "りつ"
+                },
+                {
+                    "text": "は"
+                },
+                {
+                    "text": "厳",
+                    "reading": "きび"
+                },
+                {
+                    "text": "しいです"
+                }
+            ]
+        },
+        "politics": {
+            "text": "政治のニュースを見ます",
+            "readingText": "せいじのニュースをみます",
+            "readingDistractors": ["せじのニュースをみます", "せいちのニュースをみます", "ぜいじのニュースをみます"],
+            "segments": [
+                {
+                    "text": "政",
+                    "reading": "せい"
+                },
+                {
+                    "text": "治",
+                    "reading": "じ"
+                },
+                {
+                    "text": "のニュースを"
+                },
+                {
+                    "text": "見",
+                    "reading": "み"
+                },
+                {
+                    "text": "ます"
+                }
+            ]
+        }
+    }
+}

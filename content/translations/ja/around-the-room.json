@@ -1,0 +1,120 @@
+{
+    "$schema": "../../schema/translation.schema.json",
+    "title": "部屋の中",
+    "phrases": {
+        "wall": {
+            "text": "壁",
+            "readingText": "かべ",
+            "readingDistractors": ["くせ", "かへ", "がべ"],
+            "segments": [
+                {
+                    "text": "壁",
+                    "reading": "かべ"
+                }
+            ]
+        },
+        "shelf": {
+            "text": "棚",
+            "readingText": "たな",
+            "readingDistractors": ["だな", "たま", "はな"],
+            "segments": [
+                {
+                    "text": "棚",
+                    "reading": "たな"
+                }
+            ]
+        },
+        "curtain": {
+            "text": "カーテン",
+            "readingText": "カーテン"
+        },
+        "mirror": {
+            "text": "鏡",
+            "readingText": "かがみ",
+            "readingDistractors": ["かかみ", "かがめ", "かみ"],
+            "segments": [
+                {
+                    "text": "鏡",
+                    "reading": "かがみ"
+                }
+            ]
+        },
+        "tatami-mat": {
+            "text": "畳",
+            "readingText": "たたみ",
+            "readingDistractors": ["ただみ", "だたみ", "たみ"],
+            "segments": [
+                {
+                    "text": "畳",
+                    "reading": "たたみ"
+                }
+            ]
+        },
+        "japanese-closet": {
+            "text": "押し入れ",
+            "readingText": "おしいれ",
+            "readingDistractors": ["おうしいれ", "おしはれ", "おしにゅうれ"],
+            "segments": [
+                {
+                    "text": "押",
+                    "reading": "お"
+                },
+                {
+                    "text": "し"
+                },
+                {
+                    "text": "入",
+                    "reading": "い"
+                },
+                {
+                    "text": "れ"
+                }
+            ]
+        },
+        "rooftop": {
+            "text": "屋上",
+            "readingText": "おくじょう",
+            "readingDistractors": ["やじょう", "おくうえ", "おくじょ"],
+            "segments": [
+                {
+                    "text": "屋",
+                    "reading": "おく"
+                },
+                {
+                    "text": "上",
+                    "reading": "じょう"
+                }
+            ]
+        },
+        "glass-material": {
+            "text": "ガラス",
+            "readingText": "ガラス"
+        },
+        "corner-of-a-room": {
+            "text": "隅",
+            "readingText": "すみ",
+            "readingDistractors": ["ずみ", "すま", "すも"],
+            "segments": [
+                {
+                    "text": "隅",
+                    "reading": "すみ"
+                }
+            ]
+        },
+        "doll": {
+            "text": "人形",
+            "readingText": "にんぎょう",
+            "readingDistractors": ["にんきょう", "じんぎょう", "にんけい"],
+            "segments": [
+                {
+                    "text": "人",
+                    "reading": "にん"
+                },
+                {
+                    "text": "形",
+                    "reading": "ぎょう"
+                }
+            ]
+        }
+    }
+}

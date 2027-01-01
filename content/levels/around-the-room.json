@@ -1,0 +1,87 @@
+{
+    "$schema": "../schema/level.schema.json",
+    "title": "Around the Room",
+    "icon": "couch-and-lamp",
+    "concepts": [
+        {
+            "slug": "wall",
+            "text": "Wall",
+            "photo": {
+                "source": "thecatapi",
+                "id": "32d"
+            }
+        },
+        {
+            "slug": "shelf",
+            "text": "Shelf",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTgzMzc3NA"
+            }
+        },
+        {
+            "slug": "curtain",
+            "text": "Curtain",
+            "photo": {
+                "source": "thecatapi",
+                "id": "5vp"
+            }
+        },
+        {
+            "slug": "mirror",
+            "text": "Mirror",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTgyOTMyNQ"
+            }
+        },
+        {
+            "slug": "tatami-mat",
+            "text": "Tatami mat",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTg0NjE0OQ"
+            }
+        },
+        {
+            "slug": "japanese-closet",
+            "text": "Japanese closet",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTYwNDgxNg"
+            }
+        },
+        {
+            "slug": "rooftop",
+            "text": "Rooftop",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTg0MjY0Mw"
+            }
+        },
+        {
+            "slug": "glass-material",
+            "text": "Glass (material)",
+            "photo": {
+                "source": "thecatapi",
+                "id": "j3"
+            }
+        },
+        {
+            "slug": "corner-of-a-room",
+            "text": "Corner (of a room)",
+            "photo": {
+                "source": "thecatapi",
+                "id": "TlOXRrSiK"
+            }
+        },
+        {
+            "slug": "doll",
+            "text": "Doll",
+            "photo": {
+                "source": "thecatapi",
+                "id": "9gu"
+            }
+        }
+    ]
+}

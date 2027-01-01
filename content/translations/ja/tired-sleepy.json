@@ -1,0 +1,105 @@
+{
+    "$schema": "../../schema/translation.schema.json",
+    "title": "つかれた ねむい",
+    "phrases": {
+        "nap": {
+            "text": "昼寝",
+            "readingText": "ひるね",
+            "readingDistractors": ["ひるしん", "ちゅうね", "びるね"],
+            "segments": [
+                {
+                    "text": "昼",
+                    "reading": "ひる"
+                },
+                {
+                    "text": "寝",
+                    "reading": "ね"
+                }
+            ]
+        },
+        "sleepy": {
+            "text": "眠い",
+            "readingText": "ねむい",
+            "readingDistractors": ["ねぬい", "ねもい", "みんい"],
+            "segments": [
+                {
+                    "text": "眠",
+                    "reading": "ねむ"
+                },
+                {
+                    "text": "い"
+                }
+            ]
+        },
+        "oversleep": {
+            "text": "寝坊します",
+            "readingText": "ねぼうします",
+            "readingDistractors": ["ねぼします", "ねほうします", "しんぼうします"],
+            "segments": [
+                {
+                    "text": "寝",
+                    "reading": "ね"
+                },
+                {
+                    "text": "坊",
+                    "reading": "ぼう"
+                },
+                {
+                    "text": "します"
+                }
+            ]
+        },
+        "take-it-easy": {
+            "text": "のんびりします",
+            "readingText": "のんびりします"
+        },
+        "habit-custom": {
+            "text": "毎朝の散歩が習慣です",
+            "readingText": "まいあさのさんぽがしゅうかんです",
+            "readingDistractors": [
+                "まいあさのさんぽがしゅかんです",
+                "まいあさのさんぽがしゅうがんです",
+                "まいあさのさんぽがしょうかんです"
+            ],
+            "segments": [
+                {
+                    "text": "毎",
+                    "reading": "まい"
+                },
+                {
+                    "text": "朝",
+                    "reading": "あさ"
+                },
+                {
+                    "text": "の"
+                },
+                {
+                    "text": "散",
+                    "reading": "さん"
+                },
+                {
+                    "text": "歩",
+                    "reading": "ぽ"
+                },
+                {
+                    "text": "が"
+                },
+                {
+                    "text": "習",
+                    "reading": "しゅう"
+                },
+                {
+                    "text": "慣",
+                    "reading": "かん"
+                },
+                {
+                    "text": "です"
+                }
+            ]
+        },
+        "bad-habit": {
+            "text": "くせ",
+            "readingText": "くせ"
+        }
+    }
+}

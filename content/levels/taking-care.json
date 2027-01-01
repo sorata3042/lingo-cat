@@ -1,0 +1,71 @@
+{
+    "$schema": "../schema/level.schema.json",
+    "title": "Taking Care",
+    "icon": "soap",
+    "concepts": [
+        {
+            "slug": "pay-attention-warn",
+            "text": "Pay attention, warn",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTY4MTIyNA"
+            }
+        },
+        {
+            "slug": "get-well",
+            "text": "Get well",
+            "photo": {
+                "source": "thecatapi",
+                "id": "7r6"
+            }
+        },
+        {
+            "slug": "give-birth",
+            "text": "Give birth",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTg0MTA4OA"
+            }
+        },
+        {
+            "slug": "be-delivered",
+            "text": "Be delivered",
+            "photo": {
+                "source": "thecatapi",
+                "id": "4t1"
+            }
+        },
+        {
+            "slug": "be-found",
+            "text": "Be found",
+            "photo": {
+                "source": "thecatapi",
+                "id": "i4"
+            }
+        },
+        {
+            "slug": "need",
+            "text": "Need",
+            "photo": {
+                "source": "thecatapi",
+                "id": "7lr"
+            }
+        },
+        {
+            "slug": "use-formal",
+            "text": "The cat will use this box",
+            "photo": {
+                "source": "thecatapi",
+                "id": "630"
+            }
+        },
+        {
+            "slug": "make-use-of",
+            "text": "I make use of the library",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTYxOTkxMQ"
+            }
+        }
+    ]
+}

@@ -1,0 +1,243 @@
+{
+    "$schema": "../../schema/translation.schema.json",
+    "title": "一日の時間",
+    "phrases": {
+        "noon-daytime": {
+            "text": "猫は昼に寝ます",
+            "readingText": "ねこはひるにねます",
+            "readingDistractors": ["ねこはびるにねます", "ねこはひろにねます", "ねこはちゅうにねます"],
+            "segments": [
+                {
+                    "text": "猫",
+                    "reading": "ねこ"
+                },
+                {
+                    "text": "は"
+                },
+                {
+                    "text": "昼",
+                    "reading": "ひる"
+                },
+                {
+                    "text": "に"
+                },
+                {
+                    "text": "寝",
+                    "reading": "ね"
+                },
+                {
+                    "text": "ます"
+                }
+            ]
+        },
+        "during-the-day": {
+            "text": "昼間は外で遊びます",
+            "readingText": "ひるまはそとであそびます",
+            "readingDistractors": [
+                "ひろまはそとであそびます",
+                "ひるかんはそとであそびます",
+                "ひるあいだはそとであそびます"
+            ],
+            "segments": [
+                {
+                    "text": "昼",
+                    "reading": "ひる"
+                },
+                {
+                    "text": "間",
+                    "reading": "ま"
+                },
+                {
+                    "text": "は"
+                },
+                {
+                    "text": "外",
+                    "reading": "そと"
+                },
+                {
+                    "text": "で"
+                },
+                {
+                    "text": "遊",
+                    "reading": "あそ"
+                },
+                {
+                    "text": "びます"
+                }
+            ]
+        },
+        "lunch-break": {
+            "text": "昼休み",
+            "readingText": "ひるやすみ",
+            "readingDistractors": ["ひるきゅうみ", "ちゅうやすみ", "ひろやすみ"],
+            "segments": [
+                {
+                    "text": "昼",
+                    "reading": "ひる"
+                },
+                {
+                    "text": "休",
+                    "reading": "やす"
+                },
+                {
+                    "text": "み"
+                }
+            ]
+        },
+        "evening-night": {
+            "text": "晩に友達が来ます",
+            "readingText": "ばんにともだちがきます",
+            "readingDistractors": ["はんにともだちがきます", "まんにともだちがきます", "ぱんにともだちがきます"],
+            "segments": [
+                {
+                    "text": "晩",
+                    "reading": "ばん"
+                },
+                {
+                    "text": "に"
+                },
+                {
+                    "text": "友",
+                    "reading": "とも"
+                },
+                {
+                    "text": "達",
+                    "reading": "だち"
+                },
+                {
+                    "text": "が"
+                },
+                {
+                    "text": "来",
+                    "reading": "き"
+                },
+                {
+                    "text": "ます"
+                }
+            ]
+        },
+        "tonight-casual": {
+            "text": "今夜は月がきれいです",
+            "readingText": "こんやはつきがきれいです",
+            "readingDistractors": [
+                "こんよはつきがきれいです",
+                "こんばんはつきがきれいです",
+                "いまよるはつきがきれいです"
+            ],
+            "segments": [
+                {
+                    "text": "今",
+                    "reading": "こん"
+                },
+                {
+                    "text": "夜",
+                    "reading": "や"
+                },
+                {
+                    "text": "は"
+                },
+                {
+                    "text": "月",
+                    "reading": "つき"
+                },
+                {
+                    "text": "がきれいです"
+                }
+            ]
+        },
+        "middle-of-the-night": {
+            "text": "夜中",
+            "readingText": "よなか",
+            "readingDistractors": ["よなが", "よるなか", "やなか"],
+            "segments": [
+                {
+                    "text": "夜",
+                    "reading": "よ"
+                },
+                {
+                    "text": "中",
+                    "reading": "なか"
+                }
+            ]
+        },
+        "the-dead-of-night": {
+            "text": "真夜中に起きます",
+            "readingText": "まよなかにおきます",
+            "readingDistractors": ["しんよなかにおきます", "まよるなかにおきます", "まやなかにおきます"],
+            "segments": [
+                {
+                    "text": "真",
+                    "reading": "ま"
+                },
+                {
+                    "text": "夜",
+                    "reading": "よ"
+                },
+                {
+                    "text": "中",
+                    "reading": "なか"
+                },
+                {
+                    "text": "に"
+                },
+                {
+                    "text": "起",
+                    "reading": "お"
+                },
+                {
+                    "text": "きます"
+                }
+            ]
+        },
+        "long-ago": {
+            "text": "昔の写真です",
+            "readingText": "むかしのしゃしんです",
+            "readingDistractors": ["むがしのしゃしんです", "もかしのしゃしんです", "せきのしゃしんです"],
+            "segments": [
+                {
+                    "text": "昔",
+                    "reading": "むかし"
+                },
+                {
+                    "text": "の"
+                },
+                {
+                    "text": "写",
+                    "reading": "しゃ"
+                },
+                {
+                    "text": "真",
+                    "reading": "しん"
+                },
+                {
+                    "text": "です"
+                }
+            ]
+        },
+        "the-future": {
+            "text": "未来は明るいです",
+            "readingText": "みらいはあかるいです",
+            "readingDistractors": ["みくるはあかるいです", "みれいはあかるいです", "まつらいはあかるいです"],
+            "segments": [
+                {
+                    "text": "未",
+                    "reading": "み"
+                },
+                {
+                    "text": "来",
+                    "reading": "らい"
+                },
+                {
+                    "text": "は"
+                },
+                {
+                    "text": "明",
+                    "reading": "あか"
+                },
+                {
+                    "text": "るいです"
+                }
+            ]
+        }
+    }
+}

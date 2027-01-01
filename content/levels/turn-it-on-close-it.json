@@ -1,0 +1,79 @@
+{
+    "$schema": "../schema/level.schema.json",
+    "title": "Turn It On, Close It",
+    "icon": "light-bulb",
+    "concepts": [
+        {
+            "slug": "open",
+            "text": "Open",
+            "photo": {
+                "source": "thecatapi",
+                "id": "5vk"
+            }
+        },
+        {
+            "slug": "close",
+            "text": "Close",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTY2MTYyMw"
+            }
+        },
+        {
+            "slug": "turn-on",
+            "text": "Turn on",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTk1NTUyNg"
+            }
+        },
+        {
+            "slug": "turn-off-erase",
+            "text": "Turn off, erase",
+            "photo": {
+                "source": "thecatapi",
+                "id": "29g"
+            }
+        },
+        {
+            "slug": "hold",
+            "text": "Hold",
+            "photo": {
+                "source": "thecatapi",
+                "id": "6vk"
+            }
+        },
+        {
+            "slug": "take-pick-up",
+            "text": "Take, pick up",
+            "photo": {
+                "source": "thecatapi",
+                "id": "5ht"
+            }
+        },
+        {
+            "slug": "take-out",
+            "text": "Take out",
+            "photo": {
+                "source": "thecatapi",
+                "id": "42e"
+            }
+        },
+        {
+            "slug": "go-out-leave",
+            "text": "Go out, leave",
+            "photo": {
+                "source": "thecatapi",
+                "id": "hs"
+            }
+        },
+        {
+            "slug": "go-out-a-light",
+            "text": "The light goes out",
+            "photo": {
+                "source": "thecatapi",
+                "id": "MTcxNjkyOA"
+            }
+        }
+    ]
+}

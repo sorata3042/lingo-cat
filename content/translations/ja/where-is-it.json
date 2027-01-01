@@ -1,0 +1,145 @@
+{
+    "$schema": "../../schema/translation.schema.json",
+    "title": "どこに ありますか",
+    "phrases": {
+        "on-above": {
+            "text": "上",
+            "readingText": "うえ",
+            "readingDistractors": ["うへ", "ういえ", "うい"],
+            "segments": [
+                {
+                    "text": "上",
+                    "reading": "うえ"
+                }
+            ]
+        },
+        "under": {
+            "text": "下",
+            "readingText": "した",
+            "readingDistractors": ["しだ", "じた", "しった"],
+            "segments": [
+                {
+                    "text": "下",
+                    "reading": "した"
+                }
+            ]
+        },
+        "inside": {
+            "text": "中",
+            "readingText": "なか",
+            "readingDistractors": ["なが", "なっか", "なく"],
+            "segments": [
+                {
+                    "text": "中",
+                    "reading": "なか"
+                }
+            ]
+        },
+        "outside": {
+            "text": "外",
+            "readingText": "そと",
+            "readingDistractors": ["そど", "ぞと", "そっと"],
+            "segments": [
+                {
+                    "text": "外",
+                    "reading": "そと"
+                }
+            ]
+        },
+        "beside": {
+            "text": "横",
+            "readingText": "よこ",
+            "readingDistractors": ["よご", "よこう", "よっこ"],
+            "segments": [
+                {
+                    "text": "横",
+                    "reading": "よこ"
+                }
+            ]
+        },
+        "in-front": {
+            "text": "前",
+            "readingText": "まえ",
+            "readingDistractors": ["まい", "まへ", "まいえ"],
+            "segments": [
+                {
+                    "text": "前",
+                    "reading": "まえ"
+                }
+            ]
+        },
+        "behind": {
+            "text": "後ろ",
+            "readingText": "うしろ",
+            "readingDistractors": ["うじろ", "うっしろ", "あとろ"],
+            "segments": [
+                {
+                    "text": "後",
+                    "reading": "うし"
+                },
+                {
+                    "text": "ろ"
+                }
+            ]
+        },
+        "between": {
+            "text": "間",
+            "readingText": "あいだ",
+            "readingDistractors": ["あいた", "あいら", "あえだ"],
+            "segments": [
+                {
+                    "text": "間",
+                    "reading": "あいだ"
+                }
+            ]
+        },
+        "here": {
+            "text": "ここで寝ます",
+            "readingText": "ここでねます",
+            "readingDistractors": ["ここでねいます", "ここでねります", "ここでしんます"],
+            "segments": [
+                {
+                    "text": "ここで"
+                },
+                {
+                    "text": "寝",
+                    "reading": "ね"
+                },
+                {
+                    "text": "ます"
+                }
+            ]
+        },
+        "there-near-you": {
+            "text": "鍵はそこにあります",
+            "readingText": "かぎはそこにあります",
+            "readingDistractors": ["かきはそこにあります", "がぎはそこにあります", "かいぎはそこにあります"],
+            "segments": [
+                {
+                    "text": "鍵",
+                    "reading": "かぎ"
+                },
+                {
+                    "text": "はそこにあります"
+                }
+            ]
+        },
+        "over-there": {
+            "text": "あそこに鳥がいます",
+            "readingText": "あそこにとりがいます",
+            "readingDistractors": ["あそこにどりがいます", "あそこにとおりがいます", "あそこにちょうがいます"],
+            "segments": [
+                {
+                    "text": "あそこに"
+                },
+                {
+                    "text": "鳥",
+                    "reading": "とり"
+                },
+                {
+                    "text": "がいます"
+                }
+            ]
+        }
+    }
+}

@@ -1,0 +1,55 @@
+{
+    "$schema": "../schema/level.schema.json",
+    "title": "Meals",
+    "icon": "bento-box",
+    "concepts": [
+        {
+            "slug": "breakfast-formal",
+            "text": "The cat's breakfast is fish",
+            "photo": {
+                "source": "thecatapi",
+                "id": "77h"
+            }
+        },
+        {
+            "slug": "lunch-formal",
+            "text": "I eat lunch in the park",
+            "photo": {
+                "source": "thecatapi",
+                "id": "7bb"
+            }
+        },
+        {
+            "slug": "dinner-formal",
+            "text": "Tonight's dinner is steak",
+            "photo": {
+                "source": "thecatapi",
+                "id": "9d6"
+            }
+        },
+        {
+            "slug": "feast",
+            "text": "Feast",
+            "photo": {
+                "source": "thecatapi",
+                "id": "CQGI7O47l"
+            }
+        },
+        {
+            "slug": "eat-out",
+            "text": "I eat out on weekends",
+            "photo": {
+                "source": "thecatapi",
+                "id": "6aa"
+            }
+        },
+        {
+            "slug": "make-a-toast",
+            "text": "Make a toast",
+            "photo": {
+                "source": "thecatapi",
+                "id": "488"
+            }
+        }
+    ]
+}
