@@ -354,7 +354,7 @@ All of these run on the single `/` route; `LingoCatApp` switches between the `ho
 
 ### Agent workflow
 - The `run-story` skill (it replaced `next-story`; `/run-story <n>` runs Story n, otherwise the highest-priority
-  unchecked one by its `Priority` field) works from `.ai/BOARD.md` (open Stories 09, 19, 21–24, 27, 29, 30, 32 and 33; Stories 18 and 20 sit
+  unchecked one by its `Priority` field) works from `.ai/BOARD.md` (open Stories 09, 19, 21–24, 29, 30, 34 and 38; Stories 18 and 37 sit
   without checkboxes under "Owner-driven & On Hold" so it never picks them on its own; shipped ones are archived in
   `.ai/SHIPPED.md`). It branches `story/<slug>` from `dev`, runs a contract Task first when Tasks share types,
   then the `implementer` agent per Task, loops its own checks (`tsc`, lint, Vitest, format, + local

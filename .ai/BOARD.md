@@ -12,29 +12,37 @@ This file lists open work only. Shipped Stories, with their acceptance criteria 
 
 ## Upcoming Stories
 
-- [ ] **Story 09: Spanish & Vietnamese for Travel and Cafe**
+- [ ] **Story 09: Spanish for Beginner 1 and 2**
   - **Priority**: P2 (#3)
-  - **User Goal**: As a learner moving on from Japanese to Spanish and Vietnamese, I want the Travel and Cafe levels in both languages so that every current level is playable in those pairs, not only Greetings.
+  - **User Goal**: As a learner moving on from Japanese to Spanish, I want Spanish across Beginner 1 and 2 (32 units, 264 cards) so that I have a real beginner course, not only Greetings. It doesn't need to match Japanese, which runs to Beginner 8.
   - **Acceptance Criteria**:
-    - Spanish (`es`) and Vietnamese (`vi`) phrases added to `content/translations/{es,vi}/travel.json` and `cafe.json` (their localized `title` values already exist).
-    - `src/data/cards.test.ts` requires `es` and `vi` phrases for every concept of the three original levels (`greetings`, `travel`, `cafe`). Levels added later may lag and show "Coming soon".
-    - Zero romaji; no `readingText`/`readingDistractors` for `es`/`vi` (the existing test already enforces this).
-    - Korean moved to Story 23.
+    - `content/translations/es/` has a file with a localized `title` and `phrases` for every unit of `beginner-1` and `beginner-2` in `content/levels.json`. Concepts and photos are the existing ones; no new cards.
+    - `src/data/cards.test.ts` requires an `es` phrase for every concept in those two sections, except a short list of slugs in the test for cards that make no sense in Spanish. Beginner 3 and later may lag and show "Coming soon".
+    - Nouns are taught with their article (`El perro`, `La llave`) so the learner picks up the gender. Adjectives alone use the masculine singular.
+    - `beginner-2` gets the exam label `≈ CEFR A1` for `es`, like `beginner-1`.
+    - With `en->es`, every unit of both sections can be learned and quizzed, and the next section's units show "Coming soon".
+    - No `readingText`/`readingDistractors` for `es` (the existing test already enforces this).
+    - Update the Spanish gap in `.ai/ARCHITECTURE.md`. Vietnamese is Story 38 and Korean is Story 23.
   - **Edge Cases**:
-    - Vietnamese diacritics render without vertical clipping in stacked answer buttons (`AnswerOptions.tsx`) and in the level path's phrase preview at 360px.
-    - Vietnamese register stays consistent across levels (e.g. avoid mixing a distant `Tôi` with deferential `Vâng`; prefer natural standalone forms over word-for-word ones such as `Làm ơn` for "Please").
+    - The build fails if a `text` repeats within a language, so cards that share a Spanish word need distinct natural wording (e.g. `coffee` and `cafe`, `police-officer` and `police-officer-friendly`, `entrance` and `entrance-hall`).
+    - Cards built around Japanese usage (counters in `counting-things`, `that-near-you`/`that-over-there`, yen prices, Golden Week) get natural Spanish for the English meaning and photo, not a copy of the Japanese structure.
+    - Spanish keeps its accents and opening marks (`¿`, `¡`), one neutral vocabulary where regions differ, and the polite register of Greetings (`Disculpe`) across units.
+    - Long phrases fit the stacked answer buttons at 360px without overflow.
+    - E2E tests that use Spanish as the example of an untranslated unit (`tests/e2e/home.spec.ts`) move to a unit or language that is still untranslated.
 
 - [ ] **Story 19: Active-Recall "Phrase Builder" Mini-Game (Word/Syllable Tiles)**
   - **Priority**: P2 (#2)
   - **User Goal**: As a learner whose cards have progressed past initial recognition, I want a phrase-building challenge where I tap scrambled tiles to construct the target phrase from memory. This strengthens true recall across all five scripts without forcing me to install or switch five phone keyboards.
   - **Acceptance Criteria**:
-    - Add a 4th `QuizMode` (`'tiles'`) in `src/lib/quiz.ts`. Tokens are words for `en`/`es`/`vi`; for `ja` (no spaces, no tokenizer) they come from an optional hand-written split in the translation file, separate from the per-kanji `segments` of Story 26, which split by reading rather than by word. Add 2–3 plausible distractor tiles.
-    - `buildQuiz` introduces `'tiles'` only for cards already in `review` schedule status, so brand-new cards still start with 4-choice recognition. `buildQuiz` and `createSessionView` (`LingoCatApp.tsx`) don't receive progress today; pass it in (Story 29 may have done this already).
+    - Add a `QuizMode` `'tiles'` in `src/lib/quiz.ts`. Tokens are words for `en`/`es`/`vi`. For `ja` (no spaces, no tokenizer) they come from an optional `tiles: string[]` on the phrase in `content/translations/ja/*.json`, separate from the per-kanji `segments` of Story 26, which split by reading rather than by word.
+    - Agents draft `tiles` for every multi-word Japanese phrase. `src/data/content.ts` fails the build unless they join back to `text` exactly, and `content/schema/` covers the field. The PR lists every split for the owner to check before `dev` goes to `main`; that check doesn't block the merge into `dev`.
+    - Add 2–3 plausible distractor tiles. They must never allow a second correct answer.
+    - In Review sessions, cards in `review` schedule status that have at least 2 tiles alternate between `'recall'` (Story 29) and `'tiles'`; other `review` cards get `'recall'`. New and learning cards, level quizzes, checkpoints, test-outs and Tough Cats keep the multiple-choice games. Story 29 already passes progress into `buildQuiz` and `createSessionView` (`LingoCatApp.tsx`).
     - Learners tap tiles (or press number/Backspace keys) to move chips between the bank and answer tray, then submit to check exact match and grade via FSRS.
     - `QuizQuestion` (`correctIndex`), `isQuizQuestion` and `refreshQuizState` in `sessionState.ts` accept and validate `'tiles'` payloads across reloads.
     - The Cat Paw hint is not offered on `'tiles'` questions.
   - **Edge Cases**:
-    - Phrases with fewer than 2 tokens (`はい`, `Hello`, `Sí`) skip `'tiles'` and fall back to `'match'` or `'meaning'`. Only 10 of the 24 current English phrases have two or more words, so this mode pays off once more multi-word content exists.
+    - Phrases with fewer than 2 tokens (`はい`, `Hello`, `Sí`) never get `'tiles'` and use `'recall'` instead. 780 of the 1,441 English phrases have two or more words.
     - Duplicate tokens in one phrase (e.g., repeated particles) track tile identity by chip index rather than string value so tapping one chip doesn't remove both.
     - A Japanese tile bank never shows the reading aid while the question is unanswered.
 
@@ -136,6 +144,23 @@ This file lists open work only. Shipped Stories, with their acceptance criteria 
     - A migration must work with the app version already live, because prod gets it before the new app.
   - **Owner setup** (not for an agent): create the `production` environment with its approval and branch rules, add the secret, and repair the migration history if needed.
 
+- [ ] **Story 38: Vietnamese for Beginner 1 and 2**
+  - **Priority**: P2 (#4)
+  - **User Goal**: As a learner moving on from Japanese to Vietnamese, I want Vietnamese across Beginner 1 and 2 (32 units, 264 cards) so that I have a real beginner course, not only Greetings. It doesn't need to match Japanese, which runs to Beginner 8.
+  - **Acceptance Criteria**:
+    - `content/translations/vi/` has a file with a localized `title` and `phrases` for every unit of `beginner-1` and `beginner-2` in `content/levels.json`. Concepts and photos are the existing ones; no new cards.
+    - `src/data/cards.test.ts` requires a `vi` phrase for every concept in those two sections, except a short list of slugs in the test for cards that make no sense in Vietnamese. Beginner 3 and later may lag and show "Coming soon".
+    - Nouns are taught with their classifier where a speaker would naturally use one to name the thing (`Con mèo`, `Cái ghế`), and without it otherwise (`Nước`, `Thịt`).
+    - `beginner-2` gets the exam label `≈ CEFR A1` for `vi`, like `beginner-1`.
+    - With `en->vi`, every unit of both sections can be learned and quizzed, and the next section's units show "Coming soon".
+    - No `readingText`/`readingDistractors` for `vi` (the existing test already enforces this).
+    - Update the Vietnamese gap in `.ai/ARCHITECTURE.md`.
+  - **Edge Cases**:
+    - The build fails if a `text` repeats within a language, so cards that share a Vietnamese word need distinct natural wording (e.g. `coffee` and `cafe`, `police-officer` and `police-officer-friendly`).
+    - Cards built around Japanese usage (counters in `counting-things`, `that-near-you`/`that-over-there`, yen prices, Golden Week) get natural Vietnamese for the English meaning and photo, not a copy of the Japanese structure.
+    - Vietnamese register stays consistent across units, including the pronouns in `my-body` and `people` (e.g. avoid mixing a distant `Tôi` with deferential `Vâng`; prefer natural standalone forms over word-for-word ones such as `Làm ơn` for "Please"). One neutral vocabulary where northern and southern words differ.
+    - Vietnamese diacritics render without vertical clipping, and long phrases without overflow, in stacked answer buttons (`AnswerOptions.tsx`) and in the vocabulary list at 360px.
+    - E2E tests that use Vietnamese as the example of an untranslated unit, if any by then, move to a unit or language that is still untranslated.
 
 ## Owner-driven & On Hold
 
