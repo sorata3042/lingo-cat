@@ -155,25 +155,14 @@ These Stories have no checkbox, so `run-story` never picks them on its own. Each
     - Exiting a session (`Esc` / Back) or advancing to the next card calls `speechSynthesis.cancel()` so audio doesn't bleed across cards.
     - Vietnamese voices are patchy on desktop browsers; the button simply stays hidden there.
 
-- **Story 20: Japanese Vocabulary from School Lessons**
-  - **Owner-driven**: agents put photos on the words and draft the content; the owner reviews the words and the Japanese one section at a time.
-  - **Status**: all of Beginner 1–8 is drafted with photos (1,441 cards in 164 units); Beginner 2–8 were merged without the per-section checkpoints and wait for the owner to review the Japanese and swap weak photos.
-  - **User Goal**: As a learner who has finished the opening 24 cards, I want the vocabulary from my language school, grouped by subject and topped up with JLPT N5 words, so that the app supports my classes and keeps giving me reviews.
+- **Story 37: Review Beginner 2–8 Japanese & Photos**
+  - **Owner-driven**: the owner reads the cards and swaps photos; agents fix the wording the owner reports.
+  - **User Goal**: As the learner using these cards, I want the Japanese checked and the weak photos replaced, so that I don't memorize mistakes or wrong associations.
   - **Acceptance Criteria**:
-    - Beginner 1 is the Warm-up. Beginner 2–5 follow Nihongo1 (Lessons 1–4, 5–7, 8–10, 11–12). Beginner 6–8 follow Nihongo2 with Genki 2, in lesson order. Each unit covers one subject (fruit with fruit) and holds 4–12 cards. A section may ship a few units at a time.
-    - Sources, drafts and the word list stay in `.vocab/`, which is git-ignored because the repo is public. School example sentences and illustrations are never copied.
-    - A word a cat photo can't show is taught in a short phrase with at most one new word. There are no written mnemonics.
-    - A word may come back in a later unit inside a new phrase, with its own photo.
-    - Checkpoints: the owner approves the word list, then the Japanese one section at a time.
-    - The agent puts its best photo on every word it can and lists weak matches and words without one. It never replaces a photo the owner chose; the owner swaps any photo later with `npm run photos -- curate`.
-    - When drafting a section, move its saved photos from `.vocab/photos.json` (keyed `planned:<word>:<reading>`) into the new concepts, and Unsplash JPEGs from `.vocab/photos/` into `public/cats/` with their `sources.json` entries.
-    - Each concept has English, Japanese, reading, three `readingDistractors`, per-kanji `segments` and a photo. Other languages may lag ("Coming soon").
-    - First release: the Warm-up words.
-    - E2E specs stop assuming three units or 24 cards.
-    - If the N5 list is used, credit Jonathan Waller's JLPT Resources (tanos.co.uk, CC BY) in `THIRD_PARTY_NOTICES.md`.
+    - The owner has approved the Japanese of Beginner 2–8, one section at a time. Agents drafted it and it shipped with Story 20 before this review.
+    - The 194 weak photo matches listed in `.vocab/drafts/photos-report.md` are swapped with `npm run photos -- curate` or accepted as they are.
   - **Edge Cases**:
-    - Existing `cardId` keys (`<slug>-cat-01`) never change, so current progress keeps working.
-    - Words with the same English need distinct wording ("Hot (weather)", "Hot (to touch)"), since a text can't repeat within a language.
+    - Fixing text or a photo keeps the card's slug, so progress carries over.
 
 ## Parked Ideas
 
