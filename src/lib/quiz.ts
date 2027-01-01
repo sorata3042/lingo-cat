@@ -47,17 +47,15 @@ export function shuffle<T>(items: readonly T[], rng: Rng): T[] {
     return result;
 }
 
-function neighbours(card: PairCard, pool: readonly PairCard[], rng: Rng): PairCard[] {
-    const others = pool.filter((c) => c.id !== card.id);
-    const sameLevel = shuffle(
-        others.filter((c) => c.level === card.level),
+function* neighbours(card: PairCard, pool: readonly PairCard[], rng: Rng): Generator<PairCard> {
+    yield* shuffle(
+        pool.filter((c) => c.level === card.level && c.id !== card.id),
         rng,
     );
-    const otherLevels = shuffle(
-        others.filter((c) => c.level !== card.level),
+    yield* shuffle(
+        pool.filter((c) => c.level !== card.level),
         rng,
     );
-    return [...sameLevel, ...otherLevels];
 }
 
 function targetOption(card: PairCard): QuizOption {
@@ -80,11 +78,27 @@ function readingOption(text: string, lang: LanguageCode): QuizOption {
     return { key: `reading:${text}`, text, lang, reading: null, imageUrl: null };
 }
 
+function* readingCandidates(
+    distractors: readonly string[],
+    others: Iterable<PairCard>,
+    lang: LanguageCode,
+): Generator<QuizOption> {
+    for (const text of distractors) yield readingOption(text, lang);
+    for (const { target } of others) {
+        const reading = readingAid(target);
+        if (reading) yield readingOption(reading, lang);
+    }
+}
+
+function* mapLazily<T, U>(items: Iterable<T>, transform: (item: T) => U): Generator<U> {
+    for (const item of items) yield transform(item);
+}
+
 function assemble(
     card: PairCard,
     mode: QuizMode,
     correct: QuizOption,
-    candidates: readonly QuizOption[],
+    candidates: Iterable<QuizOption>,
     rng: Rng,
     isRetry: boolean,
 ): QuizQuestion {
@@ -120,21 +134,16 @@ export function buildQuestion(
 
     if (mode === 'reading' && reading) {
         const lang = card.targetLang;
-        const candidates = [
-            ...shuffle(card.target.readingDistractors ?? [], rng).map((text) => readingOption(text, lang)),
-            ...others.flatMap((c) => {
-                const r = readingAid(c.target);
-                return r ? [readingOption(r, lang)] : [];
-            }),
-        ];
+        const distractors = shuffle(card.target.readingDistractors ?? [], rng);
+        const candidates = readingCandidates(distractors, others, lang);
         return assemble(card, 'reading', readingOption(reading, lang), candidates, rng, isRetry);
     }
 
     if (mode === 'reading' || mode === 'meaning') {
-        return assemble(card, 'meaning', meaningOption(card), others.map(meaningOption), rng, isRetry);
+        return assemble(card, 'meaning', meaningOption(card), mapLazily(others, meaningOption), rng, isRetry);
     }
 
-    return assemble(card, 'match', targetOption(card), others.map(targetOption), rng, isRetry);
+    return assemble(card, 'match', targetOption(card), mapLazily(others, targetOption), rng, isRetry);
 }
 
 export function hintEliminationCount(question: QuizQuestion): number {
