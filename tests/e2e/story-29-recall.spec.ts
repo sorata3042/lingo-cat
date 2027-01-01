@@ -3,13 +3,16 @@ import type { Locator, Page } from '@playwright/test';
 import type { UserPairProgress } from '../../src/types/card';
 import {
     captureState,
+    doublePressOver,
     expect,
     expectHome,
+    forceNextRandom,
     gotoHome,
     gradeGroup,
     gradeRecall,
     introduceCardsNow,
     LEVEL_1,
+    overdueProgress,
     overflowingElements,
     pressUntil,
     quizSummary,
@@ -22,7 +25,6 @@ import {
 
 const PROGRESS_KEY = 'lingocat:progress';
 const SESSION_KEY = 'lingocat:session';
-const DAY = 24 * 60 * 60 * 1000;
 
 const CARD_ID = 'hungry-cat-01';
 const TARGET = 'お腹が空きました';
@@ -36,36 +38,6 @@ interface StoredQuiz {
     selected: number | null;
     revealed?: true;
     results: { correct: boolean }[];
-}
-
-function seed(cardIds: readonly string[], overrides: { status?: 'review' | 'learning'; lapses?: number } = {}): string {
-    const { status = 'review', lapses = 0 } = overrides;
-    const reviewed = new Date(Date.now() - 12 * DAY).toISOString();
-    const due = new Date(Date.now() - 2 * DAY).toISOString();
-    const entries = cardIds.map((cardId): [string, UserPairProgress] => [
-        `en->ja:${cardId}`,
-        {
-            pairKey: 'en->ja',
-            cardId,
-            dueDate: due,
-            intervalDays: 10,
-            easeFactor: 5,
-            repetitions: 3,
-            lastReviewedAt: reviewed,
-            lapses,
-            fsrs: {
-                stability: 5,
-                stabilityFast: 5,
-                difficulty: 5,
-                state: status === 'review' ? 2 : 1,
-                scheduleStatus: status,
-                learningStep: 0,
-                dueAt: due,
-                lastReviewAt: reviewed,
-            },
-        },
-    ]);
-    return JSON.stringify(Object.fromEntries(entries));
 }
 
 async function seedStorage(page: Page, key: string, value: string): Promise<void> {
@@ -88,8 +60,10 @@ async function progressOf(page: Page, cardId = CARD_ID): Promise<UserPairProgres
 }
 
 async function startReview(page: Page, cardIds: readonly string[] = [CARD_ID]): Promise<void> {
-    await seedStorage(page, PROGRESS_KEY, seed(cardIds));
+    await seedStorage(page, PROGRESS_KEY, overdueProgress(cardIds));
     await gotoHome(page);
+    // A low draw asks the first card that has tiles as recall.
+    await forceNextRandom(page, 0);
     await page.getByRole('button', { name: `Review All Due (${cardIds.length})` }).click();
     await expect(showAnswerButton(page)).toBeVisible();
 }
@@ -123,12 +97,6 @@ async function expectUnrevealed(page: Page): Promise<void> {
 }
 
 const pressKeyUntil = (page: Page, key: string, done: Locator) => pressUntil(() => page.keyboard.press(key), done);
-
-/** Waits out the moment in which a recall question ignores the second half of a double press. */
-async function doublePressOver(page: Page): Promise<void> {
-    const start = await page.evaluate(() => performance.now());
-    await page.waitForFunction((from) => performance.now() - from > 450, start);
-}
 
 async function expectRevealedUngraded(page: Page): Promise<void> {
     await expect(answerShown(page).locator('[data-phrase]')).toHaveAttribute('data-phrase', TARGET);
@@ -530,7 +498,7 @@ test.describe('everything else stays multiple choice', () => {
     const modes = async (page: Page) => (await storedQuiz(page)).queue.map((q) => q.mode);
 
     test('Review of cards still being learned', async ({ page }) => {
-        await seedStorage(page, PROGRESS_KEY, seed(unitCardIds('greetings'), { status: 'learning' }));
+        await seedStorage(page, PROGRESS_KEY, overdueProgress(unitCardIds('greetings'), { status: 'learning' }));
         await gotoHome(page);
         await page.getByRole('button', { name: 'Review All Due (8)' }).click();
         await expect(options(page)).toHaveCount(4);
@@ -538,7 +506,7 @@ test.describe('everything else stays multiple choice', () => {
     });
 
     test('a level quiz and Tough Cats over cards in review', async ({ page }) => {
-        await seedStorage(page, PROGRESS_KEY, seed(unitCardIds('greetings'), { lapses: 9 }));
+        await seedStorage(page, PROGRESS_KEY, overdueProgress(unitCardIds('greetings'), { lapses: 9 }));
         await gotoHome(page);
         await startQuiz(page, LEVEL_1);
         await expect(options(page)).toHaveCount(4);
@@ -552,7 +520,7 @@ test.describe('everything else stays multiple choice', () => {
     });
 
     test('new cards in a Review that also recalls others', async ({ page }) => {
-        await seedStorage(page, PROGRESS_KEY, seed([CARD_ID]));
+        await seedStorage(page, PROGRESS_KEY, overdueProgress([CARD_ID]));
         await gotoHome(page);
         await introduceCardsNow(page, ['hello-cat-01']);
         await page.evaluate((key) => {
@@ -561,6 +529,7 @@ test.describe('everything else stays multiple choice', () => {
             window.localStorage.setItem(key, JSON.stringify(all));
         }, PROGRESS_KEY);
         await gotoHome(page);
+        await forceNextRandom(page, 0);
         await page.getByRole('button', { name: 'Review All Due (2)' }).click();
         await expect(options(page).first().or(showAnswerButton(page))).toBeVisible();
         const { queue } = await storedQuiz(page);

@@ -45,6 +45,13 @@
                     "type": "array",
                     "minItems": 1,
                     "items": { "$ref": "#/definitions/segment" }
+                },
+                "tiles": {
+                    "description": "Japanese only: the phrase cut into word tiles for the Phrase Builder game. The tiles must join to exactly text.",
+                    "type": "array",
+                    "minItems": 2,
+                    "items": { "type": "string", "minLength": 1 },
+                    "examples": [["お水", "を", "ください"]]
                 }
             }
         },

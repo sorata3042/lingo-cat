@@ -5,10 +5,13 @@ import { readingAid, readingSegments, type PairCard } from './pair';
 import {
     answerCount,
     hintEliminationCount,
+    isAllowedBank,
+    isTrayCorrect,
     type ChoiceMode,
     type ChoiceQuestion,
     type QuizOption,
     type QuizQuestion,
+    type TilesQuestion,
 } from './quiz';
 import { isPairKey, isUserPairProgress } from './storage';
 
@@ -43,6 +46,8 @@ export interface QuizProgressState {
     /** The picked option, or the picked grade of a recall question (an index in `GRADES`). */
     selected: number | null;
     revealed?: true;
+    /** The bank indexes placed in the current tiles question, in order; `selected` marks them as checked. */
+    tray?: number[];
     results: QuizResult[];
     hint?: QuizHint;
     graded?: GradedAnswer;
@@ -126,6 +131,7 @@ function isLocalizedPhrase(value: unknown): value is LocalizedPhrase {
         typeof value.text === 'string' &&
         (value.readingText === undefined || isStringOrNull(value.readingText)) &&
         (value.readingDistractors === undefined || isStringArray(value.readingDistractors)) &&
+        (value.tiles === undefined || isStringArray(value.tiles)) &&
         isOptionalSegments(value.segments)
     );
 }
@@ -160,6 +166,15 @@ function isQuizQuestion(value: unknown, ctx: ValidationContext): value is QuizQu
     if (!isRecord(value) || typeof value.key !== 'string' || !isPairCard(value.card, ctx)) return false;
     if (value.mode === 'recall') {
         return value.isRetry === false && value.options === undefined && value.correctIndex === undefined;
+    }
+    if (value.mode === 'tiles') {
+        return (
+            value.isRetry === false &&
+            value.options === undefined &&
+            value.correctIndex === undefined &&
+            isStringArray(value.bank) &&
+            value.bank.every((tile) => tile !== '')
+        );
     }
     return (
         isChoiceMode(value.mode) &&
@@ -212,7 +227,7 @@ function isLearnProgressState(value: unknown, ctx: ValidationContext): value is 
 }
 
 function isQuizHint(value: unknown, question: QuizQuestion): value is QuizHint {
-    if (question.mode === 'recall' || question.isRetry) return false;
+    if (question.mode === 'recall' || question.mode === 'tiles' || question.isRetry) return false;
     if (!isRecord(value) || !Array.isArray(value.eliminated)) return false;
     const eliminated: unknown[] = value.eliminated;
     const count = hintEliminationCount(question);
@@ -231,9 +246,29 @@ function isGradedAnswer(value: unknown, question: QuizQuestion, ctx: ValidationC
     return isUserPairProgress(before) && before.pairKey === ctx.pairKey && before.cardId === question.card.id;
 }
 
+function isTray(value: unknown, question: TilesQuestion): value is number[] {
+    if (!Array.isArray(value)) return false;
+    const tray: unknown[] = value;
+    return new Set(tray).size === tray.length && tray.every((i) => isIndex(i) && i < question.bank.length);
+}
+
+/** A checked tray has its grade, and the result stored with it says what the tray says. */
+function isCheckedTray(
+    question: TilesQuestion,
+    tray: readonly number[] | undefined,
+    result: QuizResult | undefined,
+): boolean {
+    return (
+        tray !== undefined &&
+        tray.length > 0 &&
+        result?.card.id === question.card.id &&
+        result.correct === isTrayCorrect(question, tray)
+    );
+}
+
 function isQuizProgressState(value: unknown, ctx: ValidationContext): value is QuizProgressState {
     if (!isRecord(value)) return false;
-    const { queue, index, selected, revealed, results, hint, graded } = value;
+    const { queue, index, selected, revealed, tray, results, hint, graded } = value;
     if (!Array.isArray(queue) || queue.length === 0 || !queue.every((q) => isQuizQuestion(q, ctx))) return false;
     if (!Array.isArray(results) || !results.every((r) => isQuizResult(r, ctx))) return false;
     if (!isIndex(index) || index > queue.length) return false;
@@ -242,9 +277,14 @@ function isQuizProgressState(value: unknown, ctx: ValidationContext): value is Q
     if (graded !== undefined && (current === undefined || !isGradedAnswer(graded, current, ctx))) return false;
     if (revealed !== undefined && (revealed !== true || current?.mode !== 'recall')) return false;
     if (current?.mode === 'recall' && revealed === undefined && graded !== undefined) return false;
+    if (tray !== undefined && (current?.mode !== 'tiles' || !isTray(tray, current))) return false;
     if (selected === null) return true;
     if (current === undefined || !isIndex(selected) || selected >= answerCount(current)) return false;
     if (current.mode === 'recall') return graded !== undefined;
+    if (current.mode === 'tiles') {
+        const placed = tray !== undefined && isTray(tray, current) ? tray : undefined;
+        return graded !== undefined && isCheckedTray(current, placed, results.at(-1));
+    }
     return hint === undefined || !hint.eliminated.includes(selected);
 }
 
@@ -327,7 +367,7 @@ function hasCurrentOptions(question: ChoiceQuestion, pool: PoolOptions): boolean
  * Ties a restored quiz to the current content: every question and result card is
  * replaced by the current card of `pool` (the session pair's cards) with the same
  * id, and every option of a multiple-choice question must be one the current content would produce, with the
- * correct option matching its question's card. Returns null on any mismatch
+ * correct option matching its question's card; a tile bank must hold the card's tiles. Returns null on any mismatch
  * (a card that's gone, changed text or images, or a tampered answer key).
  */
 export function refreshQuizState(state: QuizProgressState, pool: readonly PairCard[]): QuizProgressState | null {
@@ -346,7 +386,11 @@ export function refreshQuizState(state: QuizProgressState, pool: readonly PairCa
         const card = byId.get(question.card.id);
         if (!card) return null;
         const current: QuizQuestion = { ...question, card };
-        if (current.mode !== 'recall' && !hasCurrentOptions(current, options)) return null;
+        if (current.mode === 'tiles') {
+            if (!isAllowedBank(card, current.bank, pool)) return null;
+        } else if (current.mode !== 'recall' && !hasCurrentOptions(current, options)) {
+            return null;
+        }
         queue.push(current);
     }
 

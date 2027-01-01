@@ -12,6 +12,7 @@ export interface LocalizedPhrase {
     readingText?: string | null;
     readingDistractors?: string[];
     segments?: PhraseSegment[];
+    tiles?: string[];
 }
 
 export type CatPhoto =

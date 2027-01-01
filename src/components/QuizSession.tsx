@@ -13,6 +13,7 @@ import {
     buildRetry,
     hintEliminationCount,
     isRightAnswer,
+    isTrayCorrect,
     pickEliminatedOptions,
     QUIZ_MODE_LABELS,
     type QuizQuestion,
@@ -45,10 +46,12 @@ import { PhraseText } from './PhraseText';
 import { RecallCard } from './RecallCard';
 import { SessionHeader } from './SessionHeader';
 import { SessionStatsGrid } from './SessionStatsGrid';
+import { TileBuilder } from './TileBuilder';
 
 const GOT_IT =
     'inline-flex items-center gap-2 rounded-md border-b-4 border-green-800 bg-green-600 px-8 py-3 text-xl font-bold text-white transition hover:bg-green-700 active:translate-y-px focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-green-200 dark:focus-visible:ring-green-400/50';
 const DOUBLE_PRESS_MS = 400;
+const NUMBER_KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9'];
 const CRAM_BADGE = 'Cram Mode · Ungraded';
 const HINT_BUTTON =
     'inline-flex items-center gap-1.5 min-h-8 rounded-full border px-3 py-1 text-xs font-bold uppercase tracking-wide transition pointer-coarse:min-h-11 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-white/60';
@@ -124,6 +127,10 @@ export function QuizSession({
     const [graded, setGraded] = useState(() => initialState?.graded);
     const gradedRef = useRef<GradedAnswer | undefined>(graded);
 
+    // The chips placed in the open tiles question, also in a ref so key presses landing together build on each other.
+    const [tray, setTray] = useState<number[]>(() => initialState?.tray ?? []);
+    const trayRef = useRef(tray);
+
     const doublePress = useDoublePressGuard();
 
     const [undone, setUndone] = useState(false);
@@ -142,7 +149,11 @@ export function QuizSession({
     const finished = index >= queue.length;
     const question = finished ? null : queue[index];
     const answered = selected !== null;
-    const isCorrect = question !== null && answered && isRightAnswer(question, selected);
+    const isCorrect =
+        question !== null &&
+        answered &&
+        (question.mode === 'tiles' ? isTrayCorrect(question, tray) : isRightAnswer(question, selected));
+    const typedAnswer = question?.mode === 'recall' || question?.mode === 'tiles';
     // The miss has shown the right answer, so redoing it would fake a first-try pass.
     const testOutMiss = testOut !== undefined && answered && !isCorrect;
     const canUndo =
@@ -161,14 +172,50 @@ export function QuizSession({
     };
 
     const choose = (optionIndex: number) => {
-        if (!question || answered || answeredIndex.current === index || optionIndex >= answerCount(question)) {
-            return;
-        }
+        if (!question || question.mode === 'tiles') return;
+        if (answered || answeredIndex.current === index || optionIndex >= answerCount(question)) return;
         if (question.mode === 'recall' && (!revealed || doublePress.isSecond())) return;
         if (hintRef.current?.eliminated.includes(optionIndex)) return;
+        commit(question, optionIndex, isRightAnswer(question, optionIndex));
+    };
+
+    const moveTray = (next: number[]) => {
+        trayRef.current = next;
+        setTray(next);
+        onStateChange?.({
+            queue,
+            index,
+            selected: null,
+            results,
+            tray: next,
+            ...(gradedRef.current && { graded: gradedRef.current }),
+        });
+    };
+
+    const isBuilding = () => question?.mode === 'tiles' && !answered && answeredIndex.current !== index;
+
+    const placeChip = (bankIndex: number) => {
+        if (question?.mode !== 'tiles' || !isBuilding()) return;
+        if (bankIndex >= question.bank.length || trayRef.current.includes(bankIndex)) return;
+        moveTray([...trayRef.current, bankIndex]);
+    };
+
+    const removeChip = (position: number) => {
+        if (!isBuilding() || position < 0 || position >= trayRef.current.length) return;
+        moveTray(trayRef.current.filter((_, i) => i !== position));
+    };
+
+    const check = () => {
+        if (question?.mode !== 'tiles' || !isBuilding()) return;
+        if (trayRef.current.length === 0 || doublePress.isSecond()) return;
+        // The second half of a double press must not skip the feedback.
+        doublePress.start();
+        commit(question, 0, isTrayCorrect(question, trayRef.current));
+    };
+
+    const commit = (question: QuizQuestion, answer: number, correct: boolean) => {
         answeredIndex.current = index;
         const usedHint = hintRef.current;
-        const correct = isRightAnswer(question, optionIndex);
         if (correct) feedback.correct();
         let nextQueue = queue;
         let nextResults = results;
@@ -183,7 +230,7 @@ export function QuizSession({
         } else if (!question.isRetry) {
             const { progress, before, newlyMastered } = onGrade(
                 question.card.id,
-                question.mode === 'recall' ? GRADES[optionIndex] : gradeAnswer(correct, usedHint !== undefined),
+                question.mode === 'recall' ? GRADES[answer] : gradeAnswer(correct, usedHint !== undefined),
                 gradedRef.current,
             );
             gradedRef.current = { before, reviewedAt: progress.lastReviewedAt };
@@ -204,14 +251,15 @@ export function QuizSession({
         }
 
         setUndone(false);
-        setSelected(optionIndex);
+        setSelected(answer);
         setResults(nextResults);
         setQueue(nextQueue);
         onStateChange?.({
             queue: nextQueue,
             index,
-            selected: optionIndex,
+            selected: answer,
             ...(revealed && { revealed }),
+            ...(question.mode === 'tiles' && { tray: trayRef.current }),
             results: nextResults,
             ...(usedHint && { hint: usedHint }),
             ...(gradedRef.current && { graded: gradedRef.current }),
@@ -237,6 +285,7 @@ export function QuizSession({
             index,
             selected: null,
             ...(revealed && { revealed }),
+            ...(question.mode === 'tiles' && { tray: trayRef.current }),
             results: nextResults,
             ...(hintRef.current && { hint: hintRef.current }),
             ...(gradedRef.current && { graded: gradedRef.current }),
@@ -250,6 +299,7 @@ export function QuizSession({
 
     const advance = () => {
         if (!answered || answeredIndex.current !== index) return;
+        if (question?.mode === 'tiles' && doublePress.isSecond()) return;
         answeredIndex.current = null;
         doublePress.start();
         if (index + 1 >= queue.length && !summaryOpened.current) {
@@ -277,12 +327,15 @@ export function QuizSession({
         setUndone(false);
         setSelected(null);
         setRevealed(false);
+        trayRef.current = [];
+        setTray([]);
         setIndex(index + 1);
         onStateChange?.({ queue, index: index + 1, selected: null, results });
     };
 
     const applyHint = () => {
-        if (!question || question.mode === 'recall' || ungraded || question.isRetry) return;
+        if (!question || question.mode === 'recall' || question.mode === 'tiles') return;
+        if (ungraded || question.isRetry) return;
         if (answered || answeredIndex.current === index) return;
         if (hintRef.current) return;
         const eliminated = pickEliminatedOptions(question, Math.random);
@@ -302,13 +355,15 @@ export function QuizSession({
 
     useHotkeys({
         h: applyHint,
-        '1': () => choose(0),
-        '2': () => choose(1),
-        '3': () => choose(2),
-        '4': () => choose(3),
+        ...Object.fromEntries(
+            NUMBER_KEYS.map((key, i) => [key, () => (question?.mode === 'tiles' ? placeChip(i) : choose(i))]),
+        ),
+        // Bound on every tiles question, answered or not, so Backspace never reaches the browser.
+        ...(question?.mode === 'tiles' && { Backspace: () => removeChip(trayRef.current.length - 1) }),
         Enter: () => {
             if (finished) summaryPrimary();
             else if (answered) advance();
+            else if (question?.mode === 'tiles') check();
             else reveal();
         },
         // While a recall answer waits for its grade Space does nothing, rather than scroll the page.
@@ -325,8 +380,8 @@ export function QuizSession({
 
     useScrollToTop(index);
 
-    const renderHeader = (children?: ReactNode, overlap = true) => (
-        <div className="contents" onKeyDown={question?.mode === 'recall' && !answered ? keepEnterOnButton : undefined}>
+    const renderHeader = (children?: ReactNode, overlap: boolean | 'grid' = true) => (
+        <div className="contents" onKeyDown={typedAnswer && !answered ? keepEnterOnButton : undefined}>
             <SessionHeader
                 title={title}
                 subtitle={subtitle}
@@ -372,8 +427,9 @@ export function QuizSession({
 
     const { card } = question;
     const isImageGrid = question.mode === 'meaning';
+    const isTiles = question.mode === 'tiles';
 
-    const removedCount = question.mode === 'recall' ? 0 : hintEliminationCount(question);
+    const removedCount = question.mode === 'recall' || question.mode === 'tiles' ? 0 : hintEliminationCount(question);
     const hintOffered = !ungraded && !question.isRetry && removedCount > 0;
     const removedLabel = hint ? describeRemoved(hint.eliminated) : '';
     const clawsisted = isCorrect && hint !== undefined && !question.isRetry;
@@ -433,9 +489,52 @@ export function QuizSession({
         chips
     );
 
+    const feedbackPanel = answered && (
+        <div role="status" className="animate-pop-in flex flex-col items-center gap-4 text-center">
+            <p
+                className={`text-xl font-bold ${isCorrect ? 'text-green-700 dark:text-green-400' : 'text-rose-600 dark:text-rose-400'}`}
+            >
+                {isCorrect ? 'Purr-fect!' : 'Not quite!'}
+            </p>
+            {clawsisted && (
+                <p className="flex flex-col items-center gap-1 text-sm font-semibold text-ink/70">
+                    <span className="inline-flex items-center gap-1.5 rounded-full border border-yellow-500 bg-yellow-300 px-3 py-1 text-xs font-bold text-blue-950">
+                        <PawPrint size={14} aria-hidden />
+                        Claw-sisted! (Marked as Hard)
+                    </span>
+                    {nextReview && <span>Next review {nextReview}</span>}
+                </p>
+            )}
+            {!isCorrect && question.mode !== 'recall' && (
+                <PhraseDisplay
+                    phrase={card.target}
+                    lang={card.targetLang}
+                    showReading={showReading}
+                    size="md"
+                    translation={{ text: card.source.text, lang: card.sourceLang }}
+                />
+            )}
+            <div className="flex flex-col items-center gap-2">
+                <button type="button" onClick={advance} autoFocus className={GOT_IT}>
+                    Got it <Kbd tone="onColor">Enter</Kbd>
+                </button>
+                {canUndo && (
+                    <button
+                        type="button"
+                        onClick={undo}
+                        onKeyDown={keepEnterOnButton}
+                        className={`inline-flex items-center gap-1.5 ${TEXT_LINK}`}
+                    >
+                        Undo <Kbd>Z</Kbd>
+                    </button>
+                )}
+            </div>
+        </div>
+    );
+
     return (
-        <div className="flex flex-col">
-            {renderHeader(bandContent, !isImageGrid)}
+        <div className={isTiles ? TILES_GRID : 'flex flex-col'}>
+            {renderHeader(bandContent, isTiles ? 'grid' : !isImageGrid)}
             <div aria-live="polite" className="sr-only">
                 {hint ? `Cat Paw hint: ${removedLabel} removed.` : ''}
             </div>
@@ -446,7 +545,7 @@ export function QuizSession({
 
             <section
                 key={`${index}:${question.key}`}
-                className={`animate-pop-in flex flex-col items-center gap-5 ${isImageGrid ? 'pt-6' : ''}`}
+                className={`animate-pop-in ${isTiles ? 'col-start-1 row-span-4 row-start-2 grid grid-rows-subgrid' : 'flex flex-col items-center gap-5'} ${isImageGrid ? 'pt-6' : ''}`}
             >
                 {!isImageGrid && <QuestionPrompt question={question} answerShown={revealed} />}
 
@@ -460,6 +559,18 @@ export function QuizSession({
                         showReading={showReading}
                         groupRef={optionsRef}
                     />
+                ) : question.mode === 'tiles' ? (
+                    <TileBuilder
+                        question={question}
+                        tray={tray}
+                        correct={answered ? isCorrect : null}
+                        onPlace={placeChip}
+                        onRemove={removeChip}
+                        onCheck={check}
+                        groupRef={optionsRef}
+                    >
+                        {feedbackPanel}
+                    </TileBuilder>
                 ) : (
                     <AnswerOptions
                         question={question}
@@ -471,50 +582,9 @@ export function QuizSession({
                     />
                 )}
 
-                {answered && (
-                    <div role="status" className="animate-pop-in flex flex-col items-center gap-4 text-center">
-                        <p
-                            className={`text-xl font-bold ${isCorrect ? 'text-green-700 dark:text-green-400' : 'text-rose-600 dark:text-rose-400'}`}
-                        >
-                            {isCorrect ? 'Purr-fect!' : 'Not quite!'}
-                        </p>
-                        {clawsisted && (
-                            <p className="flex flex-col items-center gap-1 text-sm font-semibold text-ink/70">
-                                <span className="inline-flex items-center gap-1.5 rounded-full border border-yellow-500 bg-yellow-300 px-3 py-1 text-xs font-bold text-blue-950">
-                                    <PawPrint size={14} aria-hidden />
-                                    Claw-sisted! (Marked as Hard)
-                                </span>
-                                {nextReview && <span>Next review {nextReview}</span>}
-                            </p>
-                        )}
-                        {!isCorrect && question.mode !== 'recall' && (
-                            <PhraseDisplay
-                                phrase={card.target}
-                                lang={card.targetLang}
-                                showReading={showReading}
-                                size="md"
-                                translation={{ text: card.source.text, lang: card.sourceLang }}
-                            />
-                        )}
-                        <div className="flex flex-col items-center gap-2">
-                            <button type="button" onClick={advance} autoFocus className={GOT_IT}>
-                                Got it <Kbd tone="onColor">Enter</Kbd>
-                            </button>
-                            {canUndo && (
-                                <button
-                                    type="button"
-                                    onClick={undo}
-                                    onKeyDown={keepEnterOnButton}
-                                    className={`inline-flex items-center gap-1.5 ${TEXT_LINK}`}
-                                >
-                                    Undo <Kbd>Z</Kbd>
-                                </button>
-                            )}
-                        </div>
-                    </div>
-                )}
+                {!isTiles && feedbackPanel}
 
-                {!answered && question.mode !== 'recall' && (
+                {!answered && !typedAnswer && (
                     <p className="hidden text-center text-xs text-ink/50 sm:block dark:text-ink/60">
                         Press <Kbd>1</Kbd>–<Kbd>4</Kbd> to answer
                         {hintOffered && !hint && (
@@ -550,6 +620,11 @@ function describeRemoved(eliminated: readonly number[]): string {
 
 const PROMPT_PHOTO = 'w-64 sm:w-72';
 const REVEALED_PHOTO = 'w-44 [@media(min-height:741px)]:w-64 sm:[@media(min-height:821px)]:w-72';
+// One screen tall. Rows: the band's content, the photo above and below the band's edge (together 8rem up to 16rem or
+// 18rem, whatever the rest leaves free), the phrase, and the tray with the bank and Check. `-mb-16` cancels the page's
+// own bottom padding, and `svh` keeps a phone's collapsing toolbar from resizing the photo.
+const TILES_GRID =
+    'grid h-[calc(100svh-var(--safe-bottom))] -mb-16 content-start grid-cols-[minmax(0,1fr)] grid-rows-[auto_minmax(4.5rem,9rem)_minmax(3.5rem,7rem)_auto_auto] sm:grid-rows-[auto_minmax(4.5rem,10rem)_minmax(3.5rem,8rem)_auto_auto]';
 
 /** With `answerShown` (recall) only the photo is left: the answer below repeats the phrase as its translation. */
 function QuestionPrompt({ question, answerShown }: { question: QuizQuestion; answerShown: boolean }) {
@@ -572,12 +647,30 @@ function QuestionPrompt({ question, answerShown }: { question: QuizQuestion; ans
                 <p className="text-sm font-semibold text-ink/60">How do you say…</p>
                 <p
                     lang={card.sourceLang}
-                    className={`text-2xl font-bold text-ink ${getLanguage(card.sourceLang).fontClass}`}
+                    className={`text-2xl font-bold text-ink ${question.mode === 'tiles' ? 'max-sm:[@media(max-height:740px)]:text-xl' : ''} ${getLanguage(card.sourceLang).fontClass}`}
                 >
                     {card.source.text}
                 </p>
             </>
         );
+
+    if (question.mode === 'tiles') {
+        return (
+            <div data-testid="quiz-prompt" className="relative z-10 row-span-3 grid grid-rows-subgrid text-center">
+                {/* The frame is static so that the credit above it gets the whole width, however small the photo is. */}
+                <div className="relative row-span-2 flex justify-center [container-type:size]">
+                    <CatImage
+                        src={card.imageUrl}
+                        shape="square"
+                        framed
+                        credit={card.photo}
+                        className="static! h-fit w-[100cqh] text-white"
+                    />
+                </div>
+                <div className="pt-2 pb-3">{text}</div>
+            </div>
+        );
+    }
 
     return (
         <div

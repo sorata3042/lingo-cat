@@ -12,7 +12,8 @@
         },
         "play-tennis": {
             "text": "テニスをします",
-            "readingText": "テニスをします"
+            "readingText": "テニスをします",
+            "tiles": ["テニス", "を", "します"]
         },
         "skiing": {
             "text": "スキー",
@@ -66,7 +67,8 @@
                 {
                     "text": "をします"
                 }
-            ]
+            ],
+            "tiles": ["宿題", "を", "します"]
         },
         "good-at": {
             "text": "上手",

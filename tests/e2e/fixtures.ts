@@ -3,7 +3,9 @@ import path from 'node:path';
 
 import { test as base, expect, type Locator, type Page } from '@playwright/test';
 
+import { phraseTiles } from '../../src/lib/pair';
 import { createProgress, MASTERED_INTERVAL_DAYS, TOUGH_MIN_LAPSES } from '../../src/lib/srs';
+import type { LanguageCode, LocalizedPhrase, UserPairProgress } from '../../src/types/card';
 
 /**
  * Every spec fails on an uncaught page exception or an unexpected console error (hydration mismatches,
@@ -157,13 +159,50 @@ export async function gradeRecall(page: Page, grade: 'Again' | 'Hard' | 'Good' |
     await pressUntil(() => button.click({ timeout: 1000 }), page.getByRole('button', { name: /^Got it/ }));
 }
 
+export const checkButton = (page: Page) => page.getByRole('button', { name: /^Check/ });
+export const wordChips = (page: Page) => page.getByRole('group', { name: 'Word chips' });
+
+/** Waits out the moment in which a recall or tiles question ignores the second half of a double press. */
+export async function doublePressOver(page: Page): Promise<void> {
+    const start = await page.evaluate(() => performance.now());
+    await page.waitForFunction((from) => performance.now() - from > 450, start);
+}
+
+/** The open tiles question as stored: its chips, and the phrase's tiles in order. */
+export async function storedTiles(page: Page): Promise<{ bank: string[]; tiles: readonly string[] }> {
+    const raw = await page.evaluate(() => window.sessionStorage.getItem('lingocat:session'));
+    const { quiz } = JSON.parse(raw ?? '{}') as {
+        quiz: {
+            index: number;
+            queue: { bank: string[]; card: { target: LocalizedPhrase; targetLang: LanguageCode } }[];
+        };
+    };
+    const { bank, card } = quiz.queue[quiz.index];
+    return { bank, tiles: phraseTiles(card.target, card.targetLang) ?? [] };
+}
+
+export async function placeTiles(page: Page, tiles: readonly string[]): Promise<void> {
+    for (const tile of tiles) {
+        await wordChips(page).getByRole('button', { name: tile, exact: true }).first().click();
+    }
+}
+
+/** Answers the open, untouched tiles question (a miss places only its first tile) and leaves it ready to advance. */
+export async function solveTiles(page: Page, correct = true): Promise<void> {
+    const { tiles } = await storedTiles(page);
+    await placeTiles(page, correct ? tiles : tiles.slice(0, 1));
+    await pressUntil(() => checkButton(page).click({ timeout: 1000 }), page.getByRole('button', { name: /^Got it/ }));
+    await doublePressOver(page);
+}
+
 export async function finishQuiz(page: Page): Promise<void> {
     const summary = quizSummary(page);
     const firstOption = page.getByRole('button', { name: /^Option 1:/ });
     for (let step = 0; step < 40; step++) {
-        await expect(summary.or(firstOption).or(showAnswerButton(page))).toBeVisible();
+        await expect(summary.or(firstOption).or(showAnswerButton(page)).or(checkButton(page))).toBeVisible();
         if (await summary.isVisible()) return;
         if (await showAnswerButton(page).isVisible()) await gradeRecall(page, 'Good');
+        else if (await checkButton(page).isVisible()) await solveTiles(page);
         else await firstOption.click();
         await page.getByRole('button', { name: /^Got it/ }).click();
     }
@@ -174,10 +213,14 @@ export function quizSummary(page: Page) {
     return page.getByRole('heading', { name: /Quiz complete!|Flawless, cool cat!/ });
 }
 
+/** Forces one draw: code that was handed the stub as its random source gets real draws from then on. */
 export async function forceNextRandom(page: Page, value: number): Promise<void> {
     await page.evaluate((next) => {
         const original = Math.random;
+        let forced = true;
         Math.random = () => {
+            if (!forced) return original();
+            forced = false;
             Math.random = original;
             return next;
         };
@@ -231,6 +274,41 @@ export function unitCardIds(...levelIds: string[]): string[] {
         const { concepts } = JSON.parse(readFileSync(file, 'utf8')) as { concepts: { slug: string }[] };
         return concepts.map(({ slug }) => `${slug}-cat-01`);
     });
+}
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+/** Stored EN → JA progress for overdue cards that were last reviewed 12 days ago. */
+export function overdueProgress(
+    cardIds: readonly string[],
+    { status = 'review', lapses = 0 }: { status?: 'review' | 'learning'; lapses?: number } = {},
+): string {
+    const reviewed = new Date(Date.now() - 12 * DAY_MS).toISOString();
+    const due = new Date(Date.now() - 2 * DAY_MS).toISOString();
+    const entries = cardIds.map((cardId): [string, UserPairProgress] => [
+        `en->ja:${cardId}`,
+        {
+            pairKey: 'en->ja',
+            cardId,
+            dueDate: due,
+            intervalDays: 10,
+            easeFactor: 5,
+            repetitions: 3,
+            lastReviewedAt: reviewed,
+            lapses,
+            fsrs: {
+                stability: 5,
+                stabilityFast: 5,
+                difficulty: 5,
+                state: status === 'review' ? 2 : 1,
+                scheduleStatus: status,
+                learningStep: 0,
+                dueAt: due,
+                lastReviewAt: reviewed,
+            },
+        },
+    ]);
+    return JSON.stringify(Object.fromEntries(entries));
 }
 
 interface SeedOptions {

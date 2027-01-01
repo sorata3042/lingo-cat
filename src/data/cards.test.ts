@@ -253,3 +253,20 @@ describe('Japanese readings', () => {
         expect(phrases('ja').filter(([, phrase]) => readingAid(phrase) !== null).length).toBeGreaterThan(0);
     });
 });
+
+describe('Japanese tiles', () => {
+    const tiles = phrases('ja').flatMap(([id, phrase]) => (phrase.tiles ?? []).map((tile) => ({ id, tile })));
+
+    it('has phrases to drive the Phrase Builder', () => {
+        expect(tiles.length).toBeGreaterThan(0);
+    });
+
+    it('keeps punctuation at the end of a tile, never at its start or alone', () => {
+        for (const { id, tile } of tiles) expect(tile, id).toMatch(/^[^、。！？・\s]/);
+    });
+
+    it('never cuts an ending off its verb', () => {
+        const endings = ['ます', 'ました', 'ません', 'ない', 'たい', 'て'];
+        for (const { id, tile } of tiles) expect(endings, id).not.toContain(tile);
+    });
+});
